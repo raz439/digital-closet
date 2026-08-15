@@ -12,7 +12,7 @@ interface EditItemModalProps {
 const CATEGORY_OPTIONS: Category[] = ['tops', 'bottoms', 'dresses', 'knitwear', 'jackets-coats', 'shoes', 'bags', 'accessories'];
 const STYLE_OPTIONS: Style[] = ['casual', 'basic', 'elegant', 'classic', 'sporty', 'streetwear', 'going out', 'girly', 'romantic', 'minimal', 'business', 'bohemian', 'edgy', 'cozy'];
 const SEASON_OPTIONS: Season[] = ['spring', 'summer', 'fall', 'winter', 'all year'];
-const COLOR_OPTIONS = ['white', 'black', 'cream', 'beige', 'brown', 'blue', 'green', 'pink', 'purple', 'red', 'yellow', 'gold', 'gray', 'nude', 'silver'];
+const COLOR_OPTIONS = ['white', 'black', 'cream', 'beige', 'brown', 'blue', 'green', 'pink', 'purple', 'red', 'orange', 'yellow', 'gold', 'gray', 'nude', 'silver'];
 
 export function EditItemModal({ item, onClose, onSave }: EditItemModalProps) {
   const [form, setForm] = useState({

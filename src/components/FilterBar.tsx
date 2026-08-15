@@ -36,6 +36,7 @@ const colors = [
   { value: 'green', label: 'Green', hex: '#6B8F71' },
   { value: 'pink', label: 'Pink', hex: '#E8A5A5' },
   { value: 'red', label: 'Red', hex: '#C0453B' },
+  { value: 'orange', label: 'Orange', hex: '#D9823B' },
   { value: 'yellow', label: 'Yellow', hex: '#E8CC6B' },
   { value: 'gold', label: 'Gold', hex: '#C9A84C' },
   { value: 'gray', label: 'Gray', hex: '#9B9B9B' },
