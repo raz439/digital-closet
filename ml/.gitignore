@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+
+# Keep dataset folders in git, but ignore downloaded/generated image data.
+dataset/raw/*
+!dataset/raw/.gitkeep
+dataset/processed/train/*
+!dataset/processed/train/.gitkeep
+dataset/processed/val/*
+!dataset/processed/val/.gitkeep
+
+# Keep the models folder in git, but ignore trained model artifacts.
+models/*
+!models/.gitkeep

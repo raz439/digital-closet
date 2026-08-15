@@ -1,0 +1,105 @@
+import { ImagePlus, X } from 'lucide-react';
+import { ClothingItem, getCategoryLabel, normalizeCategory } from '../lib/supabase';
+
+interface ItemDetailsModalProps {
+  item: ClothingItem;
+  onClose: () => void;
+  onEdit: (item: ClothingItem) => void;
+}
+
+interface DetailProps {
+  label: string;
+  value?: string | string[];
+}
+
+function Detail({ label, value }: DetailProps) {
+  const displayValue = Array.isArray(value) ? value.filter(Boolean).join(', ') : value;
+  if (!displayValue) return null;
+
+  return (
+    <div>
+      <dt className="text-[9px] tracking-[0.16em] uppercase text-stone-400 mb-1">{label}</dt>
+      <dd className="text-[11px] leading-relaxed text-stone-600 capitalize">{displayValue}</dd>
+    </div>
+  );
+}
+
+export function ItemDetailsModal({ item, onClose, onEdit }: ItemDetailsModalProps) {
+  const colors = item.colors?.length ? item.colors : item.color ? [item.color] : [];
+  const hasImage = Boolean(item.image_url?.trim());
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4"
+      onClick={onClose}
+    >
+      <div
+        className="relative grid w-full max-w-4xl max-h-[90vh] overflow-y-auto bg-white shadow-2xl md:grid-cols-[1.15fr_1fr]"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close item details"
+          className="absolute right-4 top-4 z-10 flex h-8 w-8 items-center justify-center bg-white/90 text-stone-400 backdrop-blur-sm transition-colors hover:text-stone-700"
+        >
+          <X className="h-5 w-5" strokeWidth={1.5} />
+        </button>
+
+        <div className="flex min-h-[360px] items-center justify-center bg-stone-50/50 p-8 md:min-h-[620px]">
+          {hasImage ? (
+            <img src={item.image_url} alt={item.name} className="h-full max-h-[560px] w-full object-contain object-center" />
+          ) : (
+            <div className="flex flex-col items-center text-stone-300">
+              <ImagePlus className="mb-2 h-10 w-10" strokeWidth={1} />
+              <span className="text-[10px] tracking-wide">No photo</span>
+            </div>
+          )}
+        </div>
+
+        <div className="flex flex-col px-8 py-10 md:px-10 md:py-14">
+          <div className="mb-8 border-b border-stone-100 pb-6 pr-8">
+            <p className="mb-2 text-[9px] tracking-[0.18em] uppercase text-stone-400">
+              {getCategoryLabel(normalizeCategory(item.category))}
+            </p>
+            <h2 className="text-2xl font-light tracking-wide text-stone-800">{item.name}</h2>
+          </div>
+
+          <dl className="grid grid-cols-2 gap-x-8 gap-y-6">
+            <Detail label="Type" value={item.sub_category} />
+            <Detail label="Colors" value={colors} />
+            <Detail label="Pattern" value={item.pattern} />
+            <Detail label="Fit" value={item.fit} />
+            <Detail label="Sleeve Length" value={item.sleeve_length} />
+            <Detail label="Item Length" value={item.item_length} />
+            <Detail label="Style" value={item.style} />
+            <Detail label="Season" value={item.season} />
+            {normalizeCategory(item.category) === 'shoes' && (
+              <>
+                <Detail label="Shoe Type" value={item.shoe_type} />
+                <Detail label="Heel Height" value={item.heel_height} />
+              </>
+            )}
+            <Detail label="Brand" value={item.brand} />
+          </dl>
+
+          {item.notes && (
+            <div className="mt-8 border-t border-stone-100 pt-6">
+              <Detail label="Notes" value={item.notes} />
+            </div>
+          )}
+
+          <div className="mt-auto pt-10">
+            <button
+              type="button"
+              onClick={() => onEdit(item)}
+              className="bg-stone-800 px-6 py-2.5 text-[10px] tracking-[0.16em] text-white transition-colors hover:bg-stone-700"
+            >
+              EDIT ITEM
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
