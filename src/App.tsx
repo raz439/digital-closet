@@ -8,6 +8,7 @@ import {
   getLocalOutfits,
   saveLocalItems,
   normalizeCategory,
+  normalizeFit,
   getCategoryLabel,
   addLocalItem,
   updateLocalItem,
@@ -173,6 +174,67 @@ export default function App() {
     }
   };
 
+  const handleExportWardrobe = () => {
+    const backup = {
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      items,
+    };
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    const date = new Date().toISOString().slice(0, 10);
+    link.href = url;
+    link.download = `digital-closet-backup-${date}.json`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 0);
+  };
+
+  const handleImportWardrobe = async (file: File) => {
+    try {
+      if (!file.name.toLowerCase().endsWith('.json')) {
+        throw new Error('The selected file is not a JSON file.');
+      }
+      const parsed: unknown = JSON.parse(await file.text());
+      const importedItems = Array.isArray(parsed)
+        ? parsed
+        : parsed && typeof parsed === 'object' && 'items' in parsed
+          ? (parsed as { items: unknown }).items
+          : null;
+
+      if (
+        !Array.isArray(importedItems) ||
+        !importedItems.every(
+          (item) =>
+            item !== null &&
+            typeof item === 'object' &&
+            typeof (item as ClothingItem).id === 'string' &&
+            typeof (item as ClothingItem).name === 'string' &&
+            typeof (item as ClothingItem).category === 'string' &&
+            typeof (item as ClothingItem).image_url === 'string'
+        )
+      ) {
+        throw new Error('Invalid wardrobe backup structure.');
+      }
+
+      if (!window.confirm('Importing this backup will replace your current wardrobe. Continue?')) return;
+
+      const normalizedItems = (importedItems as ClothingItem[]).map((item) => ({
+        ...item,
+        category: normalizeCategory(item.category),
+        fit: normalizeFit(item.fit),
+      }));
+      saveLocalItems(normalizedItems);
+      setItems(normalizedItems);
+      window.alert('Wardrobe imported successfully.');
+    } catch (error) {
+      console.error('Error importing wardrobe:', error);
+      window.alert('Could not import this wardrobe backup. Please choose a valid JSON backup file.');
+    }
+  };
+
   const activeCount = [
     filters.category !== 'all',
     !!filters.color,
@@ -187,6 +249,8 @@ export default function App() {
         activeView={view}
         onViewChange={setView}
         onUploadClick={() => setShowUpload(true)}
+        onExportClick={handleExportWardrobe}
+        onImportClick={handleImportWardrobe}
       />
 
       <main className="max-w-6xl mx-auto px-6 pt-24 pb-16">
