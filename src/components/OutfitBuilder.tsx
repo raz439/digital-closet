@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { X, Save, Sparkles } from 'lucide-react';
 import { ClothingItem, Occasion, Season } from '../lib/supabase';
+import { StoredImage } from '../lib/imageStorage';
 import { ClosetGrid } from './ClosetGrid';
 
 interface OutfitBuilderProps {
@@ -127,7 +128,7 @@ export function OutfitBuilder({ allItems, onSave, onClose }: OutfitBuilderProps)
                   {selectedItems.map((item) => (
                     <div key={item.id} className="relative group">
                       <div className="aspect-[3/4] overflow-hidden bg-stone-50/50 border border-stone-100">
-                        <img src={item.image_url} alt={item.name} className="w-full h-full object-contain object-center" />
+                        <StoredImage storedUrl={item.image_url} alt={item.name} className="w-full h-full object-contain object-center" />
                       </div>
                       <button
                         onClick={() => setSelectedIds((prev) => prev.filter((id) => id !== item.id))}

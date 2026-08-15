@@ -4,6 +4,7 @@ import { Category, Style, Season, ClothingItem, AITags, getCategoryLabel, getTyp
 import { BrandAutocomplete } from './BrandAutocomplete';
 import { ImageEditor } from './ImageEditor';
 import { analyzeClothingImage } from '../lib/imageClassifier';
+import { compressUploadedImage } from '../lib/imageProcessing';
 
 interface UploadModalProps {
   onClose: () => void;
@@ -13,7 +14,7 @@ interface UploadModalProps {
 const CATEGORY_OPTIONS: Category[] = ['tops', 'bottoms', 'dresses', 'knitwear', 'jackets-coats', 'shoes', 'bags', 'accessories'];
 const STYLE_OPTIONS: Style[] = ['casual', 'basic', 'elegant', 'classic', 'sporty', 'streetwear', 'going out', 'girly', 'romantic', 'minimal', 'business', 'bohemian', 'edgy', 'cozy'];
 const SEASON_OPTIONS: Season[] = ['spring', 'summer', 'fall', 'winter', 'all year'];
-const COLOR_OPTIONS = ['white', 'black', 'cream', 'beige', 'brown', 'blue', 'green', 'pink', 'red', 'yellow', 'gold', 'gray', 'nude', 'silver'];
+const COLOR_OPTIONS = ['white', 'black', 'cream', 'beige', 'brown', 'blue', 'green', 'pink', 'red', 'orange', 'yellow', 'gold', 'gray', 'nude', 'silver'];
 
 
 type Step = 'source' | 'choice' | 'edit' | 'tagging' | 'tagging-choice' | 'review';
@@ -92,20 +93,22 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
     }
   };
 
-  const handleImageFile = (file: File) => {
+  const handleImageFile = async (file: File) => {
     if (!file.type.startsWith('image/')) {
       setError('Please select an image file.');
       return;
     }
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const url = e.target?.result as string;
+
+    try {
+      const url = await compressUploadedImage(file);
       setOriginalImageUrl(url); // Store original for editing
       setPreview(url);
       setForm((f) => ({ ...f, image_url: url, has_image: true }));
       applyDetectedColors(url);
-    };
-    reader.readAsDataURL(file);
+    } catch (error) {
+      console.error('Error compressing uploaded image:', error);
+      setError('Could not process this image. Please try another file.');
+    }
   };
 
   const handleDrop = (e: React.DragEvent) => {

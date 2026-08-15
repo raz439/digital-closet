@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Plus, Trash2, Layers, Sparkles } from 'lucide-react';
 import { Outfit, ClothingItem, Season } from '../lib/supabase';
+import { StoredImage } from '../lib/imageStorage';
 import { OutfitRecommendations } from './OutfitRecommendations';
 
 interface OutfitsPageProps {
@@ -133,8 +134,8 @@ export function OutfitsPage({
                       <div className="grid grid-cols-3 gap-px bg-stone-100 p-px">
                         {items.slice(0, 3).map((item, i) => (
                           <div key={i} className="aspect-[3/4] overflow-hidden bg-white">
-                            <img
-                              src={item.image_url}
+                            <StoredImage
+                              storedUrl={item.image_url}
                               alt={item.name}
                               className="w-full h-full object-contain object-center"
                             />
@@ -179,8 +180,8 @@ export function OutfitsPage({
                                 key={item.id}
                                 className="w-8 h-10 overflow-hidden flex-shrink-0 bg-white border border-stone-100"
                               >
-                                <img
-                                  src={item.image_url}
+                                <StoredImage
+                                  storedUrl={item.image_url}
                                   alt={item.name}
                                   className="w-full h-full object-contain object-center"
                                 />

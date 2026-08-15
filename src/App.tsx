@@ -8,6 +8,7 @@ import {
   getLocalOutfits,
   saveLocalItems,
   normalizeCategory,
+  normalizeFit,
   getCategoryLabel,
   addLocalItem,
   updateLocalItem,
@@ -23,6 +24,7 @@ import { EditItemModal } from './components/EditItemModal';
 import { ItemDetailsModal } from './components/ItemDetailsModal';
 import { OutfitBuilder } from './components/OutfitBuilder';
 import { OutfitsPage } from './components/OutfitsPage';
+import { createImageReference, deleteImage, getImage, getImageId, hasMigratableLegacyImages, migrateLegacyBase64Images, saveImage, saveImages } from './lib/imageStorage';
 
 type View = 'closet' | 'outfits';
 
@@ -33,6 +35,8 @@ const DEFAULT_FILTERS: Filters = {
   season: 'all',
   search: '',
 };
+
+const IMAGE_MIGRATION_MARKER = 'wardrobe_image_migration_v1';
 
 export default function App() {
   const [view, setView] = useState<View>('closet');
@@ -49,17 +53,37 @@ export default function App() {
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
 
   useEffect(() => {
-    // Load items from localStorage
-    setLoadingItems(true);
-    try {
-      const storedItems = getLocalItems();
-      setItems(storedItems);
-    } catch (error) {
-      console.error('Error loading items:', error);
-      setItems([]);
-    } finally {
-      setLoadingItems(false);
-    }
+    let active = true;
+
+    const loadAndMigrateItems = async () => {
+      setLoadingItems(true);
+      try {
+        const storedItems = getLocalItems();
+        const migrationComplete = localStorage.getItem(IMAGE_MIGRATION_MARKER) === 'complete';
+
+        if (!migrationComplete || hasMigratableLegacyImages(storedItems)) {
+          const result = await migrateLegacyBase64Images(storedItems);
+          if (result.migratedCount > 0) saveLocalItems(result.items);
+
+          if (result.failedCount === 0 && !hasMigratableLegacyImages(result.items)) {
+            localStorage.setItem(IMAGE_MIGRATION_MARKER, 'complete');
+          } else {
+            localStorage.removeItem(IMAGE_MIGRATION_MARKER);
+          }
+
+          if (active) setItems(result.items);
+        } else if (active) {
+          setItems(storedItems);
+        }
+      } catch (error) {
+        console.error('Error loading or migrating items:', error);
+        if (active) setItems([]);
+      } finally {
+        if (active) setLoadingItems(false);
+      }
+    };
+
+    void loadAndMigrateItems();
 
     // Load outfits from localStorage
     setLoadingOutfits(true);
@@ -72,6 +96,10 @@ export default function App() {
     } finally {
       setLoadingOutfits(false);
     }
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -113,10 +141,19 @@ export default function App() {
   });
 
   const handleAddItem = async (item: Omit<ClothingItem, 'id' | 'created_at'>) => {
+    let imageId: string | null = null;
     try {
-      const newItem = addLocalItem(item);
+      let itemToSave = item;
+      if (item.has_image && item.image_url.startsWith('data:image/')) {
+        imageId = crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        await saveImage(imageId, item.image_url);
+        itemToSave = { ...item, image_url: createImageReference(imageId) };
+      }
+
+      const newItem = addLocalItem(itemToSave);
       setItems((prev) => [newItem, ...prev]);
     } catch (error) {
+      if (imageId) await deleteImage(imageId).catch(() => undefined);
       console.error('Error adding item:', error);
       throw error;
     }
@@ -131,8 +168,12 @@ export default function App() {
     }
   };
 
-  const handleDelete = (id: string) => {
+  const handleDelete = async (id: string) => {
     try {
+      const imageId = getImageId(items.find((item) => item.id === id)?.image_url ?? '');
+      if (imageId) {
+        await deleteImage(imageId).catch((error) => console.error('Error deleting wardrobe image:', error));
+      }
       deleteLocalItem(id);
       setItems((prev) => prev.filter((i) => i.id !== id));
     } catch (error) {
@@ -173,6 +214,142 @@ export default function App() {
     }
   };
 
+  const handleExportWardrobe = async () => {
+    const images: Record<string, string> = {};
+    const missingImageIds: string[] = [];
+    const imageIds = [...new Set(items.map((item) => getImageId(item.image_url)).filter((id): id is string => Boolean(id)))];
+
+    await Promise.all(
+      imageIds.map(async (imageId) => {
+        try {
+          const image = await getImage(imageId);
+          if (image?.startsWith('data:image/')) images[imageId] = image;
+          else missingImageIds.push(imageId);
+        } catch (error) {
+          console.error(`Error exporting image ${imageId}:`, error);
+          missingImageIds.push(imageId);
+        }
+      })
+    );
+
+    const backup = {
+      version: 2,
+      exportedAt: new Date().toISOString(),
+      items,
+      images,
+    };
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    const date = new Date().toISOString().slice(0, 10);
+    link.href = url;
+    link.download = `digital-closet-backup-${date}.json`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 0);
+
+    if (missingImageIds.length > 0) {
+      window.alert(
+        `Backup exported, but ${missingImageIds.length} IndexedDB image${missingImageIds.length === 1 ? '' : 's'} could not be included: ${missingImageIds.join(', ')}`
+      );
+    }
+  };
+
+  const handleImportWardrobe = async (file: File) => {
+    try {
+      if (!file.name.toLowerCase().endsWith('.json')) {
+        throw new Error('The selected file is not a JSON file.');
+      }
+      const parsed: unknown = JSON.parse(await file.text());
+      let importedItems: unknown = null;
+      let importedImages: Record<string, string> = {};
+      let backupVersion: 0 | 1 | 2 = 0;
+
+      if (Array.isArray(parsed)) {
+        importedItems = parsed;
+      } else if (parsed && typeof parsed === 'object') {
+        const backup = parsed as { version?: unknown; items?: unknown; images?: unknown };
+        if (backup.version !== 1 && backup.version !== 2) {
+          throw new Error('Unsupported wardrobe backup version.');
+        }
+        backupVersion = backup.version;
+        importedItems = backup.items;
+
+        if (backup.version === 2 && backup.images !== undefined) {
+          if (!backup.images || typeof backup.images !== 'object' || Array.isArray(backup.images)) {
+            throw new Error('Invalid images section in wardrobe backup.');
+          }
+          importedImages = backup.images as Record<string, string>;
+        }
+      }
+
+      if (
+        !Array.isArray(importedItems) ||
+        !importedItems.every(
+          (item) =>
+            item !== null &&
+            typeof item === 'object' &&
+            typeof (item as ClothingItem).id === 'string' &&
+            typeof (item as ClothingItem).name === 'string' &&
+            typeof (item as ClothingItem).category === 'string' &&
+            typeof (item as ClothingItem).image_url === 'string'
+        )
+      ) {
+        throw new Error('Invalid wardrobe backup structure.');
+      }
+
+      const requiredImageIds = backupVersion === 2 ? [
+        ...new Set(
+          (importedItems as ClothingItem[])
+            .map((item) => getImageId(item.image_url))
+            .filter((id): id is string => Boolean(id))
+        ),
+      ] : [];
+      const imagesToRestore: Record<string, string> = {};
+      const invalidImageIds: string[] = [];
+
+      if (backupVersion === 2) {
+        for (const [imageId, image] of Object.entries(importedImages)) {
+          if (!imageId || typeof image !== 'string' || !image.startsWith('data:image/')) {
+            invalidImageIds.push(imageId || '(empty image ID)');
+          }
+        }
+      }
+
+      for (const imageId of requiredImageIds) {
+        const image = Object.prototype.hasOwnProperty.call(importedImages, imageId)
+          ? importedImages[imageId]
+          : undefined;
+        if (typeof image !== 'string' || !image.startsWith('data:image/')) {
+          if (!invalidImageIds.includes(imageId)) invalidImageIds.push(imageId);
+        } else {
+          imagesToRestore[imageId] = image;
+        }
+      }
+
+      if (invalidImageIds.length > 0) {
+        throw new Error(`Backup is missing valid image data for: ${invalidImageIds.join(', ')}`);
+      }
+
+      if (!window.confirm('Importing this backup will replace your current wardrobe. Continue?')) return;
+
+      const normalizedItems = (importedItems as ClothingItem[]).map((item) => ({
+        ...item,
+        category: normalizeCategory(item.category),
+        fit: normalizeFit(item.fit),
+      }));
+      await saveImages(imagesToRestore);
+      saveLocalItems(normalizedItems);
+      setItems(normalizedItems);
+      window.alert('Wardrobe imported successfully.');
+    } catch (error) {
+      console.error('Error importing wardrobe:', error);
+      const message = error instanceof Error ? error.message : 'Unknown import error.';
+      window.alert(`Could not import this wardrobe backup: ${message}`);
+    }
+  };
+
   const activeCount = [
     filters.category !== 'all',
     !!filters.color,
@@ -187,6 +364,8 @@ export default function App() {
         activeView={view}
         onViewChange={setView}
         onUploadClick={() => setShowUpload(true)}
+        onExportClick={handleExportWardrobe}
+        onImportClick={handleImportWardrobe}
       />
 
       <main className="max-w-6xl mx-auto px-6 pt-24 pb-16">

@@ -28,6 +28,59 @@ const CATALOG_ASPECT_RATIO = 3 / 4;
 const CATALOG_WIDTH = 600;
 const CATALOG_HEIGHT = 800;
 
+export function compressUploadedImage(file: File): Promise<string> {
+  const MAX_WIDTH = 1200;
+  const MAX_HEIGHT = 1600;
+  const JPEG_QUALITY = 0.85;
+
+  return new Promise((resolve, reject) => {
+    if (!file.type.startsWith('image/')) {
+      reject(new Error('The selected file is not an image.'));
+      return;
+    }
+
+    const objectUrl = URL.createObjectURL(file);
+    const image = new Image();
+
+    image.onload = () => {
+      URL.revokeObjectURL(objectUrl);
+
+      try {
+        if (!image.naturalWidth || !image.naturalHeight) {
+          throw new Error('The selected image has invalid dimensions.');
+        }
+
+        const scale = Math.min(1, MAX_WIDTH / image.naturalWidth, MAX_HEIGHT / image.naturalHeight);
+        const width = Math.max(1, Math.round(image.naturalWidth * scale));
+        const height = Math.max(1, Math.round(image.naturalHeight * scale));
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+
+        if (!ctx) {
+          throw new Error('Could not prepare the image for storage.');
+        }
+
+        canvas.width = width;
+        canvas.height = height;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, width, height);
+        ctx.drawImage(image, 0, 0, width, height);
+
+        resolve(canvas.toDataURL('image/jpeg', JPEG_QUALITY));
+      } catch (error) {
+        reject(error instanceof Error ? error : new Error('Failed to compress the image.'));
+      }
+    };
+
+    image.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error('Failed to load the selected image.'));
+    };
+
+    image.src = objectUrl;
+  });
+}
+
 // Detect rough background color from image corners and edges
 function detectBackgroundColor(ctx: CanvasRenderingContext2D, width: number, height: number): { r: number; g: number; b: number } {
   const samples: { r: number; g: number; b: number }[] = [];
