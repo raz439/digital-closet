@@ -1,5 +1,6 @@
 import { Heart, Trash2, ImagePlus } from 'lucide-react';
 import { ClothingItem } from '../lib/supabase';
+import { useResolvedImageUrl } from '../lib/imageStorage';
 
 interface ClothingCardProps {
   item: ClothingItem;
@@ -31,7 +32,8 @@ export function ClothingCard({
     }
   };
 
-  const hasImage = item.image_url && item.image_url.trim() !== '';
+  const resolvedImageUrl = useResolvedImageUrl(item.image_url || '');
+  const hasImage = resolvedImageUrl.trim() !== '';
 
   const formatArray = (value: string | string[]): string => {
     if (Array.isArray(value)) {
@@ -51,7 +53,7 @@ export function ClothingCard({
       <div className="relative overflow-hidden bg-stone-50/50 aspect-[3/4] border border-stone-100 group-hover:border-stone-200 transition-colors duration-300">
         {hasImage ? (
           <img
-            src={item.image_url}
+            src={resolvedImageUrl}
             alt={item.name}
             className="w-full h-full object-contain object-center transition-transform duration-500 group-hover:scale-[1.02]"
             loading="lazy"

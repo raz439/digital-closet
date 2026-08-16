@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Sparkles, RefreshCw, Loader2, ChevronDown, ChevronUp, Check } from 'lucide-react';
 import { ClothingItem, Season, getLocalItems } from '../lib/supabase';
+import { StoredImage } from '../lib/imageStorage';
 import { generateOutfits, Outfit } from '../lib/outfitRecommendations';
 
 interface OutfitRecommendationsProps {
@@ -173,8 +174,8 @@ export function OutfitRecommendations({ onSaveOutfit }: OutfitRecommendationsPro
                           className="w-8 h-10 bg-stone-50 border border-white overflow-hidden shadow-sm"
                         >
                           {item.image_url ? (
-                            <img
-                              src={item.image_url}
+                            <StoredImage
+                              storedUrl={item.image_url}
                               alt={item.name}
                               className="w-full h-full object-cover object-center"
                             />
@@ -217,8 +218,8 @@ export function OutfitRecommendations({ onSaveOutfit }: OutfitRecommendationsPro
                         <div key={item.id} className="flex-shrink-0">
                           <div className="w-20 h-24 bg-stone-50 border border-stone-100 overflow-hidden mb-1">
                             {item.image_url ? (
-                              <img
-                                src={item.image_url}
+                              <StoredImage
+                                storedUrl={item.image_url}
                                 alt={item.name}
                                 className="w-full h-full object-cover object-center"
                               />

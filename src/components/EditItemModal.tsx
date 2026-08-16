@@ -2,6 +2,7 @@ import { useState, useRef } from 'react';
 import { X, Upload, Check, Loader2, ImagePlus } from 'lucide-react';
 import { ClothingItem, Category, Style, Season, getLocalItems, saveLocalItems, getCategoryLabel, normalizeCategory, normalizeFit, normalizeHeelHeight, getTypeOptions, getValidSubCategory, FIT_OPTIONS, HEEL_HEIGHT_OPTIONS, getPatternOptions, getValidPattern, getItemLengthOptions, getValidItemLength, categoryHasFit, categoryHasSleeves, getSleeveOptions, getValidSleeveLength } from '../lib/supabase';
 import { BrandAutocomplete } from './BrandAutocomplete';
+import { useResolvedImageUrl } from '../lib/imageStorage';
 
 interface EditItemModalProps {
   item: ClothingItem;
@@ -12,7 +13,7 @@ interface EditItemModalProps {
 const CATEGORY_OPTIONS: Category[] = ['tops', 'bottoms', 'dresses', 'knitwear', 'jackets-coats', 'shoes', 'bags', 'accessories'];
 const STYLE_OPTIONS: Style[] = ['casual', 'basic', 'elegant', 'classic', 'sporty', 'streetwear', 'going out', 'girly', 'romantic', 'minimal', 'business', 'bohemian', 'edgy', 'cozy'];
 const SEASON_OPTIONS: Season[] = ['spring', 'summer', 'fall', 'winter', 'all year'];
-const COLOR_OPTIONS = ['white', 'black', 'cream', 'beige', 'brown', 'blue', 'green', 'pink', 'purple', 'red', 'yellow', 'gold', 'gray', 'nude', 'silver'];
+const COLOR_OPTIONS = ['white', 'black', 'cream', 'beige', 'brown', 'blue', 'green', 'pink', 'purple', 'red', 'orange', 'yellow', 'gold', 'gray', 'nude', 'silver'];
 
 export function EditItemModal({ item, onClose, onSave }: EditItemModalProps) {
   const [form, setForm] = useState({
@@ -42,6 +43,7 @@ export function EditItemModal({ item, onClose, onSave }: EditItemModalProps) {
   const itemLengthValue = getValidItemLength(form.category, form.sub_category, form.item_length);
   const sleeveOptions = getSleeveOptions(form.category);
   const sleeveValue = getValidSleeveLength(form.category, form.sleeve_length);
+  const resolvedImageUrl = useResolvedImageUrl(form.image_url);
 
   const handleColorToggle = (color: string) => {
     setForm((f) => {
@@ -130,7 +132,7 @@ export function EditItemModal({ item, onClose, onSave }: EditItemModalProps) {
     }
   };
 
-  const hasImage = form.image_url && form.image_url.trim() !== '';
+  const hasImage = resolvedImageUrl.trim() !== '';
 
   return (
     <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50">
@@ -155,7 +157,7 @@ export function EditItemModal({ item, onClose, onSave }: EditItemModalProps) {
           <div>
             <div className="w-24 h-28 mx-auto bg-stone-50 border border-stone-100 overflow-hidden relative mb-2">
               {hasImage ? (
-                <img src={form.image_url} alt={form.name} className="w-full h-full object-contain object-center" />
+                <img src={resolvedImageUrl} alt={form.name} className="w-full h-full object-contain object-center" />
               ) : (
                 <div className="w-full h-full flex items-center justify-center bg-stone-100">
                   <ImagePlus className="w-5 h-5 text-stone-300" strokeWidth={1.5} />

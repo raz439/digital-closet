@@ -1,5 +1,6 @@
 import { ImagePlus, X } from 'lucide-react';
 import { ClothingItem, getCategoryLabel, normalizeCategory } from '../lib/supabase';
+import { useResolvedImageUrl } from '../lib/imageStorage';
 
 interface ItemDetailsModalProps {
   item: ClothingItem;
@@ -26,7 +27,8 @@ function Detail({ label, value }: DetailProps) {
 
 export function ItemDetailsModal({ item, onClose, onEdit }: ItemDetailsModalProps) {
   const colors = item.colors?.length ? item.colors : item.color ? [item.color] : [];
-  const hasImage = Boolean(item.image_url?.trim());
+  const resolvedImageUrl = useResolvedImageUrl(item.image_url || '');
+  const hasImage = Boolean(resolvedImageUrl.trim());
 
   return (
     <div
@@ -48,7 +50,7 @@ export function ItemDetailsModal({ item, onClose, onEdit }: ItemDetailsModalProp
 
         <div className="flex min-h-[360px] items-center justify-center bg-stone-50/50 p-8 md:min-h-[620px]">
           {hasImage ? (
-            <img src={item.image_url} alt={item.name} className="h-full max-h-[560px] w-full object-contain object-center" />
+            <img src={resolvedImageUrl} alt={item.name} className="h-full max-h-[560px] w-full object-contain object-center" />
           ) : (
             <div className="flex flex-col items-center text-stone-300">
               <ImagePlus className="mb-2 h-10 w-10" strokeWidth={1} />
