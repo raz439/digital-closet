@@ -9,7 +9,7 @@ export type Occasion = 'casual' | 'work' | 'party' | 'date' | 'travel';
 const TYPE_OPTIONS_BY_CATEGORY: Record<string, string[]> = {
   tops: ['T-Shirt', 'Tank Top', 'Blouse', 'Shirt', 'Bodysuit', 'Crop Top', 'Tube Top'],
   bottoms: ['Pants', 'Jeans', 'Skirt', 'Shorts', 'Leggings', 'Tailored Pants'],
-  dresses: ['Slip Dress', 'Bodycon Dress', 'Wrap Dress', 'Shirt Dress', 'A-Line Dress', 'Fit & Flare Dress', 'Off-Shoulder Dress', 'Strapless Dress', 'Other'],
+  dresses: ['Slip Dress', 'Bodycon Dress', 'Wrap Dress', 'Shirt Dress', 'A-Line Dress', 'Fit & Flare Dress', 'Off-Shoulder Dress', 'Strapless Dress', 'Other', 'Short Jumpsuit', 'Long Jumpsuit'],
   shoes: ['Sandals', 'Ballet Flats', 'Boots', 'Heels', 'Sneakers', 'Loafers', 'Mules', 'Mary Janes', 'Flip Flops', 'Platforms', 'Other'],
   bags: ['Shoulder Bag', 'Tote Bag', 'Mini Bag', 'Backpack', 'Clutch', 'Crossbody Bag', 'Other'],
   'jackets-coats': ['Jacket', 'Blazer', 'Coat', 'Trench Coat', 'Leather Jacket', 'Denim Jacket', 'Puffer Jacket', 'Other'],
@@ -60,7 +60,9 @@ export function getPatternOptions(category: Category | '', subCategory: string):
 
 export function getItemLengthOptions(category: Category | '', subCategory: string): string[] {
   const type = normalizeOption(subCategory);
-  if (category === 'dresses') return SKIRT_DRESS_LENGTH_OPTIONS;
+  if (category === 'dresses') {
+    return type === 'short jumpsuit' || type === 'long jumpsuit' ? [] : SKIRT_DRESS_LENGTH_OPTIONS;
+  }
   if (['tops', 'knitwear', 'jackets-coats'].includes(category)) return TOP_LENGTH_OPTIONS;
   if (category !== 'bottoms') return [];
   if (type === 'skirt') return SKIRT_DRESS_LENGTH_OPTIONS;
@@ -174,6 +176,10 @@ export function normalizeCategory(category: string): Category {
     return 'knitwear';
   }
 
+  if (normalized === 'dresses & jumpsuits' || normalized === 'dresses and jumpsuits') {
+    return 'dresses';
+  }
+
   return normalized as Category;
 }
 
@@ -181,8 +187,8 @@ export function getCategoryLabel(category: string): string {
   const labels: Record<string, string> = {
     tops: 'Tops',
     bottoms: 'Bottoms',
-    dresses: 'Dresses',
-    knitwear: 'Knitwear and Sweatshirts',
+    dresses: 'Dresses & Jumpsuits',
+    knitwear: 'Knitwear & Sweatshirts',
     'jackets-coats': 'Jackets & Coats',
     outerwear: 'Jackets & Coats',
     shoes: 'Shoes',
