@@ -1,6 +1,7 @@
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { ZoomIn, ZoomOut, RotateCw, Move, Check, RefreshCw, Loader2, Crop } from 'lucide-react';
 import { processToCatalogImage, ImageEditState, generateEditPreview, ImagePreview } from '../lib/imageProcessing';
+import { removeImageBackground } from '../lib/backgroundRemoval';
 
 interface ImageEditorProps {
   imageSource: string;
@@ -16,6 +17,7 @@ export function ImageEditor({ imageSource, onSave, onSkip }: ImageEditorProps) {
     rotation: 0,
   });
   const [previewUrl, setPreviewUrl] = useState<string>('');
+  const [isolatedImageSource, setIsolatedImageSource] = useState<string>('');
   const [editPreview, setEditPreview] = useState<ImagePreview | null>(null);
   const [processing, setProcessing] = useState(true);
   const [isDragging, setIsDragging] = useState(false);
@@ -25,49 +27,58 @@ export function ImageEditor({ imageSource, onSave, onSkip }: ImageEditorProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const previewContainerRef = useRef<HTMLDivElement>(null);
 
-  // Generate edit preview with current adjustments
-  const updateEditPreview = useCallback(async () => {
-    try {
-      const result = await generateEditPreview(
-        imageSource,
-        400,
-        520,
-        editState
-      );
-      setEditPreview(result);
-    } catch (err) {
-      console.error('Error generating edit preview:', err);
-    }
-  }, [imageSource, editState]);
-
-  // Process image for final output whenever edit state changes
-  const updatePreview = useCallback(async () => {
+  // Isolate the image once whenever the source changes.
+  useEffect(() => {
+    let active = true;
     setProcessing(true);
-    try {
-      const result = await processToCatalogImage(imageSource, editState);
-      setPreviewUrl(result.dataUrl);
-    } catch (err) {
-      console.error('Error processing image:', err);
-      setPreviewUrl(imageSource);
-    } finally {
-      setProcessing(false);
-    }
-  }, [imageSource, editState]);
+    setIsolatedImageSource('');
+    setEditPreview(null);
+    setPreviewUrl('');
 
-  // Initial processing
-  useEffect(() => {
-    updateEditPreview();
-    updatePreview();
-  }, []);
+    removeImageBackground(imageSource)
+      .then((isolatedImage) => {
+        if (active) setIsolatedImageSource(isolatedImage);
+      })
+      .catch((error) => {
+        const message = error instanceof Error ? error.message : String(error);
+        const cause = error instanceof Error ? (error as Error & { cause?: unknown }).cause : undefined;
+        console.error('Background removal failed; using the original image.', { message, cause, error });
+        if (active) setIsolatedImageSource(imageSource);
+      });
 
-  // Update previews when edit state changes
+    return () => {
+      active = false;
+    };
+  }, [imageSource]);
+
+  // Re-run only lightweight canvas processing when adjustments change.
   useEffect(() => {
+    if (!isolatedImageSource) return;
+    let active = true;
     const timer = setTimeout(() => {
-      updateEditPreview();
-      updatePreview();
+      setProcessing(true);
+      Promise.all([
+        generateEditPreview(isolatedImageSource, 400, 520, editState),
+        processToCatalogImage(isolatedImageSource, editState),
+      ])
+        .then(([nextEditPreview, nextPreview]) => {
+          if (!active) return;
+          setEditPreview(nextEditPreview);
+          setPreviewUrl(nextPreview.dataUrl);
+        })
+        .catch((error) => {
+          console.error('Error processing isolated image:', error);
+          if (active) setPreviewUrl(isolatedImageSource);
+        })
+        .finally(() => {
+          if (active) setProcessing(false);
+        });
     }, 100);
-    return () => clearTimeout(timer);
-  }, [editState, updateEditPreview, updatePreview]);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [editState, isolatedImageSource]);
 
   const handleZoomIn = () => {
     setEditState((prev) => ({ ...prev, zoom: Math.min(prev.zoom + 0.1, 2) }));
