@@ -1,3 +1,4 @@
+import argparse
 from pathlib import Path
 import shutil
 
@@ -36,6 +37,8 @@ KNITWEAR_TYPES = {
 JACKET_TYPES = {
     "jackets",
     "blazers",
+    "nehru jackets",
+    "rain jacket",
     "coats",
     "trench coats",
     "leather jackets",
@@ -63,14 +66,14 @@ def map_to_wardrobe_category(row):
     if article_type in JACKET_TYPES:
         return "Jackets & Coats"
 
+    if article_type in {"dress", "dresses"}:
+        return "Dresses"
+
     if sub_category == "topwear":
         return "Tops"
 
     if sub_category == "bottomwear":
         return "Bottoms"
-
-    if article_type == "dress":
-        return "Dresses"
 
     if sub_category == "shoes" or master_category == "footwear":
         return "Shoes"
@@ -132,20 +135,47 @@ def print_summary(train_counts, val_counts, missing_count):
     print(f"Missing images skipped: {missing_count}")
 
 
+def print_preview(df):
+    """Print mapped row counts without modifying the dataset."""
+    category_counts = df["wardrobe_category"].value_counts()
+    print("Wardrobe category preview")
+    print("-------------------------")
+    for category in CATEGORIES:
+        print(f"{category}: {category_counts.get(category, 0)}")
+
+
+def parse_args():
+    parser = argparse.ArgumentParser(description="Prepare the wardrobe image dataset.")
+    parser.add_argument(
+        "--preview",
+        action="store_true",
+        help="Print mapped category counts without creating folders or copying images.",
+    )
+    return parser.parse_args()
+
+
 def main():
+    args = parse_args()
+
     if not STYLES_CSV.exists():
         raise FileNotFoundError(f"Expected CSV at {STYLES_CSV}")
-    if not IMAGES_DIR.exists():
-        raise FileNotFoundError(f"Expected image folder at {IMAGES_DIR}")
-
-    create_category_folders()
 
     # Read the Kaggle metadata and keep only rows that map to wardrobe categories.
     df = pd.read_csv(STYLES_CSV, on_bad_lines="skip")
     df["wardrobe_category"] = df.apply(map_to_wardrobe_category, axis=1)
+
+    if args.preview:
+        print_preview(df)
+        return
+
+    if not IMAGES_DIR.exists():
+        raise FileNotFoundError(f"Expected image folder at {IMAGES_DIR}")
+
     df = df.dropna(subset=["wardrobe_category"])
     if df.empty:
         raise ValueError("No rows matched the wardrobe category mapping.")
+
+    create_category_folders()
 
     # Split 80/20 while preserving category balance where possible.
     category_counts = df["wardrobe_category"].value_counts()

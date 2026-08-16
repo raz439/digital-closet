@@ -1,0 +1,171 @@
+group_order,current_mapping,articleType,row_count,articleType_total_rows,masterCategory,subCategory,manual_review,review_reason
+1,Tops,Belts,3,813,Apparel,Topwear,Yes,Belts captured by broad Topwear rule
+1,Tops,Dupatta,116,116,Apparel,Topwear,Yes,Accessory-like garment captured by broad Topwear rule
+1,Tops,Kurtas,1844,1844,Apparel,Topwear,No,
+1,Tops,Kurtis,234,234,Apparel,Topwear,No,
+1,Tops,Lehenga Choli,4,4,Apparel,Topwear,Yes,Multi-piece outfit captured by broad Topwear rule
+1,Tops,Rompers,12,12,Apparel,Topwear,Yes,One-piece garment captured by broad Topwear rule
+1,Tops,Shirts,3217,3217,Apparel,Topwear,No,
+1,Tops,Shrug,6,6,Apparel,Topwear,Yes,Outerwear-like garment captured by broad Topwear rule
+1,Tops,Suits,1,1,Apparel,Topwear,Yes,Multi-piece outfit captured by broad Topwear rule
+1,Tops,Suspenders,40,40,Apparel,Topwear,Yes,Accessory captured by broad Topwear rule
+1,Tops,Tops,1762,1762,Apparel,Topwear,No,
+1,Tops,Tshirts,7069,7070,Apparel,Topwear,No,
+1,Tops,Tunics,229,229,Apparel,Topwear,No,
+1,Tops,Waistcoat,15,15,Apparel,Topwear,Yes,Outerwear/vest-like garment captured by broad Topwear rule
+2,Bottoms,Capris,175,175,Apparel,Bottomwear,No,
+2,Bottoms,Churidar,30,30,Apparel,Bottomwear,No,
+2,Bottoms,Jeans,609,609,Apparel,Bottomwear,No,
+2,Bottoms,Jeggings,34,34,Apparel,Bottomwear,No,
+2,Bottoms,Leggings,177,177,Apparel,Bottomwear,No,
+2,Bottoms,Patiala,38,38,Apparel,Bottomwear,No,
+2,Bottoms,Rain Trousers,2,2,Apparel,Bottomwear,No,
+2,Bottoms,Salwar,32,32,Apparel,Bottomwear,No,
+2,Bottoms,Salwar and Dupatta,7,7,Apparel,Bottomwear,Yes,Multi-piece outfit captured by broad Bottomwear rule
+2,Bottoms,Shorts,545,547,Apparel,Bottomwear,No,
+2,Bottoms,Skirts,128,128,Apparel,Bottomwear,No,
+2,Bottoms,Stockings,32,32,Apparel,Bottomwear,Yes,Hosiery captured by broad Bottomwear rule
+2,Bottoms,Swimwear,13,17,Apparel,Bottomwear,Yes,Swimwear captured by broad Bottomwear rule
+2,Bottoms,Tights,9,9,Apparel,Bottomwear,No,
+2,Bottoms,Track Pants,304,304,Apparel,Bottomwear,No,
+2,Bottoms,Tracksuits,29,29,Apparel,Bottomwear,Yes,Multi-piece outfit captured by broad Bottomwear rule
+2,Bottoms,Trousers,530,530,Apparel,Bottomwear,No,
+3,Dresses,Dresses,462,464,Apparel,Dress,No,
+3,Dresses,Dresses,2,464,Apparel,Topwear,No,
+4,Shoes,Casual Shoes,2846,2846,Footwear,Shoes,No,
+4,Shoes,Flats,500,500,Footwear,Shoes,No,
+4,Shoes,Flip Flops,915,916,Footwear,Flip Flops,No,
+4,Shoes,Flip Flops,1,916,Footwear,Sandal,No,
+4,Shoes,Formal Shoes,637,637,Footwear,Shoes,No,
+4,Shoes,Heels,1323,1323,Footwear,Shoes,No,
+4,Shoes,Sandals,895,897,Footwear,Sandal,No,
+4,Shoes,Sandals,2,897,Footwear,Shoes,No,
+4,Shoes,Sports Sandals,67,67,Footwear,Sandal,No,
+4,Shoes,Sports Shoes,2036,2036,Footwear,Shoes,No,
+5,Bags,Backpacks,722,724,Accessories,Bags,No,
+5,Bags,Clutches,289,290,Accessories,Bags,No,
+5,Bags,Duffel Bag,88,88,Accessories,Bags,No,
+5,Bags,Handbags,1757,1759,Accessories,Bags,No,
+5,Bags,Laptop Bag,81,82,Accessories,Bags,No,
+5,Bags,Messenger Bag,34,44,Accessories,Bags,No,
+5,Bags,Mobile Pouch,47,47,Accessories,Bags,No,
+5,Bags,Rucksacks,11,11,Accessories,Bags,No,
+5,Bags,Tablet Sleeve,3,3,Accessories,Bags,No,
+5,Bags,Travel Accessory,1,16,Accessories,Bags,No,
+5,Bags,Trolley Bag,3,3,Accessories,Bags,No,
+5,Bags,Waist Pouch,17,17,Accessories,Bags,No,
+5,Bags,Wallets,2,936,Accessories,Bags,No,
+6,Jackets & Coats,Blazers,8,8,Apparel,Topwear,No,
+6,Jackets & Coats,Jackets,258,258,Apparel,Topwear,No,
+6,Jackets & Coats,Nehru Jackets,5,5,Apparel,Topwear,No,
+6,Jackets & Coats,Rain Jacket,18,18,Apparel,Topwear,No,
+7,Knitwear,Sweaters,277,277,Apparel,Topwear,No,
+7,Knitwear,Sweatshirts,285,285,Apparel,Topwear,No,
+8,Accessories,Accessory Gift Set,111,111,Accessories,Accessories,No,
+8,Accessories,Bangle,85,85,Accessories,Jewellery,No,
+8,Accessories,Belts,810,813,Accessories,Belts,No,
+8,Accessories,Bracelet,66,66,Accessories,Jewellery,No,
+8,Accessories,Caps,283,283,Accessories,Headwear,No,
+8,Accessories,Cufflinks,106,106,Accessories,Cufflinks,No,
+8,Accessories,Earrings,417,417,Accessories,Jewellery,No,
+8,Accessories,Gloves,20,20,Accessories,Gloves,No,
+8,Accessories,Hair Accessory,1,1,Accessories,Accessories,No,
+8,Accessories,Hat,3,3,Accessories,Headwear,No,
+8,Accessories,Headband,7,7,Accessories,Headwear,No,
+8,Accessories,Jewellery Set,58,58,Accessories,Jewellery,No,
+8,Accessories,Key chain,2,2,Accessories,Accessories,No,
+8,Accessories,Messenger Bag,10,44,Accessories,Accessories,Yes,Bag type mapped to Accessories because subCategory is broad
+8,Accessories,Mufflers,38,38,Accessories,Mufflers,No,
+8,Accessories,Necklace and Chains,160,160,Accessories,Jewellery,No,
+8,Accessories,Pendant,176,176,Accessories,Jewellery,No,
+8,Accessories,Perfume and Body Mist,1,614,Accessories,Perfumes,Yes,Personal-care product mapped to Accessories by masterCategory
+8,Accessories,Ring,118,118,Accessories,Jewellery,No,
+8,Accessories,Scarves,118,119,Accessories,Scarves,No,
+8,Accessories,Shoe Accessories,23,23,Accessories,Shoe Accessories,No,
+8,Accessories,Shoe Laces,1,1,Accessories,Shoe Accessories,No,
+8,Accessories,Socks,686,686,Accessories,Socks,No,
+8,Accessories,Stoles,90,90,Accessories,Stoles,No,
+8,Accessories,Sunglasses,1073,1073,Accessories,Eyewear,No,
+8,Accessories,Ties,258,263,Accessories,Ties,No,
+8,Accessories,Ties and Cufflinks,2,2,Accessories,Cufflinks,No,
+8,Accessories,Travel Accessory,15,16,Accessories,Accessories,No,
+8,Accessories,Tshirts,1,7070,Accessories,Belts,No,
+8,Accessories,Umbrellas,6,6,Accessories,Umbrellas,No,
+8,Accessories,Wallets,933,936,Accessories,Wallets,No,
+8,Accessories,Watches,2542,2542,Accessories,Watches,No,
+8,Accessories,Water Bottle,4,11,Accessories,Accessories,Yes,Non-wardrobe product mapped to Accessories
+8,Accessories,Water Bottle,7,11,Accessories,Water Bottle,Yes,Non-wardrobe product mapped to Accessories by masterCategory
+8,Accessories,Wristbands,3,7,Accessories,Sports Accessories,No,
+9,Unmapped,Baby Dolls,16,16,Apparel,Loungewear and Nightwear,Yes,Wearable loungewear currently unmapped
+9,Unmapped,Backpacks,2,724,Free Items,Free Gifts,No,
+9,Unmapped,Basketballs,13,13,Sporting Goods,Sports Equipment,No,
+9,Unmapped,Bath Robe,20,20,Apparel,Loungewear and Nightwear,Yes,Wearable loungewear currently unmapped
+9,Unmapped,Beauty Accessory,4,4,Personal Care,Beauty Accessories,No,
+9,Unmapped,Body Lotion,5,6,Personal Care,Bath and Body,No,
+9,Unmapped,Body Lotion,1,6,Personal Care,Skin,No,
+9,Unmapped,Body Wash and Scrub,1,1,Personal Care,Bath and Body,No,
+9,Unmapped,Booties,12,12,Apparel,Socks,Yes,Wearable item currently unmapped; metadata says Apparel/Socks
+9,Unmapped,Boxers,52,52,Apparel,Innerwear,Yes,Wearable innerwear currently unmapped
+9,Unmapped,Bra,477,477,Apparel,Innerwear,Yes,Wearable innerwear currently unmapped
+9,Unmapped,Briefs,849,849,Apparel,Innerwear,Yes,Wearable innerwear currently unmapped
+9,Unmapped,Camisoles,39,39,Apparel,Innerwear,Yes,Wearable innerwear currently unmapped
+9,Unmapped,Clothing Set,8,8,Apparel,Apparel Set,Yes,Apparel set currently unmapped
+9,Unmapped,Clutches,1,290,Free Items,Free Gifts,No,
+9,Unmapped,Compact,49,49,Personal Care,Makeup,No,
+9,Unmapped,Concealer,11,11,Personal Care,Makeup,No,
+9,Unmapped,Cushion Covers,1,1,Home,Home Furnishing,No,
+9,Unmapped,Deodorant,347,347,Personal Care,Fragrance,No,
+9,Unmapped,Eye Cream,6,6,Personal Care,Skin Care,No,
+9,Unmapped,Eyeshadow,14,42,Personal Care,Eyes,No,
+9,Unmapped,Eyeshadow,28,42,Personal Care,Makeup,No,
+9,Unmapped,Face Moisturisers,54,61,Personal Care,Skin,No,
+9,Unmapped,Face Moisturisers,7,61,Personal Care,Skin Care,No,
+9,Unmapped,Face Scrub and Exfoliator,1,5,Personal Care,Skin,No,
+9,Unmapped,Face Scrub and Exfoliator,4,5,Personal Care,Skin Care,No,
+9,Unmapped,Face Serum and Gel,2,2,Personal Care,Skin,No,
+9,Unmapped,Face Wash and Cleanser,28,28,Personal Care,Skin Care,No,
+9,Unmapped,Footballs,8,8,Sporting Goods,Sports Equipment,No,
+9,Unmapped,Foundation and Primer,76,76,Personal Care,Makeup,No,
+9,Unmapped,Fragrance Gift Set,57,57,Personal Care,Fragrance,No,
+9,Unmapped,Free Gifts,91,91,Free Items,Free Gifts,No,
+9,Unmapped,Hair Colour,19,19,Personal Care,Hair,No,
+9,Unmapped,Handbags,2,1759,Free Items,Free Gifts,No,
+9,Unmapped,Highlighter and Blush,53,53,Personal Care,Makeup,No,
+9,Unmapped,Innerwear Vests,242,242,Apparel,Innerwear,Yes,Wearable innerwear currently unmapped
+9,Unmapped,Ipad,1,1,Free Items,Vouchers,No,
+9,Unmapped,Jumpsuit,16,16,Apparel,Dress,Yes,Dress-category one-piece garment currently unmapped
+9,Unmapped,Kajal and Eyeliner,16,102,Personal Care,Eyes,No,
+9,Unmapped,Kajal and Eyeliner,86,102,Personal Care,Makeup,No,
+9,Unmapped,Kurta Sets,94,94,Apparel,Apparel Set,Yes,Apparel set currently unmapped
+9,Unmapped,Laptop Bag,1,82,Free Items,Free Gifts,No,
+9,Unmapped,Lip Care,16,16,Personal Care,Lips,No,
+9,Unmapped,Lip Gloss,144,144,Personal Care,Lips,No,
+9,Unmapped,Lip Liner,48,48,Personal Care,Lips,No,
+9,Unmapped,Lip Plumper,4,4,Personal Care,Lips,No,
+9,Unmapped,Lipstick,315,315,Personal Care,Lips,No,
+9,Unmapped,Lounge Pants,61,61,Apparel,Loungewear and Nightwear,Yes,Wearable loungewear currently unmapped
+9,Unmapped,Lounge Shorts,34,34,Apparel,Loungewear and Nightwear,Yes,Wearable loungewear currently unmapped
+9,Unmapped,Lounge Tshirts,3,3,Apparel,Loungewear and Nightwear,Yes,Wearable loungewear currently unmapped
+9,Unmapped,Makeup Remover,4,4,Personal Care,Makeup,No,
+9,Unmapped,Mascara,13,13,Personal Care,Eyes,No,
+9,Unmapped,Mask and Peel,11,12,Personal Care,Skin,No,
+9,Unmapped,Mask and Peel,1,12,Personal Care,Skin Care,No,
+9,Unmapped,Mens Grooming Kit,1,1,Personal Care,Skin Care,No,
+9,Unmapped,Nail Essentials,6,6,Personal Care,Bath and Body,No,
+9,Unmapped,Nail Polish,329,329,Personal Care,Nails,No,
+9,Unmapped,Night suits,141,141,Apparel,Loungewear and Nightwear,Yes,Wearable loungewear currently unmapped
+9,Unmapped,Nightdress,189,189,Apparel,Loungewear and Nightwear,Yes,Wearable loungewear intentionally unmapped for now
+9,Unmapped,Perfume and Body Mist,608,614,Personal Care,Fragrance,No,
+9,Unmapped,Perfume and Body Mist,5,614,Personal Care,Perfumes,No,
+9,Unmapped,Robe,4,4,Apparel,Loungewear and Nightwear,Yes,Wearable loungewear currently unmapped
+9,Unmapped,Sarees,427,427,Apparel,Saree,Yes,Wearable garment currently unmapped
+9,Unmapped,Scarves,1,119,Free Items,Free Gifts,No,
+9,Unmapped,Shapewear,9,9,Apparel,Innerwear,Yes,Wearable innerwear currently unmapped
+9,Unmapped,Shorts,2,547,Apparel,Loungewear and Nightwear,No,
+9,Unmapped,Sunscreen,25,25,Personal Care,Skin Care,No,
+9,Unmapped,Swimwear,4,17,Apparel,Apparel Set,No,
+9,Unmapped,Ties,5,263,Free Items,Free Gifts,No,
+9,Unmapped,Toner,5,5,Personal Care,Skin Care,No,
+9,Unmapped,Trunk,140,140,Apparel,Innerwear,Yes,Wearable innerwear currently unmapped
+9,Unmapped,Wallets,1,936,Free Items,Free Gifts,No,
+9,Unmapped,Wristbands,4,7,Sporting Goods,Wristbands,No,
