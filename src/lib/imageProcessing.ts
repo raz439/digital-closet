@@ -1,6 +1,7 @@
 // Image processing utilities for product-style fashion images
 // Isolates clothing items from backgrounds and models
 
+
 export interface ImageEditState {
   zoom: number;
   offsetX: number;
@@ -325,9 +326,10 @@ export async function processToCatalogImage(
           sourceHeight
         );
 
-        // Remove background and isolate clothing
-        const processedData = removeBackgroundAndIsolateClothing(tempCtx, sourceWidth, sourceHeight);
-        tempCtx.putImageData(processedData, 0, 0);
+        // Old color-based background removal.
+        // Kept temporarily as a fallback while testing the model.
+        // const processedData = removeBackgroundAndIsolateClothing(tempCtx, sourceWidth, sourceHeight);
+        // tempCtx.putImageData(processedData, 0, 0);
 
         // Create final catalog canvas
         const catalogCanvas = document.createElement('canvas');
