@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react';
 import { X, ImagePlus, Link, Loader2, Check, Sparkles, ExternalLink, Wand2 } from 'lucide-react';
-import { Category, Style, Season, ClothingItem, AITags, getCategoryLabel, getTypeOptions, getValidSubCategory, normalizeFit, FIT_OPTIONS, HEEL_HEIGHT_OPTIONS, getPatternOptions, getValidPattern, getItemLengthOptions, getValidItemLength, categoryHasFit, categoryHasSleeves, getSleeveOptions, getValidSleeveLength } from '../lib/supabase';
+import { Category, Style, Season, ClothingItem, AITags, getCategoryLabel, getTypeOptions, getValidSubCategory, normalizeFit, FIT_OPTIONS, HEEL_HEIGHT_OPTIONS, COLOR_VALUES, getPatternOptions, getValidPattern, getItemLengthOptions, getValidItemLength, categoryHasFit, categoryHasSleeves, getSleeveOptions, getValidSleeveLength } from '../lib/supabase';
 import { BrandAutocomplete } from './BrandAutocomplete';
 import { ImageEditor } from './ImageEditor';
 import { analyzeClothingImage } from '../lib/imageClassifier';
@@ -14,9 +14,6 @@ interface UploadModalProps {
 const CATEGORY_OPTIONS: Category[] = ['tops', 'bottoms', 'dresses', 'knitwear', 'jackets-coats', 'shoes', 'bags', 'accessories'];
 const STYLE_OPTIONS: Style[] = ['casual', 'basic', 'elegant', 'classic', 'sporty', 'streetwear', 'going out', 'girly', 'romantic', 'minimal', 'business', 'bohemian', 'edgy', 'cozy'];
 const SEASON_OPTIONS: Season[] = ['spring', 'summer', 'fall', 'winter', 'all year'];
-const COLOR_OPTIONS = ['white', 'black', 'cream', 'beige', 'brown', 'blue', 'green', 'pink', 'red', 'orange', 'yellow', 'gold', 'gray', 'nude', 'silver'];
-
-
 type Step = 'source' | 'choice' | 'edit' | 'tagging' | 'tagging-choice' | 'review';
 
 const PLACEHOLDER_IMAGE = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjI1MCIgdmlld0JveD0iMCAwIDIwMCAyNTAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CiAgPHJlY3Qgd2lkdGg9IjIwMCIgaGVpZ2h0PSIyNTAiIGZpbGw9IiNGNUY1RjQiLz4KICA8cGF0aCBkPSJNNjAgMTAwSDE0MFYxNTBINjBWMTAwWiIgZmlsbD0iI0NENENEQi8+CiAgPHBhdGggZD0iTTg1IDgwSDExNVYxMTBIODVWODBaIiBmaWxsPSIjOTk5OTk5Ii8+CiAgPHRleHQgeD0iMTAwIiB5PSIxNzAiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIiBmaWxsPSIjOTk5OTk5IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5ObyBwaG90byB5ZXQ8L3RleHQ+Cjwvc3ZnPg==';
@@ -80,7 +77,7 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
       const tags = await analyzeClothingImage(imageUrl);
       if (analysisId !== colorAnalysisIdRef.current) return;
 
-      const suggestedColors = tags.colors.filter((color) => COLOR_OPTIONS.includes(color));
+      const suggestedColors = tags.colors.filter((color) => COLOR_VALUES.includes(color));
       if (suggestedColors.length === 0) return;
 
       setForm((f) => ({
@@ -199,7 +196,7 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
 
   const applyAiTags = () => {
     if (!aiTags) return;
-    const suggestedColors = aiTags.colors.filter((color) => COLOR_OPTIONS.includes(color));
+    const suggestedColors = aiTags.colors.filter((color) => COLOR_VALUES.includes(color));
     setForm((f) => ({
       ...f,
       colors: suggestedColors.length > 0 ? suggestedColors : f.colors,
@@ -812,7 +809,7 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
             <div>
               <label className="block text-[9px] tracking-[0.16em] uppercase text-stone-400 mb-2">Colors</label>
               <div className="flex flex-wrap gap-1.5">
-                {COLOR_OPTIONS.map((c) => {
+                {COLOR_VALUES.map((c) => {
                   const isSelected = form.colors.includes(c);
                   return (
                     <button

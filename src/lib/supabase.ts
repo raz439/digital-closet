@@ -6,14 +6,35 @@ export type Style = 'casual' | 'basic' | 'elegant' | 'classic' | 'sporty' | 'str
 export type Season = 'spring' | 'summer' | 'fall' | 'winter' | 'all year';
 export type Occasion = 'casual' | 'work' | 'party' | 'date' | 'travel';
 
+export const COLOR_OPTIONS = [
+  { value: 'white', label: 'White', hex: '#F5F5F0' },
+  { value: 'cream', label: 'Cream', hex: '#F0EBE0' },
+  { value: 'beige', label: 'Beige', hex: '#D4C5B0' },
+  { value: 'brown', label: 'Brown', hex: '#8B6B47' },
+  { value: 'black', label: 'Black', hex: '#1C1C1C' },
+  { value: 'gray', label: 'Gray', hex: '#9B9B9B' },
+  { value: 'blue', label: 'Blue', hex: '#5B8DB8' },
+  { value: 'denim', label: 'Denim', hex: '#59728E' },
+  { value: 'green', label: 'Green', hex: '#6B8F71' },
+  { value: 'yellow', label: 'Yellow', hex: '#E8CC6B' },
+  { value: 'orange', label: 'Orange', hex: '#D9823B' },
+  { value: 'red', label: 'Red', hex: '#C0453B' },
+  { value: 'pink', label: 'Pink', hex: '#E8A5A5' },
+  { value: 'purple', label: 'Purple', hex: '#9B7BA8' },
+  { value: 'gold', label: 'Gold', hex: '#C9A84C' },
+  { value: 'silver', label: 'Silver', hex: '#C0C0C0' },
+] as const;
+
+export const COLOR_VALUES: string[] = COLOR_OPTIONS.map((color) => color.value);
+
 const TYPE_OPTIONS_BY_CATEGORY: Record<string, string[]> = {
-  tops: ['T-Shirt', 'Tank Top', 'Blouse', 'Shirt', 'Bodysuit', 'Crop Top', 'Tube Top'],
-  bottoms: ['Pants', 'Jeans', 'Skirt', 'Shorts', 'Leggings', 'Tailored Pants'],
-  dresses: ['Slip Dress', 'Bodycon Dress', 'Wrap Dress', 'Shirt Dress', 'A-Line Dress', 'Fit & Flare Dress', 'Off-Shoulder Dress', 'Strapless Dress', 'Other', 'Short Jumpsuit', 'Long Jumpsuit'],
-  shoes: ['Sandals', 'Ballet Flats', 'Boots', 'Heels', 'Sneakers', 'Loafers', 'Mules', 'Mary Janes', 'Flip Flops', 'Platforms', 'Other'],
-  bags: ['Shoulder Bag', 'Tote Bag', 'Mini Bag', 'Backpack', 'Clutch', 'Crossbody Bag', 'Other'],
-  'jackets-coats': ['Jacket', 'Blazer', 'Coat', 'Trench Coat', 'Leather Jacket', 'Denim Jacket', 'Puffer Jacket', 'Other'],
-  knitwear: ['Sweater', 'Sweatshirt', 'Hoodie', 'Cardigan', 'Knit Top', 'Knit Vest', 'Turtleneck', 'Pullover'],
+  tops: ['T-Shirt', 'Tank Top', 'Strapless', 'Blouse', 'Bodysuit', 'Button-Up Shirt', 'Other'],
+  bottoms: ['Jeans', 'Pants', 'Skirt', 'Shorts', 'Leggings', 'Other'],
+  dresses: ['Dress', 'Jumpsuit', 'Other'],
+  knitwear: ['Sweater', 'Sweatshirt', 'Hoodie', 'Cardigan', 'Knit Vest', 'Other'],
+  'jackets-coats': ['Jacket', 'Blazer', 'Coat', 'Trench Coat', 'Leather Jacket', 'Denim Jacket', 'Other'],
+  shoes: ['Sneakers', 'Sandals', 'Heels', 'Ballet Flats', 'Boots', 'Loafers', 'Flip Flops', 'Other'],
+  bags: ['Shoulder Bag', 'Tote Bag', 'Backpack', 'Clutch', 'Crossbody Bag', 'Other'],
   accessories: ['Belt', 'Scarf', 'Hat', 'Sunglasses', 'Jewelry', 'Other'],
 };
 

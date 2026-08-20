@@ -30,6 +30,7 @@ type View = 'closet' | 'outfits';
 
 const DEFAULT_FILTERS: Filters = {
   category: 'all',
+  type: '',
   color: '',
   style: 'all',
   season: 'all',
@@ -112,6 +113,7 @@ export default function App() {
     if (favoritesOnly && !item.favorite) return false;
     const itemCategory = normalizeCategory(item.category);
     if (filters.category !== 'all' && itemCategory !== normalizeCategory(filters.category)) return false;
+    if (filters.type && item.sub_category?.toLowerCase() !== filters.type.toLowerCase()) return false;
     if (filters.color) {
       const itemColors = item.colors && item.colors.length > 0 ? item.colors : (item.color ? [item.color] : []);
       if (!itemColors.includes(filters.color)) return false;
@@ -352,6 +354,7 @@ export default function App() {
 
   const activeCount = [
     filters.category !== 'all',
+    !!filters.type,
     !!filters.color,
     filters.style !== 'all',
     filters.season !== 'all',
