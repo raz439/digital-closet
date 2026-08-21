@@ -21,6 +21,7 @@ export const COLOR_OPTIONS = [
   { value: 'red', label: 'Red', hex: '#C0453B' },
   { value: 'pink', label: 'Pink', hex: '#E8A5A5' },
   { value: 'purple', label: 'Purple', hex: '#9B7BA8' },
+  { value: 'burgundy', label: 'Burgundy', hex: '#800020' },
   { value: 'gold', label: 'Gold', hex: '#C9A84C' },
   { value: 'silver', label: 'Silver', hex: '#C0C0C0' },
 ] as const;
@@ -82,7 +83,9 @@ export function getPatternOptions(category: Category | '', subCategory: string):
 export function getItemLengthOptions(category: Category | '', subCategory: string): string[] {
   const type = normalizeOption(subCategory);
   if (category === 'dresses') {
-    return type === 'short jumpsuit' || type === 'long jumpsuit' ? [] : SKIRT_DRESS_LENGTH_OPTIONS;
+    if (type === 'jumpsuit') return PANT_LENGTH_OPTIONS;
+    if (type === 'dress') return SKIRT_DRESS_LENGTH_OPTIONS;
+    return [];
   }
   if (['tops', 'knitwear', 'jackets-coats'].includes(category)) return TOP_LENGTH_OPTIONS;
   if (category !== 'bottoms') return [];
