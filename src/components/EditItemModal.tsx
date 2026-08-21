@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react';
 import { X, Upload, Check, Loader2, ImagePlus } from 'lucide-react';
-import { ClothingItem, Category, Style, Season, getLocalItems, saveLocalItems, getCategoryLabel, normalizeCategory, normalizeFit, normalizeHeelHeight, getTypeOptions, getValidSubCategory, FIT_OPTIONS, HEEL_HEIGHT_OPTIONS, getPatternOptions, getValidPattern, getItemLengthOptions, getValidItemLength, categoryHasFit, categoryHasSleeves, getSleeveOptions, getValidSleeveLength } from '../lib/supabase';
+import { ClothingItem, Category, Style, Season, getLocalItems, saveLocalItems, getCategoryLabel, normalizeCategory, normalizeFit, normalizeHeelHeight, getTypeOptions, getValidSubCategory, FIT_OPTIONS, HEEL_HEIGHT_OPTIONS, COLOR_VALUES, getPatternOptions, getValidPattern, getItemLengthOptions, getValidItemLength, categoryHasFit, categoryHasSleeves, getSleeveOptions, getValidSleeveLength } from '../lib/supabase';
 import { BrandAutocomplete } from './BrandAutocomplete';
 import { useResolvedImageUrl } from '../lib/imageStorage';
 
@@ -13,8 +13,6 @@ interface EditItemModalProps {
 const CATEGORY_OPTIONS: Category[] = ['tops', 'bottoms', 'dresses', 'knitwear', 'jackets-coats', 'shoes', 'bags', 'accessories'];
 const STYLE_OPTIONS: Style[] = ['casual', 'basic', 'elegant', 'classic', 'sporty', 'streetwear', 'going out', 'girly', 'romantic', 'minimal', 'business', 'bohemian', 'edgy', 'cozy'];
 const SEASON_OPTIONS: Season[] = ['spring', 'summer', 'fall', 'winter', 'all year'];
-const COLOR_OPTIONS = ['white', 'black', 'cream', 'beige', 'brown', 'blue', 'green', 'pink', 'purple', 'red', 'orange', 'yellow', 'gold', 'gray', 'nude', 'silver'];
-
 export function EditItemModal({ item, onClose, onSave }: EditItemModalProps) {
   const [form, setForm] = useState({
     name: item.name,
@@ -272,7 +270,7 @@ export function EditItemModal({ item, onClose, onSave }: EditItemModalProps) {
           <div>
             <label className="block text-[9px] tracking-[0.16em] uppercase text-stone-400 mb-2">Colors</label>
             <div className="flex flex-wrap gap-2">
-              {COLOR_OPTIONS.map((color) => {
+              {COLOR_VALUES.map((color) => {
                 const isSelected = form.colors.includes(color);
                 return (
                   <button

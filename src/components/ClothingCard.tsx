@@ -67,29 +67,22 @@ export function ClothingCard({
 
         {/* Hover actions */}
         {!selectable && (
-          <div className="absolute bottom-0 left-0 right-0 p-2 flex items-center justify-end gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+          <div className="absolute bottom-0 left-0 right-0 p-2 flex items-center justify-end gap-1.5">
+            <button
+              onClick={(e) => { e.stopPropagation(); onDelete(item.id); }}
+              className="w-7 h-7 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center hover:bg-white opacity-0 group-hover:opacity-100 transition-all duration-200"
+            >
+              <Trash2 className="w-3 h-3 text-stone-400 hover:text-rose-400 transition-colors" strokeWidth={1.5} />
+            </button>
             <button
               onClick={(e) => { e.stopPropagation(); onToggleFavorite(item.id, item.favorite); }}
-              className="w-7 h-7 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center hover:bg-white transition-colors"
+              className={`w-7 h-7 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center hover:bg-white transition-all duration-200 ${item.favorite ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}
             >
               <Heart
                 className={`w-3 h-3 transition-colors ${item.favorite ? 'fill-rose-400 text-rose-400' : 'text-stone-400'}`}
                 strokeWidth={1.5}
               />
             </button>
-            <button
-              onClick={(e) => { e.stopPropagation(); onDelete(item.id); }}
-              className="w-7 h-7 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center hover:bg-white transition-colors"
-            >
-              <Trash2 className="w-3 h-3 text-stone-400 hover:text-rose-400 transition-colors" strokeWidth={1.5} />
-            </button>
-          </div>
-        )}
-
-        {/* Favorite pin */}
-        {item.favorite && !selectable && (
-          <div className="absolute top-2.5 left-2.5">
-            <Heart className="w-3 h-3 fill-rose-400 text-rose-400" strokeWidth={1.5} />
           </div>
         )}
 

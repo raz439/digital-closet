@@ -1,7 +1,8 @@
-import { Category, Style, Season, getCategoryLabel } from '../lib/supabase';
+import { Category, Style, Season, COLOR_OPTIONS, getCategoryLabel, getTypeOptions } from '../lib/supabase';
 
 export interface Filters {
   category: Category | 'all';
+  type: string;
   color: string;
   style: Style | 'all';
   season: Season | 'all';
@@ -17,8 +18,8 @@ const categories: { value: Category | 'all'; label: string }[] = [
   { value: 'all', label: 'All' },
   { value: 'tops', label: 'Tops' },
   { value: 'bottoms', label: 'Bottoms' },
-  { value: 'dresses', label: 'Dresses' },
-  { value: 'knitwear', label: 'Knitwear and Sweatshirts' },
+  { value: 'dresses', label: 'Dresses & Jumpsuits' },
+  { value: 'knitwear', label: 'Knitwear & Sweatshirts' },
   { value: 'jackets-coats', label: 'Jackets & Coats' },
   { value: 'shoes', label: 'Shoes' },
   { value: 'bags', label: 'Bags' },
@@ -27,22 +28,7 @@ const categories: { value: Category | 'all'; label: string }[] = [
 
 const colors = [
   { value: '', label: 'All', hex: '' },
-  { value: 'white', label: 'White', hex: '#F5F5F0' },
-  { value: 'black', label: 'Black', hex: '#1C1C1C' },
-  { value: 'cream', label: 'Cream', hex: '#F0EBE0' },
-  { value: 'beige', label: 'Beige', hex: '#D4C5B0' },
-  { value: 'brown', label: 'Brown', hex: '#8B6B47' },
-  { value: 'blue', label: 'Blue', hex: '#5B8DB8' },
-  { value: 'green', label: 'Green', hex: '#6B8F71' },
-  { value: 'pink', label: 'Pink', hex: '#E8A5A5' },
-  { value: 'red', label: 'Red', hex: '#C0453B' },
-  { value: 'orange', label: 'Orange', hex: '#D9823B' },
-  { value: 'yellow', label: 'Yellow', hex: '#E8CC6B' },
-  { value: 'gold', label: 'Gold', hex: '#C9A84C' },
-  { value: 'gray', label: 'Gray', hex: '#9B9B9B' },
-  { value: 'nude', label: 'Nude', hex: '#D9B8A3' },
-  { value: 'silver', label: 'Silver', hex: '#C0C0C0' },
-  { value: 'purple', label: 'Purple', hex: '#9B7BA8' },
+  ...COLOR_OPTIONS,
 ];
 
 const styles: { value: Style | 'all'; label: string }[] = [
@@ -73,6 +59,14 @@ const seasons: { value: Season | 'all'; label: string }[] = [
 ];
 
 export function FilterBar({ filters, onChange }: FilterBarProps) {
+  const typeOptions = filters.category === 'all' ? [] : getTypeOptions(filters.category);
+
+  const handleCategoryChange = (category: Category | 'all') => {
+    const nextTypeOptions = category === 'all' ? [] : getTypeOptions(category);
+    const type = nextTypeOptions.includes(filters.type) ? filters.type : '';
+    onChange({ ...filters, category, type });
+  };
+
   return (
     <div className="space-y-5">
       {/* Category pills */}
@@ -80,7 +74,7 @@ export function FilterBar({ filters, onChange }: FilterBarProps) {
         {categories.map((cat) => (
           <button
             key={cat.value}
-            onClick={() => onChange({ ...filters, category: cat.value })}
+            onClick={() => handleCategoryChange(cat.value)}
             className={`text-[10px] tracking-[0.14em] uppercase px-3 py-1.5 transition-all duration-200 ${
               filters.category === cat.value
                 ? 'bg-stone-800 text-white'
@@ -94,23 +88,59 @@ export function FilterBar({ filters, onChange }: FilterBarProps) {
 
       {/* Secondary filters */}
       <div className="flex flex-wrap items-center gap-5">
-        {/* Color swatches */}
-        <div className="flex items-center gap-1.5">
-          <span className="text-[10px] text-stone-400 tracking-[0.12em] uppercase mr-0.5">Color</span>
-          {colors.map((c) => (
-            <button
-              key={c.value}
-              onClick={() => onChange({ ...filters, color: c.value })}
-              title={c.label}
-              className={`w-4 h-4 rounded-full border transition-all duration-150 ${
-                filters.color === c.value
-                  ? 'border-stone-500 scale-125'
-                  : 'border-stone-200 hover:border-stone-400'
-              } ${!c.hex ? 'bg-gradient-to-br from-stone-200 to-stone-400' : ''}`}
-              style={c.hex ? { backgroundColor: c.hex } : {}}
+        {/* Type */}
+        {filters.category !== 'all' && (
+          <select
+            value={filters.type}
+            onChange={(e) => onChange({ ...filters, type: e.target.value })}
+            className="text-[10px] tracking-[0.12em] uppercase text-stone-500 border-0 border-b border-stone-200 bg-transparent pb-0.5 focus:outline-none focus:border-stone-500 cursor-pointer appearance-none"
+          >
+            <option value="">Any Type</option>
+            {typeOptions.map((type) => (
+              <option key={type} value={type}>{type}</option>
+            ))}
+          </select>
+        )}
+
+        {/* Color */}
+        <details className="relative group">
+          <summary className="flex items-center gap-1.5 text-[10px] tracking-[0.12em] uppercase text-stone-500 border-b border-stone-200 bg-transparent pb-0.5 cursor-pointer list-none focus:outline-none group-open:border-stone-500">
+            <span
+              className={`w-3 h-3 rounded-full border border-stone-200 ${
+                colors.find((color) => color.value === filters.color)?.hex
+                  ? ''
+                  : 'bg-gradient-to-br from-stone-200 to-stone-400'
+              }`}
+              style={{ backgroundColor: colors.find((color) => color.value === filters.color)?.hex || undefined }}
             />
-          ))}
-        </div>
+            {colors.find((color) => color.value === filters.color)?.label || 'All'}
+          </summary>
+          <div className="absolute left-0 top-full z-20 mt-2 min-w-32 bg-white border border-stone-100 shadow-sm py-1">
+            {colors.map((c) => (
+              <button
+                key={c.value}
+                type="button"
+                onClick={(event) => {
+                  onChange({ ...filters, color: c.value });
+                  event.currentTarget.closest('details')?.removeAttribute('open');
+                }}
+                className={`flex w-full items-center gap-2 px-3 py-1.5 text-left text-[10px] tracking-[0.08em] uppercase transition-colors ${
+                  filters.color === c.value
+                    ? 'bg-stone-100 text-stone-700'
+                    : 'text-stone-500 hover:bg-stone-50'
+                }`}
+              >
+                <span
+                  className={`w-3 h-3 shrink-0 rounded-full border border-stone-200 ${
+                    c.hex ? '' : 'bg-gradient-to-br from-stone-200 to-stone-400'
+                  }`}
+                  style={c.hex ? { backgroundColor: c.hex } : {}}
+                />
+                {c.label}
+              </button>
+            ))}
+          </div>
+        </details>
 
         <div className="h-3 w-px bg-stone-200" />
 
