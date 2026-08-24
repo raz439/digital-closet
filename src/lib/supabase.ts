@@ -36,7 +36,7 @@ const TYPE_OPTIONS_BY_CATEGORY: Record<string, string[]> = {
   'jackets-coats': ['Jacket', 'Blazer', 'Coat', 'Trench Coat', 'Leather Jacket', 'Denim Jacket', 'Other'],
   shoes: ['Sneakers', 'Sandals', 'Heels', 'Ballet Flats', 'Boots', 'Loafers', 'Flip Flops', 'Other'],
   bags: ['Shoulder Bag', 'Tote Bag', 'Backpack', 'Clutch', 'Crossbody Bag', 'Other'],
-  accessories: ['Belt', 'Scarf', 'Hat', 'Sunglasses', 'Jewelry', 'Other'],
+  accessories: ['Belt', 'Scarf', 'Hat', 'Sunglasses', 'Jewelry', 'Watch', 'Other'],
 };
 
 export function getTypeOptions(category: Category | ''): string[] {
