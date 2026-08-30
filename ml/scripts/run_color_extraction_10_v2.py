@@ -1,0 +1,299 @@
+"""Evidence-aware consolidation rerun for the fixed 10-image experiment."""
+
+import csv
+import json
+import os
+from collections import defaultdict
+from pathlib import Path
+
+import joblib
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+from rembg import new_session, remove
+from scipy.ndimage import binary_erosion
+
+from run_color_extraction_10 import (
+    IMAGE_DIR,
+    LABELS,
+    MODEL_DIR,
+    SEED,
+    SELECTION,
+    cluster_foreground,
+    largest_component,
+    load_working_image,
+    srgb_to_lab,
+)
+
+
+ROOT = Path(__file__).resolve().parents[1]
+V1_OUTPUT = ROOT / "experiments" / "color_extraction_10"
+OUTPUT = ROOT / "experiments" / "color_extraction_10_v2"
+DEBUG_DIR = OUTPUT / "debug"
+CSV_PATH = OUTPUT / "color_extraction_10_v2_report.csv"
+DETAIL_PATH = OUTPUT / "color_extraction_10_v2_cluster_details.json"
+THRESHOLD_PATH = OUTPUT / "secondary_threshold_exploration.json"
+MODEL_CACHE = V1_OUTPUT / "_model_cache"
+SECONDARY_THRESHOLDS = [10, 15, 18, 20]
+
+
+def adaptive_mask(soft_mask):
+    base = soft_mask >= 0.8
+    main = largest_component(base)
+    ys, xs = np.where(main)
+    bbox_min_side = min(xs.max()-xs.min()+1, ys.max()-ys.min()+1)
+    iterations = 1 if bbox_min_side < 220 or main.sum() < 45_000 else 2
+    core = binary_erosion(main, iterations=iterations)
+    preserved_thin = main & (soft_mask >= 0.97)
+    return core | preserved_thin, iterations
+
+
+def neighbor_evidence(lab, mapper):
+    distances = np.sqrt(((mapper["train_lab"] - lab) ** 2).sum(axis=1))
+    indices = np.argsort(distances)[:mapper["k"]]
+    weights = 1.0 / np.maximum(distances[indices], 1e-6)
+    targets = mapper["train_targets"][indices]
+    scores = (targets * weights[:, None]).sum(axis=0) / weights.sum()
+    counts = targets.sum(axis=0).astype(int)
+    neighbors = []
+    for rank, (idx, distance, weight) in enumerate(zip(indices, distances[indices], weights), 1):
+        labels = [LABELS[j] for j, present in enumerate(mapper["train_targets"][idx]) if present]
+        neighbors.append({"rank": rank, "distance_delta_e76": float(distance), "weight": float(weight), "labels": labels})
+    return scores, counts, neighbors
+
+
+def predict_and_allocate(cluster, mapper, thresholds):
+    scores, counts, neighbors = neighbor_evidence(cluster["lab"], mapper)
+    active = [i for i in range(len(LABELS)) if scores[i] >= thresholds[i]]
+    raw_set = [LABELS[i] for i in active]
+    ranked = sorted(range(len(LABELS)), key=lambda i: (-scores[i], -counts[i], i))
+    allocation = {}
+    chroma = float(np.linalg.norm(cluster["lab"][1:]))
+    if len(active) == 1:
+        selected = active[0]
+        chromatic_candidates = [i for i in ranked if LABELS[i] != "Gray" and scores[i] >= 0.25 and counts[i] >= 2]
+        if LABELS[selected] == "Gray" and chroma >= 5 and chromatic_candidates:
+            allocation[LABELS[chromatic_candidates[0]]] = 1.0
+        else:
+            allocation[LABELS[selected]] = 1.0
+    elif len(active) >= 2:
+        active = sorted(active, key=lambda i: (-scores[i], -counts[i], i))
+        first, second = active[:2]
+        genuine_dual = scores[second] >= 0.85*scores[first] and counts[second] >= 3
+        if genuine_dual:
+            total = scores[first] + scores[second]
+            allocation[LABELS[first]] = float(scores[first]/total)
+            allocation[LABELS[second]] = float(scores[second]/total)
+        else:
+            allocation[LABELS[first]] = 1.0
+    else:
+        strongest = ranked[0]
+        if scores[strongest] >= 0.35 and counts[strongest] >= 3:
+            allocation[LABELS[strongest]] = 1.0
+    cluster.update({
+        "raw_label_set": raw_set,
+        "raw_label_text": " + ".join(raw_set) if raw_set else "Unmapped",
+        "scores": scores,
+        "neighbor_counts": counts,
+        "neighbors": neighbors,
+        "allocation": allocation,
+    })
+
+
+def consolidated_cluster_groups(clusters):
+    groups = []
+    exact = defaultdict(list)
+    for i, cluster in enumerate(clusters):
+        exact[tuple(cluster["raw_label_set"])].append(i)
+    for label_set, members in exact.items():
+        total = sum(clusters[i]["percent"] for i in members)
+        lab = sum(clusters[i]["lab"]*clusters[i]["percent"] for i in members) / total
+        score = sum(clusters[i]["scores"]*clusters[i]["percent"] for i in members) / total
+        allocations = set().union(*(clusters[i]["allocation"].keys() for i in members))
+        groups.append({"members": members, "raw_label_set": list(label_set), "percent": total, "lab": lab, "scores": score, "allocations": allocations})
+    parent = list(range(len(groups)))
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+    def union(a, b):
+        a, b = find(a), find(b)
+        if a != b:
+            parent[b] = a
+    for i in range(len(groups)):
+        for j in range(i+1, len(groups)):
+            delta_e = float(np.linalg.norm(groups[i]["lab"] - groups[j]["lab"]))
+            cosine = float(np.dot(groups[i]["scores"], groups[j]["scores"]) / (np.linalg.norm(groups[i]["scores"])*np.linalg.norm(groups[j]["scores"])+1e-12))
+            compatible = bool(groups[i]["allocations"] & groups[j]["allocations"]) or cosine >= 0.92
+            if delta_e <= 5 and compatible:
+                union(i, j)
+    result = []
+    for root in sorted({find(i) for i in range(len(groups))}):
+        members = [i for i in range(len(groups)) if find(i) == root]
+        result.append({
+            "raw_cluster_numbers": sorted(n+1 for i in members for n in groups[i]["members"]),
+            "percent": sum(groups[i]["percent"] for i in members),
+            "raw_label_sets": [groups[i]["raw_label_set"] for i in members],
+            "merge_reason": "same exact label set" if len(members) == 1 else "same label-set groups plus strict lighting compatibility",
+        })
+    return sorted(result, key=lambda group: group["percent"], reverse=True)
+
+
+def aggregate_official_areas(clusters, mapper=None):
+    areas = defaultdict(float)
+    lab_sums = defaultdict(lambda: np.zeros(3))
+    for cluster in clusters:
+        for label, fraction in cluster["allocation"].items():
+            contribution = cluster["percent"] * fraction
+            areas[label] += contribution
+            lab_sums[label] += cluster["lab"] * contribution
+    representatives = {label: lab_sums[label]/area for label, area in areas.items() if area > 0}
+    pre_collapse = dict(areas)
+    lighting_pairs = [
+        ("White", "Gray"), ("White", "Cream"), ("Cream", "Beige"),
+        ("Black", "Gray"), ("Red", "Burgundy"),
+    ]
+    if mapper is not None:
+        for first, second in lighting_pairs:
+            if first not in areas or second not in areas:
+                continue
+            delta_e = float(np.linalg.norm(representatives[first] - representatives[second]))
+            if delta_e > 8:
+                continue
+            combined_area = areas[first] + areas[second]
+            combined_lab = (representatives[first]*areas[first] + representatives[second]*areas[second]) / combined_area
+            scores, _, _ = neighbor_evidence(combined_lab, mapper)
+            if {first, second} == {"White", "Gray"} and combined_lab[0] >= 85:
+                winner = "White"
+            else:
+                winner = first if scores[LABELS.index(first)] >= scores[LABELS.index(second)] else second
+            loser = second if winner == first else first
+            areas[winner] = combined_area
+            representatives[winner] = combined_lab
+            del areas[loser]; del representatives[loser]
+    ordered = dict(sorted(areas.items(), key=lambda item: (-item[1], LABELS.index(item[0]))))
+    return ordered, representatives, pre_collapse
+
+
+def outputs_at_threshold(areas, representatives, threshold):
+    if not areas:
+        return []
+    ranked = list(areas)
+    primary = ranked[0]
+    output = [primary]
+    for candidate in ranked[1:]:
+        if areas[candidate] < threshold:
+            continue
+        delta_e = float(np.linalg.norm(representatives[primary] - representatives[candidate]))
+        candidate_chroma = float(np.linalg.norm(representatives[candidate][1:]))
+        chromatic_vs_gray = primary == "Gray" and candidate != "Gray" and candidate_chroma >= 5
+        if candidate != primary and (delta_e >= 8 or chromatic_vs_gray):
+            output.append(candidate)
+            break
+    return output
+
+
+def previous_outputs():
+    with (V1_OUTPUT / "color_extraction_10_report.csv").open(encoding="utf-8-sig", newline="") as handle:
+        return {row["filename"]: [x for x in (row["predicted_primary"], row["predicted_secondary"]) if x] for row in csv.DictReader(handle)}
+
+
+def make_debug(index, selection, image, soft_mask, hard_mask, clusters, areas, representatives, final_labels, previous, erosion_iterations, output_path):
+    rgb = np.asarray(image)
+    isolated = rgb.copy(); isolated[~hard_mask] = 230
+    canvas = Image.new("RGB", (1600, 1120), "white")
+    draw = ImageDraw.Draw(canvas)
+    font = ImageFont.load_default(size=17); small = ImageFont.load_default(size=14); title = ImageFont.load_default(size=23)
+    panels = [(image.copy(), "Original"), (Image.fromarray((soft_mask*255).astype(np.uint8)).convert("RGB"), "BiRefNet mask"), (Image.fromarray(isolated), f"V2 foreground; adaptive erosion={erosion_iterations}px + thin preservation")]
+    for i, (panel, heading) in enumerate(panels):
+        panel.thumbnail((490, 500), Image.Resampling.LANCZOS)
+        x = 20+i*525+(490-panel.width)//2; y = 55+(500-panel.height)//2
+        canvas.paste(panel, (x, y)); draw.text((20+i*525, 22), heading, fill="black", font=font)
+    draw.text((20, 575), f"{index:02d}. {selection['filename']}", fill="black", font=title)
+    for i, cluster in enumerate(clusters):
+        x = 20+i*230; rgb_value = tuple(map(int, cluster["rgb"]))
+        draw.rectangle((x, 635, x+205, 720), fill=rgb_value, outline="black", width=2)
+        draw.text((x, 728), f"{cluster['percent']:.1f}% | {cluster['raw_label_text']}", fill="black", font=small)
+        draw.text((x, 750), f"RGB {rgb_value}", fill="black", font=small)
+        draw.text((x, 772), "LAB " + ",".join(f"{v:.1f}" for v in cluster["lab"]), fill="black", font=small)
+        top = sorted(range(len(LABELS)), key=lambda j: -cluster["scores"][j])[:2]
+        draw.text((x, 794), "scores " + " / ".join(f"{LABELS[j]} {cluster['scores'][j]:.2f}" for j in top), fill="black", font=small)
+        allocation = ", ".join(f"{label}:{fraction:.2f}" for label, fraction in cluster["allocation"].items()) or "unassigned"
+        draw.text((x, 816), "area -> " + allocation, fill="black", font=small)
+    draw.text((1180, 610), "Aggregated official-label areas", fill="black", font=font)
+    for row, (label, area) in enumerate(areas.items()):
+        draw.text((1180, 645+row*25), f"{label}: {area:.1f}%", fill="black", font=small)
+    draw.text((20, 890), "Previous: " + (" + ".join(previous) if previous else "None"), fill="black", font=font)
+    draw.text((20, 925), "V2 final at 15%: " + (" + ".join(final_labels) if final_labels else "None"), fill="black", font=font)
+    draw.text((20, 960), "Threshold exploration: " + " | ".join(f"{t}%={' + '.join(outputs_at_threshold(areas, representatives, t)) or 'None'}" for t in SECONDARY_THRESHOLDS), fill="black", font=small)
+    draw.text((20, 1000), f"requires_material_detection={str(selection['material']).lower()}", fill="black", font=font)
+    canvas.save(output_path)
+
+
+def serial_cluster(cluster, number):
+    return {
+        "cluster_number": number,
+        "median_lab": [float(x) for x in cluster["lab"]],
+        "median_rgb": [int(x) for x in cluster["rgb"]],
+        "area_percent": cluster["percent"],
+        "knn_predicted_label_set": cluster["raw_label_set"],
+        "knn_scores": {label: float(cluster["scores"][i]) for i, label in enumerate(LABELS)},
+        "neighbor_label_counts": {label: int(cluster["neighbor_counts"][i]) for i, label in enumerate(LABELS)},
+        "nearest_neighbors": cluster["neighbors"],
+        "area_allocation": cluster["allocation"],
+    }
+
+
+def main():
+    OUTPUT.mkdir(parents=True, exist_ok=True); DEBUG_DIR.mkdir(parents=True, exist_ok=True)
+    os.environ["U2NET_HOME"] = str(MODEL_CACHE.resolve())
+    mapper = joblib.load(MODEL_DIR / "color_rgb14_knn_baseline.joblib")
+    threshold_data = json.loads((MODEL_DIR / "color_rgb14_thresholds.json").read_text(encoding="utf-8"))
+    thresholds = np.array([threshold_data["knn"][label] for label in LABELS])
+    if mapper["k"] != 9 or mapper["labels"] != LABELS:
+        raise RuntimeError("Frozen RGB mapper configuration mismatch")
+    old = previous_outputs(); session = new_session("birefnet-general")
+    records, details, exploration = [], [], []
+    for index, selection in enumerate(SELECTION, 1):
+        image = load_working_image(IMAGE_DIR / selection["filename"])
+        mask_image = remove(image, session=session, only_mask=True, post_process_mask=False)
+        soft_mask = np.asarray(mask_image.convert("L"), dtype=np.float32)/255.0
+        hard_mask, erosion_iterations = adaptive_mask(soft_mask)
+        rgb_pixels = np.asarray(image)[hard_mask].astype(np.float64); lab_pixels = srgb_to_lab(rgb_pixels)
+        clusters = cluster_foreground(rgb_pixels, lab_pixels)
+        for cluster in clusters:
+            predict_and_allocate(cluster, mapper, thresholds)
+        merged_groups = consolidated_cluster_groups(clusters)
+        areas, representatives, pre_collapse_areas = aggregate_official_areas(clusters, mapper)
+        threshold_outputs = {str(t): outputs_at_threshold(areas, representatives, t) for t in SECONDARY_THRESHOLDS}
+        final_labels = threshold_outputs["15"]
+        safe_name = f"{index:02d}_{Path(selection['filename']).stem}.png"
+        make_debug(index, selection, image, soft_mask, hard_mask, clusters, areas, representatives, final_labels, old[selection["filename"]], erosion_iterations, DEBUG_DIR/safe_name)
+        record = {
+            "filename": selection["filename"], "previous_primary": old[selection["filename"]][0] if old[selection["filename"]] else "",
+            "previous_secondary": old[selection["filename"]][1] if len(old[selection["filename"]]) > 1 else "",
+            "v2_primary": final_labels[0] if final_labels else "", "v2_secondary": final_labels[1] if len(final_labels)>1 else "",
+            "requires_material_detection": str(selection["material"]).lower(), "adaptive_erosion_px": erosion_iterations,
+            "aggregated_label_areas": json.dumps({k: round(v, 4) for k, v in areas.items()}, separators=(",", ":")),
+            "outputs_threshold_10": " + ".join(threshold_outputs["10"]), "outputs_threshold_15": " + ".join(threshold_outputs["15"]),
+            "outputs_threshold_18": " + ".join(threshold_outputs["18"]), "outputs_threshold_20": " + ".join(threshold_outputs["20"]),
+        }
+        records.append(record)
+        details.append({
+            "filename": selection["filename"], "role": selection["role"], "adaptive_erosion_px": erosion_iterations,
+            "raw_clusters": [serial_cluster(cluster, i) for i, cluster in enumerate(clusters, 1)],
+            "consolidated_cluster_groups": merged_groups,
+            "pre_lighting_collapse_label_areas": pre_collapse_areas,
+            "aggregated_official_label_areas": areas, "final_at_15_percent": final_labels,
+        })
+        exploration.append({"filename": selection["filename"], "outputs": threshold_outputs})
+        print(f"[{index}/10] {selection['filename']}: {final_labels} | {dict((k, round(v,1)) for k,v in areas.items())}", flush=True)
+    with CSV_PATH.open("w", encoding="utf-8-sig", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=list(records[0])); writer.writeheader(); writer.writerows(records)
+    DETAIL_PATH.write_text(json.dumps(details, ensure_ascii=False, indent=2), encoding="utf-8")
+    THRESHOLD_PATH.write_text(json.dumps(exploration, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"Saved: {OUTPUT}")
+
+
+if __name__ == "__main__":
+    main()

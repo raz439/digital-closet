@@ -1,0 +1,6861 @@
+[
+  {
+    "filename": "טי שירט לבנה.jpg",
+    "role": "white/light on light background",
+    "adaptive_erosion_px": 1,
+    "raw_clusters": [
+      {
+        "cluster_number": 1,
+        "median_lab": [
+          94.49784550479485,
+          0.35557278589215535,
+          -0.9636112600870383
+        ],
+        "median_rgb": [
+          239,
+          239,
+          241
+        ],
+        "area_percent": 35.37718735173453,
+        "knn_predicted_label_set": [
+          "White"
+        ],
+        "knn_scores": {
+          "White": 0.6926370830562096,
+          "Cream": 0.0,
+          "Beige": 0.0,
+          "Brown": 0.0,
+          "Black": 0.0,
+          "Gray": 0.10321702430797788,
+          "Blue": 0.07692859847304714,
+          "Green": 0.0,
+          "Yellow": 0.0,
+          "Orange": 0.0,
+          "Red": 0.0,
+          "Pink": 0.061143137485972505,
+          "Purple": 0.06607415667679285,
+          "Burgundy": 0.0
+        },
+        "neighbor_label_counts": {
+          "White": 5,
+          "Cream": 0,
+          "Beige": 0,
+          "Brown": 0,
+          "Black": 0,
+          "Gray": 1,
+          "Blue": 1,
+          "Green": 0,
+          "Yellow": 0,
+          "Orange": 0,
+          "Red": 0,
+          "Pink": 1,
+          "Purple": 1,
+          "Burgundy": 0
+        },
+        "nearest_neighbors": [
+          {
+            "rank": 1,
+            "distance_delta_e76": 1.4394633221379973,
+            "weight": 0.6947033554941338,
+            "labels": [
+              "White"
+            ]
+          },
+          {
+            "rank": 2,
+            "distance_delta_e76": 2.2836738002262607,
+            "weight": 0.4378909106462239,
+            "labels": [
+              "White"
+            ]
+          },
+          {
+            "rank": 3,
+            "distance_delta_e76": 2.2836738002262607,
+            "weight": 0.4378909106462239,
+            "labels": [
+              "White"
+            ]
+          },
+          {
+            "rank": 4,
+            "distance_delta_e76": 3.413481538135937,
+            "weight": 0.29295603003205006,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 5,
+            "distance_delta_e76": 4.579953539905626,
+            "weight": 0.2183428262507235,
+            "labels": [
+              "Blue"
+            ]
+          },
+          {
+            "rank": 6,
+            "distance_delta_e76": 4.613958360277255,
+            "weight": 0.2167336421172014,
+            "labels": [
+              "White"
+            ]
+          },
+          {
+            "rank": 7,
+            "distance_delta_e76": 5.332333012134515,
+            "weight": 0.18753517413941545,
+            "labels": [
+              "Purple"
+            ]
+          },
+          {
+            "rank": 8,
+            "distance_delta_e76": 5.597209126577776,
+            "weight": 0.1786604676340575,
+            "labels": [
+              "White"
+            ]
+          },
+          {
+            "rank": 9,
+            "distance_delta_e76": 5.762370421005012,
+            "weight": 0.17353969407360495,
+            "labels": [
+              "Pink"
+            ]
+          }
+        ],
+        "area_allocation": {
+          "White": 1.0
+        }
+      },
+      {
+        "cluster_number": 2,
+        "median_lab": [
+          96.24024731272644,
+          0.3541572282726446,
+          -0.9598556932187918
+        ],
+        "median_rgb": [
+          244,
+          244,
+          246
+        ],
+        "area_percent": 31.86905193826575,
+        "knn_predicted_label_set": [
+          "White"
+        ],
+        "knn_scores": {
+          "White": 0.8422007074541451,
+          "Cream": 0.0,
+          "Beige": 0.0,
+          "Brown": 0.0,
+          "Black": 0.0,
+          "Gray": 0.05891721646440372,
+          "Blue": 0.0552672408638564,
+          "Green": 0.0,
+          "Yellow": 0.0,
+          "Orange": 0.0,
+          "Red": 0.0,
+          "Pink": 0.0,
+          "Purple": 0.0436148352175947,
+          "Burgundy": 0.0
+        },
+        "neighbor_label_counts": {
+          "White": 6,
+          "Cream": 0,
+          "Beige": 0,
+          "Brown": 0,
+          "Black": 0,
+          "Gray": 1,
+          "Blue": 1,
+          "Green": 0,
+          "Yellow": 0,
+          "Orange": 0,
+          "Red": 0,
+          "Pink": 0,
+          "Purple": 1,
+          "Burgundy": 0
+        },
+        "nearest_neighbors": [
+          {
+            "rank": 1,
+            "distance_delta_e76": 0.7680875745611945,
+            "weight": 1.301934874511277,
+            "labels": [
+              "White"
+            ]
+          },
+          {
+            "rank": 2,
+            "distance_delta_e76": 1.0654245065946726,
+            "weight": 0.9385930150942524,
+            "labels": [
+              "White"
+            ]
+          },
+          {
+            "rank": 3,
+            "distance_delta_e76": 1.0654245065946726,
+            "weight": 0.9385930150942524,
+            "labels": [
+              "White"
+            ]
+          },
+          {
+            "rank": 4,
+            "distance_delta_e76": 3.141410160673374,
+            "weight": 0.3183283776562453,
+            "labels": [
+              "White"
+            ]
+          },
+          {
+            "rank": 5,
+            "distance_delta_e76": 3.5952907041530464,
+            "weight": 0.2781416253336246,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 6,
+            "distance_delta_e76": 3.8327319648694864,
+            "weight": 0.26091049652465126,
+            "labels": [
+              "Blue"
+            ]
+          },
+          {
+            "rank": 7,
+            "distance_delta_e76": 3.8964784411922295,
+            "weight": 0.25664199484035227,
+            "labels": [
+              "White"
+            ]
+          },
+          {
+            "rank": 8,
+            "distance_delta_e76": 4.5076602447179885,
+            "weight": 0.2218445813816127,
+            "labels": [
+              "White"
+            ]
+          },
+          {
+            "rank": 9,
+            "distance_delta_e76": 4.856708035517034,
+            "weight": 0.20590078561177957,
+            "labels": [
+              "Purple"
+            ]
+          }
+        ],
+        "area_allocation": {
+          "White": 1.0
+        }
+      },
+      {
+        "cluster_number": 3,
+        "median_lab": [
+          96.73838311937843,
+          1.2183127151132456,
+          -2.2791512765039768
+        ],
+        "median_rgb": [
+          246,
+          245,
+          250
+        ],
+        "area_percent": 28.238117830928527,
+        "knn_predicted_label_set": [
+          "White"
+        ],
+        "knn_scores": {
+          "White": 0.6301118222746308,
+          "Cream": 0.0,
+          "Beige": 0.0,
+          "Brown": 0.0,
+          "Black": 0.0,
+          "Gray": 0.07277516552604091,
+          "Blue": 0.1117457122022606,
+          "Green": 0.0,
+          "Yellow": 0.0,
+          "Orange": 0.0,
+          "Red": 0.0,
+          "Pink": 0.0730376628083769,
+          "Purple": 0.11232963718869095,
+          "Burgundy": 0.0
+        },
+        "neighbor_label_counts": {
+          "White": 5,
+          "Cream": 0,
+          "Beige": 0,
+          "Brown": 0,
+          "Black": 0,
+          "Gray": 1,
+          "Blue": 1,
+          "Green": 0,
+          "Yellow": 0,
+          "Orange": 0,
+          "Red": 0,
+          "Pink": 1,
+          "Purple": 1,
+          "Burgundy": 0
+        },
+        "nearest_neighbors": [
+          {
+            "rank": 1,
+            "distance_delta_e76": 2.3678245422744255,
+            "weight": 0.4223285898707026,
+            "labels": [
+              "White"
+            ]
+          },
+          {
+            "rank": 2,
+            "distance_delta_e76": 2.592150070184068,
+            "weight": 0.3857801334507574,
+            "labels": [
+              "White"
+            ]
+          },
+          {
+            "rank": 3,
+            "distance_delta_e76": 2.592150070184068,
+            "weight": 0.3857801334507574,
+            "labels": [
+              "White"
+            ]
+          },
+          {
+            "rank": 4,
+            "distance_delta_e76": 3.2568224333241504,
+            "weight": 0.30704774990736206,
+            "labels": [
+              "Purple"
+            ]
+          },
+          {
+            "rank": 5,
+            "distance_delta_e76": 3.273840893878079,
+            "weight": 0.3054516185774179,
+            "labels": [
+              "Blue"
+            ]
+          },
+          {
+            "rank": 6,
+            "distance_delta_e76": 3.4699700711713986,
+            "weight": 0.2881869236590903,
+            "labels": [
+              "White"
+            ]
+          },
+          {
+            "rank": 7,
+            "distance_delta_e76": 4.161376852865353,
+            "weight": 0.24030508059164146,
+            "labels": [
+              "White"
+            ]
+          },
+          {
+            "rank": 8,
+            "distance_delta_e76": 5.0088908688536575,
+            "weight": 0.19964499650375922,
+            "labels": [
+              "Pink"
+            ]
+          },
+          {
+            "rank": 9,
+            "distance_delta_e76": 5.026957749651354,
+            "weight": 0.19892747259898003,
+            "labels": [
+              "Gray"
+            ]
+          }
+        ],
+        "area_allocation": {
+          "White": 1.0
+        }
+      },
+      {
+        "cluster_number": 4,
+        "median_lab": [
+          91.170782810993,
+          0.3594192158739573,
+          -0.9729992015987454
+        ],
+        "median_rgb": [
+          230,
+          229,
+          232
+        ],
+        "area_percent": 4.390053305796656,
+        "knn_predicted_label_set": [
+          "White"
+        ],
+        "knn_scores": {
+          "White": 0.4416092119508593,
+          "Cream": 0.0,
+          "Beige": 0.0,
+          "Brown": 0.0,
+          "Black": 0.0,
+          "Gray": 0.4728393595237996,
+          "Blue": 0.08555142852534096,
+          "Green": 0.0,
+          "Yellow": 0.0,
+          "Orange": 0.0,
+          "Red": 0.0,
+          "Pink": 0.0,
+          "Purple": 0.0,
+          "Burgundy": 0.0
+        },
+        "neighbor_label_counts": {
+          "White": 4,
+          "Cream": 0,
+          "Beige": 0,
+          "Brown": 0,
+          "Black": 0,
+          "Gray": 4,
+          "Blue": 1,
+          "Green": 0,
+          "Yellow": 0,
+          "Orange": 0,
+          "Red": 0,
+          "Pink": 0,
+          "Purple": 0,
+          "Burgundy": 0
+        },
+        "nearest_neighbors": [
+          {
+            "rank": 1,
+            "distance_delta_e76": 3.5641675359518517,
+            "weight": 0.2805704249065101,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 2,
+            "distance_delta_e76": 4.66598567260151,
+            "weight": 0.2143169889851917,
+            "labels": [
+              "White"
+            ]
+          },
+          {
+            "rank": 3,
+            "distance_delta_e76": 5.108768812287275,
+            "weight": 0.19574187768976073,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 4,
+            "distance_delta_e76": 5.466032931126853,
+            "weight": 0.18294803792809283,
+            "labels": [
+              "White"
+            ]
+          },
+          {
+            "rank": 5,
+            "distance_delta_e76": 5.466032931126853,
+            "weight": 0.18294803792809283,
+            "labels": [
+              "White"
+            ]
+          },
+          {
+            "rank": 6,
+            "distance_delta_e76": 6.359026496458897,
+            "weight": 0.1572567751615538,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 7,
+            "distance_delta_e76": 6.62253838789133,
+            "weight": 0.15099950221933076,
+            "labels": [
+              "White"
+            ]
+          },
+          {
+            "rank": 8,
+            "distance_delta_e76": 6.6954980536820425,
+            "weight": 0.14935408717654275,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 9,
+            "distance_delta_e76": 7.059390588706945,
+            "weight": 0.1416552870158114,
+            "labels": [
+              "Blue"
+            ]
+          }
+        ],
+        "area_allocation": {
+          "White": 1.0
+        }
+      },
+      {
+        "cluster_number": 5,
+        "median_lab": [
+          74.07354923017546,
+          0.37345322227444466,
+          -0.2622921275266199
+        ],
+        "median_rgb": [
+          183,
+          182,
+          180
+        ],
+        "area_percent": 0.12558957327453882,
+        "knn_predicted_label_set": [
+          "Gray"
+        ],
+        "knn_scores": {
+          "White": 0.0,
+          "Cream": 0.0,
+          "Beige": 0.0,
+          "Brown": 0.0,
+          "Black": 0.0,
+          "Gray": 0.9340511203429225,
+          "Blue": 0.06594887965707744,
+          "Green": 0.0,
+          "Yellow": 0.0,
+          "Orange": 0.0,
+          "Red": 0.0,
+          "Pink": 0.0,
+          "Purple": 0.08310929820794002,
+          "Burgundy": 0.0
+        },
+        "neighbor_label_counts": {
+          "White": 0,
+          "Cream": 0,
+          "Beige": 0,
+          "Brown": 0,
+          "Black": 0,
+          "Gray": 8,
+          "Blue": 1,
+          "Green": 0,
+          "Yellow": 0,
+          "Orange": 0,
+          "Red": 0,
+          "Pink": 0,
+          "Purple": 1,
+          "Burgundy": 0
+        },
+        "nearest_neighbors": [
+          {
+            "rank": 1,
+            "distance_delta_e76": 3.747741578205354,
+            "weight": 0.2668273623281306,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 2,
+            "distance_delta_e76": 4.857238086108062,
+            "weight": 0.2058783164984333,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 3,
+            "distance_delta_e76": 4.857238086108062,
+            "weight": 0.2058783164984333,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 4,
+            "distance_delta_e76": 5.972776024326545,
+            "weight": 0.16742633507888052,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 5,
+            "distance_delta_e76": 6.049600104771157,
+            "weight": 0.16530018227342447,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 6,
+            "distance_delta_e76": 8.31856604393499,
+            "weight": 0.12021302646615317,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 7,
+            "distance_delta_e76": 8.345761531621887,
+            "weight": 0.11982130045425146,
+            "labels": [
+              "Gray",
+              "Purple"
+            ]
+          },
+          {
+            "rank": 8,
+            "distance_delta_e76": 10.492500659351759,
+            "weight": 0.09530616508550988,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 9,
+            "distance_delta_e76": 10.517394495715008,
+            "weight": 0.09508058297208681,
+            "labels": [
+              "Blue"
+            ]
+          }
+        ],
+        "area_allocation": {
+          "Gray": 1.0
+        }
+      }
+    ],
+    "consolidated_cluster_groups": [
+      {
+        "raw_cluster_numbers": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "percent": 99.87441042672546,
+        "raw_label_sets": [
+          [
+            "White"
+          ]
+        ],
+        "merge_reason": "same exact label set"
+      },
+      {
+        "raw_cluster_numbers": [
+          5
+        ],
+        "percent": 0.12558957327453882,
+        "raw_label_sets": [
+          [
+            "Gray"
+          ]
+        ],
+        "merge_reason": "same exact label set"
+      }
+    ],
+    "pre_lighting_collapse_label_areas": {
+      "White": 99.87441042672546,
+      "Gray": 0.12558957327453882
+    },
+    "aggregated_official_label_areas": {
+      "White": 99.87441042672546,
+      "Gray": 0.12558957327453882
+    },
+    "final_at_15_percent": [
+      "White"
+    ]
+  },
+  {
+    "filename": "מכנסי בד פשתן לבן.png",
+    "role": "white/light on light background",
+    "adaptive_erosion_px": 2,
+    "raw_clusters": [
+      {
+        "cluster_number": 1,
+        "median_lab": [
+          93.1243267649447,
+          -0.030762757914304384,
+          2.296911446797023
+        ],
+        "median_rgb": [
+          237,
+          235,
+          231
+        ],
+        "area_percent": 26.30081595289996,
+        "knn_predicted_label_set": [
+          "White"
+        ],
+        "knn_scores": {
+          "White": 0.5065275374512888,
+          "Cream": 0.06904480849805614,
+          "Beige": 0.10281853507032084,
+          "Brown": 0.0,
+          "Black": 0.0,
+          "Gray": 0.3216091189803344,
+          "Blue": 0.0,
+          "Green": 0.0,
+          "Yellow": 0.0,
+          "Orange": 0.0,
+          "Red": 0.0,
+          "Pink": 0.0,
+          "Purple": 0.0,
+          "Burgundy": 0.0
+        },
+        "neighbor_label_counts": {
+          "White": 5,
+          "Cream": 1,
+          "Beige": 1,
+          "Brown": 0,
+          "Black": 0,
+          "Gray": 2,
+          "Blue": 0,
+          "Green": 0,
+          "Yellow": 0,
+          "Orange": 0,
+          "Red": 0,
+          "Pink": 0,
+          "Purple": 0,
+          "Burgundy": 0
+        },
+        "nearest_neighbors": [
+          {
+            "rank": 1,
+            "distance_delta_e76": 1.992192610208526,
+            "weight": 0.501959496725233,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 2,
+            "distance_delta_e76": 3.9387176046783234,
+            "weight": 0.25388974289810007,
+            "labels": [
+              "White"
+            ]
+          },
+          {
+            "rank": 3,
+            "distance_delta_e76": 4.114173559647001,
+            "weight": 0.24306218138395716,
+            "labels": [
+              "White"
+            ]
+          },
+          {
+            "rank": 4,
+            "distance_delta_e76": 4.114173559647001,
+            "weight": 0.24306218138395716,
+            "labels": [
+              "White"
+            ]
+          },
+          {
+            "rank": 5,
+            "distance_delta_e76": 4.645329270312889,
+            "weight": 0.21526999310699982,
+            "labels": [
+              "Beige"
+            ]
+          },
+          {
+            "rank": 6,
+            "distance_delta_e76": 5.83465143211938,
+            "weight": 0.1713898442150399,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 7,
+            "distance_delta_e76": 6.019594024495701,
+            "weight": 0.16612415985707213,
+            "labels": [
+              "White"
+            ]
+          },
+          {
+            "rank": 8,
+            "distance_delta_e76": 6.477831103262972,
+            "weight": 0.15437265715314596,
+            "labels": [
+              "White"
+            ]
+          },
+          {
+            "rank": 9,
+            "distance_delta_e76": 6.917622930423516,
+            "weight": 0.14455832734132232,
+            "labels": [
+              "Cream"
+            ]
+          }
+        ],
+        "area_allocation": {
+          "White": 1.0
+        }
+      },
+      {
+        "cluster_number": 2,
+        "median_lab": [
+          88.54694230432445,
+          0.13516792788487164,
+          3.900228286433327
+        ],
+        "median_rgb": [
+          226,
+          222,
+          215
+        ],
+        "area_percent": 24.961968297035835,
+        "knn_predicted_label_set": [
+          "Gray"
+        ],
+        "knn_scores": {
+          "White": 0.0,
+          "Cream": 0.0,
+          "Beige": 0.16084303257025395,
+          "Brown": 0.0,
+          "Black": 0.0,
+          "Gray": 0.7571458077992725,
+          "Blue": 0.0,
+          "Green": 0.0,
+          "Yellow": 0.0,
+          "Orange": 0.0,
+          "Red": 0.0,
+          "Pink": 0.08201115963047372,
+          "Purple": 0.0,
+          "Burgundy": 0.0
+        },
+        "neighbor_label_counts": {
+          "White": 0,
+          "Cream": 0,
+          "Beige": 2,
+          "Brown": 0,
+          "Black": 0,
+          "Gray": 6,
+          "Blue": 0,
+          "Green": 0,
+          "Yellow": 0,
+          "Orange": 0,
+          "Red": 0,
+          "Pink": 1,
+          "Purple": 0,
+          "Burgundy": 0
+        },
+        "nearest_neighbors": [
+          {
+            "rank": 1,
+            "distance_delta_e76": 2.5915108527767035,
+            "weight": 0.38587528928483505,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 2,
+            "distance_delta_e76": 3.980940131196867,
+            "weight": 0.251196945204838,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 3,
+            "distance_delta_e76": 5.581816177728352,
+            "weight": 0.17915315878549282,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 4,
+            "distance_delta_e76": 5.693379638658175,
+            "weight": 0.1756425995572081,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 5,
+            "distance_delta_e76": 6.266933401704753,
+            "weight": 0.15956767623028778,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 6,
+            "distance_delta_e76": 6.64079565269277,
+            "weight": 0.1505843655337461,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 7,
+            "distance_delta_e76": 7.09069658945836,
+            "weight": 0.14102986743032922,
+            "labels": [
+              "Pink"
+            ]
+          },
+          {
+            "rank": 8,
+            "distance_delta_e76": 7.206467094981706,
+            "weight": 0.1387642497800843,
+            "labels": [
+              "Beige"
+            ]
+          },
+          {
+            "rank": 9,
+            "distance_delta_e76": 7.255406697118014,
+            "weight": 0.13782824888330783,
+            "labels": [
+              "Beige"
+            ]
+          }
+        ],
+        "area_allocation": {
+          "Gray": 1.0
+        }
+      },
+      {
+        "cluster_number": 3,
+        "median_lab": [
+          95.2192353421362,
+          -0.03080526018850449,
+          1.6826761736634221
+        ],
+        "median_rgb": [
+          243,
+          241,
+          238
+        ],
+        "area_percent": 22.896731578496777,
+        "knn_predicted_label_set": [
+          "White"
+        ],
+        "knn_scores": {
+          "White": 0.5994317695741154,
+          "Cream": 0.0,
+          "Beige": 0.06308738060325852,
+          "Brown": 0.0,
+          "Black": 0.0,
+          "Gray": 0.29148164165058366,
+          "Blue": 0.0459992081720425,
+          "Green": 0.0,
+          "Yellow": 0.0,
+          "Orange": 0.0,
+          "Red": 0.0,
+          "Pink": 0.0,
+          "Purple": 0.0,
+          "Burgundy": 0.0
+        },
+        "neighbor_label_counts": {
+          "White": 6,
+          "Cream": 0,
+          "Beige": 1,
+          "Brown": 0,
+          "Black": 0,
+          "Gray": 1,
+          "Blue": 1,
+          "Green": 0,
+          "Yellow": 0,
+          "Orange": 0,
+          "Red": 0,
+          "Pink": 0,
+          "Purple": 0,
+          "Burgundy": 0
+        },
+        "nearest_neighbors": [
+          {
+            "rank": 1,
+            "distance_delta_e76": 1.0095663737331468,
+            "weight": 0.9905242745974466,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 2,
+            "distance_delta_e76": 2.13778612674727,
+            "weight": 0.4677736409121249,
+            "labels": [
+              "White"
+            ]
+          },
+          {
+            "rank": 3,
+            "distance_delta_e76": 2.13778612674727,
+            "weight": 0.4677736409121249,
+            "labels": [
+              "White"
+            ]
+          },
+          {
+            "rank": 4,
+            "distance_delta_e76": 2.354199871116622,
+            "weight": 0.4247727698352517,
+            "labels": [
+              "White"
+            ]
+          },
+          {
+            "rank": 5,
+            "distance_delta_e76": 3.971850787365716,
+            "weight": 0.2517717944442818,
+            "labels": [
+              "White"
+            ]
+          },
+          {
+            "rank": 6,
+            "distance_delta_e76": 4.393339105870537,
+            "weight": 0.22761730335447225,
+            "labels": [
+              "White"
+            ]
+          },
+          {
+            "rank": 7,
+            "distance_delta_e76": 4.664483786726834,
+            "weight": 0.21438599547619416,
+            "labels": [
+              "Beige"
+            ]
+          },
+          {
+            "rank": 8,
+            "distance_delta_e76": 5.068340191069302,
+            "weight": 0.19730325161717752,
+            "labels": [
+              "White"
+            ]
+          },
+          {
+            "rank": 9,
+            "distance_delta_e76": 6.397285424356857,
+            "weight": 0.15631630194154322,
+            "labels": [
+              "Blue"
+            ]
+          }
+        ],
+        "area_allocation": {
+          "White": 1.0
+        }
+      },
+      {
+        "cluster_number": 4,
+        "median_lab": [
+          90.76650977949551,
+          0.13540173743653572,
+          2.916836622694352
+        ],
+        "median_rgb": [
+          231,
+          228,
+          223
+        ],
+        "area_percent": 22.401496242928737,
+        "knn_predicted_label_set": [
+          "Gray"
+        ],
+        "knn_scores": {
+          "White": 0.29207936580052263,
+          "Cream": 0.0,
+          "Beige": 0.10822808434531245,
+          "Brown": 0.0,
+          "Black": 0.0,
+          "Gray": 0.599692549854165,
+          "Blue": 0.0,
+          "Green": 0.0,
+          "Yellow": 0.0,
+          "Orange": 0.0,
+          "Red": 0.0,
+          "Pink": 0.0,
+          "Purple": 0.0,
+          "Burgundy": 0.0
+        },
+        "neighbor_label_counts": {
+          "White": 3,
+          "Cream": 0,
+          "Beige": 1,
+          "Brown": 0,
+          "Black": 0,
+          "Gray": 5,
+          "Blue": 0,
+          "Green": 0,
+          "Yellow": 0,
+          "Orange": 0,
+          "Red": 0,
+          "Pink": 0,
+          "Purple": 0,
+          "Burgundy": 0
+        },
+        "nearest_neighbors": [
+          {
+            "rank": 1,
+            "distance_delta_e76": 4.190462932952857,
+            "weight": 0.23863711861909698,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 2,
+            "distance_delta_e76": 4.291273126127825,
+            "weight": 0.2330310774001787,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 3,
+            "distance_delta_e76": 4.616350942089,
+            "weight": 0.21662131249221664,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 4,
+            "distance_delta_e76": 5.716471687135807,
+            "weight": 0.17493308018132459,
+            "labels": [
+              "Beige"
+            ]
+          },
+          {
+            "rank": 5,
+            "distance_delta_e76": 6.139964649676406,
+            "weight": 0.16286738720111407,
+            "labels": [
+              "White"
+            ]
+          },
+          {
+            "rank": 6,
+            "distance_delta_e76": 6.467649318914105,
+            "weight": 0.15461568039497486,
+            "labels": [
+              "White"
+            ]
+          },
+          {
+            "rank": 7,
+            "distance_delta_e76": 6.467649318914105,
+            "weight": 0.15461568039497486,
+            "labels": [
+              "White"
+            ]
+          },
+          {
+            "rank": 8,
+            "distance_delta_e76": 6.862592792143952,
+            "weight": 0.1457175196442901,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 9,
+            "distance_delta_e76": 7.391072790341303,
+            "weight": 0.13529835632342924,
+            "labels": [
+              "Gray"
+            ]
+          }
+        ],
+        "area_allocation": {
+          "Gray": 1.0
+        }
+      },
+      {
+        "cluster_number": 5,
+        "median_lab": [
+          85.89514362285479,
+          0.49170194573444626,
+          6.256496062587824
+        ],
+        "median_rgb": [
+          221,
+          214,
+          204
+        ],
+        "area_percent": 3.4389879286386953,
+        "knn_predicted_label_set": [
+          "Gray"
+        ],
+        "knn_scores": {
+          "White": 0.0,
+          "Cream": 0.07132065563294762,
+          "Beige": 0.09670870519994129,
+          "Brown": 0.0,
+          "Black": 0.0,
+          "Gray": 0.6663471729602618,
+          "Blue": 0.0,
+          "Green": 0.0,
+          "Yellow": 0.0,
+          "Orange": 0.0,
+          "Red": 0.0,
+          "Pink": 0.09397684332951829,
+          "Purple": 0.07164662287733098,
+          "Burgundy": 0.0
+        },
+        "neighbor_label_counts": {
+          "White": 0,
+          "Cream": 1,
+          "Beige": 1,
+          "Brown": 0,
+          "Black": 0,
+          "Gray": 5,
+          "Blue": 0,
+          "Green": 0,
+          "Yellow": 0,
+          "Orange": 0,
+          "Red": 0,
+          "Pink": 1,
+          "Purple": 1,
+          "Burgundy": 0
+        },
+        "nearest_neighbors": [
+          {
+            "rank": 1,
+            "distance_delta_e76": 3.3227014919892013,
+            "weight": 0.30095992745990857,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 2,
+            "distance_delta_e76": 3.5245506700000004,
+            "weight": 0.2837241094337849,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 3,
+            "distance_delta_e76": 3.986220639678249,
+            "weight": 0.2508641870061452,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 4,
+            "distance_delta_e76": 6.022318733217855,
+            "weight": 0.16604899944670953,
+            "labels": [
+              "Beige"
+            ]
+          },
+          {
+            "rank": 5,
+            "distance_delta_e76": 6.197384657289432,
+            "weight": 0.16135838830397414,
+            "labels": [
+              "Pink"
+            ]
+          },
+          {
+            "rank": 6,
+            "distance_delta_e76": 6.41704290973703,
+            "weight": 0.15583501841364186,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 7,
+            "distance_delta_e76": 6.547248981434169,
+            "weight": 0.15273590523831748,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 8,
+            "distance_delta_e76": 8.128933697098574,
+            "weight": 0.12301736454769285,
+            "labels": [
+              "Purple"
+            ]
+          },
+          {
+            "rank": 9,
+            "distance_delta_e76": 8.16608655405849,
+            "weight": 0.12245767827466962,
+            "labels": [
+              "Cream"
+            ]
+          }
+        ],
+        "area_allocation": {
+          "Gray": 1.0
+        }
+      }
+    ],
+    "consolidated_cluster_groups": [
+      {
+        "raw_cluster_numbers": [
+          2,
+          4,
+          5
+        ],
+        "percent": 50.80245246860326,
+        "raw_label_sets": [
+          [
+            "Gray"
+          ]
+        ],
+        "merge_reason": "same exact label set"
+      },
+      {
+        "raw_cluster_numbers": [
+          1,
+          3
+        ],
+        "percent": 49.19754753139674,
+        "raw_label_sets": [
+          [
+            "White"
+          ]
+        ],
+        "merge_reason": "same exact label set"
+      }
+    ],
+    "pre_lighting_collapse_label_areas": {
+      "White": 49.19754753139674,
+      "Gray": 50.80245246860326
+    },
+    "aggregated_official_label_areas": {
+      "White": 100.0
+    },
+    "final_at_15_percent": [
+      "White"
+    ]
+  },
+  {
+    "filename": "גופיית ריב שחורה.jpeg",
+    "role": "dark garment",
+    "adaptive_erosion_px": 1,
+    "raw_clusters": [
+      {
+        "cluster_number": 1,
+        "median_lab": [
+          8.248186844443186,
+          -3.483934668535582e-06,
+          1.3935738674142328e-06
+        ],
+        "median_rgb": [
+          24,
+          24,
+          24
+        ],
+        "area_percent": 35.81815398744833,
+        "knn_predicted_label_set": [
+          "Black"
+        ],
+        "knn_scores": {
+          "White": 0.0,
+          "Cream": 0.0,
+          "Beige": 0.0,
+          "Brown": 0.0,
+          "Black": 0.9124678614868884,
+          "Gray": 0.0,
+          "Blue": 0.0,
+          "Green": 0.08753213851311172,
+          "Yellow": 0.0,
+          "Orange": 0.0,
+          "Red": 0.0,
+          "Pink": 0.0,
+          "Purple": 0.0,
+          "Burgundy": 0.0
+        },
+        "neighbor_label_counts": {
+          "White": 0,
+          "Cream": 0,
+          "Beige": 0,
+          "Brown": 0,
+          "Black": 8,
+          "Gray": 0,
+          "Blue": 0,
+          "Green": 1,
+          "Yellow": 0,
+          "Orange": 0,
+          "Red": 0,
+          "Pink": 0,
+          "Purple": 0,
+          "Burgundy": 0
+        },
+        "nearest_neighbors": [
+          {
+            "rank": 1,
+            "distance_delta_e76": 1.5187482459697716,
+            "weight": 0.6584369744318398,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 2,
+            "distance_delta_e76": 4.918233774504082,
+            "weight": 0.20332502395147586,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 3,
+            "distance_delta_e76": 7.208713684702318,
+            "weight": 0.13872100401519757,
+            "labels": [
+              "Green"
+            ]
+          },
+          {
+            "rank": 4,
+            "distance_delta_e76": 7.753621181399823,
+            "weight": 0.1289719960009011,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 5,
+            "distance_delta_e76": 8.24818684444404,
+            "weight": 0.1212387666355543,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 6,
+            "distance_delta_e76": 8.24818684444404,
+            "weight": 0.1212387666355543,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 7,
+            "distance_delta_e76": 13.456090344908995,
+            "weight": 0.07431579116725699,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 8,
+            "distance_delta_e76": 13.827369129274839,
+            "weight": 0.07232033734333697,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 9,
+            "distance_delta_e76": 15.098407691408003,
+            "weight": 0.0662321498027283,
+            "labels": [
+              "Black"
+            ]
+          }
+        ],
+        "area_allocation": {
+          "Black": 1.0
+        }
+      },
+      {
+        "cluster_number": 2,
+        "median_lab": [
+          9.76693509041294,
+          -3.7021456039676437e-06,
+          1.4808582415870575e-06
+        ],
+        "median_rgb": [
+          27,
+          27,
+          27
+        ],
+        "area_percent": 33.5718659115261,
+        "knn_predicted_label_set": [
+          "Black"
+        ],
+        "knn_scores": {
+          "White": 0.0,
+          "Cream": 0.0,
+          "Beige": 0.0,
+          "Brown": 0.0,
+          "Black": 0.9999998404922458,
+          "Gray": 0.0,
+          "Blue": 0.0,
+          "Green": 1.5950775428666076e-07,
+          "Yellow": 0.0,
+          "Orange": 0.0,
+          "Red": 0.0,
+          "Pink": 0.0,
+          "Purple": 0.0,
+          "Burgundy": 0.0
+        },
+        "neighbor_label_counts": {
+          "White": 0,
+          "Cream": 0,
+          "Beige": 0,
+          "Brown": 0,
+          "Black": 8,
+          "Gray": 0,
+          "Blue": 0,
+          "Green": 1,
+          "Yellow": 0,
+          "Orange": 0,
+          "Red": 0,
+          "Pink": 0,
+          "Purple": 0,
+          "Burgundy": 0
+        },
+        "nearest_neighbors": [
+          {
+            "rank": 1,
+            "distance_delta_e76": 5.551115123125783e-15,
+            "weight": 1000000.0,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 2,
+            "distance_delta_e76": 5.787636586161526,
+            "weight": 0.17278209941360875,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 3,
+            "distance_delta_e76": 6.269282153657064,
+            "weight": 0.1595078950812047,
+            "labels": [
+              "Green"
+            ]
+          },
+          {
+            "rank": 4,
+            "distance_delta_e76": 9.269869119476455,
+            "weight": 0.1078763882328123,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 5,
+            "distance_delta_e76": 9.766935090413753,
+            "weight": 0.10238626454899859,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 6,
+            "distance_delta_e76": 9.766935090413753,
+            "weight": 0.10238626454899859,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 7,
+            "distance_delta_e76": 11.937342098939224,
+            "weight": 0.08377074156975546,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 8,
+            "distance_delta_e76": 12.441362458787177,
+            "weight": 0.080377049001873,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 9,
+            "distance_delta_e76": 13.587916870069114,
+            "weight": 0.07359479819918222,
+            "labels": [
+              "Black"
+            ]
+          }
+        ],
+        "area_allocation": {
+          "Black": 1.0
+        }
+      },
+      {
+        "cluster_number": 3,
+        "median_lab": [
+          6.773848547838238,
+          -2.9197620154963744e-06,
+          1.1679048061985497e-06
+        ],
+        "median_rgb": [
+          21,
+          21,
+          21
+        ],
+        "area_percent": 27.797336598806062,
+        "knn_predicted_label_set": [
+          "Black"
+        ],
+        "knn_scores": {
+          "White": 0.0,
+          "Cream": 0.0,
+          "Beige": 0.0,
+          "Brown": 0.048117685819826866,
+          "Black": 0.8612953458893454,
+          "Gray": 0.0,
+          "Blue": 0.0,
+          "Green": 0.09058696829082763,
+          "Yellow": 0.0,
+          "Orange": 0.0,
+          "Red": 0.0,
+          "Pink": 0.0,
+          "Purple": 0.0,
+          "Burgundy": 0.0
+        },
+        "neighbor_label_counts": {
+          "White": 0,
+          "Cream": 0,
+          "Beige": 0,
+          "Brown": 1,
+          "Black": 7,
+          "Gray": 0,
+          "Blue": 0,
+          "Green": 1,
+          "Yellow": 0,
+          "Orange": 0,
+          "Red": 0,
+          "Pink": 0,
+          "Purple": 0,
+          "Burgundy": 0
+        },
+        "nearest_neighbors": [
+          {
+            "rank": 1,
+            "distance_delta_e76": 2.99308654257482,
+            "weight": 0.3341032695766104,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 2,
+            "distance_delta_e76": 4.423380820670199,
+            "weight": 0.22607142376868358,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 3,
+            "distance_delta_e76": 6.282865520468997,
+            "weight": 0.15916304379619334,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 4,
+            "distance_delta_e76": 6.773848547838968,
+            "weight": 0.14762656604110608,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 5,
+            "distance_delta_e76": 6.773848547838968,
+            "weight": 0.14762656604110608,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 6,
+            "distance_delta_e76": 8.286723830726027,
+            "weight": 0.12067495193844137,
+            "labels": [
+              "Green"
+            ]
+          },
+          {
+            "rank": 7,
+            "distance_delta_e76": 14.930428641514023,
+            "weight": 0.06697731351258746,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 8,
+            "distance_delta_e76": 15.197136788118925,
+            "weight": 0.06580186872975947,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 9,
+            "distance_delta_e76": 15.600691847476822,
+            "weight": 0.06409972133138024,
+            "labels": [
+              "Brown"
+            ]
+          }
+        ],
+        "area_allocation": {
+          "Black": 1.0
+        }
+      },
+      {
+        "cluster_number": 4,
+        "median_lab": [
+          13.227911958535518,
+          -4.199412345640141e-06,
+          1.6797649382560564e-06
+        ],
+        "median_rgb": [
+          34,
+          34,
+          34
+        ],
+        "area_percent": 1.729680085718659,
+        "knn_predicted_label_set": [
+          "Black"
+        ],
+        "knn_scores": {
+          "White": 0.0,
+          "Cream": 0.0,
+          "Beige": 0.0,
+          "Brown": 0.0,
+          "Black": 0.8352730548881294,
+          "Gray": 0.0,
+          "Blue": 0.0,
+          "Green": 0.2342925537583784,
+          "Yellow": 0.0,
+          "Orange": 0.0,
+          "Red": 0.0,
+          "Pink": 0.0,
+          "Purple": 0.0,
+          "Burgundy": 0.0
+        },
+        "neighbor_label_counts": {
+          "White": 0,
+          "Cream": 0,
+          "Beige": 0,
+          "Brown": 0,
+          "Black": 8,
+          "Gray": 0,
+          "Blue": 0,
+          "Green": 2,
+          "Yellow": 0,
+          "Orange": 0,
+          "Red": 0,
+          "Pink": 0,
+          "Purple": 0,
+          "Burgundy": 0
+        },
+        "nearest_neighbors": [
+          {
+            "rank": 1,
+            "distance_delta_e76": 3.46097686812262,
+            "weight": 0.2889357652778657,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 2,
+            "distance_delta_e76": 5.261633730141343,
+            "weight": 0.19005503828050324,
+            "labels": [
+              "Green"
+            ]
+          },
+          {
+            "rank": 3,
+            "distance_delta_e76": 8.476365230816603,
+            "weight": 0.11797509578332094,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 4,
+            "distance_delta_e76": 8.481874552535926,
+            "weight": 0.11789846617113882,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 5,
+            "distance_delta_e76": 9.436786077983692,
+            "weight": 0.10596828112200511,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 6,
+            "distance_delta_e76": 10.154963909504781,
+            "weight": 0.09847400826939681,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 7,
+            "distance_delta_e76": 12.459214654010982,
+            "weight": 0.08026188068588024,
+            "labels": [
+              "Black",
+              "Green"
+            ]
+          },
+          {
+            "rank": 8,
+            "distance_delta_e76": 12.727375880509287,
+            "weight": 0.07857079176324169,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 9,
+            "distance_delta_e76": 13.22423892830211,
+            "weight": 0.0756187184322442,
+            "labels": [
+              "Black"
+            ]
+          }
+        ],
+        "area_allocation": {
+          "Black": 1.0
+        }
+      },
+      {
+        "cluster_number": 5,
+        "median_lab": [
+          2.7417482748313162,
+          -1.0636091313243057e-06,
+          4.2544365252972227e-07
+        ],
+        "median_rgb": [
+          10,
+          10,
+          10
+        ],
+        "area_percent": 1.082963416500842,
+        "knn_predicted_label_set": [
+          "Black"
+        ],
+        "knn_scores": {
+          "White": 0.0,
+          "Cream": 0.0,
+          "Beige": 0.0,
+          "Brown": 0.033904745098803764,
+          "Black": 0.9170529284075183,
+          "Gray": 0.0,
+          "Blue": 0.0,
+          "Green": 0.049042326493677936,
+          "Yellow": 0.0,
+          "Orange": 0.0,
+          "Red": 0.0,
+          "Pink": 0.0,
+          "Purple": 0.0,
+          "Burgundy": 0.0
+        },
+        "neighbor_label_counts": {
+          "White": 0,
+          "Cream": 0,
+          "Beige": 0,
+          "Brown": 1,
+          "Black": 7,
+          "Gray": 0,
+          "Blue": 0,
+          "Green": 1,
+          "Yellow": 0,
+          "Orange": 0,
+          "Red": 0,
+          "Pink": 0,
+          "Purple": 0,
+          "Burgundy": 0
+        },
+        "nearest_neighbors": [
+          {
+            "rank": 1,
+            "distance_delta_e76": 2.2842764734613845,
+            "weight": 0.4377753794770259,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 2,
+            "distance_delta_e76": 2.7417482748315556,
+            "weight": 0.36473078479877474,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 3,
+            "distance_delta_e76": 2.7417482748315556,
+            "weight": 0.36473078479877474,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 4,
+            "distance_delta_e76": 5.396881319940365,
+            "weight": 0.1852921976077565,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 5,
+            "distance_delta_e76": 7.025186815582198,
+            "weight": 0.14234496907355582,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 6,
+            "distance_delta_e76": 11.68571629873178,
+            "weight": 0.0855745573857999,
+            "labels": [
+              "Green"
+            ]
+          },
+          {
+            "rank": 7,
+            "distance_delta_e76": 16.903082809347467,
+            "weight": 0.05916080582927727,
+            "labels": [
+              "Brown"
+            ]
+          },
+          {
+            "rank": 8,
+            "distance_delta_e76": 18.962528914521283,
+            "weight": 0.05273558207915041,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 9,
+            "distance_delta_e76": 19.023265008522223,
+            "weight": 0.05256721175634206,
+            "labels": [
+              "Black"
+            ]
+          }
+        ],
+        "area_allocation": {
+          "Black": 1.0
+        }
+      }
+    ],
+    "consolidated_cluster_groups": [
+      {
+        "raw_cluster_numbers": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "percent": 100.0,
+        "raw_label_sets": [
+          [
+            "Black"
+          ]
+        ],
+        "merge_reason": "same exact label set"
+      }
+    ],
+    "pre_lighting_collapse_label_areas": {
+      "Black": 99.99999999999999
+    },
+    "aggregated_official_label_areas": {
+      "Black": 99.99999999999999
+    },
+    "final_at_15_percent": [
+      "Black"
+    ]
+  },
+  {
+    "filename": "מעיל פוף שחור .png",
+    "role": "dark garment",
+    "adaptive_erosion_px": 2,
+    "raw_clusters": [
+      {
+        "cluster_number": 1,
+        "median_lab": [
+          18.14424975046066,
+          0.4765803961539472,
+          -1.144556264262775
+        ],
+        "median_rgb": [
+          44,
+          44,
+          46
+        ],
+        "area_percent": 31.52179963092837,
+        "knn_predicted_label_set": [
+          "Black"
+        ],
+        "knn_scores": {
+          "White": 0.0,
+          "Cream": 0.0,
+          "Beige": 0.0,
+          "Brown": 0.0,
+          "Black": 0.827411469649029,
+          "Gray": 0.06966624152467066,
+          "Blue": 0.0,
+          "Green": 0.19533187621591508,
+          "Yellow": 0.0,
+          "Orange": 0.0,
+          "Red": 0.0,
+          "Pink": 0.0,
+          "Purple": 0.0,
+          "Burgundy": 0.0
+        },
+        "neighbor_label_counts": {
+          "White": 0,
+          "Cream": 0,
+          "Beige": 0,
+          "Brown": 0,
+          "Black": 7,
+          "Gray": 1,
+          "Blue": 0,
+          "Green": 2,
+          "Yellow": 0,
+          "Orange": 0,
+          "Red": 0,
+          "Pink": 0,
+          "Purple": 0,
+          "Burgundy": 0
+        },
+        "nearest_neighbors": [
+          {
+            "rank": 1,
+            "distance_delta_e76": 3.7697404957902267,
+            "weight": 0.2652702490043353,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 2,
+            "distance_delta_e76": 5.348995316834778,
+            "weight": 0.1869509956108433,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 3,
+            "distance_delta_e76": 5.540265265997022,
+            "weight": 0.18049677262520764,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 4,
+            "distance_delta_e76": 7.756613690334741,
+            "weight": 0.12892223848224732,
+            "labels": [
+              "Green"
+            ]
+          },
+          {
+            "rank": 5,
+            "distance_delta_e76": 8.468562200758695,
+            "weight": 0.11808379938573402,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 6,
+            "distance_delta_e76": 8.639021741161741,
+            "weight": 0.115753846900902,
+            "labels": [
+              "Black",
+              "Green"
+            ]
+          },
+          {
+            "rank": 7,
+            "distance_delta_e76": 11.285914682603911,
+            "weight": 0.08860602158736838,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 8,
+            "distance_delta_e76": 11.459329756837224,
+            "weight": 0.08726513864419938,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 9,
+            "distance_delta_e76": 12.304931840092523,
+            "weight": 0.0812682274875958,
+            "labels": [
+              "Black"
+            ]
+          }
+        ],
+        "area_allocation": {
+          "Black": 1.0
+        }
+      },
+      {
+        "cluster_number": 2,
+        "median_lab": [
+          11.757916745180705,
+          0.25654884576835346,
+          -0.6994987619310278
+        ],
+        "median_rgb": [
+          31,
+          31,
+          32
+        ],
+        "area_percent": 26.892562478859734,
+        "knn_predicted_label_set": [
+          "Black"
+        ],
+        "knn_scores": {
+          "White": 0.0,
+          "Cream": 0.0,
+          "Beige": 0.0,
+          "Brown": 0.0,
+          "Black": 0.869454744678305,
+          "Gray": 0.0,
+          "Blue": 0.0,
+          "Green": 0.1305452553216949,
+          "Yellow": 0.0,
+          "Orange": 0.0,
+          "Red": 0.0,
+          "Pink": 0.0,
+          "Purple": 0.0,
+          "Burgundy": 0.0
+        },
+        "neighbor_label_counts": {
+          "White": 0,
+          "Cream": 0,
+          "Beige": 0,
+          "Brown": 0,
+          "Black": 8,
+          "Gray": 0,
+          "Blue": 0,
+          "Green": 1,
+          "Yellow": 0,
+          "Orange": 0,
+          "Red": 0,
+          "Pink": 0,
+          "Purple": 0,
+          "Burgundy": 0
+        },
+        "nearest_neighbors": [
+          {
+            "rank": 1,
+            "distance_delta_e76": 2.1258240164992928,
+            "weight": 0.47040582486538707,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 2,
+            "distance_delta_e76": 5.806227670590367,
+            "weight": 0.17222886471799714,
+            "labels": [
+              "Green"
+            ]
+          },
+          {
+            "rank": 3,
+            "distance_delta_e76": 7.348361034745265,
+            "weight": 0.13608476710271838,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 4,
+            "distance_delta_e76": 9.974227174308657,
+            "weight": 0.1002583942118115,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 5,
+            "distance_delta_e76": 10.473541640082155,
+            "weight": 0.09547868661475584,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 6,
+            "distance_delta_e76": 11.256798834802971,
+            "weight": 0.08883520214541553,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 7,
+            "distance_delta_e76": 11.593600847960353,
+            "weight": 0.08625447892454643,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 8,
+            "distance_delta_e76": 11.781499141230242,
+            "weight": 0.0848788416493131,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 9,
+            "distance_delta_e76": 11.781499141230242,
+            "weight": 0.0848788416493131,
+            "labels": [
+              "Black"
+            ]
+          }
+        ],
+        "area_allocation": {
+          "Black": 1.0
+        }
+      },
+      {
+        "cluster_number": 3,
+        "median_lab": [
+          3.3209757812158003,
+          0.13905459186293323,
+          -0.3459299703694352
+        ],
+        "median_rgb": [
+          12,
+          12,
+          13
+        ],
+        "area_percent": 23.031011436082533,
+        "knn_predicted_label_set": [
+          "Black"
+        ],
+        "knn_scores": {
+          "White": 0.0,
+          "Cream": 0.0,
+          "Beige": 0.0,
+          "Brown": 0.038092096706579336,
+          "Black": 0.9049630457236412,
+          "Gray": 0.0,
+          "Blue": 0.0,
+          "Green": 0.05694485756977948,
+          "Yellow": 0.0,
+          "Orange": 0.0,
+          "Red": 0.0,
+          "Pink": 0.0,
+          "Purple": 0.0,
+          "Burgundy": 0.0
+        },
+        "neighbor_label_counts": {
+          "White": 0,
+          "Cream": 0,
+          "Beige": 0,
+          "Brown": 1,
+          "Black": 7,
+          "Gray": 0,
+          "Blue": 0,
+          "Green": 1,
+          "Yellow": 0,
+          "Orange": 0,
+          "Red": 0,
+          "Pink": 0,
+          "Purple": 0,
+          "Burgundy": 0
+        },
+        "nearest_neighbors": [
+          {
+            "rank": 1,
+            "distance_delta_e76": 2.8260348382548672,
+            "weight": 0.3538526795435827,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 2,
+            "distance_delta_e76": 3.341838395754627,
+            "weight": 0.2992364924858038,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 3,
+            "distance_delta_e76": 3.341838395754627,
+            "weight": 0.2992364924858038,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 4,
+            "distance_delta_e76": 5.115848226882453,
+            "weight": 0.19547100610711238,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 5,
+            "distance_delta_e76": 6.45673270268379,
+            "weight": 0.1548770943521237,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 6,
+            "distance_delta_e76": 11.259814360664388,
+            "weight": 0.08881141091397131,
+            "labels": [
+              "Green"
+            ]
+          },
+          {
+            "rank": 7,
+            "distance_delta_e76": 16.832586821597666,
+            "weight": 0.059408575199916006,
+            "labels": [
+              "Brown"
+            ]
+          },
+          {
+            "rank": 8,
+            "distance_delta_e76": 18.387081807403003,
+            "weight": 0.0543860091815864,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 9,
+            "distance_delta_e76": 18.408088425199345,
+            "weight": 0.05432394591450746,
+            "labels": [
+              "Black"
+            ]
+          }
+        ],
+        "area_allocation": {
+          "Black": 1.0
+        }
+      },
+      {
+        "cluster_number": 4,
+        "median_lab": [
+          25.349302011660626,
+          0.46156076173345384,
+          -1.217975519091652
+        ],
+        "median_rgb": [
+          60,
+          60,
+          62
+        ],
+        "area_percent": 18.346541987249473,
+        "knn_predicted_label_set": [],
+        "knn_scores": {
+          "White": 0.0,
+          "Cream": 0.0,
+          "Beige": 0.0,
+          "Brown": 0.057481761560189686,
+          "Black": 0.7484857614464878,
+          "Gray": 0.19403247699332246,
+          "Blue": 0.0,
+          "Green": 0.10735689047792582,
+          "Yellow": 0.0,
+          "Orange": 0.0,
+          "Red": 0.0,
+          "Pink": 0.0,
+          "Purple": 0.0,
+          "Burgundy": 0.0
+        },
+        "neighbor_label_counts": {
+          "White": 0,
+          "Cream": 0,
+          "Beige": 0,
+          "Brown": 1,
+          "Black": 6,
+          "Gray": 2,
+          "Blue": 0,
+          "Green": 1,
+          "Yellow": 0,
+          "Orange": 0,
+          "Red": 0,
+          "Pink": 0,
+          "Purple": 0,
+          "Burgundy": 0
+        },
+        "nearest_neighbors": [
+          {
+            "rank": 1,
+            "distance_delta_e76": 2.5678295582168116,
+            "weight": 0.3894339469689858,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 2,
+            "distance_delta_e76": 3.870751727566547,
+            "weight": 0.25834775009676925,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 3,
+            "distance_delta_e76": 4.509879588444904,
+            "weight": 0.22173541008992212,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 4,
+            "distance_delta_e76": 5.275522568168073,
+            "weight": 0.1895546814705885,
+            "labels": [
+              "Black",
+              "Green"
+            ]
+          },
+          {
+            "rank": 5,
+            "distance_delta_e76": 5.670955113620079,
+            "weight": 0.1763371389765146,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 6,
+            "distance_delta_e76": 6.399142189734602,
+            "weight": 0.15627094544080977,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 7,
+            "distance_delta_e76": 6.595464812958606,
+            "weight": 0.15161933667438038,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 8,
+            "distance_delta_e76": 8.274172252887038,
+            "weight": 0.12085801086037076,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 9,
+            "distance_delta_e76": 9.85292870629236,
+            "weight": 0.10149266576559836,
+            "labels": [
+              "Brown"
+            ]
+          }
+        ],
+        "area_allocation": {
+          "Black": 1.0
+        }
+      },
+      {
+        "cluster_number": 5,
+        "median_lab": [
+          71.9174245497168,
+          1.0594734565706476,
+          4.075426838460383
+        ],
+        "median_rgb": [
+          182,
+          175,
+          168
+        ],
+        "area_percent": 0.20808446687988902,
+        "knn_predicted_label_set": [
+          "Gray"
+        ],
+        "knn_scores": {
+          "White": 0.0,
+          "Cream": 0.0639892975596438,
+          "Beige": 0.0,
+          "Brown": 0.0,
+          "Black": 0.0,
+          "Gray": 0.9360107024403564,
+          "Blue": 0.0,
+          "Green": 0.0,
+          "Yellow": 0.0,
+          "Orange": 0.0,
+          "Red": 0.0,
+          "Pink": 0.0,
+          "Purple": 0.0,
+          "Burgundy": 0.0
+        },
+        "neighbor_label_counts": {
+          "White": 0,
+          "Cream": 1,
+          "Beige": 0,
+          "Brown": 0,
+          "Black": 0,
+          "Gray": 8,
+          "Blue": 0,
+          "Green": 0,
+          "Yellow": 0,
+          "Orange": 0,
+          "Red": 0,
+          "Pink": 0,
+          "Purple": 0,
+          "Burgundy": 0
+        },
+        "nearest_neighbors": [
+          {
+            "rank": 1,
+            "distance_delta_e76": 4.491860794625101,
+            "weight": 0.22262488659412294,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 2,
+            "distance_delta_e76": 4.991189236423472,
+            "weight": 0.2003530526757924,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 3,
+            "distance_delta_e76": 4.991189236423472,
+            "weight": 0.2003530526757924,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 4,
+            "distance_delta_e76": 5.6714567465529235,
+            "weight": 0.17632154218716273,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 5,
+            "distance_delta_e76": 6.500852461815239,
+            "weight": 0.1538259798809169,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 6,
+            "distance_delta_e76": 6.791156094270197,
+            "weight": 0.14725033353948608,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 7,
+            "distance_delta_e76": 11.367252398199057,
+            "weight": 0.0879720063362394,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 8,
+            "distance_delta_e76": 11.422125070144657,
+            "weight": 0.08754938278637982,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 9,
+            "distance_delta_e76": 11.46139911839979,
+            "weight": 0.08724938287810165,
+            "labels": [
+              "Cream"
+            ]
+          }
+        ],
+        "area_allocation": {
+          "Gray": 1.0
+        }
+      }
+    ],
+    "consolidated_cluster_groups": [
+      {
+        "raw_cluster_numbers": [
+          1,
+          2,
+          3
+        ],
+        "percent": 81.44537354587064,
+        "raw_label_sets": [
+          [
+            "Black"
+          ]
+        ],
+        "merge_reason": "same exact label set"
+      },
+      {
+        "raw_cluster_numbers": [
+          4
+        ],
+        "percent": 18.346541987249473,
+        "raw_label_sets": [
+          []
+        ],
+        "merge_reason": "same exact label set"
+      },
+      {
+        "raw_cluster_numbers": [
+          5
+        ],
+        "percent": 0.20808446687988902,
+        "raw_label_sets": [
+          [
+            "Gray"
+          ]
+        ],
+        "merge_reason": "same exact label set"
+      }
+    ],
+    "pre_lighting_collapse_label_areas": {
+      "Black": 99.79191553312012,
+      "Gray": 0.20808446687988902
+    },
+    "aggregated_official_label_areas": {
+      "Black": 99.79191553312012,
+      "Gray": 0.20808446687988902
+    },
+    "final_at_15_percent": [
+      "Black"
+    ]
+  },
+  {
+    "filename": "קרדיגן אדום.avif",
+    "role": "easy solid color",
+    "adaptive_erosion_px": 2,
+    "raw_clusters": [
+      {
+        "cluster_number": 1,
+        "median_lab": [
+          46.31147130892382,
+          72.04464592238668,
+          51.908028535213
+        ],
+        "median_rgb": [
+          221,
+          2,
+          25
+        ],
+        "area_percent": 57.58752085375433,
+        "knn_predicted_label_set": [
+          "Red"
+        ],
+        "knn_scores": {
+          "White": 0.0,
+          "Cream": 0.0,
+          "Beige": 0.0,
+          "Brown": 0.0,
+          "Black": 0.0,
+          "Gray": 0.0,
+          "Blue": 0.0,
+          "Green": 0.0,
+          "Yellow": 0.0,
+          "Orange": 0.0,
+          "Red": 1.0,
+          "Pink": 0.0,
+          "Purple": 0.0,
+          "Burgundy": 0.0
+        },
+        "neighbor_label_counts": {
+          "White": 0,
+          "Cream": 0,
+          "Beige": 0,
+          "Brown": 0,
+          "Black": 0,
+          "Gray": 0,
+          "Blue": 0,
+          "Green": 0,
+          "Yellow": 0,
+          "Orange": 0,
+          "Red": 9,
+          "Pink": 0,
+          "Purple": 0,
+          "Burgundy": 0
+        },
+        "nearest_neighbors": [
+          {
+            "rank": 1,
+            "distance_delta_e76": 3.4813960871232332,
+            "weight": 0.28724108805049114,
+            "labels": [
+              "Red"
+            ]
+          },
+          {
+            "rank": 2,
+            "distance_delta_e76": 5.0891651418424155,
+            "weight": 0.19649588333814078,
+            "labels": [
+              "Red"
+            ]
+          },
+          {
+            "rank": 3,
+            "distance_delta_e76": 7.518674511360911,
+            "weight": 0.1330021666038308,
+            "labels": [
+              "Red"
+            ]
+          },
+          {
+            "rank": 4,
+            "distance_delta_e76": 8.033674891570785,
+            "weight": 0.1244760353756953,
+            "labels": [
+              "Red"
+            ]
+          },
+          {
+            "rank": 5,
+            "distance_delta_e76": 8.281562953805953,
+            "weight": 0.12075015375454348,
+            "labels": [
+              "Red"
+            ]
+          },
+          {
+            "rank": 6,
+            "distance_delta_e76": 8.481890543043866,
+            "weight": 0.11789824390272473,
+            "labels": [
+              "Red"
+            ]
+          },
+          {
+            "rank": 7,
+            "distance_delta_e76": 8.656060440686181,
+            "weight": 0.11552599555563273,
+            "labels": [
+              "Red"
+            ]
+          },
+          {
+            "rank": 8,
+            "distance_delta_e76": 9.951497679880617,
+            "weight": 0.10048738714191173,
+            "labels": [
+              "Red"
+            ]
+          },
+          {
+            "rank": 9,
+            "distance_delta_e76": 11.180899427529276,
+            "weight": 0.08943824300376317,
+            "labels": [
+              "Red"
+            ]
+          }
+        ],
+        "area_allocation": {
+          "Red": 1.0
+        }
+      },
+      {
+        "cluster_number": 2,
+        "median_lab": [
+          41.12553526363592,
+          65.98726300377322,
+          48.9929501897877
+        ],
+        "median_rgb": [
+          197,
+          1,
+          18
+        ],
+        "area_percent": 25.884621127043992,
+        "knn_predicted_label_set": [
+          "Red"
+        ],
+        "knn_scores": {
+          "White": 0.0,
+          "Cream": 0.0,
+          "Beige": 0.0,
+          "Brown": 0.0,
+          "Black": 0.0,
+          "Gray": 0.0,
+          "Blue": 0.0,
+          "Green": 0.0,
+          "Yellow": 0.0,
+          "Orange": 0.0,
+          "Red": 1.0,
+          "Pink": 0.0,
+          "Purple": 0.0,
+          "Burgundy": 0.0
+        },
+        "neighbor_label_counts": {
+          "White": 0,
+          "Cream": 0,
+          "Beige": 0,
+          "Brown": 0,
+          "Black": 0,
+          "Gray": 0,
+          "Blue": 0,
+          "Green": 0,
+          "Yellow": 0,
+          "Orange": 0,
+          "Red": 9,
+          "Pink": 0,
+          "Purple": 0,
+          "Burgundy": 0
+        },
+        "nearest_neighbors": [
+          {
+            "rank": 1,
+            "distance_delta_e76": 1.014755513893218,
+            "weight": 0.9854590453649205,
+            "labels": [
+              "Red"
+            ]
+          },
+          {
+            "rank": 2,
+            "distance_delta_e76": 1.6991249733258644,
+            "weight": 0.5885382274398578,
+            "labels": [
+              "Red"
+            ]
+          },
+          {
+            "rank": 3,
+            "distance_delta_e76": 4.761511006255091,
+            "weight": 0.2100173660601272,
+            "labels": [
+              "Red"
+            ]
+          },
+          {
+            "rank": 4,
+            "distance_delta_e76": 8.682788596391468,
+            "weight": 0.11517037284722052,
+            "labels": [
+              "Red"
+            ]
+          },
+          {
+            "rank": 5,
+            "distance_delta_e76": 9.082787380004206,
+            "weight": 0.11009836057612712,
+            "labels": [
+              "Red"
+            ]
+          },
+          {
+            "rank": 6,
+            "distance_delta_e76": 9.743416827680667,
+            "weight": 0.10263340034463465,
+            "labels": [
+              "Red"
+            ]
+          },
+          {
+            "rank": 7,
+            "distance_delta_e76": 9.837960882543483,
+            "weight": 0.10164708031868717,
+            "labels": [
+              "Red"
+            ]
+          },
+          {
+            "rank": 8,
+            "distance_delta_e76": 10.09166205609908,
+            "weight": 0.09909170505720925,
+            "labels": [
+              "Red"
+            ]
+          },
+          {
+            "rank": 9,
+            "distance_delta_e76": 11.032506199844683,
+            "weight": 0.09064123616935545,
+            "labels": [
+              "Red"
+            ]
+          }
+        ],
+        "area_allocation": {
+          "Red": 1.0
+        }
+      },
+      {
+        "cluster_number": 3,
+        "median_lab": [
+          34.104699044319,
+          57.80281783586464,
+          44.55797888487778
+        ],
+        "median_rgb": [
+          165,
+          1,
+          8
+        ],
+        "area_percent": 13.848840304059099,
+        "knn_predicted_label_set": [
+          "Red"
+        ],
+        "knn_scores": {
+          "White": 0.0,
+          "Cream": 0.0,
+          "Beige": 0.0,
+          "Brown": 0.0,
+          "Black": 0.0,
+          "Gray": 0.0,
+          "Blue": 0.0,
+          "Green": 0.0,
+          "Yellow": 0.0,
+          "Orange": 0.0,
+          "Red": 1.0000000000000002,
+          "Pink": 0.0,
+          "Purple": 0.0,
+          "Burgundy": 0.0
+        },
+        "neighbor_label_counts": {
+          "White": 0,
+          "Cream": 0,
+          "Beige": 0,
+          "Brown": 0,
+          "Black": 0,
+          "Gray": 0,
+          "Blue": 0,
+          "Green": 0,
+          "Yellow": 0,
+          "Orange": 0,
+          "Red": 9,
+          "Pink": 0,
+          "Purple": 0,
+          "Burgundy": 0
+        },
+        "nearest_neighbors": [
+          {
+            "rank": 1,
+            "distance_delta_e76": 4.2305724670412035,
+            "weight": 0.236374629625334,
+            "labels": [
+              "Red"
+            ]
+          },
+          {
+            "rank": 2,
+            "distance_delta_e76": 4.2305724670412035,
+            "weight": 0.236374629625334,
+            "labels": [
+              "Red"
+            ]
+          },
+          {
+            "rank": 3,
+            "distance_delta_e76": 4.2305724670412035,
+            "weight": 0.236374629625334,
+            "labels": [
+              "Red"
+            ]
+          },
+          {
+            "rank": 4,
+            "distance_delta_e76": 4.2305724670412035,
+            "weight": 0.236374629625334,
+            "labels": [
+              "Red"
+            ]
+          },
+          {
+            "rank": 5,
+            "distance_delta_e76": 5.02430967560278,
+            "weight": 0.19903231778404012,
+            "labels": [
+              "Red"
+            ]
+          },
+          {
+            "rank": 6,
+            "distance_delta_e76": 5.731047657332839,
+            "weight": 0.17448816687477836,
+            "labels": [
+              "Red"
+            ]
+          },
+          {
+            "rank": 7,
+            "distance_delta_e76": 5.731047657332839,
+            "weight": 0.17448816687477836,
+            "labels": [
+              "Red"
+            ]
+          },
+          {
+            "rank": 8,
+            "distance_delta_e76": 9.650730918979372,
+            "weight": 0.10361909459452182,
+            "labels": [
+              "Red"
+            ]
+          },
+          {
+            "rank": 9,
+            "distance_delta_e76": 12.170969364951048,
+            "weight": 0.08216272426744556,
+            "labels": [
+              "Red"
+            ]
+          }
+        ],
+        "area_allocation": {
+          "Red": 1.0
+        }
+      },
+      {
+        "cluster_number": 4,
+        "median_lab": [
+          11.745234695884005,
+          30.754279377794543,
+          16.53148002306779
+        ],
+        "median_rgb": [
+          70,
+          0,
+          1
+        ],
+        "area_percent": 2.3116021525618473,
+        "knn_predicted_label_set": [
+          "Burgundy"
+        ],
+        "knn_scores": {
+          "White": 0.0,
+          "Cream": 0.0,
+          "Beige": 0.0,
+          "Brown": 0.07508516876190208,
+          "Black": 0.17404587204775626,
+          "Gray": 0.0,
+          "Blue": 0.0,
+          "Green": 0.0,
+          "Yellow": 0.0,
+          "Orange": 0.0,
+          "Red": 0.0,
+          "Pink": 0.15397434412143032,
+          "Purple": 0.15594200704776331,
+          "Burgundy": 0.44095260802114794
+        },
+        "neighbor_label_counts": {
+          "White": 0,
+          "Cream": 0,
+          "Beige": 0,
+          "Brown": 1,
+          "Black": 1,
+          "Gray": 0,
+          "Blue": 0,
+          "Green": 0,
+          "Yellow": 0,
+          "Orange": 0,
+          "Red": 0,
+          "Pink": 1,
+          "Purple": 1,
+          "Burgundy": 5
+        },
+        "nearest_neighbors": [
+          {
+            "rank": 1,
+            "distance_delta_e76": 7.573005054544286,
+            "weight": 0.13204797736136942,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 2,
+            "distance_delta_e76": 8.452182280407113,
+            "weight": 0.11831264007617136,
+            "labels": [
+              "Purple"
+            ]
+          },
+          {
+            "rank": 3,
+            "distance_delta_e76": 8.560194078182006,
+            "weight": 0.11681978128846089,
+            "labels": [
+              "Pink"
+            ]
+          },
+          {
+            "rank": 4,
+            "distance_delta_e76": 12.89707314680627,
+            "weight": 0.07753697204141485,
+            "labels": [
+              "Burgundy"
+            ]
+          },
+          {
+            "rank": 5,
+            "distance_delta_e76": 13.746545146007566,
+            "weight": 0.0727455509277858,
+            "labels": [
+              "Burgundy"
+            ]
+          },
+          {
+            "rank": 6,
+            "distance_delta_e76": 15.301355241328208,
+            "weight": 0.06535368823403624,
+            "labels": [
+              "Burgundy"
+            ]
+          },
+          {
+            "rank": 7,
+            "distance_delta_e76": 15.301355241328208,
+            "weight": 0.06535368823403624,
+            "labels": [
+              "Burgundy"
+            ]
+          },
+          {
+            "rank": 8,
+            "distance_delta_e76": 17.554069471693055,
+            "weight": 0.056966847579847935,
+            "labels": [
+              "Brown"
+            ]
+          },
+          {
+            "rank": 9,
+            "distance_delta_e76": 18.670908093070643,
+            "weight": 0.053559258875637186,
+            "labels": [
+              "Burgundy"
+            ]
+          }
+        ],
+        "area_allocation": {
+          "Burgundy": 1.0
+        }
+      },
+      {
+        "cluster_number": 5,
+        "median_lab": [
+          91.39412853804917,
+          0.13599630187394185,
+          2.7850235407944512
+        ],
+        "median_rgb": [
+          234,
+          230,
+          225
+        ],
+        "area_percent": 0.3674155625807373,
+        "knn_predicted_label_set": [],
+        "knn_scores": {
+          "White": 0.31448373625190706,
+          "Cream": 0.07915759302242438,
+          "Beige": 0.1134873821051282,
+          "Brown": 0.0,
+          "Black": 0.0,
+          "Gray": 0.4928712886205403,
+          "Blue": 0.0,
+          "Green": 0.0,
+          "Yellow": 0.0,
+          "Orange": 0.0,
+          "Red": 0.0,
+          "Pink": 0.0,
+          "Purple": 0.0,
+          "Burgundy": 0.0
+        },
+        "neighbor_label_counts": {
+          "White": 3,
+          "Cream": 1,
+          "Beige": 1,
+          "Brown": 0,
+          "Black": 0,
+          "Gray": 4,
+          "Blue": 0,
+          "Green": 0,
+          "Yellow": 0,
+          "Orange": 0,
+          "Red": 0,
+          "Pink": 0,
+          "Purple": 0,
+          "Burgundy": 0
+        },
+        "nearest_neighbors": [
+          {
+            "rank": 1,
+            "distance_delta_e76": 3.657902027903099,
+            "weight": 0.27338075005066564,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 2,
+            "distance_delta_e76": 4.579872578083893,
+            "weight": 0.21834668605963176,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 3,
+            "distance_delta_e76": 5.244699547349838,
+            "weight": 0.1906686914992686,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 4,
+            "distance_delta_e76": 5.310463912936563,
+            "weight": 0.18830746548600935,
+            "labels": [
+              "Beige"
+            ]
+          },
+          {
+            "rank": 5,
+            "distance_delta_e76": 5.55650821662032,
+            "weight": 0.1799691390735022,
+            "labels": [
+              "White"
+            ]
+          },
+          {
+            "rank": 6,
+            "distance_delta_e76": 5.850557344217607,
+            "weight": 0.1709238865914799,
+            "labels": [
+              "White"
+            ]
+          },
+          {
+            "rank": 7,
+            "distance_delta_e76": 5.850557344217607,
+            "weight": 0.1709238865914799,
+            "labels": [
+              "White"
+            ]
+          },
+          {
+            "rank": 8,
+            "distance_delta_e76": 7.384658584986582,
+            "weight": 0.13541587447699413,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 9,
+            "distance_delta_e76": 7.6135544832976,
+            "weight": 0.1313446961197653,
+            "labels": [
+              "Cream"
+            ]
+          }
+        ],
+        "area_allocation": {
+          "Gray": 1.0
+        }
+      }
+    ],
+    "consolidated_cluster_groups": [
+      {
+        "raw_cluster_numbers": [
+          1,
+          2,
+          3
+        ],
+        "percent": 97.32098228485742,
+        "raw_label_sets": [
+          [
+            "Red"
+          ]
+        ],
+        "merge_reason": "same exact label set"
+      },
+      {
+        "raw_cluster_numbers": [
+          4
+        ],
+        "percent": 2.3116021525618473,
+        "raw_label_sets": [
+          [
+            "Burgundy"
+          ]
+        ],
+        "merge_reason": "same exact label set"
+      },
+      {
+        "raw_cluster_numbers": [
+          5
+        ],
+        "percent": 0.3674155625807373,
+        "raw_label_sets": [
+          []
+        ],
+        "merge_reason": "same exact label set"
+      }
+    ],
+    "pre_lighting_collapse_label_areas": {
+      "Red": 97.32098228485741,
+      "Burgundy": 2.3116021525618473,
+      "Gray": 0.3674155625807373
+    },
+    "aggregated_official_label_areas": {
+      "Red": 97.32098228485741,
+      "Burgundy": 2.3116021525618473,
+      "Gray": 0.3674155625807373
+    },
+    "final_at_15_percent": [
+      "Red"
+    ]
+  },
+  {
+    "filename": "גופיית בטן ירוקה.avif",
+    "role": "easy solid color",
+    "adaptive_erosion_px": 2,
+    "raw_clusters": [
+      {
+        "cluster_number": 1,
+        "median_lab": [
+          85.43425024804168,
+          -11.468706274824603,
+          15.27512997179632
+        ],
+        "median_rgb": [
+          203,
+          219,
+          184
+        ],
+        "area_percent": 29.3196929044571,
+        "knn_predicted_label_set": [],
+        "knn_scores": {
+          "White": 0.10764946560416819,
+          "Cream": 0.10255574778642598,
+          "Beige": 0.10400204153107163,
+          "Brown": 0.0,
+          "Black": 0.0,
+          "Gray": 0.10393905528199986,
+          "Blue": 0.0,
+          "Green": 0.5818536897963342,
+          "Yellow": 0.0,
+          "Orange": 0.0,
+          "Red": 0.0,
+          "Pink": 0.0,
+          "Purple": 0.0,
+          "Burgundy": 0.0
+        },
+        "neighbor_label_counts": {
+          "White": 1,
+          "Cream": 1,
+          "Beige": 1,
+          "Brown": 0,
+          "Black": 0,
+          "Gray": 1,
+          "Blue": 0,
+          "Green": 5,
+          "Yellow": 0,
+          "Orange": 0,
+          "Red": 0,
+          "Pink": 0,
+          "Purple": 0,
+          "Burgundy": 0
+        },
+        "nearest_neighbors": [
+          {
+            "rank": 1,
+            "distance_delta_e76": 10.640957792537307,
+            "weight": 0.09397650282019893,
+            "labels": [
+              "Green"
+            ]
+          },
+          {
+            "rank": 2,
+            "distance_delta_e76": 10.79252362322592,
+            "weight": 0.09265673487598045,
+            "labels": [
+              "Green"
+            ]
+          },
+          {
+            "rank": 3,
+            "distance_delta_e76": 12.164419594188367,
+            "weight": 0.08220696369909475,
+            "labels": [
+              "Green"
+            ]
+          },
+          {
+            "rank": 4,
+            "distance_delta_e76": 12.348794128071676,
+            "weight": 0.08097956688149557,
+            "labels": [
+              "Green"
+            ]
+          },
+          {
+            "rank": 5,
+            "distance_delta_e76": 12.740581113112267,
+            "weight": 0.07848935547930594,
+            "labels": [
+              "White"
+            ]
+          },
+          {
+            "rank": 6,
+            "distance_delta_e76": 13.187402171363527,
+            "weight": 0.07582994641442742,
+            "labels": [
+              "Beige"
+            ]
+          },
+          {
+            "rank": 7,
+            "distance_delta_e76": 13.19539363324012,
+            "weight": 0.07578402189389258,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 8,
+            "distance_delta_e76": 13.37337767912628,
+            "weight": 0.07477542502675605,
+            "labels": [
+              "Cream"
+            ]
+          },
+          {
+            "rank": 9,
+            "distance_delta_e76": 13.437018681848041,
+            "weight": 0.07442127034852544,
+            "labels": [
+              "Green"
+            ]
+          }
+        ],
+        "area_allocation": {
+          "Green": 1.0
+        }
+      },
+      {
+        "cluster_number": 2,
+        "median_lab": [
+          79.22772785047268,
+          -12.858006555097113,
+          18.113142902723254
+        ],
+        "median_rgb": [
+          185,
+          202,
+          162
+        ],
+        "area_percent": 25.188526672573943,
+        "knn_predicted_label_set": [
+          "Green"
+        ],
+        "knn_scores": {
+          "White": 0.0,
+          "Cream": 0.0,
+          "Beige": 0.12976306112474797,
+          "Brown": 0.0,
+          "Black": 0.0,
+          "Gray": 0.0,
+          "Blue": 0.0,
+          "Green": 0.8702369388752521,
+          "Yellow": 0.0,
+          "Orange": 0.0,
+          "Red": 0.0,
+          "Pink": 0.0,
+          "Purple": 0.0,
+          "Burgundy": 0.0
+        },
+        "neighbor_label_counts": {
+          "White": 0,
+          "Cream": 0,
+          "Beige": 1,
+          "Brown": 0,
+          "Black": 0,
+          "Gray": 0,
+          "Blue": 0,
+          "Green": 8,
+          "Yellow": 0,
+          "Orange": 0,
+          "Red": 0,
+          "Pink": 0,
+          "Purple": 0,
+          "Burgundy": 0
+        },
+        "nearest_neighbors": [
+          {
+            "rank": 1,
+            "distance_delta_e76": 7.987769329691513,
+            "weight": 0.12519139683752234,
+            "labels": [
+              "Green"
+            ]
+          },
+          {
+            "rank": 2,
+            "distance_delta_e76": 10.394040232434206,
+            "weight": 0.09620897914937236,
+            "labels": [
+              "Beige"
+            ]
+          },
+          {
+            "rank": 3,
+            "distance_delta_e76": 12.089606304239991,
+            "weight": 0.08271567947165379,
+            "labels": [
+              "Green"
+            ]
+          },
+          {
+            "rank": 4,
+            "distance_delta_e76": 12.28874500727876,
+            "weight": 0.08137527464421215,
+            "labels": [
+              "Green"
+            ]
+          },
+          {
+            "rank": 5,
+            "distance_delta_e76": 13.082654652842926,
+            "weight": 0.07643708609113939,
+            "labels": [
+              "Green"
+            ]
+          },
+          {
+            "rank": 6,
+            "distance_delta_e76": 13.791115610607584,
+            "weight": 0.07251045007779061,
+            "labels": [
+              "Green"
+            ]
+          },
+          {
+            "rank": 7,
+            "distance_delta_e76": 13.839137787221068,
+            "weight": 0.07225883688530009,
+            "labels": [
+              "Green"
+            ]
+          },
+          {
+            "rank": 8,
+            "distance_delta_e76": 14.796502137502438,
+            "weight": 0.06758354040077165,
+            "labels": [
+              "Green"
+            ]
+          },
+          {
+            "rank": 9,
+            "distance_delta_e76": 14.894440579487405,
+            "weight": 0.06713914461327256,
+            "labels": [
+              "Green"
+            ]
+          }
+        ],
+        "area_allocation": {
+          "Green": 1.0
+        }
+      },
+      {
+        "cluster_number": 3,
+        "median_lab": [
+          71.95647109223931,
+          -14.046547325642866,
+          20.791120852348865
+        ],
+        "median_rgb": [
+          165,
+          183,
+          138
+        ],
+        "area_percent": 24.31544834338189,
+        "knn_predicted_label_set": [
+          "Beige",
+          "Green"
+        ],
+        "knn_scores": {
+          "White": 0.0,
+          "Cream": 0.0,
+          "Beige": 0.3325120858720405,
+          "Brown": 0.0,
+          "Black": 0.0,
+          "Gray": 0.0,
+          "Blue": 0.0,
+          "Green": 0.6674879141279594,
+          "Yellow": 0.0,
+          "Orange": 0.0,
+          "Red": 0.0,
+          "Pink": 0.0,
+          "Purple": 0.0,
+          "Burgundy": 0.0
+        },
+        "neighbor_label_counts": {
+          "White": 0,
+          "Cream": 0,
+          "Beige": 3,
+          "Brown": 0,
+          "Black": 0,
+          "Gray": 0,
+          "Blue": 0,
+          "Green": 6,
+          "Yellow": 0,
+          "Orange": 0,
+          "Red": 0,
+          "Pink": 0,
+          "Purple": 0,
+          "Burgundy": 0
+        },
+        "nearest_neighbors": [
+          {
+            "rank": 1,
+            "distance_delta_e76": 8.666353415579263,
+            "weight": 0.11538878603800393,
+            "labels": [
+              "Green"
+            ]
+          },
+          {
+            "rank": 2,
+            "distance_delta_e76": 8.91978345000374,
+            "weight": 0.112110345010627,
+            "labels": [
+              "Beige"
+            ]
+          },
+          {
+            "rank": 3,
+            "distance_delta_e76": 10.154293758001554,
+            "weight": 0.09848050724473112,
+            "labels": [
+              "Green"
+            ]
+          },
+          {
+            "rank": 4,
+            "distance_delta_e76": 12.913878799101578,
+            "weight": 0.07743606824539581,
+            "labels": [
+              "Green"
+            ]
+          },
+          {
+            "rank": 5,
+            "distance_delta_e76": 13.365540469145706,
+            "weight": 0.074819271417306,
+            "labels": [
+              "Green"
+            ]
+          },
+          {
+            "rank": 6,
+            "distance_delta_e76": 13.45116486000708,
+            "weight": 0.07434300377755342,
+            "labels": [
+              "Green"
+            ]
+          },
+          {
+            "rank": 7,
+            "distance_delta_e76": 14.119224878415137,
+            "weight": 0.07082541772733976,
+            "labels": [
+              "Beige"
+            ]
+          },
+          {
+            "rank": 8,
+            "distance_delta_e76": 14.119224878415137,
+            "weight": 0.07082541772733976,
+            "labels": [
+              "Beige"
+            ]
+          },
+          {
+            "rank": 9,
+            "distance_delta_e76": 14.506426843109343,
+            "weight": 0.06893496315910538,
+            "labels": [
+              "Green"
+            ]
+          }
+        ],
+        "area_allocation": {
+          "Green": 1.0
+        }
+      },
+      {
+        "cluster_number": 4,
+        "median_lab": [
+          64.37995124318384,
+          -14.913822671446253,
+          22.741163707349664
+        ],
+        "median_rgb": [
+          144,
+          163,
+          115
+        ],
+        "area_percent": 12.79254940111412,
+        "knn_predicted_label_set": [
+          "Green"
+        ],
+        "knn_scores": {
+          "White": 0.0,
+          "Cream": 0.0,
+          "Beige": 0.1844475844599588,
+          "Brown": 0.0,
+          "Black": 0.0,
+          "Gray": 0.0,
+          "Blue": 0.0,
+          "Green": 0.8155524155400412,
+          "Yellow": 0.0,
+          "Orange": 0.0,
+          "Red": 0.0,
+          "Pink": 0.0,
+          "Purple": 0.0,
+          "Burgundy": 0.0
+        },
+        "neighbor_label_counts": {
+          "White": 0,
+          "Cream": 0,
+          "Beige": 2,
+          "Brown": 0,
+          "Black": 0,
+          "Gray": 0,
+          "Blue": 0,
+          "Green": 7,
+          "Yellow": 0,
+          "Orange": 0,
+          "Red": 0,
+          "Pink": 0,
+          "Purple": 0,
+          "Burgundy": 0
+        },
+        "nearest_neighbors": [
+          {
+            "rank": 1,
+            "distance_delta_e76": 9.17289286583085,
+            "weight": 0.10901686246931037,
+            "labels": [
+              "Green"
+            ]
+          },
+          {
+            "rank": 2,
+            "distance_delta_e76": 9.17289286583085,
+            "weight": 0.10901686246931037,
+            "labels": [
+              "Green"
+            ]
+          },
+          {
+            "rank": 3,
+            "distance_delta_e76": 9.843402181810534,
+            "weight": 0.10159089119084092,
+            "labels": [
+              "Green"
+            ]
+          },
+          {
+            "rank": 4,
+            "distance_delta_e76": 12.681789052508268,
+            "weight": 0.07885322771570742,
+            "labels": [
+              "Green"
+            ]
+          },
+          {
+            "rank": 5,
+            "distance_delta_e76": 13.236217978159024,
+            "weight": 0.07555028193477109,
+            "labels": [
+              "Beige"
+            ]
+          },
+          {
+            "rank": 6,
+            "distance_delta_e76": 14.045171522137675,
+            "weight": 0.07119884569752837,
+            "labels": [
+              "Green"
+            ]
+          },
+          {
+            "rank": 7,
+            "distance_delta_e76": 14.877416097107687,
+            "weight": 0.06721597308785425,
+            "labels": [
+              "Green"
+            ]
+          },
+          {
+            "rank": 8,
+            "distance_delta_e76": 14.943443737822097,
+            "weight": 0.06691897915531905,
+            "labels": [
+              "Green"
+            ]
+          },
+          {
+            "rank": 9,
+            "distance_delta_e76": 16.39091011271787,
+            "weight": 0.06100942492656891,
+            "labels": [
+              "Beige"
+            ]
+          }
+        ],
+        "area_allocation": {
+          "Green": 1.0
+        }
+      },
+      {
+        "cluster_number": 5,
+        "median_lab": [
+          51.70470626894668,
+          -15.280759828659784,
+          23.3757987269422
+        ],
+        "median_rgb": [
+          111,
+          130,
+          83
+        ],
+        "area_percent": 8.383782678472949,
+        "knn_predicted_label_set": [
+          "Green"
+        ],
+        "knn_scores": {
+          "White": 0.0,
+          "Cream": 0.0,
+          "Beige": 0.0,
+          "Brown": 0.0,
+          "Black": 0.0,
+          "Gray": 0.0,
+          "Blue": 0.0,
+          "Green": 1.0000000000000002,
+          "Yellow": 0.0,
+          "Orange": 0.0,
+          "Red": 0.0,
+          "Pink": 0.0,
+          "Purple": 0.0,
+          "Burgundy": 0.0
+        },
+        "neighbor_label_counts": {
+          "White": 0,
+          "Cream": 0,
+          "Beige": 0,
+          "Brown": 0,
+          "Black": 0,
+          "Gray": 0,
+          "Blue": 0,
+          "Green": 9,
+          "Yellow": 0,
+          "Orange": 0,
+          "Red": 0,
+          "Pink": 0,
+          "Purple": 0,
+          "Burgundy": 0
+        },
+        "nearest_neighbors": [
+          {
+            "rank": 1,
+            "distance_delta_e76": 11.863848845391738,
+            "weight": 0.08428967808270997,
+            "labels": [
+              "Green"
+            ]
+          },
+          {
+            "rank": 2,
+            "distance_delta_e76": 11.992040076606905,
+            "weight": 0.08338864727034381,
+            "labels": [
+              "Green"
+            ]
+          },
+          {
+            "rank": 3,
+            "distance_delta_e76": 12.183829193634525,
+            "weight": 0.08207600288113467,
+            "labels": [
+              "Green"
+            ]
+          },
+          {
+            "rank": 4,
+            "distance_delta_e76": 12.183829193634525,
+            "weight": 0.08207600288113467,
+            "labels": [
+              "Green"
+            ]
+          },
+          {
+            "rank": 5,
+            "distance_delta_e76": 12.427562417712704,
+            "weight": 0.08046630275416877,
+            "labels": [
+              "Green"
+            ]
+          },
+          {
+            "rank": 6,
+            "distance_delta_e76": 12.427562417712704,
+            "weight": 0.08046630275416877,
+            "labels": [
+              "Green"
+            ]
+          },
+          {
+            "rank": 7,
+            "distance_delta_e76": 16.482039747550928,
+            "weight": 0.06067210219830894,
+            "labels": [
+              "Green"
+            ]
+          },
+          {
+            "rank": 8,
+            "distance_delta_e76": 16.618692755149585,
+            "weight": 0.06017320463970507,
+            "labels": [
+              "Green"
+            ]
+          },
+          {
+            "rank": 9,
+            "distance_delta_e76": 17.972965857130312,
+            "weight": 0.0556391197729492,
+            "labels": [
+              "Green"
+            ]
+          }
+        ],
+        "area_allocation": {
+          "Green": 1.0
+        }
+      }
+    ],
+    "consolidated_cluster_groups": [
+      {
+        "raw_cluster_numbers": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "percent": 70.6803070955429,
+        "raw_label_sets": [
+          [
+            "Green"
+          ],
+          [
+            "Beige",
+            "Green"
+          ]
+        ],
+        "merge_reason": "same label-set groups plus strict lighting compatibility"
+      },
+      {
+        "raw_cluster_numbers": [
+          1
+        ],
+        "percent": 29.3196929044571,
+        "raw_label_sets": [
+          []
+        ],
+        "merge_reason": "same exact label set"
+      }
+    ],
+    "pre_lighting_collapse_label_areas": {
+      "Green": 100.0
+    },
+    "aggregated_official_label_areas": {
+      "Green": 100.0
+    },
+    "final_at_15_percent": [
+      "Green"
+    ]
+  },
+  {
+    "filename": "גופיית משבצות תכלת לבן.jpg",
+    "role": "substantial two-color garment",
+    "adaptive_erosion_px": 1,
+    "raw_clusters": [
+      {
+        "cluster_number": 1,
+        "median_lab": [
+          88.76401498058635,
+          -0.7487948772324504,
+          -10.852811660884832
+        ],
+        "median_rgb": [
+          211,
+          224,
+          244
+        ],
+        "area_percent": 27.39203589455973,
+        "knn_predicted_label_set": [
+          "Purple"
+        ],
+        "knn_scores": {
+          "White": 0.13719496617260868,
+          "Cream": 0.0,
+          "Beige": 0.0,
+          "Brown": 0.0,
+          "Black": 0.0,
+          "Gray": 0.0,
+          "Blue": 0.4053793057430489,
+          "Green": 0.0,
+          "Yellow": 0.0,
+          "Orange": 0.0,
+          "Red": 0.0,
+          "Pink": 0.0,
+          "Purple": 0.4574257280843425,
+          "Burgundy": 0.0
+        },
+        "neighbor_label_counts": {
+          "White": 1,
+          "Cream": 0,
+          "Beige": 0,
+          "Brown": 0,
+          "Black": 0,
+          "Gray": 0,
+          "Blue": 4,
+          "Green": 0,
+          "Yellow": 0,
+          "Orange": 0,
+          "Red": 0,
+          "Pink": 0,
+          "Purple": 4,
+          "Burgundy": 0
+        },
+        "nearest_neighbors": [
+          {
+            "rank": 1,
+            "distance_delta_e76": 5.183223793367107,
+            "weight": 0.19293012223004627,
+            "labels": [
+              "White"
+            ]
+          },
+          {
+            "rank": 2,
+            "distance_delta_e76": 5.3042688619180876,
+            "weight": 0.18852739671238836,
+            "labels": [
+              "Purple"
+            ]
+          },
+          {
+            "rank": 3,
+            "distance_delta_e76": 5.537712942978096,
+            "weight": 0.18057996329838932,
+            "labels": [
+              "Purple"
+            ]
+          },
+          {
+            "rank": 4,
+            "distance_delta_e76": 5.537712942978096,
+            "weight": 0.18057996329838932,
+            "labels": [
+              "Purple"
+            ]
+          },
+          {
+            "rank": 5,
+            "distance_delta_e76": 6.210728825396764,
+            "weight": 0.16101169896692702,
+            "labels": [
+              "Blue"
+            ]
+          },
+          {
+            "rank": 6,
+            "distance_delta_e76": 6.210728825396764,
+            "weight": 0.16101169896692702,
+            "labels": [
+              "Blue"
+            ]
+          },
+          {
+            "rank": 7,
+            "distance_delta_e76": 6.467276252359423,
+            "weight": 0.1546245994417163,
+            "labels": [
+              "Blue"
+            ]
+          },
+          {
+            "rank": 8,
+            "distance_delta_e76": 10.687573261892396,
+            "weight": 0.09356661007093156,
+            "labels": [
+              "Purple"
+            ]
+          },
+          {
+            "rank": 9,
+            "distance_delta_e76": 10.704830902109682,
+            "weight": 0.09341576799713132,
+            "labels": [
+              "Blue"
+            ]
+          }
+        ],
+        "area_allocation": {
+          "Purple": 1.0
+        }
+      },
+      {
+        "cluster_number": 2,
+        "median_lab": [
+          93.3904921773678,
+          -1.309225852161977,
+          -5.976471064117339
+        ],
+        "median_rgb": [
+          227,
+          237,
+          248
+        ],
+        "area_percent": 26.72462142456534,
+        "knn_predicted_label_set": [
+          "White",
+          "Purple"
+        ],
+        "knn_scores": {
+          "White": 0.48977897156633854,
+          "Cream": 0.0,
+          "Beige": 0.0,
+          "Brown": 0.0,
+          "Black": 0.0,
+          "Gray": 0.0,
+          "Blue": 0.13320273475245975,
+          "Green": 0.0,
+          "Yellow": 0.0,
+          "Orange": 0.0,
+          "Red": 0.0,
+          "Pink": 0.0,
+          "Purple": 0.37701829368120165,
+          "Burgundy": 0.0
+        },
+        "neighbor_label_counts": {
+          "White": 4,
+          "Cream": 0,
+          "Beige": 0,
+          "Brown": 0,
+          "Black": 0,
+          "Gray": 0,
+          "Blue": 1,
+          "Green": 0,
+          "Yellow": 0,
+          "Orange": 0,
+          "Red": 0,
+          "Pink": 0,
+          "Purple": 4,
+          "Burgundy": 0
+        },
+        "nearest_neighbors": [
+          {
+            "rank": 1,
+            "distance_delta_e76": 2.341550165168778,
+            "weight": 0.42706751060698306,
+            "labels": [
+              "White"
+            ]
+          },
+          {
+            "rank": 2,
+            "distance_delta_e76": 4.15790485999257,
+            "weight": 0.2405057435589777,
+            "labels": [
+              "Blue"
+            ]
+          },
+          {
+            "rank": 3,
+            "distance_delta_e76": 5.066249178340567,
+            "weight": 0.19738468535563555,
+            "labels": [
+              "Purple"
+            ]
+          },
+          {
+            "rank": 4,
+            "distance_delta_e76": 5.823233767067023,
+            "weight": 0.1717258897720103,
+            "labels": [
+              "Purple"
+            ]
+          },
+          {
+            "rank": 5,
+            "distance_delta_e76": 6.003639903982848,
+            "weight": 0.16656561952301543,
+            "labels": [
+              "White"
+            ]
+          },
+          {
+            "rank": 6,
+            "distance_delta_e76": 6.418090175793998,
+            "weight": 0.15580959017552093,
+            "labels": [
+              "Purple"
+            ]
+          },
+          {
+            "rank": 7,
+            "distance_delta_e76": 6.418090175793998,
+            "weight": 0.15580959017552093,
+            "labels": [
+              "Purple"
+            ]
+          },
+          {
+            "rank": 8,
+            "distance_delta_e76": 6.8801112025903555,
+            "weight": 0.14534648794971525,
+            "labels": [
+              "White"
+            ]
+          },
+          {
+            "rank": 9,
+            "distance_delta_e76": 6.8801112025903555,
+            "weight": 0.14534648794971525,
+            "labels": [
+              "White"
+            ]
+          }
+        ],
+        "area_allocation": {
+          "White": 1.0
+        }
+      },
+      {
+        "cluster_number": 3,
+        "median_lab": [
+          81.84950476506236,
+          -0.4290450655025091,
+          -14.777968147616027
+        ],
+        "median_rgb": [
+          187,
+          205,
+          232
+        ],
+        "area_percent": 19.433538979248457,
+        "knn_predicted_label_set": [
+          "Blue"
+        ],
+        "knn_scores": {
+          "White": 0.0,
+          "Cream": 0.0,
+          "Beige": 0.0,
+          "Brown": 0.0,
+          "Black": 0.0,
+          "Gray": 0.0809015613941288,
+          "Blue": 0.847542380128677,
+          "Green": 0.0,
+          "Yellow": 0.0,
+          "Orange": 0.0,
+          "Red": 0.0,
+          "Pink": 0.0,
+          "Purple": 0.15245761987132325,
+          "Burgundy": 0.0
+        },
+        "neighbor_label_counts": {
+          "White": 0,
+          "Cream": 0,
+          "Beige": 0,
+          "Brown": 0,
+          "Black": 0,
+          "Gray": 1,
+          "Blue": 7,
+          "Green": 0,
+          "Yellow": 0,
+          "Orange": 0,
+          "Red": 0,
+          "Pink": 0,
+          "Purple": 2,
+          "Burgundy": 0
+        },
+        "nearest_neighbors": [
+          {
+            "rank": 1,
+            "distance_delta_e76": 3.5299054924897333,
+            "weight": 0.28329370350781663,
+            "labels": [
+              "Blue"
+            ]
+          },
+          {
+            "rank": 2,
+            "distance_delta_e76": 5.354246967672932,
+            "weight": 0.18676762690209284,
+            "labels": [
+              "Blue"
+            ]
+          },
+          {
+            "rank": 3,
+            "distance_delta_e76": 5.354246967672932,
+            "weight": 0.18676762690209284,
+            "labels": [
+              "Blue"
+            ]
+          },
+          {
+            "rank": 4,
+            "distance_delta_e76": 6.572277103088784,
+            "weight": 0.15215426621772055,
+            "labels": [
+              "Blue"
+            ]
+          },
+          {
+            "rank": 5,
+            "distance_delta_e76": 9.31369436331655,
+            "weight": 0.10736877988380822,
+            "labels": [
+              "Blue"
+            ]
+          },
+          {
+            "rank": 6,
+            "distance_delta_e76": 9.386714819815259,
+            "weight": 0.10653354439713139,
+            "labels": [
+              "Gray",
+              "Purple"
+            ]
+          },
+          {
+            "rank": 7,
+            "distance_delta_e76": 9.908519617402828,
+            "weight": 0.10092324975000808,
+            "labels": [
+              "Blue"
+            ]
+          },
+          {
+            "rank": 8,
+            "distance_delta_e76": 10.122137314809065,
+            "weight": 0.09879336437542323,
+            "labels": [
+              "Blue"
+            ]
+          },
+          {
+            "rank": 9,
+            "distance_delta_e76": 10.61265672600581,
+            "weight": 0.0942271125711197,
+            "labels": [
+              "Purple"
+            ]
+          }
+        ],
+        "area_allocation": {
+          "Blue": 1.0
+        }
+      },
+      {
+        "cluster_number": 4,
+        "median_lab": [
+          82.91034114384351,
+          -1.2465143324943417,
+          -9.332662351964238
+        ],
+        "median_rgb": [
+          194,
+          208,
+          223
+        ],
+        "area_percent": 13.533370723499718,
+        "knn_predicted_label_set": [
+          "Blue"
+        ],
+        "knn_scores": {
+          "White": 0.07291921752977994,
+          "Cream": 0.0,
+          "Beige": 0.0,
+          "Brown": 0.0,
+          "Black": 0.0,
+          "Gray": 0.17667861546770378,
+          "Blue": 0.676116106960891,
+          "Green": 0.0,
+          "Yellow": 0.0,
+          "Orange": 0.0,
+          "Red": 0.0,
+          "Pink": 0.0,
+          "Purple": 0.18127394421634788,
+          "Burgundy": 0.0
+        },
+        "neighbor_label_counts": {
+          "White": 1,
+          "Cream": 0,
+          "Beige": 0,
+          "Brown": 0,
+          "Black": 0,
+          "Gray": 2,
+          "Blue": 5,
+          "Green": 0,
+          "Yellow": 0,
+          "Orange": 0,
+          "Red": 0,
+          "Pink": 0,
+          "Purple": 2,
+          "Burgundy": 0
+        },
+        "nearest_neighbors": [
+          {
+            "rank": 1,
+            "distance_delta_e76": 3.834412797993793,
+            "weight": 0.26079612516503464,
+            "labels": [
+              "Blue"
+            ]
+          },
+          {
+            "rank": 2,
+            "distance_delta_e76": 3.834412797993793,
+            "weight": 0.26079612516503464,
+            "labels": [
+              "Blue"
+            ]
+          },
+          {
+            "rank": 3,
+            "distance_delta_e76": 4.635006236564099,
+            "weight": 0.215749440013978,
+            "labels": [
+              "Blue"
+            ]
+          },
+          {
+            "rank": 4,
+            "distance_delta_e76": 6.226169670071155,
+            "weight": 0.16061239140445263,
+            "labels": [
+              "Gray",
+              "Purple"
+            ]
+          },
+          {
+            "rank": 5,
+            "distance_delta_e76": 7.036226723108497,
+            "weight": 0.14212162844551082,
+            "labels": [
+              "Blue"
+            ]
+          },
+          {
+            "rank": 6,
+            "distance_delta_e76": 7.378115980785923,
+            "weight": 0.13553595560224294,
+            "labels": [
+              "Blue"
+            ]
+          },
+          {
+            "rank": 7,
+            "distance_delta_e76": 8.967021795751277,
+            "weight": 0.1115197467763284,
+            "labels": [
+              "Purple"
+            ]
+          },
+          {
+            "rank": 8,
+            "distance_delta_e76": 9.135105148950618,
+            "weight": 0.10946781495064384,
+            "labels": [
+              "White"
+            ]
+          },
+          {
+            "rank": 9,
+            "distance_delta_e76": 9.558297167428774,
+            "weight": 0.10462114563749272,
+            "labels": [
+              "Gray"
+            ]
+          }
+        ],
+        "area_allocation": {
+          "Blue": 1.0
+        }
+      },
+      {
+        "cluster_number": 5,
+        "median_lab": [
+          73.71323077768056,
+          -0.24089895182582977,
+          -16.315147242817062
+        ],
+        "median_rgb": [
+          164,
+          182,
+          210
+        ],
+        "area_percent": 12.916432978126752,
+        "knn_predicted_label_set": [
+          "Blue"
+        ],
+        "knn_scores": {
+          "White": 0.0,
+          "Cream": 0.0,
+          "Beige": 0.0,
+          "Brown": 0.0,
+          "Black": 0.0,
+          "Gray": 0.16736523528272057,
+          "Blue": 0.8326347647172793,
+          "Green": 0.0,
+          "Yellow": 0.0,
+          "Orange": 0.0,
+          "Red": 0.0,
+          "Pink": 0.0,
+          "Purple": 0.0816219045936441,
+          "Burgundy": 0.0
+        },
+        "neighbor_label_counts": {
+          "White": 0,
+          "Cream": 0,
+          "Beige": 0,
+          "Brown": 0,
+          "Black": 0,
+          "Gray": 2,
+          "Blue": 7,
+          "Green": 0,
+          "Yellow": 0,
+          "Orange": 0,
+          "Red": 0,
+          "Pink": 0,
+          "Purple": 1,
+          "Burgundy": 0
+        },
+        "nearest_neighbors": [
+          {
+            "rank": 1,
+            "distance_delta_e76": 4.97535145124193,
+            "weight": 0.2009908264370718,
+            "labels": [
+              "Blue"
+            ]
+          },
+          {
+            "rank": 2,
+            "distance_delta_e76": 5.501505372974532,
+            "weight": 0.18176843103932552,
+            "labels": [
+              "Blue"
+            ]
+          },
+          {
+            "rank": 3,
+            "distance_delta_e76": 9.082051899587944,
+            "weight": 0.1101072765335519,
+            "labels": [
+              "Blue"
+            ]
+          },
+          {
+            "rank": 4,
+            "distance_delta_e76": 10.311516834148097,
+            "weight": 0.09697894267973782,
+            "labels": [
+              "Blue"
+            ]
+          },
+          {
+            "rank": 5,
+            "distance_delta_e76": 10.374547016453324,
+            "weight": 0.09638975064781799,
+            "labels": [
+              "Blue"
+            ]
+          },
+          {
+            "rank": 6,
+            "distance_delta_e76": 10.50543862700995,
+            "weight": 0.09518879082582574,
+            "labels": [
+              "Blue"
+            ]
+          },
+          {
+            "rank": 7,
+            "distance_delta_e76": 11.209253773758062,
+            "weight": 0.08921200466895449,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 8,
+            "distance_delta_e76": 11.775255158355597,
+            "weight": 0.08492384976391876,
+            "labels": [
+              "Gray",
+              "Purple"
+            ]
+          },
+          {
+            "rank": 9,
+            "distance_delta_e76": 11.779356313090995,
+            "weight": 0.08489428228677058,
+            "labels": [
+              "Blue"
+            ]
+          }
+        ],
+        "area_allocation": {
+          "Blue": 1.0
+        }
+      }
+    ],
+    "consolidated_cluster_groups": [
+      {
+        "raw_cluster_numbers": [
+          3,
+          4,
+          5
+        ],
+        "percent": 45.883342680874925,
+        "raw_label_sets": [
+          [
+            "Blue"
+          ]
+        ],
+        "merge_reason": "same exact label set"
+      },
+      {
+        "raw_cluster_numbers": [
+          1
+        ],
+        "percent": 27.39203589455973,
+        "raw_label_sets": [
+          [
+            "Purple"
+          ]
+        ],
+        "merge_reason": "same exact label set"
+      },
+      {
+        "raw_cluster_numbers": [
+          2
+        ],
+        "percent": 26.72462142456534,
+        "raw_label_sets": [
+          [
+            "White",
+            "Purple"
+          ]
+        ],
+        "merge_reason": "same exact label set"
+      }
+    ],
+    "pre_lighting_collapse_label_areas": {
+      "Purple": 27.39203589455973,
+      "White": 26.72462142456534,
+      "Blue": 45.883342680874925
+    },
+    "aggregated_official_label_areas": {
+      "Blue": 45.883342680874925,
+      "Purple": 27.39203589455973,
+      "White": 26.72462142456534
+    },
+    "final_at_15_percent": [
+      "Blue",
+      "Purple"
+    ]
+  },
+  {
+    "filename": "טופ עם הדפס כחול ירוק.webp",
+    "role": "substantial two-color garment",
+    "adaptive_erosion_px": 1,
+    "raw_clusters": [
+      {
+        "cluster_number": 1,
+        "median_lab": [
+          81.23313515435616,
+          -5.903221373438683,
+          0.4277162521001632
+        ],
+        "median_rgb": [
+          190,
+          205,
+          200
+        ],
+        "area_percent": 28.29529576152771,
+        "knn_predicted_label_set": [
+          "Gray"
+        ],
+        "knn_scores": {
+          "White": 0.0,
+          "Cream": 0.0,
+          "Beige": 0.0,
+          "Brown": 0.0,
+          "Black": 0.0,
+          "Gray": 0.6928673235321778,
+          "Blue": 0.2265850092153516,
+          "Green": 0.08054766725247073,
+          "Yellow": 0.0,
+          "Orange": 0.0,
+          "Red": 0.0,
+          "Pink": 0.0,
+          "Purple": 0.08485580938180844,
+          "Burgundy": 0.0
+        },
+        "neighbor_label_counts": {
+          "White": 0,
+          "Cream": 0,
+          "Beige": 0,
+          "Brown": 0,
+          "Black": 0,
+          "Gray": 6,
+          "Blue": 2,
+          "Green": 1,
+          "Yellow": 0,
+          "Orange": 0,
+          "Red": 0,
+          "Pink": 0,
+          "Purple": 1,
+          "Burgundy": 0
+        },
+        "nearest_neighbors": [
+          {
+            "rank": 1,
+            "distance_delta_e76": 6.599939355504587,
+            "weight": 0.15151654373399115,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 2,
+            "distance_delta_e76": 6.787710742759067,
+            "weight": 0.14732507584634053,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 3,
+            "distance_delta_e76": 8.167235005540144,
+            "weight": 0.1224404586523667,
+            "labels": [
+              "Blue"
+            ]
+          },
+          {
+            "rank": 4,
+            "distance_delta_e76": 8.452074179176472,
+            "weight": 0.11831415328366593,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 5,
+            "distance_delta_e76": 8.654618214149957,
+            "weight": 0.11554524708727644,
+            "labels": [
+              "Blue"
+            ]
+          },
+          {
+            "rank": 6,
+            "distance_delta_e76": 8.811491727758106,
+            "weight": 0.11348816192493077,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 7,
+            "distance_delta_e76": 9.2627009252826,
+            "weight": 0.10795987132333008,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 8,
+            "distance_delta_e76": 11.220151496185537,
+            "weight": 0.08912535631448162,
+            "labels": [
+              "Gray",
+              "Purple"
+            ]
+          },
+          {
+            "rank": 9,
+            "distance_delta_e76": 11.820268284257828,
+            "weight": 0.0846004486490205,
+            "labels": [
+              "Green"
+            ]
+          }
+        ],
+        "area_allocation": {
+          "Gray": 1.0
+        }
+      },
+      {
+        "cluster_number": 2,
+        "median_lab": [
+          50.89564201432434,
+          -2.161442699438465,
+          -9.771226843303182
+        ],
+        "median_rgb": [
+          107,
+          123,
+          137
+        ],
+        "area_percent": 23.948144698028255,
+        "knn_predicted_label_set": [],
+        "knn_scores": {
+          "White": 0.0,
+          "Cream": 0.0,
+          "Beige": 0.0,
+          "Brown": 0.0,
+          "Black": 0.0,
+          "Gray": 0.5061402227435362,
+          "Blue": 0.40675575676490844,
+          "Green": 0.0,
+          "Yellow": 0.0,
+          "Orange": 0.08710402049155548,
+          "Red": 0.0,
+          "Pink": 0.08710402049155548,
+          "Purple": 0.0,
+          "Burgundy": 0.0
+        },
+        "neighbor_label_counts": {
+          "White": 0,
+          "Cream": 0,
+          "Beige": 0,
+          "Brown": 0,
+          "Black": 0,
+          "Gray": 4,
+          "Blue": 4,
+          "Green": 0,
+          "Yellow": 0,
+          "Orange": 1,
+          "Red": 0,
+          "Pink": 1,
+          "Purple": 0,
+          "Burgundy": 0
+        },
+        "nearest_neighbors": [
+          {
+            "rank": 1,
+            "distance_delta_e76": 4.701514528806786,
+            "weight": 0.21269741779438753,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 2,
+            "distance_delta_e76": 6.999004104632035,
+            "weight": 0.1428774701443862,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 3,
+            "distance_delta_e76": 8.147313487121647,
+            "weight": 0.12273984566577524,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 4,
+            "distance_delta_e76": 8.320428196349857,
+            "weight": 0.12018612220446738,
+            "labels": [
+              "Blue"
+            ]
+          },
+          {
+            "rank": 5,
+            "distance_delta_e76": 8.320428196349857,
+            "weight": 0.12018612220446738,
+            "labels": [
+              "Blue"
+            ]
+          },
+          {
+            "rank": 6,
+            "distance_delta_e76": 8.927086921336524,
+            "weight": 0.11201862475539606,
+            "labels": [
+              "Blue"
+            ]
+          },
+          {
+            "rank": 7,
+            "distance_delta_e76": 8.990424291115096,
+            "weight": 0.11122945565408554,
+            "labels": [
+              "Blue"
+            ]
+          },
+          {
+            "rank": 8,
+            "distance_delta_e76": 10.072401752379285,
+            "weight": 0.09928118680966848,
+            "labels": [
+              "Orange",
+              "Pink"
+            ]
+          },
+          {
+            "rank": 9,
+            "distance_delta_e76": 10.143630438400459,
+            "weight": 0.0985840332090893,
+            "labels": [
+              "Gray"
+            ]
+          }
+        ],
+        "area_allocation": {
+          "Gray": 1.0
+        }
+      },
+      {
+        "cluster_number": 3,
+        "median_lab": [
+          64.53060765321267,
+          -1.39909756261819,
+          -12.3367703493644
+        ],
+        "median_rgb": [
+          144,
+          158,
+          178
+        ],
+        "area_percent": 23.358174196553332,
+        "knn_predicted_label_set": [
+          "Gray",
+          "Blue"
+        ],
+        "knn_scores": {
+          "White": 0.0,
+          "Cream": 0.0,
+          "Beige": 0.0,
+          "Brown": 0.0,
+          "Black": 0.0,
+          "Gray": 0.6102021077002322,
+          "Blue": 0.6506115153729346,
+          "Green": 0.0,
+          "Yellow": 0.0,
+          "Orange": 0.0,
+          "Red": 0.0,
+          "Pink": 0.0,
+          "Purple": 0.0,
+          "Burgundy": 0.0
+        },
+        "neighbor_label_counts": {
+          "White": 0,
+          "Cream": 0,
+          "Beige": 0,
+          "Brown": 0,
+          "Black": 0,
+          "Gray": 5,
+          "Blue": 6,
+          "Green": 0,
+          "Yellow": 0,
+          "Orange": 0,
+          "Red": 0,
+          "Pink": 0,
+          "Purple": 0,
+          "Burgundy": 0
+        },
+        "nearest_neighbors": [
+          {
+            "rank": 1,
+            "distance_delta_e76": 4.339346169660227,
+            "weight": 0.23044946425150048,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 2,
+            "distance_delta_e76": 5.962413256984861,
+            "weight": 0.1677173246635526,
+            "labels": [
+              "Blue"
+            ]
+          },
+          {
+            "rank": 3,
+            "distance_delta_e76": 6.3800074794669825,
+            "weight": 0.15673962816161854,
+            "labels": [
+              "Gray",
+              "Blue"
+            ]
+          },
+          {
+            "rank": 4,
+            "distance_delta_e76": 6.3800074794669825,
+            "weight": 0.15673962816161854,
+            "labels": [
+              "Gray",
+              "Blue"
+            ]
+          },
+          {
+            "rank": 5,
+            "distance_delta_e76": 8.271568080740396,
+            "weight": 0.12089606109008645,
+            "labels": [
+              "Blue"
+            ]
+          },
+          {
+            "rank": 6,
+            "distance_delta_e76": 9.073756083648464,
+            "weight": 0.11020794374251135,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 7,
+            "distance_delta_e76": 10.566668771347413,
+            "weight": 0.0946372051248167,
+            "labels": [
+              "Blue"
+            ]
+          },
+          {
+            "rank": 8,
+            "distance_delta_e76": 11.729035835830418,
+            "weight": 0.08525849984575479,
+            "labels": [
+              "Blue"
+            ]
+          },
+          {
+            "rank": 9,
+            "distance_delta_e76": 12.613127949703633,
+            "weight": 0.07928247489343011,
+            "labels": [
+              "Gray"
+            ]
+          }
+        ],
+        "area_allocation": {
+          "Blue": 0.5160251312855451,
+          "Gray": 0.48397486871445494
+        }
+      },
+      {
+        "cluster_number": 4,
+        "median_lab": [
+          63.79419547337617,
+          -5.001181884026817,
+          1.0748637463438127
+        ],
+        "median_rgb": [
+          145,
+          157,
+          153
+        ],
+        "area_percent": 19.065362521347616,
+        "knn_predicted_label_set": [
+          "Gray"
+        ],
+        "knn_scores": {
+          "White": 0.0,
+          "Cream": 0.0,
+          "Beige": 0.0,
+          "Brown": 0.0,
+          "Black": 0.0,
+          "Gray": 0.9999999999999998,
+          "Blue": 0.0,
+          "Green": 0.26176140305044293,
+          "Yellow": 0.0,
+          "Orange": 0.0,
+          "Red": 0.0,
+          "Pink": 0.0,
+          "Purple": 0.0,
+          "Burgundy": 0.0
+        },
+        "neighbor_label_counts": {
+          "White": 0,
+          "Cream": 0,
+          "Beige": 0,
+          "Brown": 0,
+          "Black": 0,
+          "Gray": 9,
+          "Blue": 0,
+          "Green": 2,
+          "Yellow": 0,
+          "Orange": 0,
+          "Red": 0,
+          "Pink": 0,
+          "Purple": 0,
+          "Burgundy": 0
+        },
+        "nearest_neighbors": [
+          {
+            "rank": 1,
+            "distance_delta_e76": 6.698084183153488,
+            "weight": 0.1492964215820285,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 2,
+            "distance_delta_e76": 6.73347595979342,
+            "weight": 0.14851170568828756,
+            "labels": [
+              "Gray",
+              "Green"
+            ]
+          },
+          {
+            "rank": 3,
+            "distance_delta_e76": 6.73347595979342,
+            "weight": 0.14851170568828756,
+            "labels": [
+              "Gray",
+              "Green"
+            ]
+          },
+          {
+            "rank": 4,
+            "distance_delta_e76": 7.469928554892741,
+            "weight": 0.1338700889374649,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 5,
+            "distance_delta_e76": 7.469928554892741,
+            "weight": 0.1338700889374649,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 6,
+            "distance_delta_e76": 8.318298833479368,
+            "weight": 0.1202168880943799,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 7,
+            "distance_delta_e76": 9.84650267860428,
+            "weight": 0.10155890194118627,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 8,
+            "distance_delta_e76": 9.84650267860428,
+            "weight": 0.10155890194118627,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 9,
+            "distance_delta_e76": 10.275824423121891,
+            "weight": 0.09731579276012879,
+            "labels": [
+              "Gray"
+            ]
+          }
+        ],
+        "area_allocation": {
+          "Green": 1.0
+        }
+      },
+      {
+        "cluster_number": 5,
+        "median_lab": [
+          99.85385985763722,
+          -0.34863975555682325,
+          6.666666418908562e-06
+        ],
+        "median_rgb": [
+          254,
+          255,
+          253
+        ],
+        "area_percent": 5.333022822543083,
+        "knn_predicted_label_set": [
+          "White"
+        ],
+        "knn_scores": {
+          "White": 0.8800978972368526,
+          "Cream": 0.0,
+          "Beige": 0.0,
+          "Brown": 0.0,
+          "Black": 0.0,
+          "Gray": 0.0,
+          "Blue": 0.11990210276314749,
+          "Green": 0.0,
+          "Yellow": 0.0,
+          "Orange": 0.0,
+          "Red": 0.0,
+          "Pink": 0.0,
+          "Purple": 0.0,
+          "Burgundy": 0.0
+        },
+        "neighbor_label_counts": {
+          "White": 6,
+          "Cream": 0,
+          "Beige": 0,
+          "Brown": 0,
+          "Black": 0,
+          "Gray": 0,
+          "Blue": 3,
+          "Green": 0,
+          "Yellow": 0,
+          "Orange": 0,
+          "Red": 0,
+          "Pink": 0,
+          "Purple": 0,
+          "Burgundy": 0
+        },
+        "nearest_neighbors": [
+          {
+            "rank": 1,
+            "distance_delta_e76": 0.3780160439490656,
+            "weight": 2.6453903637347764,
+            "labels": [
+              "White"
+            ]
+          },
+          {
+            "rank": 2,
+            "distance_delta_e76": 1.961511331138488,
+            "weight": 0.5098109728581514,
+            "labels": [
+              "White"
+            ]
+          },
+          {
+            "rank": 3,
+            "distance_delta_e76": 2.4146815527640206,
+            "weight": 0.4141332834780334,
+            "labels": [
+              "White"
+            ]
+          },
+          {
+            "rank": 4,
+            "distance_delta_e76": 3.3346401777769987,
+            "weight": 0.2998824300937437,
+            "labels": [
+              "White"
+            ]
+          },
+          {
+            "rank": 5,
+            "distance_delta_e76": 3.3346401777769987,
+            "weight": 0.2998824300937437,
+            "labels": [
+              "White"
+            ]
+          },
+          {
+            "rank": 6,
+            "distance_delta_e76": 4.108983509923701,
+            "weight": 0.24336919279059577,
+            "labels": [
+              "White"
+            ]
+          },
+          {
+            "rank": 7,
+            "distance_delta_e76": 4.923023884891179,
+            "weight": 0.2031271883666891,
+            "labels": [
+              "Blue"
+            ]
+          },
+          {
+            "rank": 8,
+            "distance_delta_e76": 4.923023884891179,
+            "weight": 0.2031271883666891,
+            "labels": [
+              "Blue"
+            ]
+          },
+          {
+            "rank": 9,
+            "distance_delta_e76": 5.131148345400394,
+            "weight": 0.1948881483608652,
+            "labels": [
+              "Blue"
+            ]
+          }
+        ],
+        "area_allocation": {
+          "White": 1.0
+        }
+      }
+    ],
+    "consolidated_cluster_groups": [
+      {
+        "raw_cluster_numbers": [
+          1,
+          4
+        ],
+        "percent": 47.36065828287533,
+        "raw_label_sets": [
+          [
+            "Gray"
+          ]
+        ],
+        "merge_reason": "same exact label set"
+      },
+      {
+        "raw_cluster_numbers": [
+          2
+        ],
+        "percent": 23.948144698028255,
+        "raw_label_sets": [
+          []
+        ],
+        "merge_reason": "same exact label set"
+      },
+      {
+        "raw_cluster_numbers": [
+          3
+        ],
+        "percent": 23.358174196553332,
+        "raw_label_sets": [
+          [
+            "Gray",
+            "Blue"
+          ]
+        ],
+        "merge_reason": "same exact label set"
+      },
+      {
+        "raw_cluster_numbers": [
+          5
+        ],
+        "percent": 5.333022822543083,
+        "raw_label_sets": [
+          [
+            "White"
+          ]
+        ],
+        "merge_reason": "same exact label set"
+      }
+    ],
+    "pre_lighting_collapse_label_areas": {
+      "Gray": 63.54820974974224,
+      "Blue": 12.053404906367064,
+      "Green": 19.065362521347616,
+      "White": 5.333022822543083
+    },
+    "aggregated_official_label_areas": {
+      "Gray": 63.54820974974224,
+      "Green": 19.065362521347616,
+      "Blue": 12.053404906367064,
+      "White": 5.333022822543083
+    },
+    "final_at_15_percent": [
+      "Gray",
+      "Green"
+    ]
+  },
+  {
+    "filename": "טי שירט אוברסייז פסים שחור לבן.png",
+    "role": "print/stripe garment",
+    "adaptive_erosion_px": 2,
+    "raw_clusters": [
+      {
+        "cluster_number": 1,
+        "median_lab": [
+          7.389735297646276,
+          4.184272601056527,
+          -12.550388936990664
+        ],
+        "median_rgb": [
+          18,
+          21,
+          39
+        ],
+        "area_percent": 55.060291974368795,
+        "knn_predicted_label_set": [
+          "Black"
+        ],
+        "knn_scores": {
+          "White": 0.0,
+          "Cream": 0.0,
+          "Beige": 0.0,
+          "Brown": 0.0,
+          "Black": 0.797991542852057,
+          "Gray": 0.0,
+          "Blue": 0.09922498562333289,
+          "Green": 0.10278347152461015,
+          "Yellow": 0.0,
+          "Orange": 0.0,
+          "Red": 0.0,
+          "Pink": 0.0,
+          "Purple": 0.0,
+          "Burgundy": 0.0
+        },
+        "neighbor_label_counts": {
+          "White": 0,
+          "Cream": 0,
+          "Beige": 0,
+          "Brown": 0,
+          "Black": 7,
+          "Gray": 0,
+          "Blue": 1,
+          "Green": 1,
+          "Yellow": 0,
+          "Orange": 0,
+          "Red": 0,
+          "Pink": 0,
+          "Purple": 0,
+          "Burgundy": 0
+        },
+        "nearest_neighbors": [
+          {
+            "rank": 1,
+            "distance_delta_e76": 13.441411632589137,
+            "weight": 0.07439694783064806,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 2,
+            "distance_delta_e76": 14.553431020046702,
+            "weight": 0.06871231935772015,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 3,
+            "distance_delta_e76": 14.588227584969053,
+            "weight": 0.06854842332116808,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 4,
+            "distance_delta_e76": 15.153500831127086,
+            "weight": 0.06599135151303662,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 5,
+            "distance_delta_e76": 15.153500831127086,
+            "weight": 0.06599135151303662,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 6,
+            "distance_delta_e76": 17.14508033352931,
+            "weight": 0.0583257692904697,
+            "labels": [
+              "Green"
+            ]
+          },
+          {
+            "rank": 7,
+            "distance_delta_e76": 17.275322926477607,
+            "weight": 0.05788603803563731,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 8,
+            "distance_delta_e76": 17.75995093552397,
+            "weight": 0.05630646186075722,
+            "labels": [
+              "Blue"
+            ]
+          },
+          {
+            "rank": 9,
+            "distance_delta_e76": 19.491706158391263,
+            "weight": 0.05130387211226738,
+            "labels": [
+              "Black"
+            ]
+          }
+        ],
+        "area_allocation": {
+          "Black": 1.0
+        }
+      },
+      {
+        "cluster_number": 2,
+        "median_lab": [
+          97.23210349160895,
+          -1.631882212693725e-05,
+          6.5275288507749e-06
+        ],
+        "median_rgb": [
+          247,
+          247,
+          247
+        ],
+        "area_percent": 26.761331715776876,
+        "knn_predicted_label_set": [
+          "White"
+        ],
+        "knn_scores": {
+          "White": 0.8679970474354333,
+          "Cream": 0.0,
+          "Beige": 0.0,
+          "Brown": 0.0,
+          "Black": 0.0,
+          "Gray": 0.05587271497509495,
+          "Blue": 0.07613023758947188,
+          "Green": 0.0,
+          "Yellow": 0.0,
+          "Orange": 0.0,
+          "Red": 0.0,
+          "Pink": 0.0,
+          "Purple": 0.0,
+          "Burgundy": 0.0
+        },
+        "neighbor_label_counts": {
+          "White": 6,
+          "Cream": 0,
+          "Beige": 0,
+          "Brown": 0,
+          "Black": 0,
+          "Gray": 1,
+          "Blue": 2,
+          "Green": 0,
+          "Yellow": 0,
+          "Orange": 0,
+          "Red": 0,
+          "Pink": 0,
+          "Purple": 0,
+          "Burgundy": 0
+        },
+        "nearest_neighbors": [
+          {
+            "rank": 1,
+            "distance_delta_e76": 0.6946101261233126,
+            "weight": 1.439656524417659,
+            "labels": [
+              "White"
+            ]
+          },
+          {
+            "rank": 2,
+            "distance_delta_e76": 0.6946101261233126,
+            "weight": 1.439656524417659,
+            "labels": [
+              "White"
+            ]
+          },
+          {
+            "rank": 3,
+            "distance_delta_e76": 1.5655634586884033,
+            "weight": 0.6387476626707801,
+            "labels": [
+              "White"
+            ]
+          },
+          {
+            "rank": 4,
+            "distance_delta_e76": 2.254576970798776,
+            "weight": 0.4435421868279392,
+            "labels": [
+              "White"
+            ]
+          },
+          {
+            "rank": 5,
+            "distance_delta_e76": 2.76790037505759,
+            "weight": 0.36128467953952054,
+            "labels": [
+              "White"
+            ]
+          },
+          {
+            "rank": 6,
+            "distance_delta_e76": 3.086037337767194,
+            "weight": 0.3240401494051653,
+            "labels": [
+              "White"
+            ]
+          },
+          {
+            "rank": 7,
+            "distance_delta_e76": 3.3431245338167446,
+            "weight": 0.29912137280100964,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 8,
+            "distance_delta_e76": 4.471415797567237,
+            "weight": 0.22364281142095307,
+            "labels": [
+              "Blue"
+            ]
+          },
+          {
+            "rank": 9,
+            "distance_delta_e76": 5.4368606811543945,
+            "weight": 0.1839296716699521,
+            "labels": [
+              "Blue"
+            ]
+          }
+        ],
+        "area_allocation": {
+          "White": 1.0
+        }
+      },
+      {
+        "cluster_number": 3,
+        "median_lab": [
+          4.616124842831603,
+          2.8934359505655567,
+          -9.794220880985888
+        ],
+        "median_rgb": [
+          12,
+          15,
+          30
+        ],
+        "area_percent": 12.997174704239573,
+        "knn_predicted_label_set": [
+          "Black"
+        ],
+        "knn_scores": {
+          "White": 0.0,
+          "Cream": 0.0,
+          "Beige": 0.0,
+          "Brown": 0.0,
+          "Black": 0.9036326866005802,
+          "Gray": 0.0,
+          "Blue": 0.0,
+          "Green": 0.09636731339941972,
+          "Yellow": 0.0,
+          "Orange": 0.0,
+          "Red": 0.0,
+          "Pink": 0.0,
+          "Purple": 0.0,
+          "Burgundy": 0.0
+        },
+        "neighbor_label_counts": {
+          "White": 0,
+          "Cream": 0,
+          "Beige": 0,
+          "Brown": 0,
+          "Black": 8,
+          "Gray": 0,
+          "Blue": 0,
+          "Green": 1,
+          "Yellow": 0,
+          "Orange": 0,
+          "Red": 0,
+          "Pink": 0,
+          "Purple": 0,
+          "Burgundy": 0
+        },
+        "nearest_neighbors": [
+          {
+            "rank": 1,
+            "distance_delta_e76": 10.624839067503862,
+            "weight": 0.09411907264162771,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 2,
+            "distance_delta_e76": 11.207468172168605,
+            "weight": 0.08922621814651145,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 3,
+            "distance_delta_e76": 11.207468172168605,
+            "weight": 0.08922621814651145,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 4,
+            "distance_delta_e76": 11.438078112328045,
+            "weight": 0.08742727494771982,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 5,
+            "distance_delta_e76": 11.872312488915206,
+            "weight": 0.0842295888803186,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 6,
+            "distance_delta_e76": 15.698540570787944,
+            "weight": 0.06370018891187972,
+            "labels": [
+              "Green"
+            ]
+          },
+          {
+            "rank": 7,
+            "distance_delta_e76": 18.127730243751884,
+            "weight": 0.05516410419581744,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 8,
+            "distance_delta_e76": 19.90737950306461,
+            "weight": 0.050232628550937936,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 9,
+            "distance_delta_e76": 20.969117588429704,
+            "weight": 0.04768917889762695,
+            "labels": [
+              "Black"
+            ]
+          }
+        ],
+        "area_allocation": {
+          "Black": 1.0
+        }
+      },
+      {
+        "cluster_number": 4,
+        "median_lab": [
+          70.30491059759696,
+          0.8938362724496551,
+          -2.0681738837420527
+        ],
+        "median_rgb": [
+          172,
+          171,
+          176
+        ],
+        "area_percent": 2.7552740211205107,
+        "knn_predicted_label_set": [
+          "Gray"
+        ],
+        "knn_scores": {
+          "White": 0.0,
+          "Cream": 0.0,
+          "Beige": 0.0,
+          "Brown": 0.0,
+          "Black": 0.0,
+          "Gray": 1.0,
+          "Blue": 0.0,
+          "Green": 0.0,
+          "Yellow": 0.0,
+          "Orange": 0.0,
+          "Red": 0.0,
+          "Pink": 0.0,
+          "Purple": 0.0478707533448294,
+          "Burgundy": 0.0
+        },
+        "neighbor_label_counts": {
+          "White": 0,
+          "Cream": 0,
+          "Beige": 0,
+          "Brown": 0,
+          "Black": 0,
+          "Gray": 9,
+          "Blue": 0,
+          "Green": 0,
+          "Yellow": 0,
+          "Orange": 0,
+          "Red": 0,
+          "Pink": 0,
+          "Purple": 1,
+          "Burgundy": 0
+        },
+        "nearest_neighbors": [
+          {
+            "rank": 1,
+            "distance_delta_e76": 2.2535992207930224,
+            "weight": 0.44373462271969927,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 2,
+            "distance_delta_e76": 2.4930016032733042,
+            "weight": 0.4011228868393036,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 3,
+            "distance_delta_e76": 2.4930016032733042,
+            "weight": 0.4011228868393036,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 4,
+            "distance_delta_e76": 3.139726401171046,
+            "weight": 0.3184990894834094,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 5,
+            "distance_delta_e76": 9.143887909604741,
+            "weight": 0.10936267044017456,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 6,
+            "distance_delta_e76": 9.151769212041458,
+            "weight": 0.10926848971281401,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 7,
+            "distance_delta_e76": 9.910898375947998,
+            "weight": 0.10089902671455331,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 8,
+            "distance_delta_e76": 10.082351876618203,
+            "weight": 0.09918320767192045,
+            "labels": [
+              "Gray",
+              "Purple"
+            ]
+          },
+          {
+            "rank": 9,
+            "distance_delta_e76": 11.273599695941156,
+            "weight": 0.0887028124974165,
+            "labels": [
+              "Gray"
+            ]
+          }
+        ],
+        "area_allocation": {
+          "Gray": 1.0
+        }
+      },
+      {
+        "cluster_number": 5,
+        "median_lab": [
+          35.96065353291554,
+          1.987038668782748,
+          -5.326590809236542
+        ],
+        "median_rgb": [
+          84,
+          84,
+          94
+        ],
+        "area_percent": 2.425927584494256,
+        "knn_predicted_label_set": [],
+        "knn_scores": {
+          "White": 0.0,
+          "Cream": 0.0,
+          "Beige": 0.0,
+          "Brown": 0.18471036289353054,
+          "Black": 0.22637339292143713,
+          "Gray": 0.4640744549760352,
+          "Blue": 0.0,
+          "Green": 0.0,
+          "Yellow": 0.0,
+          "Orange": 0.12484178920899708,
+          "Red": 0.0,
+          "Pink": 0.12484178920899708,
+          "Purple": 0.09160201413957612,
+          "Burgundy": 0.0
+        },
+        "neighbor_label_counts": {
+          "White": 0,
+          "Cream": 0,
+          "Beige": 0,
+          "Brown": 2,
+          "Black": 2,
+          "Gray": 4,
+          "Blue": 0,
+          "Green": 0,
+          "Yellow": 0,
+          "Orange": 1,
+          "Red": 0,
+          "Pink": 1,
+          "Purple": 1,
+          "Burgundy": 0
+        },
+        "nearest_neighbors": [
+          {
+            "rank": 1,
+            "distance_delta_e76": 5.6881677812513445,
+            "weight": 0.17580353436410226,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 2,
+            "distance_delta_e76": 7.442783725079943,
+            "weight": 0.13435833109462803,
+            "labels": [
+              "Orange",
+              "Pink"
+            ]
+          },
+          {
+            "rank": 3,
+            "distance_delta_e76": 7.86848961408001,
+            "weight": 0.12708919361227636,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 4,
+            "distance_delta_e76": 8.580717181647065,
+            "weight": 0.11654037521931825,
+            "labels": [
+              "Black"
+            ]
+          },
+          {
+            "rank": 5,
+            "distance_delta_e76": 8.759219410693925,
+            "weight": 0.11416542423621945,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 6,
+            "distance_delta_e76": 9.52269574096942,
+            "weight": 0.10501228089202806,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 7,
+            "distance_delta_e76": 9.57221190378467,
+            "weight": 0.10446906211976138,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 8,
+            "distance_delta_e76": 9.979453500888352,
+            "weight": 0.10020588801891625,
+            "labels": [
+              "Brown"
+            ]
+          },
+          {
+            "rank": 9,
+            "distance_delta_e76": 10.143559021734891,
+            "weight": 0.09858472729909411,
+            "labels": [
+              "Brown",
+              "Purple"
+            ]
+          }
+        ],
+        "area_allocation": {
+          "Gray": 1.0
+        }
+      }
+    ],
+    "consolidated_cluster_groups": [
+      {
+        "raw_cluster_numbers": [
+          1,
+          3
+        ],
+        "percent": 68.05746667860836,
+        "raw_label_sets": [
+          [
+            "Black"
+          ]
+        ],
+        "merge_reason": "same exact label set"
+      },
+      {
+        "raw_cluster_numbers": [
+          2
+        ],
+        "percent": 26.761331715776876,
+        "raw_label_sets": [
+          [
+            "White"
+          ]
+        ],
+        "merge_reason": "same exact label set"
+      },
+      {
+        "raw_cluster_numbers": [
+          4
+        ],
+        "percent": 2.7552740211205107,
+        "raw_label_sets": [
+          [
+            "Gray"
+          ]
+        ],
+        "merge_reason": "same exact label set"
+      },
+      {
+        "raw_cluster_numbers": [
+          5
+        ],
+        "percent": 2.425927584494256,
+        "raw_label_sets": [
+          []
+        ],
+        "merge_reason": "same exact label set"
+      }
+    ],
+    "pre_lighting_collapse_label_areas": {
+      "Black": 68.05746667860836,
+      "White": 26.761331715776876,
+      "Gray": 5.181201605614767
+    },
+    "aggregated_official_label_areas": {
+      "Black": 68.05746667860836,
+      "White": 26.761331715776876,
+      "Gray": 5.181201605614767
+    },
+    "final_at_15_percent": [
+      "Black",
+      "White"
+    ]
+  },
+  {
+    "filename": "ג'ינס די98 בהיר.png",
+    "role": "Denim diagnostic",
+    "adaptive_erosion_px": 2,
+    "raw_clusters": [
+      {
+        "cluster_number": 1,
+        "median_lab": [
+          74.1928829756459,
+          -4.116887188070573,
+          -6.051407567621481
+        ],
+        "median_rgb": [
+          168,
+          185,
+          193
+        ],
+        "area_percent": 40.91620535684037,
+        "knn_predicted_label_set": [
+          "Gray"
+        ],
+        "knn_scores": {
+          "White": 0.0,
+          "Cream": 0.0,
+          "Beige": 0.0,
+          "Brown": 0.0,
+          "Black": 0.0,
+          "Gray": 0.6231522700961927,
+          "Blue": 0.37684772990380727,
+          "Green": 0.0,
+          "Yellow": 0.0,
+          "Orange": 0.0,
+          "Red": 0.0,
+          "Pink": 0.0,
+          "Purple": 0.10633058707088192,
+          "Burgundy": 0.0
+        },
+        "neighbor_label_counts": {
+          "White": 0,
+          "Cream": 0,
+          "Beige": 0,
+          "Brown": 0,
+          "Black": 0,
+          "Gray": 6,
+          "Blue": 3,
+          "Green": 0,
+          "Yellow": 0,
+          "Orange": 0,
+          "Red": 0,
+          "Pink": 0,
+          "Purple": 1,
+          "Burgundy": 0
+        },
+        "nearest_neighbors": [
+          {
+            "rank": 1,
+            "distance_delta_e76": 4.844631886967544,
+            "weight": 0.20641403172242698,
+            "labels": [
+              "Blue"
+            ]
+          },
+          {
+            "rank": 2,
+            "distance_delta_e76": 8.264840602988782,
+            "weight": 0.12099446898448034,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 3,
+            "distance_delta_e76": 8.559042647125475,
+            "weight": 0.11683549682228148,
+            "labels": [
+              "Gray",
+              "Purple"
+            ]
+          },
+          {
+            "rank": 4,
+            "distance_delta_e76": 8.660153380096531,
+            "weight": 0.11547139595682927,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 5,
+            "distance_delta_e76": 8.838614982420424,
+            "weight": 0.11313989827466764,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 6,
+            "distance_delta_e76": 8.838614982420424,
+            "weight": 0.11313989827466764,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 7,
+            "distance_delta_e76": 8.900766250116254,
+            "weight": 0.1123498777408,
+            "labels": [
+              "Blue"
+            ]
+          },
+          {
+            "rank": 8,
+            "distance_delta_e76": 9.511551435722108,
+            "weight": 0.10513531959090762,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 9,
+            "distance_delta_e76": 10.491592052868949,
+            "weight": 0.09531441891381469,
+            "labels": [
+              "Blue"
+            ]
+          }
+        ],
+        "area_allocation": {
+          "Blue": 1.0
+        }
+      },
+      {
+        "cluster_number": 2,
+        "median_lab": [
+          69.46788197840328,
+          -4.557264482840662,
+          -7.254232793995663
+        ],
+        "median_rgb": [
+          153,
+          173,
+          183
+        ],
+        "area_percent": 27.69823900479039,
+        "knn_predicted_label_set": [
+          "Gray"
+        ],
+        "knn_scores": {
+          "White": 0.0,
+          "Cream": 0.0,
+          "Beige": 0.0,
+          "Brown": 0.0,
+          "Black": 0.0,
+          "Gray": 0.6676156205430054,
+          "Blue": 0.33238437945699456,
+          "Green": 0.0,
+          "Yellow": 0.0,
+          "Orange": 0.0,
+          "Red": 0.0,
+          "Pink": 0.0,
+          "Purple": 0.06810534114889547,
+          "Burgundy": 0.0
+        },
+        "neighbor_label_counts": {
+          "White": 0,
+          "Cream": 0,
+          "Beige": 0,
+          "Brown": 0,
+          "Black": 0,
+          "Gray": 6,
+          "Blue": 3,
+          "Green": 0,
+          "Yellow": 0,
+          "Orange": 0,
+          "Red": 0,
+          "Pink": 0,
+          "Purple": 1,
+          "Burgundy": 0
+        },
+        "nearest_neighbors": [
+          {
+            "rank": 1,
+            "distance_delta_e76": 3.942190122519327,
+            "weight": 0.25366610156309055,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 2,
+            "distance_delta_e76": 4.811264624881116,
+            "weight": 0.20784556202304286,
+            "labels": [
+              "Blue"
+            ]
+          },
+          {
+            "rank": 3,
+            "distance_delta_e76": 8.570032139775291,
+            "weight": 0.1166856767501248,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 4,
+            "distance_delta_e76": 8.570032139775291,
+            "weight": 0.1166856767501248,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 5,
+            "distance_delta_e76": 8.612617636487707,
+            "weight": 0.1161087188828004,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 6,
+            "distance_delta_e76": 8.67260411702321,
+            "weight": 0.11530562060790117,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 7,
+            "distance_delta_e76": 9.083017254079694,
+            "weight": 0.11009557419378938,
+            "labels": [
+              "Blue"
+            ]
+          },
+          {
+            "rank": 8,
+            "distance_delta_e76": 12.252305794273587,
+            "weight": 0.08161729039340287,
+            "labels": [
+              "Gray",
+              "Purple"
+            ]
+          },
+          {
+            "rank": 9,
+            "distance_delta_e76": 12.43973416638738,
+            "weight": 0.08038756991303213,
+            "labels": [
+              "Blue"
+            ]
+          }
+        ],
+        "area_allocation": {
+          "Blue": 1.0
+        }
+      },
+      {
+        "cluster_number": 3,
+        "median_lab": [
+          79.12095129416561,
+          -2.85976842997282,
+          -2.1929009405818434
+        ],
+        "median_rgb": [
+          187,
+          198,
+          202
+        ],
+        "area_percent": 21.962638985818533,
+        "knn_predicted_label_set": [
+          "Gray"
+        ],
+        "knn_scores": {
+          "White": 0.0,
+          "Cream": 0.0,
+          "Beige": 0.0,
+          "Brown": 0.0,
+          "Black": 0.0,
+          "Gray": 0.748822254537692,
+          "Blue": 0.25117774546230803,
+          "Green": 0.0,
+          "Yellow": 0.0,
+          "Orange": 0.0,
+          "Red": 0.0,
+          "Pink": 0.0,
+          "Purple": 0.12387205488225224,
+          "Burgundy": 0.0
+        },
+        "neighbor_label_counts": {
+          "White": 0,
+          "Cream": 0,
+          "Beige": 0,
+          "Brown": 0,
+          "Black": 0,
+          "Gray": 7,
+          "Blue": 2,
+          "Green": 0,
+          "Yellow": 0,
+          "Orange": 0,
+          "Red": 0,
+          "Pink": 0,
+          "Purple": 1,
+          "Burgundy": 0
+        },
+        "nearest_neighbors": [
+          {
+            "rank": 1,
+            "distance_delta_e76": 6.092398002436428,
+            "weight": 0.16413898100552313,
+            "labels": [
+              "Blue"
+            ]
+          },
+          {
+            "rank": 2,
+            "distance_delta_e76": 6.521356648748454,
+            "weight": 0.15334232643017845,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 3,
+            "distance_delta_e76": 7.030875018380037,
+            "weight": 0.14222980744015656,
+            "labels": [
+              "Gray",
+              "Purple"
+            ]
+          },
+          {
+            "rank": 4,
+            "distance_delta_e76": 7.812258040698103,
+            "weight": 0.1280039643839824,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 5,
+            "distance_delta_e76": 8.047439203458678,
+            "weight": 0.12426313199983093,
+            "labels": [
+              "Blue"
+            ]
+          },
+          {
+            "rank": 6,
+            "distance_delta_e76": 8.561870769650639,
+            "weight": 0.11679690419349839,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 7,
+            "distance_delta_e76": 9.3365222282916,
+            "weight": 0.10710626243354217,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 8,
+            "distance_delta_e76": 9.361388724048492,
+            "weight": 0.10682175791195357,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 9,
+            "distance_delta_e76": 9.479017093581223,
+            "weight": 0.10549617013320467,
+            "labels": [
+              "Gray"
+            ]
+          }
+        ],
+        "area_allocation": {
+          "Gray": 1.0
+        }
+      },
+      {
+        "cluster_number": 4,
+        "median_lab": [
+          58.56859406876656,
+          -5.423745637238964,
+          -8.977317525434202
+        ],
+        "median_rgb": [
+          121,
+          144,
+          157
+        ],
+        "area_percent": 7.302133656758386,
+        "knn_predicted_label_set": [
+          "Gray"
+        ],
+        "knn_scores": {
+          "White": 0.0,
+          "Cream": 0.0,
+          "Beige": 0.0,
+          "Brown": 0.0,
+          "Black": 0.0,
+          "Gray": 0.6866472097536911,
+          "Blue": 0.4953589520874067,
+          "Green": 0.09177831034791337,
+          "Yellow": 0.0,
+          "Orange": 0.0,
+          "Red": 0.0,
+          "Pink": 0.0,
+          "Purple": 0.0,
+          "Burgundy": 0.0
+        },
+        "neighbor_label_counts": {
+          "White": 0,
+          "Cream": 0,
+          "Beige": 0,
+          "Brown": 0,
+          "Black": 0,
+          "Gray": 6,
+          "Blue": 5,
+          "Green": 1,
+          "Yellow": 0,
+          "Orange": 0,
+          "Red": 0,
+          "Pink": 0,
+          "Purple": 0,
+          "Burgundy": 0
+        },
+        "nearest_neighbors": [
+          {
+            "rank": 1,
+            "distance_delta_e76": 6.317512364121293,
+            "weight": 0.15829015320638642,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 2,
+            "distance_delta_e76": 7.69520440331814,
+            "weight": 0.12995106401186746,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 3,
+            "distance_delta_e76": 7.939752229113564,
+            "weight": 0.12594851465681636,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 4,
+            "distance_delta_e76": 8.493172464575236,
+            "weight": 0.11774163354988604,
+            "labels": [
+              "Blue"
+            ]
+          },
+          {
+            "rank": 5,
+            "distance_delta_e76": 8.94866208174784,
+            "weight": 0.11174854865060246,
+            "labels": [
+              "Blue"
+            ]
+          },
+          {
+            "rank": 6,
+            "distance_delta_e76": 9.218330492767217,
+            "weight": 0.1084795127257163,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 7,
+            "distance_delta_e76": 10.519995881501103,
+            "weight": 0.09505707143464295,
+            "labels": [
+              "Blue",
+              "Green"
+            ]
+          },
+          {
+            "rank": 8,
+            "distance_delta_e76": 10.609612741728188,
+            "weight": 0.09425414709690064,
+            "labels": [
+              "Gray",
+              "Blue"
+            ]
+          },
+          {
+            "rank": 9,
+            "distance_delta_e76": 10.609612741728188,
+            "weight": 0.09425414709690064,
+            "labels": [
+              "Gray",
+              "Blue"
+            ]
+          }
+        ],
+        "area_allocation": {
+          "Blue": 1.0
+        }
+      },
+      {
+        "cluster_number": 5,
+        "median_lab": [
+          39.51972715535676,
+          -4.084300744072442,
+          -16.322682757518052
+        ],
+        "median_rgb": [
+          65,
+          96,
+          116
+        ],
+        "area_percent": 2.1207829957923123,
+        "knn_predicted_label_set": [
+          "Blue"
+        ],
+        "knn_scores": {
+          "White": 0.0,
+          "Cream": 0.0,
+          "Beige": 0.0,
+          "Brown": 0.0,
+          "Black": 0.0,
+          "Gray": 0.07275304329525216,
+          "Blue": 0.7932665468268129,
+          "Green": 0.0840743599412249,
+          "Yellow": 0.0,
+          "Orange": 0.13398040987793522,
+          "Red": 0.0,
+          "Pink": 0.13398040987793522,
+          "Purple": 0.0,
+          "Burgundy": 0.0
+        },
+        "neighbor_label_counts": {
+          "White": 0,
+          "Cream": 0,
+          "Beige": 0,
+          "Brown": 0,
+          "Black": 0,
+          "Gray": 1,
+          "Blue": 7,
+          "Green": 1,
+          "Yellow": 0,
+          "Orange": 1,
+          "Red": 0,
+          "Pink": 1,
+          "Purple": 0,
+          "Burgundy": 0
+        },
+        "nearest_neighbors": [
+          {
+            "rank": 1,
+            "distance_delta_e76": 5.911944809438276,
+            "weight": 0.16914907568208762,
+            "labels": [
+              "Blue"
+            ]
+          },
+          {
+            "rank": 2,
+            "distance_delta_e76": 5.911944809438276,
+            "weight": 0.16914907568208762,
+            "labels": [
+              "Blue"
+            ]
+          },
+          {
+            "rank": 3,
+            "distance_delta_e76": 7.5727112952161155,
+            "weight": 0.13205309974404106,
+            "labels": [
+              "Orange",
+              "Pink"
+            ]
+          },
+          {
+            "rank": 4,
+            "distance_delta_e76": 8.826654255137202,
+            "weight": 0.11329321066563698,
+            "labels": [
+              "Blue"
+            ]
+          },
+          {
+            "rank": 5,
+            "distance_delta_e76": 10.204358817500012,
+            "weight": 0.09799733798904106,
+            "labels": [
+              "Blue"
+            ]
+          },
+          {
+            "rank": 6,
+            "distance_delta_e76": 11.941745813440242,
+            "weight": 0.08373984973574937,
+            "labels": [
+              "Blue"
+            ]
+          },
+          {
+            "rank": 7,
+            "distance_delta_e76": 12.067828573772223,
+            "weight": 0.08286494905747695,
+            "labels": [
+              "Blue",
+              "Green"
+            ]
+          },
+          {
+            "rank": 8,
+            "distance_delta_e76": 13.94573913702572,
+            "weight": 0.07170648971520022,
+            "labels": [
+              "Gray"
+            ]
+          },
+          {
+            "rank": 9,
+            "distance_delta_e76": 15.229532524144606,
+            "weight": 0.06566189726537039,
+            "labels": [
+              "Blue"
+            ]
+          }
+        ],
+        "area_allocation": {
+          "Blue": 1.0
+        }
+      }
+    ],
+    "consolidated_cluster_groups": [
+      {
+        "raw_cluster_numbers": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "percent": 97.87921700420767,
+        "raw_label_sets": [
+          [
+            "Gray"
+          ]
+        ],
+        "merge_reason": "same exact label set"
+      },
+      {
+        "raw_cluster_numbers": [
+          5
+        ],
+        "percent": 2.1207829957923123,
+        "raw_label_sets": [
+          [
+            "Blue"
+          ]
+        ],
+        "merge_reason": "same exact label set"
+      }
+    ],
+    "pre_lighting_collapse_label_areas": {
+      "Blue": 78.03736101418146,
+      "Gray": 21.962638985818533
+    },
+    "aggregated_official_label_areas": {
+      "Blue": 78.03736101418146,
+      "Gray": 21.962638985818533
+    },
+    "final_at_15_percent": [
+      "Blue",
+      "Gray"
+    ]
+  }
+]

@@ -1,196 +1,218 @@
+from __future__ import annotations
+
 import argparse
+from collections import Counter
 from pathlib import Path
 import shutil
+import tempfile
 
 import pandas as pd
+from PIL import Image, ImageOps
 from sklearn.model_selection import train_test_split
 
 
 ROOT = Path(__file__).resolve().parents[1]
-RAW_DIR = ROOT / "dataset" / "raw"
-PROCESSED_DIR = ROOT / "dataset" / "processed"
-STYLES_CSV = RAW_DIR / "styles.csv"
-IMAGES_DIR = RAW_DIR / "images"
+DATASET_DIR = ROOT / "dataset"
+RAW_DIR = DATASET_DIR / "raw"
+PROCESSED_DIR = DATASET_DIR / "processed"
+TEST_DIR = (DATASET_DIR / "test").resolve()
+DEFAULT_LABELS = RAW_DIR / "digital_closet_master_category_type.xlsx"
+DEFAULT_IMAGES_DIR = RAW_DIR / "images"
 
+RANDOM_SEED = 42
 CATEGORIES = [
     "Tops",
     "Bottoms",
-    "Dresses",
+    "Dresses & Jumpsuits",
+    "Knitwear & Sweatshirts",
+    "Jackets & Coats",
     "Shoes",
     "Bags",
-    "Jackets & Coats",
-    "Knitwear",
     "Accessories",
 ]
-
-KNITWEAR_TYPES = {
-    "sweaters",
-    "sweatshirts",
-    "hoodies",
-    "cardigans",
-    "knit tops",
-    "knit vests",
-    "turtlenecks",
-    "pullovers",
-}
-
-JACKET_TYPES = {
-    "jackets",
-    "blazers",
-    "nehru jackets",
-    "rain jacket",
-    "coats",
-    "trench coats",
-    "leather jackets",
-    "denim jackets",
-    "puffer jackets",
-}
-
-
-def normalize_text(value):
-    """Return a lowercase string for safe label comparisons."""
-    if pd.isna(value):
-        return ""
-    return str(value).strip().lower()
-
-
-def map_to_wardrobe_category(row):
-    """Map Kaggle labels to the app's broad wardrobe categories."""
-    article_type = normalize_text(row.get("articleType"))
-    master_category = normalize_text(row.get("masterCategory"))
-    sub_category = normalize_text(row.get("subCategory"))
-
-    if article_type in KNITWEAR_TYPES:
-        return "Knitwear"
-
-    if article_type in JACKET_TYPES:
-        return "Jackets & Coats"
-
-    if article_type in {"dress", "dresses"}:
-        return "Dresses"
-
-    if sub_category == "topwear":
-        return "Tops"
-
-    if sub_category == "bottomwear":
-        return "Bottoms"
-
-    if sub_category == "shoes" or master_category == "footwear":
-        return "Shoes"
-
-    if sub_category == "bags":
-        return "Bags"
-
-    if master_category == "accessories" or sub_category == "accessories":
-        return "Accessories"
-
-    return None
-
-
-def find_image_path(image_id):
-    """Find an image by id using common Fashion Product Images extensions."""
-    image_id = str(image_id).strip()
-    if image_id.endswith(".0"):
-        image_id = image_id[:-2]
-
-    for extension in (".jpg", ".jpeg", ".png"):
-        image_path = IMAGES_DIR / f"{image_id}{extension}"
-        if image_path.exists():
-            return image_path
-    return None
-
-
-def create_category_folders():
-    """Create train and validation folders for every category."""
-    for split in ("train", "val"):
-        for category in CATEGORIES:
-            (PROCESSED_DIR / split / category).mkdir(parents=True, exist_ok=True)
-
-
-def copy_split(rows, split_name):
-    """Copy image files into category folders and count successful copies."""
-    counts = {category: 0 for category in CATEGORIES}
-    missing = 0
-
-    for _, row in rows.iterrows():
-        image_path = find_image_path(row["id"])
-        if image_path is None:
-            missing += 1
-            continue
-
-        category = row["wardrobe_category"]
-        destination = PROCESSED_DIR / split_name / category / image_path.name
-        shutil.copy2(image_path, destination)
-        counts[category] += 1
-
-    return counts, missing
-
-
-def print_summary(train_counts, val_counts, missing_count):
-    """Print a simple copy summary after preparation."""
-    print("\nDataset preparation summary")
-    print("---------------------------")
-    for category in CATEGORIES:
-        print(f"{category}: train={train_counts[category]} val={val_counts[category]}")
-    print(f"Missing images skipped: {missing_count}")
-
-
-def print_preview(df):
-    """Print mapped row counts without modifying the dataset."""
-    category_counts = df["wardrobe_category"].value_counts()
-    print("Wardrobe category preview")
-    print("-------------------------")
-    for category in CATEGORIES:
-        print(f"{category}: {category_counts.get(category, 0)}")
+TENSORFLOW_SAFE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".bmp", ".gif"}
 
 
 def parse_args():
-    parser = argparse.ArgumentParser(description="Prepare the wardrobe image dataset.")
-    parser.add_argument(
-        "--preview",
-        action="store_true",
-        help="Print mapped category counts without creating folders or copying images.",
+    parser = argparse.ArgumentParser(
+        description="Prepare the verified category-only Digital Closet dataset."
     )
+    parser.add_argument("--labels", type=Path, default=DEFAULT_LABELS)
+    parser.add_argument("--images-dir", type=Path, default=DEFAULT_IMAGES_DIR)
     return parser.parse_args()
+
+
+def is_within(path: Path, directory: Path) -> bool:
+    try:
+        path.resolve().relative_to(directory.resolve())
+        return True
+    except ValueError:
+        return False
+
+
+def load_labels(labels_path: Path) -> pd.DataFrame:
+    if not labels_path.is_file():
+        raise FileNotFoundError(f"Label workbook not found: {labels_path}")
+
+    labels = pd.read_excel(
+        labels_path, sheet_name="Dataset", usecols=["filename", "category"]
+    )
+    if labels.empty:
+        raise ValueError("The Dataset sheet contains no labeled rows.")
+
+    labels = labels.copy()
+    labels["filename"] = labels["filename"].astype("string").str.strip()
+    labels["category"] = labels["category"].astype("string").str.strip()
+
+    blank_rows = labels[labels[["filename", "category"]].isna().any(axis=1)]
+    if not blank_rows.empty:
+        rows = ", ".join(str(index + 2) for index in blank_rows.index)
+        raise ValueError(f"Blank filename/category values in Dataset sheet row(s): {rows}")
+
+    unknown = sorted(set(labels["category"]) - set(CATEGORIES))
+    if unknown:
+        raise ValueError("Unknown categories in label workbook: " + ", ".join(unknown))
+
+    duplicates = labels.loc[
+        labels["filename"].duplicated(keep=False), "filename"
+    ].tolist()
+    if duplicates:
+        raise ValueError("Duplicate filenames in label workbook: " + ", ".join(duplicates))
+
+    return labels[["filename", "category"]]
+
+
+def index_source_images(images_dir: Path) -> tuple[dict[str, Path], set[str]]:
+    if not images_dir.is_dir():
+        raise FileNotFoundError(f"Source image folder not found: {images_dir}")
+    if is_within(images_dir, TEST_DIR) or images_dir.resolve() == TEST_DIR.parent:
+        raise ValueError(f"Source folder must not be the held-out test dataset: {images_dir}")
+
+    indexed: dict[str, Path] = {}
+    ambiguous: set[str] = set()
+    for path in images_dir.rglob("*"):
+        if not path.is_file() or is_within(path, TEST_DIR):
+            continue
+        key = path.name.casefold()
+        if key in indexed:
+            ambiguous.add(key)
+        else:
+            indexed[key] = path
+    return indexed, ambiguous
+
+
+def verify_image(image_path: Path):
+    with Image.open(image_path) as image:
+        image.load()
+
+
+def copy_or_convert_image(source: Path, destination_dir: Path) -> Path:
+    destination_dir.mkdir(parents=True, exist_ok=True)
+    if source.suffix.lower() in TENSORFLOW_SAFE_EXTENSIONS:
+        verify_image(source)
+        destination = destination_dir / source.name
+        shutil.copy2(source, destination)
+        return destination
+
+    destination = destination_dir / f"{source.stem}.jpg"
+    with Image.open(source) as image:
+        image.load()
+        rgb_image = ImageOps.exif_transpose(image).convert("RGB")
+        rgb_image.save(destination, format="JPEG", quality=95, subsampling=0)
+    return destination
+
+
+def prepare_split(
+    rows: pd.DataFrame,
+    split_name: str,
+    staging_dir: Path,
+    source_images: dict[str, Path],
+    ambiguous_names: set[str],
+) -> tuple[Counter, list[tuple[str, str]]]:
+    counts = Counter({category: 0 for category in CATEGORIES})
+    skipped: list[tuple[str, str]] = []
+
+    for row in rows.itertuples(index=False):
+        filename = row.filename
+        key = filename.casefold()
+        source = source_images.get(key)
+        if key in ambiguous_names:
+            skipped.append((filename, "multiple source files have this filename"))
+            continue
+        if source is None:
+            skipped.append((filename, "source image file is missing"))
+            continue
+
+        try:
+            copy_or_convert_image(source, staging_dir / split_name / row.category)
+        except Exception as error:
+            skipped.append(
+                (filename, f"unreadable image: {type(error).__name__}: {error}")
+            )
+            continue
+        counts[row.category] += 1
+
+    return counts, skipped
+
+
+def install_staged_dataset(staging_dir: Path):
+    for split_name in ("train", "val"):
+        destination = PROCESSED_DIR / split_name
+        if destination.exists():
+            shutil.rmtree(destination)
+        shutil.move(str(staging_dir / split_name), str(destination))
+
+
+def print_summary(train_counts: Counter, val_counts: Counter, skipped):
+    train_total = sum(train_counts.values())
+    val_total = sum(val_counts.values())
+    print("\nDataset preparation summary")
+    print("---------------------------")
+    print(f"Total processed images: {train_total + val_total}")
+    print(f"Train total: {train_total}")
+    print(f"Validation total: {val_total}")
+    print("Train count per category:")
+    for category in CATEGORIES:
+        print(f"  {category}: {train_counts[category]}")
+    print("Validation count per category:")
+    for category in CATEGORIES:
+        print(f"  {category}: {val_counts[category]}")
+    print(f"Missing/unreadable files: {len(skipped)}")
+    for filename, reason in skipped:
+        print(f"  {filename}: {reason}")
 
 
 def main():
     args = parse_args()
-
-    if not STYLES_CSV.exists():
-        raise FileNotFoundError(f"Expected CSV at {STYLES_CSV}")
-
-    # Read the Kaggle metadata and keep only rows that map to wardrobe categories.
-    df = pd.read_csv(STYLES_CSV, on_bad_lines="skip")
-    df["wardrobe_category"] = df.apply(map_to_wardrobe_category, axis=1)
-
-    if args.preview:
-        print_preview(df)
-        return
-
-    if not IMAGES_DIR.exists():
-        raise FileNotFoundError(f"Expected image folder at {IMAGES_DIR}")
-
-    df = df.dropna(subset=["wardrobe_category"])
-    if df.empty:
-        raise ValueError("No rows matched the wardrobe category mapping.")
-
-    create_category_folders()
-
-    # Split 80/20 while preserving category balance where possible.
-    category_counts = df["wardrobe_category"].value_counts()
-    stratify = df["wardrobe_category"] if category_counts.min() >= 2 else None
-    train_df, val_df = train_test_split(
-        df,
+    labels = load_labels(args.labels.expanduser().resolve())
+    source_images, ambiguous_names = index_source_images(
+        args.images_dir.expanduser().resolve()
+    )
+    train_rows, val_rows = train_test_split(
+        labels,
         test_size=0.2,
-        random_state=42,
-        stratify=stratify,
+        random_state=RANDOM_SEED,
+        stratify=labels["category"],
     )
 
-    train_counts, missing_train = copy_split(train_df, "train")
-    val_counts, missing_val = copy_split(val_df, "val")
+    PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(
+        prefix="category_prepare_", dir=PROCESSED_DIR
+    ) as temp_dir:
+        staging_dir = Path(temp_dir)
+        for split_name in ("train", "val"):
+            for category in CATEGORIES:
+                (staging_dir / split_name / category).mkdir(parents=True, exist_ok=True)
 
-    print_summary(train_counts, val_counts, missing_train + missing_val)
+        train_counts, skipped_train = prepare_split(
+            train_rows, "train", staging_dir, source_images, ambiguous_names
+        )
+        val_counts, skipped_val = prepare_split(
+            val_rows, "val", staging_dir, source_images, ambiguous_names
+        )
+        install_staged_dataset(staging_dir)
+
+    print_summary(train_counts, val_counts, skipped_train + skipped_val)
 
 
 if __name__ == "__main__":

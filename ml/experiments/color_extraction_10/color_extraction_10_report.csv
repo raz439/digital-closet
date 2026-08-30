@@ -1,0 +1,11 @@
+﻿filename,predicted_primary,predicted_secondary,requires_material_detection,cluster_1_rgb,cluster_1_percent,cluster_1_label,cluster_2_rgb,cluster_2_percent,cluster_2_label,cluster_3_rgb,cluster_3_percent,cluster_3_label,cluster_4_rgb,cluster_4_percent,cluster_4_label,cluster_5_rgb,cluster_5_percent,cluster_5_label
+טי שירט לבנה.jpg,White,,false,"243,243,245",37.7129,White,"246,245,250",30.1638,White,"238,238,241",29.0866,White,"228,228,231",2.9157,White,"179,177,178",0.121,Gray
+מכנסי בד פשתן לבן.png,White,,false,"236,234,230",28.2711,White,"242,241,237",25.6094,White,"230,227,221",24.9921,Gray,"225,221,213",20.5705,Gray,"216,204,186",0.5569,Unmapped
+גופיית ריב שחורה.jpeg,Black,,false,"26,26,26",29.0128,Black,"21,21,21",27.8666,Black,"23,23,23",22.912,Black,"27,27,27",18.5941,Black,"32,32,32",1.6146,Black
+מעיל פוף שחור .png,Black,,false,"44,43,45",32.4127,Black,"30,30,31",26.156,Black,"11,11,12",21.7615,Black,"59,59,61",19.4573,Black,"182,175,168",0.2125,Gray
+קרדיגן אדום.avif,Red,,false,"221,2,25",56.5544,Red,"198,1,18",26.9723,Red,"166,1,7",13.6954,Red,"70,0,1",2.399,Burgundy,"234,230,225",0.379,Unmapped
+גופיית בטן ירוקה.avif,Beige + Green,,false,"203,219,184",29.7586,Unmapped,"185,202,162",25.3985,Green,"164,182,138",24.5579,Beige + Green,"144,162,114",12.3756,Green,"111,129,82",7.9094,Green
+גופיית משבצות תכלת לבן.jpg,Purple,,false,"213,225,245",26.9836,Purple,"227,238,249",25.3461,White + Purple,"190,207,234",19.3147,Blue,"167,186,214",14.1936,Blue,"195,210,226",14.162,Blue
+טופ עם הדפס כחול ירוק.webp,Gray,Gray + Blue,false,"189,205,199",29.405,Gray,"139,155,174",24.9868,Gray + Blue,"105,121,134",22.0032,Unmapped,"145,158,152",18.9139,Gray,"255,255,254",4.6911,White
+טי שירט אוברסייז פסים שחור לבן.png,Black,White,false,"17,20,38",67.3865,Black,"247,247,247",26.2637,White,"197,197,199",2.4416,Gray,"66,66,77",2.0661,Unmapped,"131,131,137",1.8421,Gray
+ג'ינס די98 בהיר.png,Gray,,true,"169,185,193",40.7523,Gray,"154,173,183",27.9503,Gray,"187,198,201",21.9564,Gray,"122,145,157",7.2908,Gray,"65,96,116",2.0503,Blue

@@ -1,14 +1,67 @@
-__pycache__/
-*.py[cod]
+# Local Python environments and interpreter caches
+.venv/
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+**/.ipynb_checkpoints/
 
-# Keep dataset folders in git, but ignore downloaded/generated image data.
-dataset/raw/*
-!dataset/raw/.gitkeep
-dataset/processed/train/*
-!dataset/processed/train/.gitkeep
-dataset/processed/val/*
-!dataset/processed/val/.gitkeep
+# Downloaded weights and trained model binaries
+*.pt
+*.onnx
+*.keras
+*.joblib
 
-# Keep the models folder in git, but ignore trained model artifacts.
-models/*
-!models/.gitkeep
+# Generated previews, logs, caches, and debug output
+*_preview.html
+*.log
+**/_model_cache/
+experiments/**/debug/
+experiments/**/debug_*/
+
+# Local image datasets and reproducible prepared data
+dataset/raw/images/
+dataset/test/images/
+dataset/processed/
+
+# Generated experiment outputs
+experiments/**/*_evaluation.json
+experiments/**/*_comparison.csv
+experiments/**/*_checkpoint.json
+experiments/**/*_audit.json
+experiments/**/selection_manifest.json
+experiments/**/secondary_threshold_exploration.json
+experiments/**/*_swatches/
+
+# Generated model reports, plots, and prediction tables
+models/**/*.png
+models/**/*_history.json
+models/**/training_history.json
+models/**/training_summary.json
+models/**/model_summary.txt
+models/**/summary.json
+models/**/split_manifest.csv
+models/**/*_predictions.csv
+models/**/*_misclassifications.csv
+models/**/*_metrics.json
+models/**/*_evaluation.json
+models/**/*_report.json
+models/**/*_errors.csv
+
+# Canonical source data and manual labels must remain trackable
+!dataset/raw/digital_closet_master_category_type_FINAL.xlsx
+!dataset/test/TEST_113_category_type.xlsx
+!dataset/colors/*.csv
+!dataset/colors/*.xlsx
+!dataset/colors/*.json
+!category_mapping_audit.csv
+
+# Model metadata and small inference contracts must remain trackable
+!models/**/class_names*.json
+!models/**/*threshold*.json
+!models/test_detailed_predictions.csv
+!models/color/color_rgb14_validation_report.json
+
+# Manual experiment ground truth and active generated dependencies
+!experiments/**/color_ground_truth*.csv
+!experiments/color_extraction_10/color_extraction_10_report.csv
+!experiments/color_extraction_10_v2/color_extraction_10_v2_cluster_details.json
