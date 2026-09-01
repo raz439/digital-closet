@@ -1,44 +1,422 @@
-import { useState } from 'react';
-import { X, Save, Sparkles } from 'lucide-react';
-import { ClothingItem, Occasion, Season } from '../lib/supabase';
-import { StoredImage } from '../lib/imageStorage';
-import { ClosetGrid } from './ClosetGrid';
+import { useEffect, useRef, useState } from 'react';
+import type { PointerEvent as ReactPointerEvent } from 'react';
+import { ArrowDown, ArrowUp, Check, RotateCw, Save, Sparkles, X } from 'lucide-react';
+import { Category, ClothingItem, Occasion, Outfit, Season, normalizeCategory } from '../lib/supabase';
+import { resolveImageDataForSnapshot, StoredImage } from '../lib/imageStorage';
+import {
+  clampOutfitLayout,
+  getDefaultOutfitLayoutForCategory,
+  getOutfitCanvasSizeForCategory,
+} from '../lib/outfitLayout';
+import type { OutfitCanvasLayout } from '../lib/outfitLayout';
 
 interface OutfitBuilderProps {
   allItems: ClothingItem[];
-  onSave: (name: string, occasion: Occasion, season: Season, itemIds: string[]) => Promise<void>;
+  onSave: (
+    name: string,
+    occasion: Occasion,
+    season: Season,
+    itemIds: string[],
+    layouts?: Record<string, OutfitCanvasLayout>
+  ) => Promise<void>;
   onClose: () => void;
+  existingOutfit?: Outfit | null;
 }
 
 const OCCASION_OPTIONS: Occasion[] = ['casual', 'work', 'party', 'date', 'travel'];
 const SEASON_OPTIONS: Season[] = ['spring', 'summer', 'fall', 'winter', 'all year'];
+const WARDROBE_CATEGORIES: Array<{ value: Category; label: string }> = [
+  { value: 'tops', label: 'Tops' },
+  { value: 'bottoms', label: 'Bottoms' },
+  { value: 'dresses', label: 'Dresses & Jumpsuits' },
+  { value: 'knitwear', label: 'Knitwear' },
+  { value: 'jackets-coats', label: 'Jackets & Coats' },
+  { value: 'shoes', label: 'Shoes' },
+  { value: 'bags', label: 'Bags' },
+  { value: 'accessories', label: 'Accessories' },
+];
 
-export function OutfitBuilder({ allItems, onSave, onClose }: OutfitBuilderProps) {
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  const [name, setName] = useState('');
-  const [occasion, setOccasion] = useState<Occasion>('casual');
-  const [season, setSeason] = useState<Season>('all year');
+interface VisibleBounds {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  sourceWidth?: number;
+  sourceHeight?: number;
+}
+
+const FULL_IMAGE_BOUNDS: VisibleBounds = { x: 0, y: 0, width: 1, height: 1 };
+const visibleBoundsCache = new Map<string, VisibleBounds>();
+const ALPHA_THRESHOLD = 12;
+const CONTROL_PADDING_PX = 8;
+
+function mapBoundsToRenderedImage(
+  bounds: VisibleBounds,
+  outerWidth: number,
+  outerHeight: number
+): VisibleBounds {
+  if (!bounds.sourceWidth || !bounds.sourceHeight || outerWidth <= 0 || outerHeight <= 0) return bounds;
+
+  const containScale = Math.min(outerWidth / bounds.sourceWidth, outerHeight / bounds.sourceHeight);
+  const renderedWidth = bounds.sourceWidth * containScale;
+  const renderedHeight = bounds.sourceHeight * containScale;
+  const offsetX = (outerWidth - renderedWidth) / 2;
+  const offsetY = (outerHeight - renderedHeight) / 2;
+  const left = Math.max(0, offsetX + bounds.x * renderedWidth - CONTROL_PADDING_PX);
+  const top = Math.max(0, offsetY + bounds.y * renderedHeight - CONTROL_PADDING_PX);
+  const right = Math.min(
+    outerWidth,
+    offsetX + (bounds.x + bounds.width) * renderedWidth + CONTROL_PADDING_PX
+  );
+  const bottom = Math.min(
+    outerHeight,
+    offsetY + (bounds.y + bounds.height) * renderedHeight + CONTROL_PADDING_PX
+  );
+
+  return {
+    x: left / outerWidth,
+    y: top / outerHeight,
+    width: (right - left) / outerWidth,
+    height: (bottom - top) / outerHeight,
+  };
+}
+
+async function calculateVisibleBounds(imageUrl: string): Promise<VisibleBounds> {
+  const cached = visibleBoundsCache.get(imageUrl);
+  if (cached) return cached;
+
+  try {
+    const resolvedUrl = await resolveImageDataForSnapshot(imageUrl);
+    const image = new Image();
+    image.src = resolvedUrl;
+    await image.decode();
+
+    const canvas = document.createElement('canvas');
+    canvas.width = image.naturalWidth;
+    canvas.height = image.naturalHeight;
+    const context = canvas.getContext('2d', { willReadFrequently: true });
+    if (!context || canvas.width === 0 || canvas.height === 0) {
+      return { ...FULL_IMAGE_BOUNDS, sourceWidth: image.naturalWidth, sourceHeight: image.naturalHeight };
+    }
+    context.drawImage(image, 0, 0);
+    const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+    let minX = canvas.width;
+    let minY = canvas.height;
+    let maxX = -1;
+    let maxY = -1;
+
+    for (let y = 0; y < canvas.height; y += 1) {
+      for (let x = 0; x < canvas.width; x += 1) {
+        if (pixels[(y * canvas.width + x) * 4 + 3] <= ALPHA_THRESHOLD) continue;
+        minX = Math.min(minX, x);
+        minY = Math.min(minY, y);
+        maxX = Math.max(maxX, x);
+        maxY = Math.max(maxY, y);
+      }
+    }
+
+    if (maxX < minX || maxY < minY) {
+      return { ...FULL_IMAGE_BOUNDS, sourceWidth: canvas.width, sourceHeight: canvas.height };
+    }
+    const left = minX;
+    const top = minY;
+    const right = maxX + 1;
+    const bottom = maxY + 1;
+    const bounds = {
+      x: left / canvas.width,
+      y: top / canvas.height,
+      width: (right - left) / canvas.width,
+      height: (bottom - top) / canvas.height,
+      sourceWidth: canvas.width,
+      sourceHeight: canvas.height,
+    };
+    visibleBoundsCache.set(imageUrl, bounds);
+    return bounds;
+  } catch (error) {
+    console.warn('Could not calculate visible image bounds; using the full image bounds.', error);
+    visibleBoundsCache.set(imageUrl, FULL_IMAGE_BOUNDS);
+    return FULL_IMAGE_BOUNDS;
+  }
+}
+
+function normalizeLayerOrder(
+  currentLayouts: Record<string, OutfitCanvasLayout>,
+  itemIds: string[]
+): Record<string, OutfitCanvasLayout> {
+  const orderedIds = [...itemIds].sort((a, b) => {
+    const difference = currentLayouts[a].zIndex - currentLayouts[b].zIndex;
+    return difference || itemIds.indexOf(a) - itemIds.indexOf(b);
+  });
+
+  return orderedIds.reduce<Record<string, OutfitCanvasLayout>>(
+    (next, id, zIndex) => ({ ...next, [id]: { ...currentLayouts[id], zIndex } }),
+    { ...currentLayouts }
+  );
+}
+
+export function OutfitBuilder({ allItems, onSave, onClose, existingOutfit }: OutfitBuilderProps) {
+  const initialOutfitItems = [...(existingOutfit?.outfit_items ?? [])].sort((a, b) => a.position - b.position);
+  const initialIds = initialOutfitItems
+    .filter((outfitItem) =>
+      allItems.some((item) => item.id === outfitItem.clothing_item_id) ||
+      Boolean(outfitItem.snapshot_image_ref && outfitItem.snapshot_category)
+    )
+    .map((outfitItem) => outfitItem.clothing_item_id);
+  const [selectedIds, setSelectedIds] = useState<string[]>(initialIds);
+  const [layouts, setLayouts] = useState<Record<string, OutfitCanvasLayout>>(() =>
+    initialOutfitItems.reduce<Record<string, OutfitCanvasLayout>>((current, outfitItem, index) => {
+      if (!initialIds.includes(outfitItem.clothing_item_id)) return current;
+      const liveItem = allItems.find((item) => item.id === outfitItem.clothing_item_id);
+      const category = liveItem?.category ?? outfitItem.snapshot_category!;
+      const fallback = getDefaultOutfitLayoutForCategory(category, index);
+      current[outfitItem.clothing_item_id] = {
+        x: Number.isFinite(outfitItem.x) ? outfitItem.x! : fallback.x,
+        y: Number.isFinite(outfitItem.y) ? outfitItem.y! : fallback.y,
+        scale: Number.isFinite(outfitItem.scale) ? outfitItem.scale! : fallback.scale,
+        rotation: Number.isFinite(outfitItem.rotation) ? outfitItem.rotation! : fallback.rotation,
+        zIndex: Number.isFinite(outfitItem.zIndex) ? outfitItem.zIndex! : fallback.zIndex,
+      };
+      return current;
+    }, {})
+  );
+  const [activeCanvasId, setActiveCanvasId] = useState<string | null>(null);
+  const [name, setName] = useState(existingOutfit?.name ?? '');
+  const [occasion, setOccasion] = useState<Occasion>(existingOutfit?.occasion ?? 'casual');
+  const [season, setSeason] = useState<Season>(() => {
+    const savedSeason = existingOutfit?.season;
+    return (Array.isArray(savedSeason) ? savedSeason[0] : savedSeason) ?? 'all year';
+  });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const canvasRef = useRef<HTMLDivElement>(null);
+  const [canvasDimensions, setCanvasDimensions] = useState({ width: 0, height: 0 });
+  const dragRef = useRef<{ id: string; pointerId: number } | null>(null);
+  const transformRef = useRef<
+    | { kind: 'resize'; id: string; pointerId: number; centerX: number; centerY: number; startDistance: number; startScale: number }
+    | { kind: 'rotate'; id: string; pointerId: number; centerX: number; centerY: number; startAngle: number; startRotation: number }
+    | null
+  >(null);
 
   const handleSelect = (item: ClothingItem) => {
-    setSelectedIds((prev) =>
-      prev.includes(item.id) ? prev.filter((id) => id !== item.id) : [...prev, item.id]
+    if (selectedIds.includes(item.id)) {
+      setSelectedIds((prev) => prev.filter((id) => id !== item.id));
+      setLayouts((prev) => {
+        const next = { ...prev };
+        delete next[item.id];
+        return next;
+      });
+      if (activeCanvasId === item.id) setActiveCanvasId(null);
+      return;
+    }
+
+    const category = normalizeCategory(item.category);
+    const categoryIndex = selectedPieces.filter((candidate) => candidate.category === category).length;
+
+    const nextSelectedIds = [...selectedIds, item.id];
+    setSelectedIds(nextSelectedIds);
+    setLayouts((prev) =>
+      normalizeLayerOrder(
+        { ...prev, [item.id]: getDefaultOutfitLayoutForCategory(category, categoryIndex) },
+        nextSelectedIds
+      )
     );
+    setActiveCanvasId(item.id);
   };
 
-  const selectedItems = allItems.filter((i) => selectedIds.includes(i.id));
+  const selectedPieces = selectedIds
+    .map((id) => {
+      const item = allItems.find((candidate) => candidate.id === id);
+      if (item) {
+        return {
+          id,
+          name: item.name,
+          imageUrl: item.image_url,
+          category: normalizeCategory(item.category),
+        };
+      }
+      const savedItem = initialOutfitItems.find((candidate) => candidate.clothing_item_id === id);
+      if (savedItem?.snapshot_image_ref && savedItem.snapshot_category) {
+        return {
+          id,
+          name: 'Saved wardrobe piece',
+          imageUrl: savedItem.snapshot_image_ref,
+          category: normalizeCategory(savedItem.snapshot_category),
+        };
+      }
+      return null;
+    })
+    .filter(
+      (piece): piece is { id: string; name: string; imageUrl: string; category: Category } => piece !== null
+    );
+  const [visibleBounds, setVisibleBounds] = useState<Record<string, VisibleBounds>>({});
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const updateDimensions = () => {
+      const rectangle = canvas.getBoundingClientRect();
+      setCanvasDimensions({ width: rectangle.width, height: rectangle.height });
+    };
+    updateDimensions();
+    const observer = new ResizeObserver(updateDimensions);
+    observer.observe(canvas);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    selectedPieces.forEach((piece) => {
+      void calculateVisibleBounds(piece.imageUrl).then((bounds) => {
+        if (active) setVisibleBounds((current) => ({ ...current, [piece.id]: bounds }));
+      });
+    });
+    return () => {
+      active = false;
+    };
+  }, [selectedPieces.map((piece) => `${piece.id}:${piece.imageUrl}`).join('|')]);
+
+  const removeSelected = (itemId: string) => {
+    setSelectedIds((prev) => prev.filter((id) => id !== itemId));
+    setLayouts((prev) => {
+      const next = { ...prev };
+      delete next[itemId];
+      return next;
+    });
+    if (activeCanvasId === itemId) setActiveCanvasId(null);
+  };
+
+  const handlePointerDown = (event: ReactPointerEvent<HTMLButtonElement>, itemId: string) => {
+    event.preventDefault();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    dragRef.current = { id: itemId, pointerId: event.pointerId };
+    setActiveCanvasId(itemId);
+  };
+
+  const handlePointerMove = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    const drag = dragRef.current;
+    const canvas = canvasRef.current;
+    if (!drag || drag.pointerId !== event.pointerId || !canvas) return;
+
+    const bounds = canvas.getBoundingClientRect();
+    const nextPosition = clampOutfitLayout({
+      ...(layouts[drag.id] ?? { x: 0.5, y: 0.5, scale: 1, zIndex: 10, rotation: 0 }),
+      x: (event.clientX - bounds.left) / bounds.width,
+      y: (event.clientY - bounds.top) / bounds.height,
+    });
+    setLayouts((prev) => ({ ...prev, [drag.id]: nextPosition }));
+  };
+
+  const handlePointerEnd = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    if (dragRef.current?.pointerId !== event.pointerId) return;
+    dragRef.current = null;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+  };
+
+  const handleResizeStart = (
+    event: ReactPointerEvent<HTMLButtonElement>,
+    itemId: string,
+    itemElement: HTMLDivElement
+  ) => {
+    event.preventDefault();
+    event.stopPropagation();
+    const bounds = itemElement.getBoundingClientRect();
+    const centerX = bounds.left + bounds.width / 2;
+    const centerY = bounds.top + bounds.height / 2;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    transformRef.current = {
+      kind: 'resize',
+      id: itemId,
+      pointerId: event.pointerId,
+      centerX,
+      centerY,
+      startDistance: Math.max(1, Math.hypot(event.clientX - centerX, event.clientY - centerY)),
+      startScale: layouts[itemId]?.scale ?? 1,
+    };
+  };
+
+  const handleRotateStart = (
+    event: ReactPointerEvent<HTMLButtonElement>,
+    itemId: string,
+    itemElement: HTMLDivElement
+  ) => {
+    event.preventDefault();
+    event.stopPropagation();
+    const bounds = itemElement.getBoundingClientRect();
+    const centerX = bounds.left + bounds.width / 2;
+    const centerY = bounds.top + bounds.height / 2;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    transformRef.current = {
+      kind: 'rotate',
+      id: itemId,
+      pointerId: event.pointerId,
+      centerX,
+      centerY,
+      startAngle: Math.atan2(event.clientY - centerY, event.clientX - centerX),
+      startRotation: layouts[itemId]?.rotation ?? 0,
+    };
+  };
+
+  const handleTransformMove = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    const interaction = transformRef.current;
+    if (!interaction || interaction.pointerId !== event.pointerId) return;
+
+    if (interaction.kind === 'resize') {
+      const distance = Math.hypot(event.clientX - interaction.centerX, event.clientY - interaction.centerY);
+      const scale = interaction.startScale * (distance / interaction.startDistance);
+      setLayouts((prev) => ({
+        ...prev,
+        [interaction.id]: clampOutfitLayout({ ...prev[interaction.id], scale }),
+      }));
+      return;
+    }
+
+    const angle = Math.atan2(event.clientY - interaction.centerY, event.clientX - interaction.centerX);
+    const rawRotation = interaction.startRotation + ((angle - interaction.startAngle) * 180) / Math.PI;
+    const rotation = ((rawRotation + 180) % 360 + 360) % 360 - 180;
+    setLayouts((prev) => ({
+      ...prev,
+      [interaction.id]: { ...prev[interaction.id], rotation },
+    }));
+  };
+
+  const handleTransformEnd = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    if (transformRef.current?.pointerId !== event.pointerId) return;
+    transformRef.current = null;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+  };
+
+  const moveLayer = (itemId: string, direction: 'forward' | 'backward') => {
+    setLayouts((prev) => {
+      const normalized = normalizeLayerOrder(prev, selectedIds);
+      const orderedIds = [...selectedIds].sort((a, b) => normalized[a].zIndex - normalized[b].zIndex);
+      const currentIndex = orderedIds.indexOf(itemId);
+      const targetIndex = direction === 'forward' ? currentIndex + 1 : currentIndex - 1;
+      if (currentIndex < 0 || targetIndex < 0 || targetIndex >= orderedIds.length) return prev;
+
+      [orderedIds[currentIndex], orderedIds[targetIndex]] = [orderedIds[targetIndex], orderedIds[currentIndex]];
+      return orderedIds.reduce<Record<string, OutfitCanvasLayout>>(
+        (next, id, zIndex) => ({
+          ...next,
+          [id]: { ...normalized[id], zIndex },
+        }),
+        { ...normalized }
+      );
+    });
+  };
 
   const handleSave = async () => {
-    if (!name.trim()) { setError('Name this look.'); return; }
     if (selectedIds.length === 0) { setError('Pick at least one piece.'); return; }
     setSaving(true);
     setError('');
     try {
-      await onSave(name, occasion, season, selectedIds);
+      await onSave(name.trim(), occasion, season, selectedIds, layouts);
       onClose();
-    } catch {
-      setError('Something went wrong.');
+    } catch (error) {
+      setError(error instanceof Error ? error.message : 'Something went wrong.');
       setSaving(false);
     }
   };
@@ -47,13 +425,15 @@ export function OutfitBuilder({ allItems, onSave, onClose }: OutfitBuilderProps)
     <div className="fixed inset-0 z-50 flex">
       <div className="absolute inset-0 bg-stone-900/20 backdrop-blur-sm" onClick={onClose} />
 
-      <div className="relative ml-auto bg-white w-full max-w-4xl h-full flex flex-col shadow-xl overflow-hidden">
+      <div className="relative flex h-full w-full flex-col overflow-hidden bg-white">
         {/* Header */}
         <div className="flex items-center justify-between px-7 py-4 border-b border-stone-100 flex-shrink-0">
           <div className="flex items-center gap-2.5">
             <Sparkles className="w-3.5 h-3.5 text-stone-400" strokeWidth={1.5} />
             <div>
-              <h2 className="text-[13px] font-light tracking-[0.22em] uppercase text-stone-700">Create a Look</h2>
+              <h2 className="text-[13px] font-light tracking-[0.22em] uppercase text-stone-700">
+                {existingOutfit ? 'Edit Look' : 'Create a Look'}
+              </h2>
               <p className="text-[10px] text-stone-400 mt-0.5">Pick pieces from your wardrobe</p>
             </div>
           </div>
@@ -62,42 +442,297 @@ export function OutfitBuilder({ allItems, onSave, onClose }: OutfitBuilderProps)
           </button>
         </div>
 
-        <div className="flex flex-1 overflow-hidden">
+        <div className="min-h-0 flex-1 overflow-y-auto lg:grid lg:grid-cols-[minmax(0,0.72fr)_minmax(420px,1fr)_minmax(230px,0.42fr)] lg:overflow-hidden">
           {/* Closet items */}
-          <div className="flex-1 overflow-y-auto p-7">
-            <p className="text-[10px] text-stone-400 tracking-[0.14em] uppercase mb-5">
-              {selectedIds.length > 0 ? `${selectedIds.length} piece${selectedIds.length > 1 ? 's' : ''} selected` : 'Tap pieces to select'}
-            </p>
-            <ClosetGrid
-              items={allItems}
-              loading={false}
-              onToggleFavorite={() => {}}
-              onDelete={() => {}}
-              selectable
-              selectedIds={selectedIds}
-              onSelect={handleSelect}
-            />
-          </div>
-
-          {/* Look panel */}
-          <div className="w-64 border-l border-stone-100 flex flex-col flex-shrink-0">
-            <div className="p-5 border-b border-stone-100 space-y-3.5">
+          <section className="border-b border-stone-100 p-5 sm:p-7 lg:min-w-0 lg:overflow-y-auto lg:border-b-0 lg:border-r">
+            <div className="mb-5 flex items-end justify-between gap-4">
               <div>
-                <label className="block text-[10px] tracking-[0.16em] uppercase text-stone-400 mb-1.5">Look Name</label>
+                <p className="text-[10px] tracking-[0.18em] uppercase text-stone-500">Wardrobe</p>
+                <p className="mt-1 text-[10px] text-stone-300">Select pieces to add them to the canvas</p>
+              </div>
+              <p className="whitespace-nowrap text-[9px] tracking-[0.12em] uppercase text-stone-400">
+                {selectedIds.length > 0 ? `${selectedIds.length} selected` : 'Tap to select'}
+              </p>
+            </div>
+            <div className="min-w-0 space-y-8">
+              {WARDROBE_CATEGORIES.map((category) => {
+                const categoryItems = allItems.filter(
+                  (item) => normalizeCategory(item.category) === category.value
+                );
+                if (categoryItems.length === 0) return null;
+
+                return (
+                  <section key={category.value} className="min-w-0">
+                    <div className="mb-3 flex items-center justify-between gap-3">
+                      <h3 className="text-[9px] font-medium uppercase tracking-[0.18em] text-stone-500">
+                        {category.label}
+                      </h3>
+                      <span className="text-[8px] tabular-nums text-stone-300">{categoryItems.length}</span>
+                    </div>
+                    <div className="flex max-w-full snap-x snap-proximity gap-3 overflow-x-auto overscroll-x-contain pb-3 scroll-smooth [scrollbar-color:#d6d3d1_transparent] [scrollbar-width:thin]">
+                      {categoryItems.map((item) => {
+                        const selected = selectedIds.includes(item.id);
+                        return (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => handleSelect(item)}
+                            aria-pressed={selected}
+                            className="group w-[92px] flex-none snap-start text-left sm:w-[104px]"
+                          >
+                            <div
+                              className={`relative aspect-[3/4] overflow-hidden border bg-stone-50/50 transition-all duration-200 ${
+                                selected
+                                  ? 'border-stone-500 ring-1 ring-stone-400 ring-offset-2 ring-offset-white'
+                                  : 'border-stone-100 group-hover:border-stone-300'
+                              }`}
+                            >
+                              <StoredImage
+                                storedUrl={item.image_url}
+                                alt={item.name}
+                                loading="lazy"
+                                fallback={
+                                  <div className="flex h-full w-full items-center justify-center px-2 text-center text-[9px] text-stone-300">
+                                    No photo
+                                  </div>
+                                }
+                                className="h-full w-full object-contain object-center transition-transform duration-300 group-hover:scale-[1.02]"
+                              />
+                              {selected && (
+                                <div className="absolute inset-0 flex items-center justify-center bg-stone-900/10">
+                                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-stone-800 text-white shadow-sm">
+                                    <Check className="h-3 w-3" strokeWidth={2.5} />
+                                  </span>
+                                </div>
+                              )}
+                            </div>
+                            <p className="mt-2 truncate text-[9px] tracking-[0.03em] text-stone-600" title={item.name}>
+                              {item.name}
+                            </p>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </section>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* Editorial look canvas */}
+          <section className="flex min-h-[660px] flex-col border-b border-stone-100 bg-stone-50/40 p-4 sm:p-5 lg:min-h-0 lg:border-b-0 lg:border-r">
+            <div className="mb-4 flex items-center justify-between">
+              <p className="text-[10px] tracking-[0.2em] uppercase text-stone-500">Your Look</p>
+              {selectedPieces.length > 0 && (
+                <p className="text-[9px] tracking-[0.1em] uppercase text-stone-300">
+                  Select · drag · resize
+                </p>
+              )}
+            </div>
+
+            <div
+              ref={canvasRef}
+              onPointerDown={(event) => {
+                if (event.target === event.currentTarget) setActiveCanvasId(null);
+              }}
+              className="relative mx-auto min-h-[590px] w-full max-w-[760px] flex-1 touch-none overflow-hidden border border-stone-100 bg-white shadow-[0_18px_50px_rgba(87,83,78,0.05)] lg:min-h-0"
+            >
+              {selectedPieces.length === 0 ? (
+                <div className="absolute inset-0 flex items-center justify-center px-10 text-center">
+                  <p className="max-w-[210px] text-[10px] leading-5 tracking-[0.14em] uppercase text-stone-300">
+                    Select pieces from your closet to build a look
+                  </p>
+                </div>
+              ) : (
+                <>
+                {selectedPieces.map((item) => {
+                  const category = item.category;
+                  const categoryIndex = selectedPieces
+                    .filter((candidate) => candidate.category === category)
+                    .findIndex((candidate) => candidate.id === item.id);
+
+                  const layout = layouts[item.id] ?? getDefaultOutfitLayoutForCategory(category, categoryIndex);
+                  const canvasSize = getOutfitCanvasSizeForCategory(category);
+                  const sourceBounds = visibleBounds[item.id] ?? FULL_IMAGE_BOUNDS;
+                  const bounds = mapBoundsToRenderedImage(
+                    sourceBounds,
+                    (canvasDimensions.width * canvasSize.width * layout.scale) / 100,
+                    (canvasDimensions.height * canvasSize.height * layout.scale) / 100
+                  );
+
+                  return (
+                    <div
+                      key={item.id}
+                      className="pointer-events-none absolute"
+                      style={{
+                        left: `${layout.x * 100}%`,
+                        top: `${layout.y * 100}%`,
+                        width: `${canvasSize.width * layout.scale}%`,
+                        height: `${canvasSize.height * layout.scale}%`,
+                        transform: 'translate(-50%, -50%)',
+                        zIndex: 20 + layout.zIndex,
+                      }}
+                    >
+                      <div
+                        className="relative h-full w-full"
+                        style={{ transform: `rotate(${layout.rotation}deg)` }}
+                      >
+                        <StoredImage
+                          storedUrl={item.imageUrl}
+                          alt={item.name}
+                          draggable={false}
+                          className="pointer-events-none absolute inset-0 h-full w-full select-none object-contain object-center drop-shadow-[0_12px_12px_rgba(68,64,60,0.10)]"
+                        />
+                        <button
+                          type="button"
+                          onPointerDown={(event) => handlePointerDown(event, item.id)}
+                          onPointerMove={handlePointerMove}
+                          onPointerUp={handlePointerEnd}
+                          onPointerCancel={handlePointerEnd}
+                          aria-label={`Move ${item.name}`}
+                          className="pointer-events-auto absolute touch-none cursor-grab bg-transparent focus:outline-none active:cursor-grabbing"
+                          style={{
+                            left: `${bounds.x * 100}%`,
+                            top: `${bounds.y * 100}%`,
+                            width: `${bounds.width * 100}%`,
+                            height: `${bounds.height * 100}%`,
+                          }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+                {activeCanvasId && (() => {
+                  const item = selectedPieces.find((candidate) => candidate.id === activeCanvasId);
+                  if (!item) return null;
+                  const categoryIndex = selectedPieces
+                    .filter((candidate) => candidate.category === item.category)
+                    .findIndex((candidate) => candidate.id === item.id);
+                  const layout = layouts[item.id] ?? getDefaultOutfitLayoutForCategory(item.category, categoryIndex);
+                  const canvasSize = getOutfitCanvasSizeForCategory(item.category);
+                  const sourceBounds = visibleBounds[item.id] ?? FULL_IMAGE_BOUNDS;
+                  const bounds = mapBoundsToRenderedImage(
+                    sourceBounds,
+                    (canvasDimensions.width * canvasSize.width * layout.scale) / 100,
+                    (canvasDimensions.height * canvasSize.height * layout.scale) / 100
+                  );
+                  const orderedIds = [...selectedIds].sort(
+                    (a, b) => (layouts[a]?.zIndex ?? 0) - (layouts[b]?.zIndex ?? 0)
+                  );
+                  const layerPosition = orderedIds.indexOf(item.id);
+
+                  return (
+                    <div
+                      className="pointer-events-none absolute z-[1000]"
+                      style={{
+                        left: `${layout.x * 100}%`,
+                        top: `${layout.y * 100}%`,
+                        width: `${canvasSize.width * layout.scale}%`,
+                        height: `${canvasSize.height * layout.scale}%`,
+                        transform: 'translate(-50%, -50%)',
+                      }}
+                    >
+                      <div className="relative h-full w-full" style={{ transform: `rotate(${layout.rotation}deg)` }}>
+                        <div
+                          data-control-box
+                          className="pointer-events-none absolute border border-stone-400/70 ring-1 ring-white/80"
+                          style={{
+                            left: `${bounds.x * 100}%`,
+                            top: `${bounds.y * 100}%`,
+                            width: `${bounds.width * 100}%`,
+                            height: `${bounds.height * 100}%`,
+                          }}
+                        >
+                          {[
+                            ['left-0 top-0 -translate-x-1/2 -translate-y-1/2', 'nwse-resize'],
+                            ['right-0 top-0 translate-x-1/2 -translate-y-1/2', 'nesw-resize'],
+                            ['bottom-0 left-0 -translate-x-1/2 translate-y-1/2', 'nesw-resize'],
+                            ['bottom-0 right-0 translate-x-1/2 translate-y-1/2', 'nwse-resize'],
+                          ].map(([position, cursor]) => (
+                            <button
+                              key={position}
+                              type="button"
+                              onPointerDown={(event) => {
+                                event.stopPropagation();
+                                const controlBox = event.currentTarget.closest('[data-control-box]');
+                                if (controlBox instanceof HTMLDivElement) handleResizeStart(event, item.id, controlBox);
+                              }}
+                              onPointerMove={handleTransformMove}
+                              onPointerUp={handleTransformEnd}
+                              onPointerCancel={handleTransformEnd}
+                              aria-label={`Resize ${item.name}`}
+                              className={`pointer-events-auto absolute z-20 h-3 w-3 touch-none rounded-full border border-stone-500 bg-white shadow-sm ${position}`}
+                              style={{ cursor }}
+                            />
+                          ))}
+                          <div className="absolute left-1/2 top-0 h-7 w-px -translate-x-1/2 -translate-y-full bg-stone-400/70" />
+                          <button
+                            type="button"
+                            onPointerDown={(event) => {
+                              event.stopPropagation();
+                              const controlBox = event.currentTarget.closest('[data-control-box]');
+                              if (controlBox instanceof HTMLDivElement) handleRotateStart(event, item.id, controlBox);
+                            }}
+                            onPointerMove={handleTransformMove}
+                            onPointerUp={handleTransformEnd}
+                            onPointerCancel={handleTransformEnd}
+                            aria-label={`Rotate ${item.name}`}
+                            title="Rotate"
+                            className="pointer-events-auto absolute left-1/2 top-0 z-20 flex h-6 w-6 -translate-x-1/2 -translate-y-[calc(100%+26px)] touch-none items-center justify-center rounded-full border border-stone-300 bg-white text-stone-500 shadow-sm cursor-grab active:cursor-grabbing"
+                          >
+                            <RotateCw className="h-3 w-3" strokeWidth={1.5} />
+                          </button>
+                          <div
+                            className="pointer-events-auto absolute left-1/2 top-full z-30 mt-2 flex -translate-x-1/2 items-center rounded-full border border-stone-200 bg-white px-1 shadow-md"
+                            onPointerDown={(event) => event.stopPropagation()}
+                          >
+                            <button type="button" onClick={() => moveLayer(item.id, 'backward')} disabled={layerPosition <= 0} title="Send backward" aria-label={`Send ${item.name} backward`} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-stone-500 transition-colors hover:bg-stone-100 hover:text-stone-800 disabled:cursor-not-allowed disabled:text-stone-300 disabled:opacity-60">
+                              <ArrowDown className="h-3.5 w-3.5" strokeWidth={1.75} />
+                            </button>
+                            <button type="button" onClick={() => moveLayer(item.id, 'forward')} disabled={layerPosition >= orderedIds.length - 1} title="Bring forward" aria-label={`Bring ${item.name} forward`} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-stone-500 transition-colors hover:bg-stone-100 hover:text-stone-800 disabled:cursor-not-allowed disabled:text-stone-300 disabled:opacity-60">
+                              <ArrowUp className="h-3.5 w-3.5" strokeWidth={1.75} />
+                            </button>
+                            <div className="mx-1 h-4 w-px bg-stone-200" />
+                            <button type="button" onClick={() => removeSelected(item.id)} title={`Remove ${item.name} from this look`} aria-label={`Remove ${item.name} from this look`} className="flex h-8 w-8 items-center justify-center rounded-full text-stone-400 transition-colors hover:bg-stone-100 hover:text-stone-800">
+                              <X className="h-3.5 w-3.5" strokeWidth={1.5} />
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })()}
+                </>
+              )}
+            </div>
+          </section>
+
+          {/* Look details */}
+          <section className="flex min-h-[430px] flex-col lg:min-h-0">
+            <div className="flex-1 space-y-5 p-5 sm:p-7 lg:overflow-y-auto">
+              <div>
+                <p className="text-[10px] tracking-[0.2em] uppercase text-stone-500">Look Details</p>
+                <p className="mt-1 text-[10px] text-stone-300">Give your edit a finishing touch</p>
+              </div>
+
+              <div>
+                <label className="block text-[10px] tracking-[0.16em] uppercase text-stone-400 mb-1.5">
+                  Look Name <span className="normal-case tracking-normal text-stone-300">optional</span>
+                </label>
                 <input
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="e.g. Autumn Sunday"
-                  className="w-full text-[12px] text-stone-700 placeholder-stone-300 border-0 border-b border-stone-100 bg-transparent py-1 focus:outline-none focus:border-stone-500"
+                  className="w-full border-0 border-b border-stone-200 bg-transparent py-2 text-[12px] text-stone-700 placeholder-stone-300 focus:border-stone-500 focus:outline-none"
                 />
               </div>
               <div>
-                <label className="block text-[10px] tracking-[0.16em] uppercase text-stone-400 mb-1.5">Occasion</label>
+                <label className="block text-[10px] tracking-[0.16em] uppercase text-stone-400 mb-1.5">Occasion <span className="normal-case tracking-normal text-stone-300">optional</span></label>
                 <select
                   value={occasion}
                   onChange={(e) => setOccasion(e.target.value as Occasion)}
-                  className="w-full text-[12px] text-stone-600 border-0 border-b border-stone-100 bg-transparent py-1 focus:outline-none focus:border-stone-500 capitalize"
+                  className="w-full border-0 border-b border-stone-200 bg-transparent py-2 text-[12px] capitalize text-stone-600 focus:border-stone-500 focus:outline-none"
                 >
                   {OCCASION_OPTIONS.map((o) => (
                     <option key={o} value={o} className="capitalize">{o}</option>
@@ -105,61 +740,43 @@ export function OutfitBuilder({ allItems, onSave, onClose }: OutfitBuilderProps)
                 </select>
               </div>
               <div>
-                <label className="block text-[10px] tracking-[0.16em] uppercase text-stone-400 mb-1.5">Season</label>
+                <label className="block text-[10px] tracking-[0.16em] uppercase text-stone-400 mb-1.5">Season <span className="normal-case tracking-normal text-stone-300">optional</span></label>
                 <select
                   value={season}
                   onChange={(e) => setSeason(e.target.value as Season)}
-                  className="w-full text-[12px] text-stone-600 border-0 border-b border-stone-100 bg-transparent py-1 focus:outline-none focus:border-stone-500 capitalize"
+                  className="w-full border-0 border-b border-stone-200 bg-transparent py-2 text-[12px] capitalize text-stone-600 focus:border-stone-500 focus:outline-none"
                 >
                   {SEASON_OPTIONS.map((s) => (
                     <option key={s} value={s} className="capitalize">{s}</option>
                   ))}
                 </select>
               </div>
-            </div>
 
-            {/* Selected pieces preview */}
-            <div className="flex-1 overflow-y-auto p-5">
-              <p className="text-[10px] tracking-[0.16em] uppercase text-stone-400 mb-3">In This Look</p>
-              {selectedItems.length === 0 ? (
-                <p className="text-[10px] text-stone-300 text-center py-8">No pieces yet</p>
-              ) : (
-                <div className="grid grid-cols-2 gap-2">
-                  {selectedItems.map((item) => (
-                    <div key={item.id} className="relative group">
-                      <div className="aspect-[3/4] overflow-hidden bg-stone-50/50 border border-stone-100">
-                        <StoredImage storedUrl={item.image_url} alt={item.name} className="w-full h-full object-contain object-center" />
-                      </div>
-                      <button
-                        onClick={() => setSelectedIds((prev) => prev.filter((id) => id !== item.id))}
-                        className="absolute top-1 right-1 w-4 h-4 bg-white/90 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
-                      >
-                        <X className="w-2 h-2 text-stone-500" strokeWidth={2} />
-                      </button>
-                      <p className="text-[9px] text-stone-500 mt-1 truncate">{item.name}</p>
-                    </div>
-                  ))}
-                </div>
-              )}
+              <div className="border-t border-stone-100 pt-5">
+                <p className="text-[10px] tracking-[0.1em] text-stone-400">
+                  {selectedPieces.length} piece{selectedPieces.length !== 1 ? 's' : ''} selected
+                </p>
+                <p className="mt-1 text-[9px] leading-4 text-stone-300">Select a canvas piece to resize it or remove it with the × control.</p>
+              </div>
             </div>
 
             {/* Save */}
-            <div className="p-5 border-t border-stone-100">
+            <div className="border-t border-stone-100 p-5 sm:px-7">
               {error && <p className="text-[10px] text-rose-500 mb-2">{error}</p>}
               <button
                 onClick={handleSave}
                 disabled={saving}
-                className="w-full flex items-center justify-center gap-2 text-[10px] tracking-[0.14em] uppercase bg-stone-800 text-white py-2.5 hover:bg-stone-700 transition-colors disabled:opacity-50"
+                className="w-full flex items-center justify-center gap-2 bg-stone-800 py-3 text-[10px] tracking-[0.16em] uppercase text-white transition-colors hover:bg-stone-700 disabled:opacity-50"
               >
                 {saving ? (
                   <span className="w-2.5 h-2.5 border border-white/30 border-t-white rounded-full animate-spin" />
                 ) : (
                   <Save className="w-3 h-3" strokeWidth={1.5} />
                 )}
-                Save Look
+                {existingOutfit ? 'Save Changes' : 'Save Look'}
               </button>
             </div>
-          </div>
+          </section>
         </div>
       </div>
     </div>

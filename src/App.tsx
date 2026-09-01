@@ -14,6 +14,7 @@ import {
   updateLocalItem,
   deleteLocalItem,
   addLocalOutfit,
+  updateLocalOutfit,
   deleteLocalOutfit,
 } from './lib/supabase';
 import { Navigation } from './components/Navigation';
@@ -24,7 +25,8 @@ import { EditItemModal } from './components/EditItemModal';
 import { ItemDetailsModal } from './components/ItemDetailsModal';
 import { OutfitBuilder } from './components/OutfitBuilder';
 import { OutfitsPage } from './components/OutfitsPage';
-import { createImageReference, deleteImage, getImage, getImageId, hasMigratableLegacyImages, migrateLegacyBase64Images, saveImage, saveImages } from './lib/imageStorage';
+import { createImageReference, createLookSnapshotReference, deleteImage, getImage, getImageId, getLookSnapshotImageId, hasMigratableLegacyImages, migrateLegacyBase64Images, resolveImageDataForSnapshot, saveImage, saveImages } from './lib/imageStorage';
+import type { OutfitCanvasLayout } from './lib/outfitLayout';
 
 type View = 'closet' | 'outfits';
 
@@ -49,6 +51,7 @@ export default function App() {
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [showUpload, setShowUpload] = useState(false);
   const [showBuilder, setShowBuilder] = useState(false);
+  const [editingOutfit, setEditingOutfit] = useState<Outfit | null>(null);
   const [editingItem, setEditingItem] = useState<ClothingItem | null>(null);
   const [detailsItem, setDetailsItem] = useState<ClothingItem | null>(null);
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
@@ -170,9 +173,38 @@ export default function App() {
     }
   };
 
+  const saveAndVerifyLookSnapshot = async (item: ClothingItem) => {
+    const snapshotImageId = getLookSnapshotImageId(item.id);
+    const imageData = await resolveImageDataForSnapshot(item.image_url);
+    await saveImage(snapshotImageId, imageData);
+    const verifiedImage = await getImage(snapshotImageId);
+    if (!verifiedImage) throw new Error(`Could not verify the saved snapshot for ${item.name}.`);
+
+    return {
+      imageRef: createLookSnapshotReference(item.id),
+      category: normalizeCategory(item.category),
+    };
+  };
+
   const handleDelete = async (id: string) => {
     try {
-      const imageId = getImageId(items.find((item) => item.id === id)?.image_url ?? '');
+      const item = items.find((candidate) => candidate.id === id);
+      if (!item) return;
+
+      const isUsedBySavedLook = outfits.some((outfit) =>
+        outfit.outfit_items?.some((outfitItem) => outfitItem.clothing_item_id === id)
+      );
+      if (isUsedBySavedLook) {
+        try {
+          await saveAndVerifyLookSnapshot(item);
+        } catch (error) {
+          console.error('Error preserving saved-look image before item deletion:', error);
+          window.alert('This item could not be deleted because its image could not be preserved for saved looks.');
+          return;
+        }
+      }
+
+      const imageId = getImageId(item.image_url);
       if (imageId) {
         await deleteImage(imageId).catch((error) => console.error('Error deleting wardrobe image:', error));
       }
@@ -187,24 +219,115 @@ export default function App() {
     setEditingItem(item);
   };
 
-  const handleSaveEditedItem = (updatedItem: ClothingItem) => {
+  const handleSaveEditedItem = async (updatedItem: ClothingItem) => {
+    const previousItem = items.find((item) => item.id === updatedItem.id);
+    const previousImageId = getImageId(previousItem?.image_url ?? '');
+    let replacementImageId: string | null = null;
     try {
-      updateLocalItem(updatedItem.id, updatedItem);
-      setItems((prev) => prev.map((i) => (i.id === updatedItem.id ? updatedItem : i)));
+      let itemToSave = updatedItem;
+      if (updatedItem.has_image && updatedItem.image_url.startsWith('data:image/')) {
+        replacementImageId = crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        await saveImage(replacementImageId, updatedItem.image_url);
+        itemToSave = { ...updatedItem, image_url: createImageReference(replacementImageId) };
+      }
+
+      updateLocalItem(itemToSave.id, itemToSave);
+      setItems((prev) => prev.map((i) => (i.id === itemToSave.id ? itemToSave : i)));
       setEditingItem(null);
+
+      if (replacementImageId && previousImageId && previousImageId !== replacementImageId) {
+        await deleteImage(previousImageId).catch((error) =>
+          console.error('Error deleting replaced wardrobe image:', error)
+        );
+      }
     } catch (error) {
+      if (replacementImageId) await deleteImage(replacementImageId).catch(() => undefined);
       console.error('Error updating item:', error);
+      throw error;
     }
   };
 
-  const handleSaveOutfit = async (name: string, occasion: Occasion, season: Season, itemIds: string[]) => {
+  const handleSaveOutfit = async (
+    name: string,
+    occasion: Occasion,
+    season: Season,
+    itemIds: string[],
+    layouts: Record<string, OutfitCanvasLayout> = {}
+  ) => {
     try {
-      const newOutfit = addLocalOutfit(name, occasion, season, itemIds);
+      const snapshots: Record<string, Awaited<ReturnType<typeof saveAndVerifyLookSnapshot>>> = {};
+      for (const itemId of itemIds) {
+        const item = items.find((candidate) => candidate.id === itemId);
+        if (!item) throw new Error('A selected wardrobe item is no longer available. Please reopen the look builder.');
+        try {
+          snapshots[itemId] = await saveAndVerifyLookSnapshot(item);
+        } catch (error) {
+          console.error(`Error protecting image for ${item.name}:`, error);
+          throw new Error(`Could not save this look because ${item.name}'s image could not be preserved.`);
+        }
+      }
+
+      const newOutfit = addLocalOutfit(name, occasion, season, itemIds, layouts, snapshots);
       setOutfits((prev) => [newOutfit, ...prev]);
     } catch (error) {
       console.error('Error saving outfit:', error);
       throw error;
     }
+  };
+
+  const handleUpdateOutfit = async (
+    outfitId: string,
+    name: string,
+    occasion: Occasion,
+    season: Season,
+    itemIds: string[],
+    layouts: Record<string, OutfitCanvasLayout> = {}
+  ) => {
+    const existingOutfit = outfits.find((outfit) => outfit.id === outfitId);
+    if (!existingOutfit) throw new Error('This saved look is no longer available.');
+
+    const existingItems = new Map(
+      (existingOutfit.outfit_items ?? []).map((outfitItem) => [outfitItem.clothing_item_id, outfitItem])
+    );
+    const snapshots: Record<string, Awaited<ReturnType<typeof saveAndVerifyLookSnapshot>>> = {};
+
+    for (const itemId of itemIds) {
+      const liveItem = items.find((candidate) => candidate.id === itemId);
+      if (liveItem) {
+        try {
+          snapshots[itemId] = await saveAndVerifyLookSnapshot(liveItem);
+        } catch (error) {
+          console.error(`Error protecting image for ${liveItem.name}:`, error);
+          throw new Error(`Could not save changes because ${liveItem.name}'s image could not be preserved.`);
+        }
+        continue;
+      }
+
+      const previous = existingItems.get(itemId);
+      if (!previous?.snapshot_image_ref || !previous.snapshot_category) {
+        throw new Error('A deleted piece no longer has a usable saved image. Remove it before saving changes.');
+      }
+      const snapshotImageId = getImageId(previous.snapshot_image_ref);
+      if (!snapshotImageId || !(await getImage(snapshotImageId))) {
+        throw new Error('A deleted piece\'s saved image is unavailable. Remove it before saving changes.');
+      }
+      snapshots[itemId] = {
+        imageRef: previous.snapshot_image_ref,
+        category: normalizeCategory(previous.snapshot_category),
+      };
+    }
+
+    const updatedOutfit = updateLocalOutfit(
+      outfitId,
+      name,
+      occasion,
+      season,
+      itemIds,
+      layouts,
+      snapshots
+    );
+    if (!updatedOutfit) throw new Error('This saved look could not be updated.');
+    setOutfits((current) => current.map((outfit) => (outfit.id === outfitId ? updatedOutfit : outfit)));
   };
 
   const handleDeleteOutfit = (id: string) => {
@@ -442,7 +565,14 @@ export default function App() {
             outfits={outfits}
             allItems={items}
             loading={loadingOutfits}
-            onBuildOutfit={() => setShowBuilder(true)}
+            onBuildOutfit={() => {
+              setEditingOutfit(null);
+              setShowBuilder(true);
+            }}
+            onEditOutfit={(outfit) => {
+              setEditingOutfit(outfit);
+              setShowBuilder(true);
+            }}
             onDeleteOutfit={handleDeleteOutfit}
             onSaveOutfitFromItems={async (outfitItems, name, occasion, season) => {
               const itemIds = outfitItems.map((i) => i.id);
@@ -510,9 +640,18 @@ export default function App() {
 
       {showBuilder && (
         <OutfitBuilder
+          key={editingOutfit?.id ?? 'new-look'}
           allItems={items}
-          onSave={handleSaveOutfit}
-          onClose={() => setShowBuilder(false)}
+          existingOutfit={editingOutfit}
+          onSave={(name, occasion, season, itemIds, layouts) =>
+            editingOutfit
+              ? handleUpdateOutfit(editingOutfit.id, name, occasion, season, itemIds, layouts)
+              : handleSaveOutfit(name, occasion, season, itemIds, layouts)
+          }
+          onClose={() => {
+            setShowBuilder(false);
+            setEditingOutfit(null);
+          }}
         />
       )}
     </div>

@@ -1,13 +1,15 @@
 import { useState, useRef } from 'react';
 import { X, Upload, Check, Loader2, ImagePlus } from 'lucide-react';
-import { ClothingItem, Category, Style, Season, getLocalItems, saveLocalItems, getCategoryLabel, normalizeCategory, normalizeFit, normalizeHeelHeight, getTypeOptions, getValidSubCategory, FIT_OPTIONS, HEEL_HEIGHT_OPTIONS, COLOR_VALUES, getPatternOptions, getValidPattern, getItemLengthOptions, getValidItemLength, categoryHasFit, categoryHasSleeves, getSleeveOptions, getValidSleeveLength } from '../lib/supabase';
+import { ClothingItem, Category, Style, Season, getCategoryLabel, normalizeCategory, normalizeFit, normalizeHeelHeight, getTypeOptions, getValidSubCategory, FIT_OPTIONS, HEEL_HEIGHT_OPTIONS, COLOR_VALUES, getPatternOptions, getValidPattern, getItemLengthOptions, getValidItemLength, categoryHasFit, categoryHasSleeves, getSleeveOptions, getValidSleeveLength } from '../lib/supabase';
 import { BrandAutocomplete } from './BrandAutocomplete';
 import { useResolvedImageUrl } from '../lib/imageStorage';
+import { compressUploadedImage, processToCatalogImage } from '../lib/imageProcessing';
+import { removeImageBackground } from '../lib/backgroundRemoval';
 
 interface EditItemModalProps {
   item: ClothingItem;
   onClose: () => void;
-  onSave: (updatedItem: ClothingItem) => void;
+  onSave: (updatedItem: ClothingItem) => Promise<void>;
 }
 
 const CATEGORY_OPTIONS: Category[] = ['tops', 'bottoms', 'dresses', 'knitwear', 'jackets-coats', 'shoes', 'bags', 'accessories'];
@@ -33,6 +35,7 @@ export function EditItemModal({ item, onClose, onSave }: EditItemModalProps) {
   });
 
   const [saving, setSaving] = useState(false);
+  const [processingImage, setProcessingImage] = useState(false);
   const [error, setError] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
   const patternOptions = getPatternOptions(form.category, form.sub_category);
@@ -70,15 +73,33 @@ export function EditItemModal({ item, onClose, onSave }: EditItemModalProps) {
     });
   };
 
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      setForm((f) => ({ ...f, image_url: event.target?.result as string }));
-    };
-    reader.readAsDataURL(file);
+    setProcessingImage(true);
+    setError('');
+    try {
+      const compressedImage = await compressUploadedImage(file);
+      let replacementImage = compressedImage;
+      try {
+        const isolatedImage = await removeImageBackground(compressedImage);
+        const processedImage = await processToCatalogImage(isolatedImage);
+        if (!processedImage.dataUrl.startsWith('data:image/png')) {
+          throw new Error('Transparent image processing returned an unusable image.');
+        }
+        replacementImage = processedImage.dataUrl;
+      } catch (backgroundError) {
+        console.warn('Automatic background removal failed; using the compressed replacement image.', backgroundError);
+      }
+      setForm((current) => ({ ...current, image_url: replacementImage }));
+    } catch (imageError) {
+      console.error('Error preparing replacement image:', imageError);
+      setError('Could not process this image. Please try another file.');
+    } finally {
+      setProcessingImage(false);
+      e.target.value = '';
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -111,17 +132,10 @@ export function EditItemModal({ item, onClose, onSave }: EditItemModalProps) {
         item_length: itemLengthOptions.length > 0 ? itemLengthValue || undefined : undefined,
         shoe_type: undefined,
         heel_height: form.category === 'shoes' ? form.heel_height || undefined : undefined,
+        has_image: Boolean(form.image_url),
       };
 
-      // Update in localStorage
-      const items = getLocalItems();
-      const index = items.findIndex((i) => i.id === item.id);
-      if (index !== -1) {
-        items[index] = updatedItem;
-        saveLocalItems(items);
-      }
-
-      onSave(updatedItem);
+      await onSave(updatedItem);
       onClose();
     } catch (err) {
       console.error('Error updating item:', err);
@@ -163,20 +177,30 @@ export function EditItemModal({ item, onClose, onSave }: EditItemModalProps) {
               )}
               <button
                 type="button"
-                onClick={() => fileInputRef.current?.click()}
+                onClick={() => {
+                  if (!processingImage) fileInputRef.current?.click();
+                }}
+                disabled={processingImage}
                 className="absolute inset-0 bg-stone-900/50 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity"
               >
-                <Upload className="w-5 h-5 text-white" strokeWidth={1.5} />
+                {processingImage ? (
+                  <Loader2 className="w-5 h-5 animate-spin text-white" strokeWidth={1.5} />
+                ) : (
+                  <Upload className="w-5 h-5 text-white" strokeWidth={1.5} />
+                )}
               </button>
               <input
                 ref={fileInputRef}
                 type="file"
                 accept="image/*"
+                disabled={processingImage}
                 onChange={handleImageUpload}
                 className="hidden"
               />
             </div>
-            <p className="text-[9px] text-stone-400 text-center">Click to change image</p>
+            <p className="text-[9px] text-stone-400 text-center">
+              {processingImage ? 'Preparing transparent cutout…' : 'Click to change image'}
+            </p>
           </div>
 
           {/* Name */}
@@ -432,7 +456,7 @@ export function EditItemModal({ item, onClose, onSave }: EditItemModalProps) {
             </button>
             <button
               type="submit"
-              disabled={saving}
+              disabled={saving || processingImage}
               className="flex items-center gap-1.5 text-[10px] tracking-[0.14em] uppercase bg-stone-800 text-white px-5 py-2 hover:bg-stone-700 transition-colors disabled:opacity-50"
             >
               {saving ? (

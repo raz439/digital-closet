@@ -18,7 +18,10 @@ function blobToDataUrl(blob: Blob): Promise<string> {
 
 async function runProvider(imageSource: string): Promise<Blob> {
   const providerWork = import('@imgly/background-removal').then(({ removeBackground }) =>
-    removeBackground(imageSource, { device: 'gpu' })
+    removeBackground(imageSource, {
+      device: 'gpu',
+      output: { format: 'image/png' },
+    })
   );
   let timeoutId: number | undefined;
   const timeout = new Promise<never>((_, reject) => {
