@@ -8,20 +8,18 @@ export type Occasion = 'casual' | 'work' | 'party' | 'date' | 'travel';
 
 export const COLOR_OPTIONS = [
   { value: 'white', label: 'White', hex: '#F5F5F0' },
-  { value: 'cream', label: 'Cream', hex: '#F0EBE0' },
   { value: 'beige', label: 'Beige', hex: '#D4C5B0' },
-  { value: 'brown', label: 'Brown', hex: '#8B6B47' },
+  { value: 'brown', label: 'Brown', hex: '#4a3218' },
   { value: 'black', label: 'Black', hex: '#1C1C1C' },
   { value: 'gray', label: 'Gray', hex: '#9B9B9B' },
-  { value: 'blue', label: 'Blue', hex: '#5B8DB8' },
-  { value: 'denim', label: 'Denim', hex: '#59728E' },
-  { value: 'green', label: 'Green', hex: '#6B8F71' },
-  { value: 'yellow', label: 'Yellow', hex: '#E8CC6B' },
-  { value: 'orange', label: 'Orange', hex: '#D9823B' },
-  { value: 'red', label: 'Red', hex: '#C0453B' },
-  { value: 'pink', label: 'Pink', hex: '#E8A5A5' },
-  { value: 'purple', label: 'Purple', hex: '#9B7BA8' },
-  { value: 'burgundy', label: 'Burgundy', hex: '#800020' },
+  { value: 'blue', label: 'Blue', hex: '#216eb2' },
+  { value: 'green', label: 'Green', hex: '#0a9a22' },
+  { value: 'yellow', label: 'Yellow', hex: '#e0d539' },
+  { value: 'orange', label: 'Orange', hex: '#e28233' },
+  { value: 'red', label: 'Red', hex: '#aa1609' },
+  { value: 'pink', label: 'Pink', hex: '#f385b3' },
+  { value: 'purple', label: 'Purple', hex: '#6e1591' },
+  { value: 'burgundy', label: 'Burgundy', hex: '#3f0111' },
   { value: 'gold', label: 'Gold', hex: '#C9A84C' },
   { value: 'silver', label: 'Silver', hex: '#C0C0C0' },
 ] as const;
@@ -170,6 +168,13 @@ export interface OutfitItem {
   outfit_id: string;
   clothing_item_id: string;
   position: number;
+  x?: number;
+  y?: number;
+  scale?: number;
+  zIndex?: number;
+  rotation?: number;
+  snapshot_image_ref?: string;
+  snapshot_category?: Category;
   clothing_items?: ClothingItem;
 }
 
@@ -342,7 +347,9 @@ export function addLocalOutfit(
   name: string,
   occasion: Occasion,
   season: Season,
-  itemIds: string[]
+  itemIds: string[],
+  layouts: Record<string, { x: number; y: number; scale: number; zIndex: number; rotation: number }> = {},
+  snapshots: Record<string, { imageRef: string; category: Category }> = {}
 ): Outfit {
   const outfits = getLocalOutfits();
   const newOutfit: Outfit = {
@@ -352,12 +359,20 @@ export function addLocalOutfit(
     occasion,
     season,
     created_at: new Date().toISOString(),
-    outfit_items: itemIds.map((clothing_item_id, position) => ({
-      id: generateId(),
-      outfit_id: '', // Will be set after creation
-      clothing_item_id,
-      position,
-    })),
+    outfit_items: itemIds.map((clothing_item_id, position) => {
+      const layout = layouts[clothing_item_id];
+      const snapshot = snapshots[clothing_item_id];
+      return {
+        id: generateId(),
+        outfit_id: '', // Will be set after creation
+        clothing_item_id,
+        position,
+        ...(layout ? layout : {}),
+        ...(snapshot
+          ? { snapshot_image_ref: snapshot.imageRef, snapshot_category: snapshot.category }
+          : {}),
+      };
+    }),
   };
   // Update outfit_items with the correct outfit_id
   newOutfit.outfit_items = newOutfit.outfit_items!.map((oi) => ({
@@ -367,6 +382,55 @@ export function addLocalOutfit(
   outfits.unshift(newOutfit);
   saveLocalOutfits(outfits);
   return newOutfit;
+}
+
+export function updateLocalOutfit(
+  id: string,
+  name: string,
+  occasion: Occasion,
+  season: Season,
+  itemIds: string[],
+  layouts: Record<string, { x: number; y: number; scale: number; zIndex: number; rotation: number }> = {},
+  snapshots: Record<string, { imageRef: string; category: Category }> = {}
+): Outfit | null {
+  const outfits = getLocalOutfits();
+  const index = outfits.findIndex((outfit) => outfit.id === id);
+  if (index === -1) return null;
+
+  const existing = outfits[index];
+  const existingItems = new Map(
+    (existing.outfit_items ?? []).map((outfitItem) => [outfitItem.clothing_item_id, outfitItem])
+  );
+  const updated: Outfit = {
+    ...existing,
+    name,
+    occasion,
+    season,
+    outfit_items: itemIds.map((clothing_item_id, position) => {
+      const previous = existingItems.get(clothing_item_id);
+      const layout = layouts[clothing_item_id];
+      const snapshot = snapshots[clothing_item_id];
+      return {
+        id: previous?.id ?? generateId(),
+        outfit_id: id,
+        clothing_item_id,
+        position,
+        ...(layout ?? {}),
+        ...(snapshot
+          ? { snapshot_image_ref: snapshot.imageRef, snapshot_category: snapshot.category }
+          : previous?.snapshot_image_ref && previous.snapshot_category
+            ? {
+                snapshot_image_ref: previous.snapshot_image_ref,
+                snapshot_category: previous.snapshot_category,
+              }
+            : {}),
+      };
+    }),
+  };
+
+  outfits[index] = updated;
+  saveLocalOutfits(outfits);
+  return updated;
 }
 
 export function deleteLocalOutfit(id: string): boolean {

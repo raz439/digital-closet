@@ -13,7 +13,7 @@ interface ClothingCardProps {
 }
 
 // Placeholder for items without images
-const PLACEHOLDER_IMAGE = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjI1MCIgdmlld0JveD0iMCAwIDIwMCAyNTAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CiAgPHJlY3Qgd2lkdGg9IjIwMCIgaGVpZ2h0PSIyNTAiIGZpbGw9IiNGNUY1RjQiLz4KICA8cGF0aCBkPSJNNjAgMTAwSDE0MFYxNTBINjBWMTAwWiIgZmlsbD0iI0NENENEQiI+CiAgPC9wYXRoPgogIDxwYXRoIGQ9Ik04NSA4MEgxMTVWMTFIMDg1VjgwWiIgZmlsbD0iIzY2NjY2NiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCA3MCkiPjwvcGF0aD4KICA8dGV4dCB4PSIxMDAiIHk9IjE3MCIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IiM5OTk5OTkiIHRleHQtYW5jaG9yPSJtaWRkbGUiPk5vIHBob3RvIHlldDwvdGV4dD4KPC9zdmc+';
+const PLACEHOLDER_IMAGE = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjI1MCIgdmlld0JveD0iMCAwIDIwMCAyNTAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3Lm9yZy8yMDAwL3N2ZyI+CiAgPHJlY3Qgd2lkdGg9IjIwMCIgaGVpZ2h0PSIyNTAiIGZpbGw9IiNGNUY1RjQiLz4KICA8cGF0aCBkPSJNNjAgMTAwSDE0MFYxNTBINjBWMTAwWiIgZmlsbD0iI0NENENEQiI+CiAgPC9wYXRoPgogIDxwYXRoIGQ9Ik04NSA4MEgxMTVWMTFIMDg1VjgwWiIgZmlsbD0iIzY2NjY2NiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCA3MCkiPjwvcGF0aD4KICA8dGV4dCB4PSIxMDAiIHk9IjE3MCIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IiM5OTk5OTkiIHRleHQtYW5jaG9yPSJtaWRkbGUiPk5vIHBob3RvIHlldDwvdGV4dD4KPC9zdmc+';
 
 export function ClothingCard({
   item,
@@ -34,13 +34,6 @@ export function ClothingCard({
 
   const resolvedImageUrl = useResolvedImageUrl(item.image_url || '');
   const hasImage = resolvedImageUrl.trim() !== '';
-
-  const formatArray = (value: string | string[]): string => {
-    if (Array.isArray(value)) {
-      return value.slice(0, 2).join(', ') + (value.length > 2 ? '...' : '');
-    }
-    return value;
-  };
 
   return (
     <div
@@ -98,20 +91,14 @@ export function ClothingCard({
         )}
       </div>
 
-      {/* Info — minimal, personal */}
+      {/* Minimal card information */}
       <div className="pt-2.5 pb-1">
         <p className="text-[11px] text-stone-700 tracking-wide truncate">{item.name}</p>
-        <div className="flex items-center gap-1.5 mt-1">
-          {item.brand && (
-            <>
-              <span className="text-[10px] text-stone-400 tracking-wide truncate">{item.brand}</span>
-              <span className="text-[8px] text-stone-300">·</span>
-            </>
-          )}
-          <span className="text-[10px] text-stone-400 capitalize">{formatArray(item.style)}</span>
-          <span className="text-[8px] text-stone-300">·</span>
-          <span className="text-[10px] text-stone-400 capitalize">{formatArray(item.season)}</span>
-        </div>
+        {(item.brand || item.sub_category) && (
+          <p className="mt-1 truncate text-[10px] capitalize tracking-wide text-stone-400">
+            {[item.brand, item.sub_category].filter(Boolean).join(' · ')}
+          </p>
+        )}
       </div>
     </div>
   );

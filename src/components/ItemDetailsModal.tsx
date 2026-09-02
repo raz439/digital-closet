@@ -6,6 +6,7 @@ interface ItemDetailsModalProps {
   item: ClothingItem;
   onClose: () => void;
   onEdit: (item: ClothingItem) => void;
+  onStyle: (item: ClothingItem) => void;
 }
 
 interface DetailProps {
@@ -25,7 +26,7 @@ function Detail({ label, value }: DetailProps) {
   );
 }
 
-export function ItemDetailsModal({ item, onClose, onEdit }: ItemDetailsModalProps) {
+export function ItemDetailsModal({ item, onClose, onEdit, onStyle }: ItemDetailsModalProps) {
   const colors = item.colors?.length ? item.colors : item.color ? [item.color] : [];
   const resolvedImageUrl = useResolvedImageUrl(item.image_url || '');
   const hasImage = Boolean(resolvedImageUrl.trim());
@@ -60,7 +61,7 @@ export function ItemDetailsModal({ item, onClose, onEdit }: ItemDetailsModalProp
         </div>
 
         <div className="flex flex-col px-8 py-10 md:px-10 md:py-14">
-          <div className="mb-8 border-b border-stone-100 pb-6 pr-8">
+          <div className="mb-6 border-b border-stone-100 pb-6 pr-8">
             <p className="mb-2 text-[9px] tracking-[0.18em] uppercase text-stone-400">
               {getCategoryLabel(normalizeCategory(item.category))}
             </p>
@@ -91,13 +92,20 @@ export function ItemDetailsModal({ item, onClose, onEdit }: ItemDetailsModalProp
             </div>
           )}
 
-          <div className="mt-auto pt-10">
+          <div className="mt-auto flex flex-wrap gap-3 pt-12">
             <button
               type="button"
               onClick={() => onEdit(item)}
               className="bg-stone-800 px-6 py-2.5 text-[10px] tracking-[0.16em] text-white transition-colors hover:bg-stone-700"
             >
               EDIT ITEM
+            </button>
+            <button
+              type="button"
+              onClick={() => onStyle(item)}
+              className="bg-stone-800 px-6 py-2.5 text-[10px] tracking-[0.16em] text-white transition-colors hover:bg-stone-700"
+            >
+              STYLE THIS ITEM
             </button>
           </div>
         </div>
