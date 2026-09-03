@@ -5,6 +5,7 @@ const DATABASE_NAME = 'digital-closet';
 const DATABASE_VERSION = 1;
 const IMAGE_STORE = 'wardrobe-images';
 const REFERENCE_PREFIX = 'indexeddb:';
+const LOOK_SNAPSHOT_PREFIX = 'look-snapshot:';
 
 function openDatabase(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -94,6 +95,41 @@ export function deleteImage(imageId: string): Promise<void> {
 
 export function createImageReference(imageId: string): string {
   return `${REFERENCE_PREFIX}${imageId}`;
+}
+
+export function getLookSnapshotImageId(clothingItemId: string): string {
+  return `${LOOK_SNAPSHOT_PREFIX}${clothingItemId}`;
+}
+
+export function createLookSnapshotReference(clothingItemId: string): string {
+  return createImageReference(getLookSnapshotImageId(clothingItemId));
+}
+
+export async function resolveImageDataForSnapshot(storedUrl: string): Promise<string> {
+  const imageId = getImageId(storedUrl);
+  if (imageId) {
+    const storedImage = await getImage(imageId);
+    if (!storedImage) throw new Error('The wardrobe image is missing from local image storage.');
+    return storedImage;
+  }
+
+  if (storedUrl.startsWith('data:image/')) return storedUrl;
+  if (!storedUrl) throw new Error('The wardrobe item has no image to preserve.');
+
+  const response = await fetch(storedUrl);
+  if (!response.ok) throw new Error(`Could not load the wardrobe image (${response.status}).`);
+  const blob = await response.blob();
+  if (!blob.type.startsWith('image/')) throw new Error('The wardrobe image source did not return an image.');
+
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') resolve(reader.result);
+      else reject(new Error('Could not read the wardrobe image.'));
+    };
+    reader.onerror = () => reject(reader.error ?? new Error('Could not read the wardrobe image.'));
+    reader.readAsDataURL(blob);
+  });
 }
 
 export function hasMigratableLegacyImages(items: ClothingItem[]): boolean {

@@ -4,7 +4,9 @@ import { Category, Style, Season, ClothingItem, AITags, getCategoryLabel, getTyp
 import { BrandAutocomplete } from './BrandAutocomplete';
 import { ImageEditor } from './ImageEditor';
 import { analyzeClothingImage } from '../lib/imageClassifier';
-import { compressUploadedImage } from '../lib/imageProcessing';
+import { compressUploadedImage, processToCatalogImage } from '../lib/imageProcessing';
+import { removeImageBackground } from '../lib/backgroundRemoval';
+import { predictCategory } from '../lib/categoryPrediction';
 
 interface UploadModalProps {
   onClose: () => void;
@@ -15,6 +17,17 @@ const CATEGORY_OPTIONS: Category[] = ['tops', 'bottoms', 'dresses', 'knitwear', 
 const STYLE_OPTIONS: Style[] = ['casual', 'basic', 'elegant', 'classic', 'sporty', 'streetwear', 'going out', 'girly', 'romantic', 'minimal', 'business', 'bohemian', 'edgy', 'cozy'];
 const SEASON_OPTIONS: Season[] = ['spring', 'summer', 'fall', 'winter', 'all year'];
 type Step = 'source' | 'choice' | 'edit' | 'tagging' | 'tagging-choice' | 'review';
+
+const EMPTY_AI_TAGS: AITags = {
+  category: '',
+  subCategory: '',
+  colors: [],
+  pattern: '',
+  fit: '',
+  sleeveLength: '',
+  style: '',
+  season: '',
+};
 
 const PLACEHOLDER_IMAGE = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjI1MCIgdmlld0JveD0iMCAwIDIwMCAyNTAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CiAgPHJlY3Qgd2lkdGg9IjIwMCIgaGVpZ2h0PSIyNTAiIGZpbGw9IiNGNUY1RjQiLz4KICA8cGF0aCBkPSJNNjAgMTAwSDE0MFYxNTBINjBWMTAwWiIgZmlsbD0iI0NENENEQi8+CiAgPHBhdGggZD0iTTg1IDgwSDExNVYxMTBIODVWODBaIiBmaWxsPSIjOTk5OTk5Ii8+CiAgPHRleHQgeD0iMTAwIiB5PSIxNzAiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIiBmaWxsPSIjOTk5OTk5IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5ObyBwaG90byB5ZXQ8L3RleHQ+Cjwvc3ZnPg==';
 
@@ -43,10 +56,13 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
     has_image: false,
   });
   const [preview, setPreview] = useState<string>('');
+  const [workingImageUrl, setWorkingImageUrl] = useState<string>('');
+  const [processingUpload, setProcessingUpload] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
   const colorAnalysisIdRef = useRef(0);
+  const colorAnalysisCacheRef = useRef<{ imageUrl: string; result: Promise<AITags> } | null>(null);
 
   // Product URL reference state
   const [productUrl, setProductUrl] = useState('');
@@ -60,7 +76,7 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
   const [aiTags, setAiTags] = useState<AITags | null>(null);
   const [tagMode, setTagMode] = useState<'use' | 'fix' | null>(null);
 
-  const hasImage = !!form.image_url && form.image_url !== PLACEHOLDER_IMAGE;
+  const hasImage = !!workingImageUrl && workingImageUrl !== PLACEHOLDER_IMAGE;
   const typeOptions = getTypeOptions(form.category);
   const patternOptions = getPatternOptions(form.category, form.sub_category);
   const patternValue = getValidPattern(form.category, form.sub_category, form.pattern);
@@ -69,12 +85,26 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
   const sleeveOptions = getSleeveOptions(form.category);
   const sleeveValue = getValidSleeveLength(form.category, form.sleeve_length);
 
+  const getColorAnalysis = (imageUrl: string): Promise<AITags> => {
+    const cached = colorAnalysisCacheRef.current;
+    if (cached?.imageUrl === imageUrl) return cached.result;
+
+    const result = analyzeClothingImage(imageUrl);
+    colorAnalysisCacheRef.current = { imageUrl, result };
+    result.catch(() => {
+      if (colorAnalysisCacheRef.current?.result === result) {
+        colorAnalysisCacheRef.current = null;
+      }
+    });
+    return result;
+  };
+
   const applyDetectedColors = async (imageUrl: string) => {
     const analysisId = colorAnalysisIdRef.current + 1;
     colorAnalysisIdRef.current = analysisId;
 
     try {
-      const tags = await analyzeClothingImage(imageUrl);
+      const tags = await getColorAnalysis(imageUrl);
       if (analysisId !== colorAnalysisIdRef.current) return;
 
       const suggestedColors = tags.colors.filter((color) => COLOR_VALUES.includes(color));
@@ -91,20 +121,43 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
   };
 
   const handleImageFile = async (file: File) => {
+    if (processingUpload) return;
     if (!file.type.startsWith('image/')) {
       setError('Please select an image file.');
       return;
     }
 
+    setProcessingUpload(true);
+    setError('');
     try {
       const url = await compressUploadedImage(file);
       setOriginalImageUrl(url); // Store original for editing
       setPreview(url);
-      setForm((f) => ({ ...f, image_url: url, has_image: true }));
-      applyDetectedColors(url);
+
+      let finalImageUrl = url;
+      try {
+        const isolatedImageUrl = await removeImageBackground(url);
+        if (!isolatedImageUrl.startsWith('data:image/')) {
+          throw new Error('Background removal returned an unusable image.');
+        }
+        const processedImage = await processToCatalogImage(isolatedImageUrl);
+        if (!processedImage.dataUrl.startsWith('data:image/png')) {
+          throw new Error('Transparent image processing returned an unusable image.');
+        }
+        finalImageUrl = processedImage.dataUrl;
+      } catch (backgroundError) {
+        console.warn('Automatic background removal failed; using the uploaded image.', backgroundError);
+      }
+
+      setPreview(finalImageUrl);
+      setWorkingImageUrl(finalImageUrl);
+      setForm((f) => ({ ...f, image_url: finalImageUrl, has_image: true }));
+      applyDetectedColors(finalImageUrl);
     } catch (error) {
       console.error('Error compressing uploaded image:', error);
       setError('Could not process this image. Please try another file.');
+    } finally {
+      setProcessingUpload(false);
     }
   };
 
@@ -184,14 +237,28 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
     if (!form.image_url || form.image_url === PLACEHOLDER_IMAGE) return;
     setAnalyzing(true);
     setAnalyzeError('');
-    try {
-      const tags = await analyzeClothingImage(form.image_url);
-      setAiTags(tags);
-      setAnalyzing(false);
-    } catch {
+    const [colorResult, categoryResult] = await Promise.allSettled([
+      getColorAnalysis(form.image_url),
+      predictCategory(form.image_url),
+    ]);
+
+    if (colorResult.status === 'rejected') {
+      console.warn('Local color detection failed:', colorResult.reason);
+    }
+    if (categoryResult.status === 'rejected') {
+      console.warn('Category prediction failed:', categoryResult.reason);
+    }
+
+    if (colorResult.status === 'rejected' && categoryResult.status === 'rejected') {
       setAnalyzeError('Could not analyze image. You can still add tags manually.');
       setAnalyzing(false);
+      return;
     }
+
+    const tags = colorResult.status === 'fulfilled' ? colorResult.value : EMPTY_AI_TAGS;
+    const category = categoryResult.status === 'fulfilled' ? categoryResult.value.category : tags.category;
+    setAiTags({ ...tags, category });
+    setAnalyzing(false);
   };
 
   const applyAiTags = () => {
@@ -199,6 +266,7 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
     const suggestedColors = aiTags.colors.filter((color) => COLOR_VALUES.includes(color));
     setForm((f) => ({
       ...f,
+      category: aiTags.category ? aiTags.category as Category : f.category,
       colors: suggestedColors.length > 0 ? suggestedColors : f.colors,
       color: suggestedColors[0] || f.color,
     }));
@@ -220,6 +288,7 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
 
   const goToTaggingSkipEdit = () => {
     setError('');
+    setForm((current) => ({ ...current, image_url: workingImageUrl, has_image: true }));
     goToTagging();
   };
 
@@ -240,13 +309,6 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
     handleAnalyzeImage();
   };
 
-  const startFixAiAnalysis = () => {
-    setTagMode('fix');
-    setStep('tagging');
-    setAnalyzeError('');
-    handleAnalyzeImage();
-  };
-
   const startManualTag = () => {
     // Clear AI tags and go to review with empty form
     setTagMode(null);
@@ -261,6 +323,7 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
 
   // Handle processed image from editor
   const handleProcessedImage = (processedImageUrl: string) => {
+    setWorkingImageUrl(processedImageUrl);
     setForm((f) => ({ ...f, image_url: processedImageUrl, has_image: true }));
     setPreview(processedImageUrl);
     applyDetectedColors(processedImageUrl);
@@ -293,7 +356,7 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
         color: form.colors[0] || 'neutral',
         style: form.style,
         season: form.season,
-        image_url: form.image_url || '',
+        image_url: workingImageUrl || form.image_url || '',
         brand: form.brand.trim(),
         notes: form.notes.trim(),
         favorite: form.favorite,
@@ -420,8 +483,12 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
               <div
                 onDrop={handleDrop}
                 onDragOver={(e) => e.preventDefault()}
-                onClick={() => fileInputRef.current?.click()}
-                className="relative cursor-pointer border border-dashed border-stone-200 hover:border-stone-400 transition-colors duration-200 aspect-[3/4] max-h-56 flex items-center justify-center bg-stone-50/30 overflow-hidden"
+                onClick={() => {
+                  if (!processingUpload) fileInputRef.current?.click();
+                }}
+                className={`relative border border-dashed border-stone-200 transition-colors duration-200 aspect-[3/4] max-h-56 flex items-center justify-center bg-stone-50/30 overflow-hidden ${
+                  processingUpload ? 'cursor-wait' : 'cursor-pointer hover:border-stone-400'
+                }`}
               >
                 {preview ? (
                   <img src={preview} alt="Preview" className="w-full h-full object-contain object-center" />
@@ -432,10 +499,17 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
                     <p className="text-[9px] text-stone-300 mt-1">You can also add a photo later</p>
                   </div>
                 )}
+                {processingUpload && (
+                  <div className="absolute inset-0 flex flex-col items-center justify-center bg-white/80 backdrop-blur-[1px]">
+                    <Loader2 className="mb-2 h-5 w-5 animate-spin text-stone-500" strokeWidth={1.5} />
+                    <p className="text-[9px] uppercase tracking-[0.12em] text-stone-500">Preparing cutout</p>
+                  </div>
+                )}
                 <input
                   ref={fileInputRef}
                   type="file"
                   accept="image/*"
+                  disabled={processingUpload}
                   className="hidden"
                   onChange={handleFileChange}
                 />
@@ -449,6 +523,7 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
                   onChange={(e) => {
                     const url = e.target.value;
                     setOriginalImageUrl(url);
+                    setWorkingImageUrl(url);
                     setForm((f) => ({ ...f, image_url: url, has_image: !!url }));
                     setPreview(url);
                   }}
@@ -469,6 +544,7 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
                   onClick={() => {
                     // Allow continuing without image
                     setPreview(PLACEHOLDER_IMAGE);
+                    setWorkingImageUrl(PLACEHOLDER_IMAGE);
                     setForm((f) => ({ ...f, image_url: PLACEHOLDER_IMAGE, has_image: false }));
                     goToReview();
                   }}
@@ -481,7 +557,8 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
               <button
                 type="button"
                 onClick={hasImage ? goToChoice : goToTagging}
-                className="flex items-center gap-1.5 text-[10px] tracking-[0.14em] uppercase bg-stone-800 text-white px-5 py-2.5 hover:bg-stone-700 transition-colors"
+                disabled={processingUpload}
+                className="flex items-center gap-1.5 text-[10px] tracking-[0.14em] uppercase bg-stone-800 text-white px-5 py-2.5 hover:bg-stone-700 transition-colors disabled:cursor-wait disabled:opacity-50"
               >
                 {hasImage && <Wand2 className="w-3 h-3" strokeWidth={1.5} />}
                 {hasImage ? 'Next' : 'Continue'}
@@ -565,18 +642,6 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
 
               <button
                 type="button"
-                onClick={startFixAiAnalysis}
-                className="w-full flex items-center justify-start gap-3 text-[11px] tracking-[0.14em] uppercase bg-gradient-to-r from-amber-50 to-amber-50/50 text-stone-700 px-4 py-3 hover:from-amber-100 hover:to-amber-50 transition-colors border border-amber-200 text-left"
-              >
-                <Wand2 className="w-5 h-5 text-amber-600 flex-shrink-0" strokeWidth={1.5} />
-                <div>
-                  <div className="font-medium">Fix AI Suggestions</div>
-                  <div className="text-[9px] text-stone-500 font-normal tracking-normal">Edit only the fields that need fixing</div>
-                </div>
-              </button>
-
-              <button
-                type="button"
                 onClick={startManualTag}
                 className="w-full flex items-center justify-start gap-3 text-[11px] tracking-[0.14em] uppercase bg-stone-100 text-stone-700 px-4 py-3 hover:bg-stone-200 transition-colors border border-stone-200 text-left"
               >
@@ -643,7 +708,7 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
                 {/* AI Tags preview */}
                 <div className="bg-stone-50/50 border border-stone-100 p-4 space-y-3">
                   <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-[10px]">
-                    <div><span className="text-stone-400">Category:</span> <span className="text-stone-700 capitalize">{aiTags.category}</span></div>
+                    <div><span className="text-stone-400">Category:</span> <span className="text-stone-700 capitalize">{getCategoryLabel(aiTags.category)}</span></div>
                     {aiTags.subCategory && <div><span className="text-stone-400">Type:</span> <span className="text-stone-700 capitalize">{aiTags.subCategory}</span></div>}
                     <div><span className="text-stone-400">Colors:</span> <span className="text-stone-700 capitalize">{aiTags.colors.join(', ')}</span></div>
                     <div><span className="text-stone-400">Pattern:</span> <span className="text-stone-700 capitalize">{aiTags.pattern}</span></div>
