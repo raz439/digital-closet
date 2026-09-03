@@ -342,10 +342,6 @@ export async function processToCatalogImage(
         catalogCanvas.width = CATALOG_WIDTH;
         catalogCanvas.height = CATALOG_HEIGHT;
 
-        // Fill with clean white background
-        catalogCtx.fillStyle = '#ffffff';
-        catalogCtx.fillRect(0, 0, CATALOG_WIDTH, CATALOG_HEIGHT);
-
         // Find clothing item bounds
         const itemBounds = findItemBounds(tempCtx, sourceWidth, sourceHeight);
         const itemWidth = itemBounds.maxX - itemBounds.minX;
@@ -397,11 +393,8 @@ export async function processToCatalogImage(
 
         catalogCtx.restore();
 
-        // Optional: add subtle vignette for depth
-        addSubtleVignette(catalogCtx, CATALOG_WIDTH, CATALOG_HEIGHT);
-
         resolve({
-          dataUrl: catalogCanvas.toDataURL('image/jpeg', 0.93),
+          dataUrl: catalogCanvas.toDataURL('image/png'),
           width: CATALOG_WIDTH,
           height: CATALOG_HEIGHT,
         });
@@ -413,23 +406,6 @@ export async function processToCatalogImage(
     img.onerror = () => reject(new Error('Failed to load image'));
     img.src = imageSource;
   });
-}
-
-// Add subtle edge vignetting for product photography feel
-function addSubtleVignette(
-  ctx: CanvasRenderingContext2D,
-  width: number,
-  height: number
-): void {
-  const gradient = ctx.createRadialGradient(
-    width / 2, height / 2, 0,
-    width / 2, height / 2, Math.max(width, height) * 0.7
-  );
-  gradient.addColorStop(0, 'rgba(255, 255, 255, 0)');
-  gradient.addColorStop(1, 'rgba(0, 0, 0, 0.02)');
-
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, width, height);
 }
 
 // Load image and get dimensions
