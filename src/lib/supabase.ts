@@ -30,13 +30,13 @@ export const COLOR_VALUES: string[] = COLOR_OPTIONS.map((color) => color.value);
 
 const TYPE_OPTIONS_BY_CATEGORY: Record<string, string[]> = {
   tops: ['T-Shirt', 'Tank Top', 'Strapless', 'Blouse', 'Bodysuit', 'Button-Up Shirt', 'Other'],
-  bottoms: ['Jeans', 'Pants', 'Skirt', 'Shorts', 'Leggings', 'Other'],
+  bottoms: ['Jeans', 'Pants', 'Skirt', 'Leggings', 'Other'],
   dresses: ['Dress', 'Jumpsuit', 'Other'],
   knitwear: ['Sweater', 'Sweatshirt', 'Hoodie', 'Cardigan', 'Knit Vest', 'Other'],
   'jackets-coats': ['Jacket', 'Blazer', 'Coat', 'Trench Coat', 'Leather Jacket', 'Denim Jacket', 'Other'],
   shoes: ['Sneakers', 'Sandals', 'Heels', 'Ballet Flats', 'Boots', 'Loafers', 'Flip Flops', 'Other'],
   bags: ['Shoulder Bag', 'Tote Bag', 'Backpack', 'Clutch', 'Crossbody Bag', 'Other'],
-  accessories: ['Belt', 'Scarf', 'Hat', 'Sunglasses', 'Jewelry', 'Watch', 'Other'],
+  accessories: ['Belt', 'Scarf', 'Hat', 'Sunglasses', 'Jewelry', 'Watch', 'Hair Accessories', 'Gloves & Socks', 'Other'],
 };
 
 export function getTypeOptions(category: Category | ''): string[] {
