@@ -1,11 +1,12 @@
 import { useState, useRef } from 'react';
 import { X, ImagePlus, Link, Loader2, Check, Sparkles, ExternalLink, Wand2 } from 'lucide-react';
-import { Category, Style, Season, ClothingItem, AITags, getCategoryLabel, getTypeOptions, getValidSubCategory, normalizeFit, FIT_OPTIONS, HEEL_HEIGHT_OPTIONS, COLOR_VALUES, getPatternOptions, getValidPattern, getItemLengthOptions, getValidItemLength, categoryHasFit, categoryHasSleeves, getSleeveOptions, getValidSleeveLength } from '../lib/supabase';
+import { Category, Style, Season, ClothingItem, AITags, getCategoryLabel, getTypeOptions, getValidSubCategory, normalizeFit, STYLE_OPTIONS, FIT_OPTIONS, HEEL_HEIGHT_OPTIONS, COLOR_VALUES, getPatternOptions, getValidPattern, getItemLengthOptions, getValidItemLength, categoryHasFit, categoryHasSleeves, getSleeveOptions, getValidSleeveLength } from '../lib/supabase';
 import { BrandAutocomplete } from './BrandAutocomplete';
 import { ImageEditor } from './ImageEditor';
 import { analyzeClothingImage } from '../lib/imageClassifier';
 import { compressUploadedImage, processToCatalogImage } from '../lib/imageProcessing';
-import { removeImageBackground } from '../lib/backgroundRemoval';
+import { removeImageBackgroundForItem } from '../lib/whiteBackgroundRemoval';
+import { hasWhiteColor } from '../lib/lookImageRendering';
 import { predictCategory } from '../lib/categoryPrediction';
 
 interface UploadModalProps {
@@ -14,7 +15,6 @@ interface UploadModalProps {
 }
 
 const CATEGORY_OPTIONS: Category[] = ['tops', 'bottoms', 'dresses', 'knitwear', 'jackets-coats', 'shoes', 'bags', 'accessories'];
-const STYLE_OPTIONS: Style[] = ['casual', 'basic', 'elegant', 'classic', 'sporty', 'streetwear', 'going out', 'girly', 'romantic', 'minimal', 'business', 'bohemian', 'edgy', 'cozy'];
 const SEASON_OPTIONS: Season[] = ['spring', 'summer', 'fall', 'winter', 'all year'];
 type Step = 'source' | 'choice' | 'edit' | 'tagging' | 'tagging-choice' | 'review';
 
@@ -37,9 +37,9 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
   const [form, setForm] = useState({
     name: '',
     category: '' as Category | '',
-    color: 'blue',
-    style: ['casual'] as Style[],
-    season: ['all year'] as Season[],
+    color: '',
+    style: [] as Style[],
+    season: [] as Season[],
     image_url: '',
     brand: '',
     notes: '',
@@ -47,9 +47,9 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
     user_id: null as string | null,
     sub_category: '',
     colors: [] as string[],
-    pattern: 'solid',
-    fit: 'regular',
-    sleeve_length: 'long sleeve',
+    pattern: '',
+    fit: '',
+    sleeve_length: '',
     item_length: '',
     heel_height: '',
     product_url: '',
@@ -134,9 +134,21 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
       setOriginalImageUrl(url); // Store original for editing
       setPreview(url);
 
+      let routingColors = form.colors;
+      try {
+        const tags = await getColorAnalysis(url);
+        const suggestedColors = tags.colors.filter((color) => COLOR_VALUES.includes(color));
+        if (suggestedColors.length > 0) routingColors = suggestedColors;
+      } catch (analysisError) {
+        console.warn('Local color detection failed before background removal.', analysisError);
+      }
+
       let finalImageUrl = url;
       try {
-        const isolatedImageUrl = await removeImageBackground(url);
+        const { dataUrl: isolatedImageUrl } = await removeImageBackgroundForItem(
+          url,
+          hasWhiteColor(routingColors, form.color)
+        );
         if (!isolatedImageUrl.startsWith('data:image/')) {
           throw new Error('Background removal returned an unusable image.');
         }
@@ -151,7 +163,13 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
 
       setPreview(finalImageUrl);
       setWorkingImageUrl(finalImageUrl);
-      setForm((f) => ({ ...f, image_url: finalImageUrl, has_image: true }));
+      setForm((f) => ({
+        ...f,
+        image_url: finalImageUrl,
+        has_image: true,
+        colors: routingColors.length > 0 ? routingColors : f.colors,
+        color: routingColors[0] || f.color,
+      }));
       applyDetectedColors(finalImageUrl);
     } catch (error) {
       console.error('Error compressing uploaded image:', error);
@@ -345,6 +363,10 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
       setError('Choose a category for this piece.');
       return;
     }
+    if (!form.sub_category.trim()) {
+      setError('Choose a type for this piece.');
+      return;
+    }
     setSaving(true);
     setError('');
 
@@ -353,7 +375,7 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
       const itemToSave = {
         name: form.name.trim(),
         category: form.category as Category,
-        color: form.colors[0] || 'neutral',
+        color: form.colors[0] || '',
         style: form.style,
         season: form.season,
         image_url: workingImageUrl || form.image_url || '',
@@ -362,7 +384,7 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
         favorite: form.favorite,
         user_id: form.user_id,
         sub_category: form.sub_category.trim() || undefined,
-        colors: form.colors.length > 0 ? form.colors : undefined,
+        colors: form.colors,
         pattern: patternValue || undefined,
         fit: categoryHasFit(form.category) ? form.fit || undefined : undefined,
         sleeve_length: categoryHasSleeves(form.category) ? sleeveValue || undefined : undefined,
@@ -393,7 +415,7 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
+    <div className="fixed inset-0 z-[300] flex items-center justify-center" role="dialog" aria-modal="true">
       <div className="absolute inset-0 bg-stone-900/20 backdrop-blur-sm" onClick={onClose} />
 
       <div className="relative bg-white w-full max-w-xl max-h-[90vh] overflow-y-auto shadow-xl mx-4">
@@ -610,6 +632,7 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
           <div className="px-7 py-6">
             <ImageEditor
               imageSource={originalImageUrl}
+              isWhite={hasWhiteColor(form.colors, form.color)}
               onSave={handleProcessedImage}
               onSkip={handleSkipEdit}
             />
@@ -788,6 +811,7 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
                 )}
               </div>
               <div className="flex-1 space-y-1.5">
+                <label className="block text-[9px] tracking-[0.16em] uppercase text-stone-400">Name *</label>
                 <input
                   type="text"
                   value={form.name}
@@ -823,7 +847,7 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
             {/* Category & Type */}
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-[9px] tracking-[0.16em] uppercase text-stone-400 mb-1">Category</label>
+                <label className="block text-[9px] tracking-[0.16em] uppercase text-stone-400 mb-1">Category *</label>
                 <select
                   value={form.category}
                   onChange={(e) => {
@@ -833,7 +857,7 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
                       category,
                       sub_category: getValidSubCategory(category, f.sub_category),
                       pattern: getValidPattern(category, getValidSubCategory(category, f.sub_category), f.pattern),
-                      fit: categoryHasFit(category) ? normalizeFit(f.fit) || 'regular' : '',
+                      fit: categoryHasFit(category) ? normalizeFit(f.fit) : '',
                       sleeve_length: categoryHasSleeves(category) ? getValidSleeveLength(category, f.sleeve_length) : '',
                       item_length: getValidItemLength(category, getValidSubCategory(category, f.sub_category), f.item_length),
                       heel_height: category === 'shoes' ? f.heel_height : '',
@@ -848,7 +872,7 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
                 </select>
               </div>
               <div>
-                <label className="block text-[9px] tracking-[0.16em] uppercase text-stone-400 mb-1">Type</label>
+                <label className="block text-[9px] tracking-[0.16em] uppercase text-stone-400 mb-1">Type *</label>
                 <select
                   value={form.sub_category}
                   onChange={(e) => {
@@ -916,6 +940,7 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
                   onChange={(e) => setForm((f) => ({ ...f, fit: e.target.value }))}
                   className="w-full text-[11px] text-stone-600 border-0 border-b border-stone-100 bg-transparent py-1 focus:outline-none focus:border-stone-500 capitalize"
                 >
+                  <option value="">Select fit</option>
                   {FIT_OPTIONS.map((f) => (
                     <option key={f} value={f} className="capitalize">{f}</option>
                   ))}

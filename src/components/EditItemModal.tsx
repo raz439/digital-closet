@@ -1,10 +1,11 @@
 import { useState, useRef } from 'react';
 import { X, Upload, Check, Loader2, ImagePlus } from 'lucide-react';
-import { ClothingItem, Category, Style, Season, getCategoryLabel, normalizeCategory, normalizeFit, normalizeHeelHeight, getTypeOptions, getValidSubCategory, FIT_OPTIONS, HEEL_HEIGHT_OPTIONS, COLOR_VALUES, getPatternOptions, getValidPattern, getItemLengthOptions, getValidItemLength, categoryHasFit, categoryHasSleeves, getSleeveOptions, getValidSleeveLength } from '../lib/supabase';
+import { ClothingItem, Category, Style, Season, getCategoryLabel, normalizeCategory, normalizeFit, normalizeHeelHeight, getTypeOptions, getValidSubCategory, STYLE_OPTIONS, FIT_OPTIONS, HEEL_HEIGHT_OPTIONS, COLOR_VALUES, getPatternOptions, getValidPattern, getItemLengthOptions, getValidItemLength, categoryHasFit, categoryHasSleeves, getSleeveOptions, getValidSleeveLength } from '../lib/supabase';
 import { BrandAutocomplete } from './BrandAutocomplete';
 import { useResolvedImageUrl } from '../lib/imageStorage';
 import { compressUploadedImage, processToCatalogImage } from '../lib/imageProcessing';
-import { removeImageBackground } from '../lib/backgroundRemoval';
+import { removeImageBackgroundForItem } from '../lib/whiteBackgroundRemoval';
+import { hasWhiteColor } from '../lib/lookImageRendering';
 
 interface EditItemModalProps {
   item: ClothingItem;
@@ -13,7 +14,6 @@ interface EditItemModalProps {
 }
 
 const CATEGORY_OPTIONS: Category[] = ['tops', 'bottoms', 'dresses', 'knitwear', 'jackets-coats', 'shoes', 'bags', 'accessories'];
-const STYLE_OPTIONS: Style[] = ['casual', 'basic', 'elegant', 'classic', 'sporty', 'streetwear', 'going out', 'girly', 'romantic', 'minimal', 'business', 'bohemian', 'edgy', 'cozy'];
 const SEASON_OPTIONS: Season[] = ['spring', 'summer', 'fall', 'winter', 'all year'];
 export function EditItemModal({ item, onClose, onSave }: EditItemModalProps) {
   const [form, setForm] = useState({
@@ -25,13 +25,13 @@ export function EditItemModal({ item, onClose, onSave }: EditItemModalProps) {
     favorite: item.favorite,
     sub_category: item.sub_category || '',
     colors: item.colors && item.colors.length > 0 ? item.colors : (item.color ? [item.color] : []),
-    pattern: item.pattern || 'solid',
-    fit: normalizeFit(item.fit) || 'regular',
-    sleeve_length: item.sleeve_length === 'long' ? 'long sleeve' : item.sleeve_length || 'long sleeve',
+    pattern: item.pattern || '',
+    fit: normalizeFit(item.fit),
+    sleeve_length: item.sleeve_length === 'long' ? 'long sleeve' : item.sleeve_length || '',
     item_length: item.item_length || '',
     heel_height: normalizeHeelHeight(item.heel_height),
-    style: Array.isArray(item.style) ? item.style : [item.style || 'casual'] as Style[],
-    season: Array.isArray(item.season) ? item.season : [item.season || 'all year'] as Season[],
+    style: Array.isArray(item.style) ? item.style : item.style ? [item.style] : [] as Style[],
+    season: Array.isArray(item.season) ? item.season : item.season ? [item.season] : [] as Season[],
   });
 
   const [saving, setSaving] = useState(false);
@@ -83,7 +83,10 @@ export function EditItemModal({ item, onClose, onSave }: EditItemModalProps) {
       const compressedImage = await compressUploadedImage(file);
       let replacementImage = compressedImage;
       try {
-        const isolatedImage = await removeImageBackground(compressedImage);
+        const { dataUrl: isolatedImage } = await removeImageBackgroundForItem(
+          compressedImage,
+          hasWhiteColor(form.colors, item.color)
+        );
         const processedImage = await processToCatalogImage(isolatedImage);
         if (!processedImage.dataUrl.startsWith('data:image/png')) {
           throw new Error('Transparent image processing returned an unusable image.');
@@ -108,6 +111,14 @@ export function EditItemModal({ item, onClose, onSave }: EditItemModalProps) {
       setError('Give this piece a name.');
       return;
     }
+    if (!form.category) {
+      setError('Choose a category for this piece.');
+      return;
+    }
+    if (!form.sub_category.trim()) {
+      setError('Choose a type for this piece.');
+      return;
+    }
 
     setSaving(true);
     setError('');
@@ -117,7 +128,7 @@ export function EditItemModal({ item, onClose, onSave }: EditItemModalProps) {
         ...item,
         name: form.name.trim(),
         category: normalizeCategory(form.category),
-        color: form.colors[0] || item.color || 'neutral',
+        color: form.colors[0] || '',
         style: form.style,
         season: form.season,
         image_url: form.image_url || item.image_url,
@@ -125,7 +136,7 @@ export function EditItemModal({ item, onClose, onSave }: EditItemModalProps) {
         notes: form.notes.trim(),
         favorite: form.favorite,
         sub_category: form.sub_category.trim() || undefined,
-        colors: form.colors.length > 0 ? form.colors : undefined,
+        colors: form.colors,
         pattern: patternValue || undefined,
         fit: categoryHasFit(form.category) ? form.fit || undefined : undefined,
         sleeve_length: categoryHasSleeves(form.category) ? sleeveValue || undefined : undefined,
@@ -147,7 +158,7 @@ export function EditItemModal({ item, onClose, onSave }: EditItemModalProps) {
   const hasImage = resolvedImageUrl.trim() !== '';
 
   return (
-    <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50">
+    <div className="fixed inset-0 z-[300] flex items-center justify-center bg-black/40 backdrop-blur-sm" role="dialog" aria-modal="true">
       <div className="bg-white w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl">
         {/* Header */}
         <div className="sticky top-0 bg-white border-b border-stone-100 px-6 py-4 flex items-center justify-between z-10">
@@ -205,7 +216,7 @@ export function EditItemModal({ item, onClose, onSave }: EditItemModalProps) {
 
           {/* Name */}
           <div>
-            <label className="block text-[9px] tracking-[0.16em] uppercase text-stone-400 mb-1">Name</label>
+            <label className="block text-[9px] tracking-[0.16em] uppercase text-stone-400 mb-1">Name *</label>
             <input
               type="text"
               value={form.name}
@@ -219,7 +230,7 @@ export function EditItemModal({ item, onClose, onSave }: EditItemModalProps) {
           {/* Category & Sub-category */}
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-[9px] tracking-[0.16em] uppercase text-stone-400 mb-1">Category</label>
+              <label className="block text-[9px] tracking-[0.16em] uppercase text-stone-400 mb-1">Category *</label>
               <select
                 value={form.category}
                 onChange={(e) => {
@@ -229,7 +240,7 @@ export function EditItemModal({ item, onClose, onSave }: EditItemModalProps) {
                     category,
                     sub_category: getValidSubCategory(category, f.sub_category),
                     pattern: getValidPattern(category, getValidSubCategory(category, f.sub_category), f.pattern),
-                    fit: categoryHasFit(category) ? normalizeFit(f.fit) || 'regular' : '',
+                    fit: categoryHasFit(category) ? normalizeFit(f.fit) : '',
                     sleeve_length: categoryHasSleeves(category) ? getValidSleeveLength(category, f.sleeve_length) : '',
                     item_length: getValidItemLength(category, getValidSubCategory(category, f.sub_category), f.item_length),
                     heel_height: category === 'shoes' ? f.heel_height : '',
@@ -243,7 +254,7 @@ export function EditItemModal({ item, onClose, onSave }: EditItemModalProps) {
               </select>
             </div>
             <div>
-              <label className="block text-[9px] tracking-[0.16em] uppercase text-stone-400 mb-1">Type</label>
+              <label className="block text-[9px] tracking-[0.16em] uppercase text-stone-400 mb-1">Type *</label>
               <select
                 value={form.sub_category}
                 onChange={(e) => {
@@ -336,6 +347,7 @@ export function EditItemModal({ item, onClose, onSave }: EditItemModalProps) {
                 onChange={(e) => setForm((f) => ({ ...f, fit: e.target.value }))}
                 className="w-full text-[11px] text-stone-600 border-0 border-b border-stone-100 bg-transparent py-1 focus:outline-none focus:border-stone-500 capitalize"
               >
+                <option value="">Select fit</option>
                 {FIT_OPTIONS.map((f) => (
                   <option key={f} value={f} className="capitalize">{f}</option>
                 ))}

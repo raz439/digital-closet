@@ -2,9 +2,11 @@
 // Note: Using localStorage instead of Supabase for local persistence
 
 export type Category = 'tops' | 'bottoms' | 'dresses' | 'knitwear' | 'jackets-coats' | 'shoes' | 'bags' | 'accessories' | 'outerwear';
-export type Style = 'casual' | 'basic' | 'elegant' | 'classic' | 'sporty' | 'streetwear' | 'going out' | 'girly' | 'romantic' | 'minimal' | 'business' | 'bohemian' | 'edgy' | 'cozy';
+export type Style = 'casual' | 'basic' | 'elegant' | 'classic' | 'sporty' | 'streetwear' | 'going out' | 'girly' | 'romantic' | 'minimal' | 'business' | 'bohemian' | 'edgy' | 'cozy' | 'beachy';
 export type Season = 'spring' | 'summer' | 'fall' | 'winter' | 'all year';
 export type Occasion = 'casual' | 'work' | 'party' | 'date' | 'travel';
+
+export const STYLE_OPTIONS: Style[] = ['casual', 'basic', 'elegant', 'classic', 'sporty', 'streetwear', 'going out', 'girly', 'romantic', 'minimal', 'business', 'bohemian', 'edgy', 'cozy', 'beachy'];
 
 export const COLOR_OPTIONS = [
   { value: 'white', label: 'White', hex: '#F5F5F0' },
@@ -51,7 +53,7 @@ export function getValidSubCategory(category: Category | '', subCategory: string
 export const FIT_OPTIONS = ['slim', 'regular', 'loose', 'oversized', 'flowy', 'tailored'];
 export const SLEEVE_OPTIONS = ['sleeveless', 'thin straps', 'halter', 'short sleeve', 'half sleeve', 'long sleeve', 'strapless', 'one shoulder'];
 const KNITWEAR_SLEEVE_OPTIONS = ['sleeveless', 'short sleeve', 'half sleeve', '3/4 sleeve', 'long sleeve'];
-export const HEEL_HEIGHT_OPTIONS = ['flat', 'low heel', 'mid heel', 'high heel'];
+export const HEEL_HEIGHT_OPTIONS = ['flat', 'low heel', 'mid heel', 'high heel', 'platform'];
 
 const PANTS_PATTERN_OPTIONS = ['solid', 'stripes', 'ripped', 'other'];
 const SKIRT_PATTERN_OPTIONS = ['solid', 'stripes', 'floral', 'plaid', 'animal print', 'graphic', 'polka dots', 'sequins / glitter', 'lace', 'denim', 'other'];

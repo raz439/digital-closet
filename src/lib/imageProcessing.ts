@@ -29,6 +29,55 @@ const CATALOG_ASPECT_RATIO = 3 / 4;
 const CATALOG_WIDTH = 600;
 const CATALOG_HEIGHT = 800;
 
+export type CutoutOpacityStrength = 'stronger' | 'max';
+
+// Strengthens partially transparent foreground pixels while leaving
+// near-transparent background pixels and fully opaque pixels untouched.
+export function strengthenCutoutOpacity(
+  imageSource: string,
+  strength: CutoutOpacityStrength = 'stronger',
+): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.crossOrigin = 'anonymous';
+
+    image.onload = () => {
+      try {
+        const canvas = document.createElement('canvas');
+        const context = canvas.getContext('2d');
+        if (!context) {
+          reject(new Error('Could not prepare the cutout enhancement.'));
+          return;
+        }
+
+        canvas.width = image.naturalWidth;
+        canvas.height = image.naturalHeight;
+        context.drawImage(image, 0, 0);
+
+        const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
+        const pixels = imageData.data;
+        for (let index = 3; index < pixels.length; index += 4) {
+          const alpha = pixels[index];
+          if (alpha <= 24 || alpha === 255) continue;
+
+          // Keep the transparent fringe intact, then lift detected foreground alpha.
+          const normalizedAlpha = (alpha - 24) / 231;
+          const gamma = strength === 'max' ? 0.35 : 0.6;
+          pixels[index] = Math.min(255, Math.round(24 + 231 * Math.pow(normalizedAlpha, gamma)));
+        }
+
+        context.putImageData(imageData, 0, 0);
+        resolve(canvas.toDataURL('image/png'));
+      } catch (error) {
+        reject(error instanceof Error ? error : new Error('Could not strengthen the cutout.'));
+      }
+    };
+
+    image.onerror = () => reject(new Error('Failed to load the cutout.'));
+    image.src = imageSource;
+  });
+}
+
 export function compressUploadedImage(file: File): Promise<string> {
   const MAX_WIDTH = 1200;
   const MAX_HEIGHT = 1600;

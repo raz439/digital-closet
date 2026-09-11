@@ -7,6 +7,19 @@ const IMAGE_STORE = 'wardrobe-images';
 const REFERENCE_PREFIX = 'indexeddb:';
 const LOOK_SNAPSHOT_PREFIX = 'look-snapshot:';
 
+export interface VisibleImageBounds {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  sourceWidth?: number;
+  sourceHeight?: number;
+}
+
+export const FULL_IMAGE_BOUNDS: VisibleImageBounds = { x: 0, y: 0, width: 1, height: 1 };
+const visibleBoundsCache = new Map<string, Promise<VisibleImageBounds>>();
+const ALPHA_THRESHOLD = 12;
+
 function openDatabase(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     if (!('indexedDB' in window)) {
@@ -130,6 +143,55 @@ export async function resolveImageDataForSnapshot(storedUrl: string): Promise<st
     reader.onerror = () => reject(reader.error ?? new Error('Could not read the wardrobe image.'));
     reader.readAsDataURL(blob);
   });
+}
+
+export function getVisibleImageBounds(storedUrl: string): Promise<VisibleImageBounds> {
+  const cached = visibleBoundsCache.get(storedUrl);
+  if (cached) return cached;
+
+  const calculation = resolveImageDataForSnapshot(storedUrl).then(async (resolvedUrl) => {
+    const image = new Image();
+    image.src = resolvedUrl;
+    await image.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = image.naturalWidth;
+    canvas.height = image.naturalHeight;
+    const context = canvas.getContext('2d', { willReadFrequently: true });
+    if (!context || canvas.width === 0 || canvas.height === 0) {
+      return { ...FULL_IMAGE_BOUNDS, sourceWidth: image.naturalWidth, sourceHeight: image.naturalHeight };
+    }
+    context.drawImage(image, 0, 0);
+    const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+    let minX = canvas.width;
+    let minY = canvas.height;
+    let maxX = -1;
+    let maxY = -1;
+    for (let y = 0; y < canvas.height; y += 1) {
+      for (let x = 0; x < canvas.width; x += 1) {
+        if (pixels[(y * canvas.width + x) * 4 + 3] <= ALPHA_THRESHOLD) continue;
+        minX = Math.min(minX, x);
+        minY = Math.min(minY, y);
+        maxX = Math.max(maxX, x);
+        maxY = Math.max(maxY, y);
+      }
+    }
+    if (maxX < minX || maxY < minY) {
+      return { ...FULL_IMAGE_BOUNDS, sourceWidth: canvas.width, sourceHeight: canvas.height };
+    }
+    return {
+      x: minX / canvas.width,
+      y: minY / canvas.height,
+      width: (maxX + 1 - minX) / canvas.width,
+      height: (maxY + 1 - minY) / canvas.height,
+      sourceWidth: canvas.width,
+      sourceHeight: canvas.height,
+    };
+  }).catch((error) => {
+    console.warn('Could not calculate visible image bounds; using the full image bounds.', error);
+    return FULL_IMAGE_BOUNDS;
+  });
+  visibleBoundsCache.set(storedUrl, calculation);
+  return calculation;
 }
 
 export function hasMigratableLegacyImages(items: ClothingItem[]): boolean {

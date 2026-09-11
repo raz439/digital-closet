@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import {
   ClothingItem,
   Outfit,
@@ -52,10 +52,21 @@ export default function App() {
   const [showUpload, setShowUpload] = useState(false);
   const [showBuilder, setShowBuilder] = useState(false);
   const [builderInitialItemId, setBuilderInitialItemId] = useState<string | null>(null);
+  const [builderInitialItemIds, setBuilderInitialItemIds] = useState<string[]>([]);
+  const [builderInitialLayouts, setBuilderInitialLayouts] = useState<Record<string, OutfitCanvasLayout>>({});
   const [editingOutfit, setEditingOutfit] = useState<Outfit | null>(null);
   const [editingItem, setEditingItem] = useState<ClothingItem | null>(null);
   const [detailsItem, setDetailsItem] = useState<ClothingItem | null>(null);
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
+  const pageContentRef = useRef<HTMLDivElement>(null);
+  const foregroundModalOpen = showUpload || Boolean(editingItem) || Boolean(detailsItem) || Boolean(pendingDeleteId) || showBuilder;
+
+  useEffect(() => {
+    const pageContent = pageContentRef.current;
+    if (!pageContent) return;
+    pageContent.inert = foregroundModalOpen;
+    return () => { pageContent.inert = false; };
+  }, [foregroundModalOpen]);
 
   useEffect(() => {
     let active = true;
@@ -487,15 +498,16 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-white">
-      <Navigation
-        activeView={view}
-        onViewChange={setView}
-        onUploadClick={() => setShowUpload(true)}
-        onExportClick={handleExportWardrobe}
-        onImportClick={handleImportWardrobe}
-      />
+      <div ref={pageContentRef}>
+        <Navigation
+          activeView={view}
+          onViewChange={setView}
+          onUploadClick={() => setShowUpload(true)}
+          onExportClick={handleExportWardrobe}
+          onImportClick={handleImportWardrobe}
+        />
 
-      <main className="max-w-6xl mx-auto px-6 pt-24 pb-16">
+        <main className="max-w-6xl mx-auto px-6 pt-24 pb-16">
         {/* Page header */}
         <div className="mb-8">
           {view === 'closet' ? (
@@ -569,21 +581,33 @@ export default function App() {
             onBuildOutfit={() => {
               setEditingOutfit(null);
               setBuilderInitialItemId(null);
+              setBuilderInitialItemIds([]);
+              setBuilderInitialLayouts({});
               setShowBuilder(true);
             }}
             onEditOutfit={(outfit) => {
               setEditingOutfit(outfit);
               setBuilderInitialItemId(null);
+              setBuilderInitialItemIds([]);
+              setBuilderInitialLayouts({});
+              setShowBuilder(true);
+            }}
+            onEditRecommendation={(outfitItems, layouts) => {
+              setEditingOutfit(null);
+              setBuilderInitialItemId(null);
+              setBuilderInitialItemIds(outfitItems.map((item) => item.id));
+              setBuilderInitialLayouts(layouts);
               setShowBuilder(true);
             }}
             onDeleteOutfit={handleDeleteOutfit}
-            onSaveOutfitFromItems={async (outfitItems, name, occasion, season) => {
+            onSaveOutfitFromItems={async (outfitItems, name, occasion, season, layouts) => {
               const itemIds = outfitItems.map((i) => i.id);
-              handleSaveOutfit(name, occasion as Occasion, season, itemIds);
+              await handleSaveOutfit(name, occasion as Occasion, season, itemIds, layouts);
             }}
           />
         )}
-      </main>
+        </main>
+      </div>
 
       {/* Modals */}
       {showUpload && (
@@ -613,6 +637,8 @@ export default function App() {
             setDetailsItem(null);
             setEditingOutfit(null);
             setBuilderInitialItemId(item.id);
+            setBuilderInitialItemIds([]);
+            setBuilderInitialLayouts({});
             setView('outfits');
             setShowBuilder(true);
           }}
@@ -620,7 +646,7 @@ export default function App() {
       )}
 
       {pendingDeleteId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+        <div className="fixed inset-0 z-[300] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4" role="dialog" aria-modal="true">
           <div className="w-full max-w-sm bg-white p-7 shadow-2xl">
             <p className="text-[12px] leading-relaxed text-stone-600">
               Are you sure you want to delete this item?
@@ -650,10 +676,12 @@ export default function App() {
 
       {showBuilder && (
         <OutfitBuilder
-          key={`${editingOutfit?.id ?? 'new-look'}-${builderInitialItemId ?? 'empty'}`}
+          key={`${editingOutfit?.id ?? 'new-look'}-${builderInitialItemId ?? 'empty'}-${builderInitialItemIds.join('-')}`}
           allItems={items}
           existingOutfit={editingOutfit}
           initialItemId={builderInitialItemId}
+          initialItemIds={builderInitialItemIds}
+          initialLayouts={builderInitialLayouts}
           onSave={(name, occasion, season, itemIds, layouts) =>
             editingOutfit
               ? handleUpdateOutfit(editingOutfit.id, name, occasion, season, itemIds, layouts)
@@ -663,6 +691,8 @@ export default function App() {
             setShowBuilder(false);
             setEditingOutfit(null);
             setBuilderInitialItemId(null);
+            setBuilderInitialItemIds([]);
+            setBuilderInitialLayouts({});
           }}
         />
       )}

@@ -2,9 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { ArrowDown, ArrowUp, Check, RotateCw, Save, Sparkles, X } from 'lucide-react';
 import { Category, ClothingItem, Occasion, Outfit, Season, normalizeCategory } from '../lib/supabase';
-import { resolveImageDataForSnapshot, StoredImage } from '../lib/imageStorage';
+import { FULL_IMAGE_BOUNDS, getVisibleImageBounds, resolveImageDataForSnapshot, StoredImage } from '../lib/imageStorage';
+import type { VisibleImageBounds } from '../lib/imageStorage';
+import { hasWhiteColor, LookImage } from '../lib/lookImageRendering';
 import {
   clampOutfitLayout,
+  addItemToDefaultLookLayout,
+  createDefaultLookLayouts,
   getDefaultOutfitLayoutForCategory,
   getOutfitCanvasSizeForCategory,
 } from '../lib/outfitLayout';
@@ -22,6 +26,8 @@ interface OutfitBuilderProps {
   onClose: () => void;
   existingOutfit?: Outfit | null;
   initialItemId?: string | null;
+  initialItemIds?: string[];
+  initialLayouts?: Record<string, OutfitCanvasLayout>;
 }
 
 const OCCASION_OPTIONS: Occasion[] = ['casual', 'work', 'party', 'date', 'travel'];
@@ -37,25 +43,13 @@ const WARDROBE_CATEGORIES: Array<{ value: Category; label: string }> = [
   { value: 'accessories', label: 'Accessories' },
 ];
 
-interface VisibleBounds {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-  sourceWidth?: number;
-  sourceHeight?: number;
-}
-
-const FULL_IMAGE_BOUNDS: VisibleBounds = { x: 0, y: 0, width: 1, height: 1 };
-const visibleBoundsCache = new Map<string, VisibleBounds>();
-const ALPHA_THRESHOLD = 12;
 const CONTROL_PADDING_PX = 8;
 
 function mapBoundsToRenderedImage(
-  bounds: VisibleBounds,
+  bounds: VisibleImageBounds,
   outerWidth: number,
   outerHeight: number
-): VisibleBounds {
+): VisibleImageBounds {
   if (!bounds.sourceWidth || !bounds.sourceHeight || outerWidth <= 0 || outerHeight <= 0) return bounds;
 
   const containScale = Math.min(outerWidth / bounds.sourceWidth, outerHeight / bounds.sourceHeight);
@@ -82,64 +76,6 @@ function mapBoundsToRenderedImage(
   };
 }
 
-async function calculateVisibleBounds(imageUrl: string): Promise<VisibleBounds> {
-  const cached = visibleBoundsCache.get(imageUrl);
-  if (cached) return cached;
-
-  try {
-    const resolvedUrl = await resolveImageDataForSnapshot(imageUrl);
-    const image = new Image();
-    image.src = resolvedUrl;
-    await image.decode();
-
-    const canvas = document.createElement('canvas');
-    canvas.width = image.naturalWidth;
-    canvas.height = image.naturalHeight;
-    const context = canvas.getContext('2d', { willReadFrequently: true });
-    if (!context || canvas.width === 0 || canvas.height === 0) {
-      return { ...FULL_IMAGE_BOUNDS, sourceWidth: image.naturalWidth, sourceHeight: image.naturalHeight };
-    }
-    context.drawImage(image, 0, 0);
-    const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
-    let minX = canvas.width;
-    let minY = canvas.height;
-    let maxX = -1;
-    let maxY = -1;
-
-    for (let y = 0; y < canvas.height; y += 1) {
-      for (let x = 0; x < canvas.width; x += 1) {
-        if (pixels[(y * canvas.width + x) * 4 + 3] <= ALPHA_THRESHOLD) continue;
-        minX = Math.min(minX, x);
-        minY = Math.min(minY, y);
-        maxX = Math.max(maxX, x);
-        maxY = Math.max(maxY, y);
-      }
-    }
-
-    if (maxX < minX || maxY < minY) {
-      return { ...FULL_IMAGE_BOUNDS, sourceWidth: canvas.width, sourceHeight: canvas.height };
-    }
-    const left = minX;
-    const top = minY;
-    const right = maxX + 1;
-    const bottom = maxY + 1;
-    const bounds = {
-      x: left / canvas.width,
-      y: top / canvas.height,
-      width: (right - left) / canvas.width,
-      height: (bottom - top) / canvas.height,
-      sourceWidth: canvas.width,
-      sourceHeight: canvas.height,
-    };
-    visibleBoundsCache.set(imageUrl, bounds);
-    return bounds;
-  } catch (error) {
-    console.warn('Could not calculate visible image bounds; using the full image bounds.', error);
-    visibleBoundsCache.set(imageUrl, FULL_IMAGE_BOUNDS);
-    return FULL_IMAGE_BOUNDS;
-  }
-}
-
 function normalizeLayerOrder(
   currentLayouts: Record<string, OutfitCanvasLayout>,
   itemIds: string[]
@@ -155,7 +91,7 @@ function normalizeLayerOrder(
   );
 }
 
-export function OutfitBuilder({ allItems, onSave, onClose, existingOutfit, initialItemId }: OutfitBuilderProps) {
+export function OutfitBuilder({ allItems, onSave, onClose, existingOutfit, initialItemId, initialItemIds = [], initialLayouts = {} }: OutfitBuilderProps) {
   const initialOutfitItems = [...(existingOutfit?.outfit_items ?? [])].sort((a, b) => a.position - b.position);
   const savedInitialIds = initialOutfitItems
     .filter((outfitItem) =>
@@ -163,9 +99,17 @@ export function OutfitBuilder({ allItems, onSave, onClose, existingOutfit, initi
       Boolean(outfitItem.snapshot_image_ref && outfitItem.snapshot_category)
     )
     .map((outfitItem) => outfitItem.clothing_item_id);
-  const initialIds = !existingOutfit && initialItemId && allItems.some((item) => item.id === initialItemId)
-    ? [initialItemId]
+  const validSuggestedIds = initialItemIds.filter((id) => allItems.some((item) => item.id === id));
+  const initialIds = !existingOutfit
+    ? validSuggestedIds.length > 0
+      ? validSuggestedIds
+      : initialItemId && allItems.some((item) => item.id === initialItemId)
+        ? [initialItemId]
+        : []
     : savedInitialIds;
+  const defaultInitialLayouts = createDefaultLookLayouts(
+    initialIds.map((id) => allItems.find((item) => item.id === id)).filter((item): item is ClothingItem => Boolean(item))
+  );
   const [selectedIds, setSelectedIds] = useState<string[]>(initialIds);
   const [layouts, setLayouts] = useState<Record<string, OutfitCanvasLayout>>(() =>
     initialOutfitItems.reduce<Record<string, OutfitCanvasLayout>>((current, outfitItem, index) => {
@@ -181,9 +125,8 @@ export function OutfitBuilder({ allItems, onSave, onClose, existingOutfit, initi
         zIndex: Number.isFinite(outfitItem.zIndex) ? outfitItem.zIndex! : fallback.zIndex,
       };
       return current;
-    }, initialIds.reduce<Record<string, OutfitCanvasLayout>>((current, id, index) => {
-      const item = allItems.find((candidate) => candidate.id === id);
-      if (item) current[id] = getDefaultOutfitLayoutForCategory(normalizeCategory(item.category), index);
+    }, initialIds.reduce<Record<string, OutfitCanvasLayout>>((current, id) => {
+      if (defaultInitialLayouts[id]) current[id] = initialLayouts[id] ?? defaultInitialLayouts[id];
       return current;
     }, {}))
   );
@@ -217,17 +160,28 @@ export function OutfitBuilder({ allItems, onSave, onClose, existingOutfit, initi
       return;
     }
 
-    const category = normalizeCategory(item.category);
-    const categoryIndex = selectedPieces.filter((candidate) => candidate.category === category).length;
-
     const nextSelectedIds = [...selectedIds, item.id];
     setSelectedIds(nextSelectedIds);
-    setLayouts((prev) =>
-      normalizeLayerOrder(
-        { ...prev, [item.id]: getDefaultOutfitLayoutForCategory(category, categoryIndex) },
-        nextSelectedIds
-      )
-    );
+    setLayouts((prev) => {
+      const layoutsWithDefault = addItemToDefaultLookLayout(prev, selectedPieces, item);
+      const newItemLayout = layoutsWithDefault[item.id];
+      const existingZIndexes = Object.values(prev).map((layout) => layout.zIndex);
+
+      if (!existingZIndexes.includes(newItemLayout.zIndex)) {
+        return { ...prev, [item.id]: newItemLayout };
+      }
+
+      const category = normalizeCategory(item.category);
+      const isLayer =
+        category === 'jackets-coats' ||
+        category === 'outerwear' ||
+        (category === 'knitwear' && selectedPieces.some((piece) => piece.category === 'tops'));
+      const zIndex = isLayer
+        ? Math.min(...existingZIndexes) - 1
+        : Math.max(...existingZIndexes) + 1;
+
+      return { ...prev, [item.id]: { ...newItemLayout, zIndex } };
+    });
     setActiveCanvasId(item.id);
   };
 
@@ -240,6 +194,8 @@ export function OutfitBuilder({ allItems, onSave, onClose, existingOutfit, initi
           name: item.name,
           imageUrl: item.image_url,
           category: normalizeCategory(item.category),
+          sub_category: item.sub_category,
+          isWhite: hasWhiteColor(item.colors, item.color),
         };
       }
       const savedItem = initialOutfitItems.find((candidate) => candidate.clothing_item_id === id);
@@ -249,14 +205,16 @@ export function OutfitBuilder({ allItems, onSave, onClose, existingOutfit, initi
           name: 'Saved wardrobe piece',
           imageUrl: savedItem.snapshot_image_ref,
           category: normalizeCategory(savedItem.snapshot_category),
+          sub_category: undefined,
+          isWhite: false,
         };
       }
       return null;
     })
     .filter(
-      (piece): piece is { id: string; name: string; imageUrl: string; category: Category } => piece !== null
+      (piece): piece is { id: string; name: string; imageUrl: string; category: Category; sub_category: string | undefined; isWhite: boolean } => piece !== null
     );
-  const [visibleBounds, setVisibleBounds] = useState<Record<string, VisibleBounds>>({});
+  const [visibleBounds, setVisibleBounds] = useState<Record<string, VisibleImageBounds>>({});
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -274,7 +232,7 @@ export function OutfitBuilder({ allItems, onSave, onClose, existingOutfit, initi
   useEffect(() => {
     let active = true;
     selectedPieces.forEach((piece) => {
-      void calculateVisibleBounds(piece.imageUrl).then((bounds) => {
+      void getVisibleImageBounds(piece.imageUrl).then((bounds) => {
         if (active) setVisibleBounds((current) => ({ ...current, [piece.id]: bounds }));
       });
     });
@@ -430,7 +388,7 @@ export function OutfitBuilder({ allItems, onSave, onClose, existingOutfit, initi
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex">
+    <div className="fixed inset-0 z-[300] flex" role="dialog" aria-modal="true">
       <div className="absolute inset-0 bg-stone-900/20 backdrop-blur-sm" onClick={onClose} />
 
       <div className="relative flex h-full w-full flex-col overflow-hidden bg-white">
@@ -538,13 +496,14 @@ export function OutfitBuilder({ allItems, onSave, onClose, existingOutfit, initi
               )}
             </div>
 
-            <div
-              ref={canvasRef}
-              onPointerDown={(event) => {
-                if (event.target === event.currentTarget) setActiveCanvasId(null);
-              }}
-              className="relative mx-auto min-h-[590px] w-full max-w-[760px] flex-1 touch-none overflow-hidden border border-stone-100 bg-white shadow-[0_18px_50px_rgba(87,83,78,0.05)] lg:min-h-0"
-            >
+            <div className="flex min-h-0 flex-1 items-center justify-center">
+              <div
+                ref={canvasRef}
+                onPointerDown={(event) => {
+                  if (event.target === event.currentTarget) setActiveCanvasId(null);
+                }}
+                className="relative aspect-[3/4] w-full max-w-[760px] flex-none touch-none overflow-hidden border border-stone-100 bg-white shadow-[0_18px_50px_rgba(87,83,78,0.05)] lg:h-full lg:max-h-full lg:w-auto lg:max-w-full"
+              >
               {selectedPieces.length === 0 ? (
                 <div className="absolute inset-0 flex items-center justify-center px-10 text-center">
                   <p className="max-w-[210px] text-[10px] leading-5 tracking-[0.14em] uppercase text-stone-300">
@@ -585,11 +544,12 @@ export function OutfitBuilder({ allItems, onSave, onClose, existingOutfit, initi
                         className="relative h-full w-full"
                         style={{ transform: `rotate(${layout.rotation}deg)` }}
                       >
-                        <StoredImage
+                        <LookImage
                           storedUrl={item.imageUrl}
+                          isWhite={item.isWhite}
                           alt={item.name}
                           draggable={false}
-                          className="pointer-events-none absolute inset-0 h-full w-full select-none object-contain object-center drop-shadow-[0_12px_12px_rgba(68,64,60,0.10)]"
+                          className={`pointer-events-none absolute inset-0 h-full w-full select-none object-contain object-center ${item.isWhite ? 'drop-shadow-[0_2px_2px_rgba(68,64,60,0.14)]' : 'drop-shadow-[0_12px_12px_rgba(68,64,60,0.10)]'}`}
                         />
                         <button
                           type="button"
@@ -712,6 +672,7 @@ export function OutfitBuilder({ allItems, onSave, onClose, existingOutfit, initi
                 })()}
                 </>
               )}
+              </div>
             </div>
           </section>
 

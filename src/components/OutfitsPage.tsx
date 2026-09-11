@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { CalendarDays, ChevronLeft, ChevronRight, Edit3, Plus, Trash2, Layers, Sparkles, X } from 'lucide-react';
 import { Outfit, ClothingItem, OutfitItem, Season, normalizeCategory, Category } from '../lib/supabase';
-import { StoredImage } from '../lib/imageStorage';
-import { getDefaultOutfitLayoutForCategory, getOutfitCanvasSizeForCategory } from '../lib/outfitLayout';
+import type { OutfitCanvasLayout } from '../lib/outfitLayout';
 import { OutfitRecommendations } from './OutfitRecommendations';
+import { LookbookComposition } from './LookbookComposition';
+import { hasWhiteColor } from '../lib/lookImageRendering';
 
 interface OutfitsPageProps {
   outfits: Outfit[];
@@ -12,11 +13,12 @@ interface OutfitsPageProps {
   onBuildOutfit: () => void;
   onDeleteOutfit: (id: string) => void;
   onEditOutfit: (outfit: Outfit) => void;
-  onSaveOutfitFromItems?: (items: ClothingItem[], name: string, occasion: string, season: Season) => Promise<void>;
+  onEditRecommendation?: (items: ClothingItem[], layouts: Record<string, OutfitCanvasLayout>) => void;
+  onSaveOutfitFromItems?: (items: ClothingItem[], name: string, occasion: string, season: Season, layouts: Record<string, OutfitCanvasLayout>) => Promise<void>;
 }
 
 type OutfitView = 'saved' | 'recommendations' | 'calendar';
-type ResolvedLookPiece = { outfitItem: OutfitItem; imageUrl: string; category: Category; alt: string };
+type ResolvedLookPiece = { outfitItem: OutfitItem; imageUrl: string; category: Category; alt: string; isWhite: boolean };
 
 const LOOK_CALENDAR_KEY = 'wardrobe_look_calendar';
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -43,49 +45,14 @@ function loadCalendarAssignments(): Record<string, string[]> {
   }
 }
 
-function LookComposition({ entries }: { entries: ResolvedLookPiece[] }) {
-  return (
-    <>
-      {entries.map(({ outfitItem, imageUrl, category, alt }, index) => {
-        const categoryIndex = entries.slice(0, index).filter((entry) => entry.category === category).length;
-        const fallback = getDefaultOutfitLayoutForCategory(category, categoryIndex);
-        const hasSavedLayout =
-          Number.isFinite(outfitItem.x) && Number.isFinite(outfitItem.y) && Number.isFinite(outfitItem.scale);
-        const layout = hasSavedLayout
-          ? {
-              x: outfitItem.x!,
-              y: outfitItem.y!,
-              scale: outfitItem.scale!,
-              zIndex: Number.isFinite(outfitItem.zIndex) ? outfitItem.zIndex! : fallback.zIndex,
-              rotation: Number.isFinite(outfitItem.rotation) ? outfitItem.rotation! : 0,
-            }
-          : fallback;
-        const canvasSize = getOutfitCanvasSizeForCategory(category);
-
-        return (
-          <div
-            key={outfitItem.id}
-            className="absolute"
-            style={{
-              left: `${layout.x * 100}%`,
-              top: `${layout.y * 100}%`,
-              width: `${canvasSize.width * layout.scale}%`,
-              height: `${canvasSize.height * layout.scale}%`,
-              transform: `translate(-50%, -50%) rotate(${layout.rotation}deg)`,
-              zIndex: 20 + layout.zIndex,
-            }}
-          >
-            <StoredImage
-              storedUrl={imageUrl}
-              alt={alt}
-              className="h-full w-full object-contain object-center drop-shadow-[0_8px_10px_rgba(68,64,60,0.10)]"
-            />
-          </div>
-        );
-      })}
-    </>
-  );
-}
+const toLookbookPieces = (entries: ResolvedLookPiece[]) => entries.map(({ outfitItem, imageUrl, category, alt, isWhite }) => ({
+  id: outfitItem.id, imageRef: imageUrl, category, alt, isWhite,
+  layout: {
+    ...(Number.isFinite(outfitItem.x) ? { x: outfitItem.x } : {}), ...(Number.isFinite(outfitItem.y) ? { y: outfitItem.y } : {}),
+    ...(Number.isFinite(outfitItem.scale) ? { scale: outfitItem.scale } : {}), ...(Number.isFinite(outfitItem.rotation) ? { rotation: outfitItem.rotation } : {}),
+    ...(Number.isFinite(outfitItem.zIndex) ? { zIndex: outfitItem.zIndex } : {}),
+  },
+}));
 
 export function OutfitsPage({
   outfits,
@@ -94,6 +61,7 @@ export function OutfitsPage({
   onBuildOutfit,
   onDeleteOutfit,
   onEditOutfit,
+  onEditRecommendation,
   onSaveOutfitFromItems,
 }: OutfitsPageProps) {
   const [view, setView] = useState<OutfitView>('saved');
@@ -108,7 +76,6 @@ export function OutfitsPage({
   const [pendingCalendarAdd, setPendingCalendarAdd] = useState<{ dateKey: string; outfit: Outfit } | null>(null);
   const [pendingCalendarRemoval, setPendingCalendarRemoval] = useState<{ dateKey: string; outfit: Outfit } | null>(null);
   const [showDayLookPicker, setShowDayLookPicker] = useState(false);
-
   useEffect(() => {
     localStorage.setItem(LOOK_CALENDAR_KEY, JSON.stringify(calendarAssignments));
   }, [calendarAssignments]);
@@ -184,6 +151,7 @@ export function OutfitsPage({
             imageUrl: item.image_url,
             category: normalizeCategory(item.category),
             alt: item.name,
+            isWhite: hasWhiteColor(item.colors, item.color),
           };
         }
         if (outfitItem.snapshot_image_ref && outfitItem.snapshot_category) {
@@ -192,6 +160,7 @@ export function OutfitsPage({
             imageUrl: outfitItem.snapshot_image_ref,
             category: normalizeCategory(outfitItem.snapshot_category),
             alt: 'Saved wardrobe piece',
+            isWhite: false,
           };
         }
         return null;
@@ -207,7 +176,7 @@ export function OutfitsPage({
         .filter((outfit): outfit is Outfit => Boolean(outfit))
     : [];
 
-  const handleSaveFromRecommendations = async (items: ClothingItem[], name: string) => {
+  const handleSaveFromRecommendations = async (items: ClothingItem[], name: string, layouts: Record<string, OutfitCanvasLayout>) => {
     if (!onSaveOutfitFromItems) return;
     // Determine season from items
     const seasons = items.map((i) => {
@@ -215,7 +184,7 @@ export function OutfitsPage({
       return i.season || 'all year';
     });
     const season: Season = seasons.includes('all year') ? 'all year' : (seasons[0] as Season) || 'all year';
-    await onSaveOutfitFromItems(items, name, 'casual', season);
+    await onSaveOutfitFromItems(items, name, 'casual', season, layouts);
   };
 
   if (loading) {
@@ -325,7 +294,7 @@ export function OutfitsPage({
                     >
                       {/* Saved look composition */}
                       <div className="relative aspect-[3/4] overflow-hidden border border-stone-100 bg-stone-50/40 shadow-[0_18px_45px_rgba(87,83,78,0.035)] transition-all duration-300 group-hover:border-stone-200 group-hover:shadow-[0_22px_55px_rgba(87,83,78,0.065)]">
-                        <LookComposition entries={entries} />
+                        <LookbookComposition pieces={toLookbookPieces(entries)} mode="saved" />
                         <button
                           type="button"
                           onClick={(event) => {
@@ -383,7 +352,10 @@ export function OutfitsPage({
 
       {/* AI recommendations view */}
       {view === 'recommendations' && (
-        <OutfitRecommendations onSaveOutfit={handleSaveFromRecommendations} />
+        <OutfitRecommendations
+          onSaveOutfit={handleSaveFromRecommendations}
+          onEditOutfit={onEditRecommendation}
+        />
       )}
 
       {view === 'calendar' && (() => {
@@ -459,7 +431,7 @@ export function OutfitsPage({
                             className={`relative block h-12 w-9 overflow-hidden border border-white bg-stone-50/60 ${previewIndex > 0 ? '-ml-2' : ''}`}
                             style={{ zIndex: previewIndex }}
                           >
-                            <LookComposition entries={getOutfitItems(outfit)} />
+                            <LookbookComposition pieces={toLookbookPieces(getOutfitItems(outfit))} mode="saved" />
                           </span>
                         ))}
                         {assigned.length > 3 && (
@@ -512,7 +484,7 @@ export function OutfitsPage({
                           onClick={() => setSelectedOutfit(outfit)}
                           className="relative block aspect-[3/4] w-full overflow-hidden bg-white focus:outline-none focus-visible:ring-1 focus-visible:ring-stone-400"
                         >
-                          <LookComposition entries={getOutfitItems(outfit)} />
+                          <LookbookComposition pieces={toLookbookPieces(getOutfitItems(outfit))} mode="saved" />
                         </button>
                         <div className="mt-3">
                           <div className="min-w-0">
@@ -588,8 +560,8 @@ export function OutfitsPage({
               >
                 <X className="h-4 w-4" strokeWidth={1.5} />
               </button>
-              <div className="relative mx-auto aspect-[3/4] min-h-0 w-full max-w-[620px] flex-1 overflow-hidden bg-stone-50/40 md:h-[min(82vh,820px)] md:w-auto">
-                <LookComposition entries={entries} />
+              <div className="relative mx-auto aspect-[3/4] h-[min(65vh,620px)] min-h-0 w-auto max-w-full flex-none overflow-hidden bg-stone-50/40 md:h-[min(82vh,820px)]">
+                <LookbookComposition pieces={toLookbookPieces(entries)} mode="saved" />
               </div>
               <div className="flex w-full flex-col justify-end border-t border-stone-100 p-7 md:w-64 md:border-l md:border-t-0 md:p-8">
                 <h2 className="text-lg font-light tracking-[0.08em] text-stone-700">{displayName}</h2>

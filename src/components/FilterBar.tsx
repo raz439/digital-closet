@@ -1,4 +1,4 @@
-import { Category, Style, Season, COLOR_OPTIONS, getCategoryLabel, getTypeOptions } from '../lib/supabase';
+import { Category, Style, Season, COLOR_OPTIONS, STYLE_OPTIONS, getCategoryLabel, getTypeOptions } from '../lib/supabase';
 
 export interface Filters {
   category: Category | 'all';
@@ -33,20 +33,10 @@ const colors = [
 
 const styles: { value: Style | 'all'; label: string }[] = [
   { value: 'all', label: 'Any Style' },
-  { value: 'casual', label: 'Casual' },
-  { value: 'basic', label: 'Basic' },
-  { value: 'elegant', label: 'Elegant' },
-  { value: 'classic', label: 'Classic' },
-  { value: 'sporty', label: 'Sporty' },
-  { value: 'streetwear', label: 'Streetwear' },
-  { value: 'going out', label: 'Going Out' },
-  { value: 'girly', label: 'Girly' },
-  { value: 'romantic', label: 'Romantic' },
-  { value: 'minimal', label: 'Minimal' },
-  { value: 'business', label: 'Business' },
-  { value: 'bohemian', label: 'Bohemian' },
-  { value: 'edgy', label: 'Edgy' },
-  { value: 'cozy', label: 'Cozy' },
+  ...STYLE_OPTIONS.map((style) => ({
+    value: style,
+    label: style.replace(/\b\w/g, (letter) => letter.toUpperCase()),
+  })),
 ];
 
 const seasons: { value: Season | 'all'; label: string }[] = [

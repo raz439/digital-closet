@@ -1,15 +1,23 @@
 import { useState, useRef, useEffect } from 'react';
 import { ZoomIn, ZoomOut, RotateCw, Move, Check, RefreshCw, Loader2, Crop } from 'lucide-react';
-import { processToCatalogImage, ImageEditState, generateEditPreview, ImagePreview } from '../lib/imageProcessing';
-import { removeImageBackground } from '../lib/backgroundRemoval';
+import {
+  processToCatalogImage,
+  ImageEditState,
+  generateEditPreview,
+  ImagePreview,
+  strengthenCutoutOpacity,
+  CutoutOpacityStrength,
+} from '../lib/imageProcessing';
+import { removeImageBackgroundForItem } from '../lib/whiteBackgroundRemoval';
 
 interface ImageEditorProps {
   imageSource: string;
+  isWhite?: boolean;
   onSave: (processedImage: string) => void;
   onSkip: () => void;
 }
 
-export function ImageEditor({ imageSource, onSave, onSkip }: ImageEditorProps) {
+export function ImageEditor({ imageSource, isWhite = false, onSave, onSkip }: ImageEditorProps) {
   const [editState, setEditState] = useState<ImageEditState>({
     zoom: 1,
     offsetX: 0,
@@ -18,13 +26,15 @@ export function ImageEditor({ imageSource, onSave, onSkip }: ImageEditorProps) {
   });
   const [previewUrl, setPreviewUrl] = useState<string>('');
   const [isolatedImageSource, setIsolatedImageSource] = useState<string>('');
+  const [opacityStrength, setOpacityStrength] = useState<'normal' | CutoutOpacityStrength>('normal');
+  const [strengthenedImageSources, setStrengthenedImageSources] = useState<Partial<Record<CutoutOpacityStrength, string>>>({});
+  const [enhancingCutout, setEnhancingCutout] = useState(false);
   const [editPreview, setEditPreview] = useState<ImagePreview | null>(null);
   const [processing, setProcessing] = useState(true);
   const [isDragging, setIsDragging] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
   const [isCropping, setIsCropping] = useState(false);
   const [cropStart, setCropStart] = useState<{ x: number; y: number } | null>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
   const previewContainerRef = useRef<HTMLDivElement>(null);
 
   // Isolate the image once whenever the source changes.
@@ -32,12 +42,14 @@ export function ImageEditor({ imageSource, onSave, onSkip }: ImageEditorProps) {
     let active = true;
     setProcessing(true);
     setIsolatedImageSource('');
+    setStrengthenedImageSources({});
+    setOpacityStrength('normal');
     setEditPreview(null);
     setPreviewUrl('');
 
-    removeImageBackground(imageSource)
-      .then((isolatedImage) => {
-        if (active) setIsolatedImageSource(isolatedImage);
+    removeImageBackgroundForItem(imageSource, isWhite)
+      .then(({ dataUrl }) => {
+        if (active) setIsolatedImageSource(dataUrl);
       })
       .catch((error) => {
         const message = error instanceof Error ? error.message : String(error);
@@ -49,17 +61,21 @@ export function ImageEditor({ imageSource, onSave, onSkip }: ImageEditorProps) {
     return () => {
       active = false;
     };
-  }, [imageSource]);
+  }, [imageSource, isWhite]);
+
+  const workingImageSource = opacityStrength === 'normal'
+    ? isolatedImageSource
+    : strengthenedImageSources[opacityStrength] || isolatedImageSource;
 
   // Re-run only lightweight canvas processing when adjustments change.
   useEffect(() => {
-    if (!isolatedImageSource) return;
+    if (!workingImageSource) return;
     let active = true;
     const timer = setTimeout(() => {
       setProcessing(true);
       Promise.all([
-        generateEditPreview(isolatedImageSource, 400, 520, editState),
-        processToCatalogImage(isolatedImageSource, editState),
+        generateEditPreview(workingImageSource, 400, 520, editState),
+        processToCatalogImage(workingImageSource, editState),
       ])
         .then(([nextEditPreview, nextPreview]) => {
           if (!active) return;
@@ -68,7 +84,7 @@ export function ImageEditor({ imageSource, onSave, onSkip }: ImageEditorProps) {
         })
         .catch((error) => {
           console.error('Error processing isolated image:', error);
-          if (active) setPreviewUrl(isolatedImageSource);
+          if (active) setPreviewUrl(workingImageSource);
         })
         .finally(() => {
           if (active) setProcessing(false);
@@ -78,7 +94,31 @@ export function ImageEditor({ imageSource, onSave, onSkip }: ImageEditorProps) {
       active = false;
       clearTimeout(timer);
     };
-  }, [editState, isolatedImageSource]);
+  }, [editState, workingImageSource]);
+
+  const handleCutoutStrengthChange = async (strength: 'normal' | CutoutOpacityStrength) => {
+    if (strength === opacityStrength) return;
+    if (strength === 'normal') {
+      setOpacityStrength('normal');
+      return;
+    }
+    if (!isolatedImageSource || enhancingCutout) return;
+    if (strengthenedImageSources[strength]) {
+      setOpacityStrength(strength);
+      return;
+    }
+
+    setEnhancingCutout(true);
+    try {
+      const enhanced = await strengthenCutoutOpacity(isolatedImageSource, strength);
+      setStrengthenedImageSources((current) => ({ ...current, [strength]: enhanced }));
+      setOpacityStrength(strength);
+    } catch (error) {
+      console.error('Could not strengthen the cutout:', error);
+    } finally {
+      setEnhancingCutout(false);
+    }
+  };
 
   const handleZoomIn = () => {
     setEditState((prev) => ({ ...prev, zoom: Math.min(prev.zoom + 0.1, 2) }));
@@ -94,6 +134,7 @@ export function ImageEditor({ imageSource, onSave, onSkip }: ImageEditorProps) {
 
   const handleReset = () => {
     setEditState({ zoom: 1, offsetX: 0, offsetY: 0, rotation: 0 });
+    setOpacityStrength('normal');
     setIsCropping(false);
     setCropStart(null);
   };
@@ -204,6 +245,31 @@ export function ImageEditor({ imageSource, onSave, onSkip }: ImageEditorProps) {
 
       {/* Controls */}
       <div className="space-y-3">
+        <div className="flex items-center justify-between border border-stone-200 px-3 py-2">
+          <div>
+            <p className="text-[9px] uppercase tracking-[0.14em] text-stone-600">Make More Opaque</p>
+            <p className="mt-0.5 text-[9px] text-stone-400">Optional help for light garments</p>
+          </div>
+          <div className="flex gap-1" role="group" aria-label="Cutout opacity intensity">
+            {(['normal', 'stronger', 'max'] as const).map((strength) => (
+              <button
+                key={strength}
+                type="button"
+                onClick={() => handleCutoutStrengthChange(strength)}
+                disabled={!isolatedImageSource || enhancingCutout}
+                aria-pressed={opacityStrength === strength}
+                className={`border px-2 py-1.5 text-[9px] uppercase tracking-[0.08em] transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+                  opacityStrength === strength
+                    ? 'border-stone-800 bg-stone-800 text-white'
+                    : 'border-stone-300 bg-white text-stone-600 hover:border-stone-500'
+                }`}
+              >
+                {enhancingCutout && strength !== 'normal' ? 'Preparing...' : strength}
+              </button>
+            ))}
+          </div>
+        </div>
+
         {/* Button row 1: Zoom and Rotate */}
         <div className="flex items-center justify-center gap-6">
           <div className="flex items-center gap-2">
@@ -323,15 +389,13 @@ export function ImageEditor({ imageSource, onSave, onSkip }: ImageEditorProps) {
         </button>
         <button
           onClick={handleSave}
-          disabled={processing || !previewUrl}
+          disabled={processing || enhancingCutout || !previewUrl}
           className="flex items-center gap-1.5 text-[10px] tracking-[0.14em] uppercase bg-stone-800 text-white px-5 py-2.5 hover:bg-stone-700 transition-colors disabled:opacity-50"
         >
           <Check className="w-3 h-3" strokeWidth={2.5} />
           Apply Style
         </button>
       </div>
-
-      <canvas ref={canvasRef} className="hidden" />
     </div>
   );
 }
