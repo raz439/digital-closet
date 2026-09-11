@@ -8,6 +8,7 @@ import { compressUploadedImage, processToCatalogImage } from '../lib/imageProces
 import { removeImageBackgroundForItem } from '../lib/whiteBackgroundRemoval';
 import { hasWhiteColor } from '../lib/lookImageRendering';
 import { predictCategory } from '../lib/categoryPrediction';
+import { SelectDropdown } from './SelectDropdown';
 
 interface UploadModalProps {
   onClose: () => void;
@@ -848,10 +849,10 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className="block text-[9px] tracking-[0.16em] uppercase text-stone-400 mb-1">Category *</label>
-                <select
+                <SelectDropdown
                   value={form.category}
-                  onChange={(e) => {
-                    const category = e.target.value as Category;
+                  onChange={(value) => {
+                    const category = value as Category;
                     setForm((f) => ({
                       ...f,
                       category,
@@ -863,20 +864,19 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
                       heel_height: category === 'shoes' ? f.heel_height : '',
                     }));
                   }}
-                  className="w-full text-[11px] text-stone-600 border-0 border-b border-stone-100 bg-transparent py-1 focus:outline-none focus:border-stone-500 capitalize"
-                >
-                  <option value="" className="capitalize">Select category</option>
-                  {CATEGORY_OPTIONS.map((c) => (
-                    <option key={c} value={c} className="capitalize">{getCategoryLabel(c)}</option>
-                  ))}
-                </select>
+                  options={[
+                    { value: '', label: 'Select category' },
+                    ...CATEGORY_OPTIONS.map((category) => ({ value: category, label: getCategoryLabel(category) })),
+                  ]}
+                  ariaLabel="Category"
+                  className="w-full text-[11px]"
+                />
               </div>
               <div>
                 <label className="block text-[9px] tracking-[0.16em] uppercase text-stone-400 mb-1">Type *</label>
-                <select
+                <SelectDropdown
                   value={form.sub_category}
-                  onChange={(e) => {
-                    const subCategory = e.target.value;
+                  onChange={(subCategory) => {
                     setForm((f) => ({
                       ...f,
                       sub_category: subCategory,
@@ -884,13 +884,13 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
                       item_length: getValidItemLength(f.category, subCategory, f.item_length),
                     }));
                   }}
-                  className="w-full text-[11px] text-stone-600 placeholder-stone-300 border-0 border-b border-stone-100 bg-transparent py-1 focus:outline-none focus:border-stone-500"
-                >
-                  <option value="">Select type</option>
-                  {typeOptions.map((type) => (
-                    <option key={type} value={type}>{type}</option>
-                  ))}
-                </select>
+                  options={[
+                    { value: '', label: 'Select type' },
+                    ...typeOptions.map((type) => ({ value: type, label: type })),
+                  ]}
+                  ariaLabel="Type"
+                  className="w-full text-[11px]"
+                />
               </div>
             </div>
 
@@ -922,45 +922,48 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className="block text-[9px] tracking-[0.16em] uppercase text-stone-400 mb-1">Pattern</label>
-                <select
+                <SelectDropdown
                   value={patternValue}
-                  onChange={(e) => setForm((f) => ({ ...f, pattern: e.target.value }))}
-                  className="w-full text-[11px] text-stone-600 border-0 border-b border-stone-100 bg-transparent py-1 focus:outline-none focus:border-stone-500 capitalize"
-                >
-                  <option value="">Select pattern</option>
-                  {patternOptions.map((p) => (
-                    <option key={p} value={p} className="capitalize">{p}</option>
-                  ))}
-                </select>
+                  onChange={(pattern) => setForm((f) => ({ ...f, pattern }))}
+                  options={[
+                    { value: '', label: 'Select pattern' },
+                    ...patternOptions.map((pattern) => ({ value: pattern, label: pattern })),
+                  ]}
+                  ariaLabel="Pattern"
+                  capitalizeOptions
+                  className="w-full text-[11px]"
+                />
               </div>
               {categoryHasFit(form.category) && <div>
                 <label className="block text-[9px] tracking-[0.16em] uppercase text-stone-400 mb-1">Fit</label>
-                <select
+                <SelectDropdown
                   value={form.fit}
-                  onChange={(e) => setForm((f) => ({ ...f, fit: e.target.value }))}
-                  className="w-full text-[11px] text-stone-600 border-0 border-b border-stone-100 bg-transparent py-1 focus:outline-none focus:border-stone-500 capitalize"
-                >
-                  <option value="">Select fit</option>
-                  {FIT_OPTIONS.map((f) => (
-                    <option key={f} value={f} className="capitalize">{f}</option>
-                  ))}
-                </select>
+                  onChange={(fit) => setForm((f) => ({ ...f, fit }))}
+                  options={[
+                    { value: '', label: 'Select fit' },
+                    ...FIT_OPTIONS.map((fit) => ({ value: fit, label: fit })),
+                  ]}
+                  ariaLabel="Fit"
+                  capitalizeOptions
+                  className="w-full text-[11px]"
+                />
               </div>}
             </div>
 
             {form.category === 'shoes' && (
               <div>
                 <label className="block text-[9px] tracking-[0.16em] uppercase text-stone-400 mb-1">Heel Height</label>
-                <select
+                <SelectDropdown
                   value={form.heel_height}
-                  onChange={(e) => setForm((f) => ({ ...f, heel_height: e.target.value }))}
-                  className="w-full text-[11px] text-stone-600 border-0 border-b border-stone-100 bg-transparent py-1 focus:outline-none focus:border-stone-500 capitalize"
-                >
-                  <option value="">Select heel height</option>
-                  {HEEL_HEIGHT_OPTIONS.map((height) => (
-                    <option key={height} value={height} className="capitalize">{height}</option>
-                  ))}
-                </select>
+                  onChange={(heelHeight) => setForm((f) => ({ ...f, heel_height: heelHeight }))}
+                  options={[
+                    { value: '', label: 'Select heel height' },
+                    ...HEEL_HEIGHT_OPTIONS.map((height) => ({ value: height, label: height })),
+                  ]}
+                  ariaLabel="Heel height"
+                  capitalizeOptions
+                  className="w-full text-[11px]"
+                />
               </div>
             )}
 
@@ -970,16 +973,17 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
               {categoryHasSleeves(form.category) && (
                 <div>
                   <label className="block text-[9px] tracking-[0.16em] uppercase text-stone-400 mb-1">Sleeve Length</label>
-                  <select
+                  <SelectDropdown
                     value={sleeveValue}
-                    onChange={(e) => setForm((f) => ({ ...f, sleeve_length: e.target.value }))}
-                    className="w-full text-[11px] text-stone-600 border-0 border-b border-stone-100 bg-transparent py-1 focus:outline-none focus:border-stone-500 capitalize"
-                  >
-                    <option value="">Select sleeve length</option>
-                    {sleeveOptions.map((s) => (
-                      <option key={s} value={s} className="capitalize">{s}</option>
-                    ))}
-                  </select>
+                    onChange={(sleeveLength) => setForm((f) => ({ ...f, sleeve_length: sleeveLength }))}
+                    options={[
+                      { value: '', label: 'Select sleeve length' },
+                      ...sleeveOptions.map((sleeve) => ({ value: sleeve, label: sleeve })),
+                    ]}
+                    ariaLabel="Sleeve length"
+                    capitalizeOptions
+                    className="w-full text-[11px]"
+                  />
                 </div>
               )}
 
@@ -987,16 +991,17 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
               {itemLengthOptions.length > 0 && (
                 <div>
                   <label className="block text-[9px] tracking-[0.16em] uppercase text-stone-400 mb-1">Length</label>
-                  <select
+                  <SelectDropdown
                     value={itemLengthValue}
-                    onChange={(e) => setForm((f) => ({ ...f, item_length: e.target.value }))}
-                    className="w-full text-[11px] text-stone-600 border-0 border-b border-stone-100 bg-transparent py-1 focus:outline-none focus:border-stone-500 capitalize"
-                  >
-                    <option value="" className="capitalize">Select length</option>
-                    {itemLengthOptions.map((l) => (
-                      <option key={l} value={l} className="capitalize">{l}</option>
-                    ))}
-                  </select>
+                    onChange={(itemLength) => setForm((f) => ({ ...f, item_length: itemLength }))}
+                    options={[
+                      { value: '', label: 'Select length' },
+                      ...itemLengthOptions.map((length) => ({ value: length, label: length })),
+                    ]}
+                    ariaLabel="Item length"
+                    capitalizeOptions
+                    className="w-full text-[11px]"
+                  />
                 </div>
               )}
             </div>

@@ -13,6 +13,7 @@ import {
   getOutfitCanvasSizeForCategory,
 } from '../lib/outfitLayout';
 import type { OutfitCanvasLayout } from '../lib/outfitLayout';
+import { SelectDropdown } from './SelectDropdown';
 
 interface OutfitBuilderProps {
   allItems: ClothingItem[];
@@ -698,27 +699,25 @@ export function OutfitBuilder({ allItems, onSave, onClose, existingOutfit, initi
               </div>
               <div>
                 <label className="block text-[10px] tracking-[0.16em] uppercase text-stone-400 mb-1.5">Occasion <span className="normal-case tracking-normal text-stone-300">optional</span></label>
-                <select
+                <SelectDropdown
                   value={occasion}
-                  onChange={(e) => setOccasion(e.target.value as Occasion)}
-                  className="w-full border-0 border-b border-stone-200 bg-transparent py-2 text-[12px] capitalize text-stone-600 focus:border-stone-500 focus:outline-none"
-                >
-                  {OCCASION_OPTIONS.map((o) => (
-                    <option key={o} value={o} className="capitalize">{o}</option>
-                  ))}
-                </select>
+                  onChange={(value) => setOccasion(value as Occasion)}
+                  options={OCCASION_OPTIONS.map((option) => ({ value: option, label: option }))}
+                  ariaLabel="Occasion"
+                  capitalizeOptions
+                  className="w-full text-[12px]"
+                />
               </div>
               <div>
                 <label className="block text-[10px] tracking-[0.16em] uppercase text-stone-400 mb-1.5">Season <span className="normal-case tracking-normal text-stone-300">optional</span></label>
-                <select
+                <SelectDropdown
                   value={season}
-                  onChange={(e) => setSeason(e.target.value as Season)}
-                  className="w-full border-0 border-b border-stone-200 bg-transparent py-2 text-[12px] capitalize text-stone-600 focus:border-stone-500 focus:outline-none"
-                >
-                  {SEASON_OPTIONS.map((s) => (
-                    <option key={s} value={s} className="capitalize">{s}</option>
-                  ))}
-                </select>
+                  onChange={(value) => setSeason(value as Season)}
+                  options={SEASON_OPTIONS.map((option) => ({ value: option, label: option }))}
+                  ariaLabel="Season"
+                  capitalizeOptions
+                  className="w-full text-[12px]"
+                />
               </div>
 
               <div className="border-t border-stone-100 pt-5">

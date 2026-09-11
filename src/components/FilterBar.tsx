@@ -1,4 +1,5 @@
 import { Category, Style, Season, COLOR_OPTIONS, STYLE_OPTIONS, getCategoryLabel, getTypeOptions } from '../lib/supabase';
+import { SelectDropdown } from './SelectDropdown';
 
 export interface Filters {
   category: Category | 'all';
@@ -80,81 +81,60 @@ export function FilterBar({ filters, onChange }: FilterBarProps) {
       <div className="flex flex-wrap items-center gap-5">
         {/* Type */}
         {filters.category !== 'all' && (
-          <select
+          <SelectDropdown
             value={filters.type}
-            onChange={(e) => onChange({ ...filters, type: e.target.value })}
-            className="text-[10px] tracking-[0.12em] uppercase text-stone-500 border-0 border-b border-stone-200 bg-transparent pb-0.5 focus:outline-none focus:border-stone-500 cursor-pointer appearance-none"
-          >
-            <option value="">Any Type</option>
-            {typeOptions.map((type) => (
-              <option key={type} value={type}>{type}</option>
-            ))}
-          </select>
+            onChange={(type) => onChange({ ...filters, type })}
+            options={[
+              { value: '', label: 'Any Type' },
+              ...typeOptions.map((type) => ({ value: type, label: type })),
+            ]}
+            ariaLabel="Filter by type"
+            className="text-[10px] tracking-[0.12em] uppercase"
+          />
         )}
 
         {/* Color */}
-        <details className="relative group">
-          <summary className="flex items-center gap-1.5 text-[10px] tracking-[0.12em] uppercase text-stone-500 border-b border-stone-200 bg-transparent pb-0.5 cursor-pointer list-none focus:outline-none group-open:border-stone-500">
-            <span
-              className={`w-3 h-3 rounded-full border border-stone-200 ${
-                colors.find((color) => color.value === filters.color)?.hex
-                  ? ''
-                  : 'bg-gradient-to-br from-stone-200 to-stone-400'
-              }`}
-              style={{ backgroundColor: colors.find((color) => color.value === filters.color)?.hex || undefined }}
-            />
-            {colors.find((color) => color.value === filters.color)?.label || 'All'}
-          </summary>
-          <div className="absolute left-0 top-full z-20 mt-2 min-w-32 bg-white border border-stone-100 shadow-sm py-1">
-            {colors.map((c) => (
-              <button
-                key={c.value}
-                type="button"
-                onClick={(event) => {
-                  onChange({ ...filters, color: c.value });
-                  event.currentTarget.closest('details')?.removeAttribute('open');
-                }}
-                className={`flex w-full items-center gap-2 px-3 py-1.5 text-left text-[10px] tracking-[0.08em] uppercase transition-colors ${
-                  filters.color === c.value
-                    ? 'bg-stone-100 text-stone-700'
-                    : 'text-stone-500 hover:bg-stone-50'
-                }`}
-              >
+        <SelectDropdown
+          value={filters.color}
+          onChange={(color) => onChange({ ...filters, color })}
+          options={colors.map(({ value, label }) => ({ value, label }))}
+          ariaLabel="Filter by color"
+          className="text-[10px] tracking-[0.12em] uppercase"
+          renderOption={(option) => {
+            const color = colors.find((candidate) => candidate.value === option.value);
+            return (
+              <span className="flex items-center gap-2">
                 <span
                   className={`w-3 h-3 shrink-0 rounded-full border border-stone-200 ${
-                    c.hex ? '' : 'bg-gradient-to-br from-stone-200 to-stone-400'
+                    color?.hex ? '' : 'bg-gradient-to-br from-stone-200 to-stone-400'
                   }`}
-                  style={c.hex ? { backgroundColor: c.hex } : {}}
+                  style={color?.hex ? { backgroundColor: color.hex } : {}}
                 />
-                {c.label}
-              </button>
-            ))}
-          </div>
-        </details>
+                {option.label}
+              </span>
+            );
+          }}
+        />
 
         <div className="h-3 w-px bg-stone-200" />
 
         {/* Style */}
-        <select
+        <SelectDropdown
           value={filters.style}
-          onChange={(e) => onChange({ ...filters, style: e.target.value as Style | 'all' })}
-          className="text-[10px] tracking-[0.12em] uppercase text-stone-500 border-0 border-b border-stone-200 bg-transparent pb-0.5 focus:outline-none focus:border-stone-500 cursor-pointer appearance-none"
-        >
-          {styles.map((s) => (
-            <option key={s.value} value={s.value}>{s.label}</option>
-          ))}
-        </select>
+          onChange={(style) => onChange({ ...filters, style: style as Style | 'all' })}
+          options={styles}
+          ariaLabel="Filter by style"
+          className="text-[10px] tracking-[0.12em] uppercase"
+        />
 
         {/* Season */}
-        <select
+        <SelectDropdown
           value={filters.season}
-          onChange={(e) => onChange({ ...filters, season: e.target.value as Season | 'all' })}
-          className="text-[10px] tracking-[0.12em] uppercase text-stone-500 border-0 border-b border-stone-200 bg-transparent pb-0.5 focus:outline-none focus:border-stone-500 cursor-pointer appearance-none"
-        >
-          {seasons.map((s) => (
-            <option key={s.value} value={s.value}>{s.label}</option>
-          ))}
-        </select>
+          onChange={(season) => onChange({ ...filters, season: season as Season | 'all' })}
+          options={seasons}
+          ariaLabel="Filter by season"
+          className="text-[10px] tracking-[0.12em] uppercase"
+        />
 
         {/* Search */}
         <div className="ml-auto">

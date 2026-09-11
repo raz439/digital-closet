@@ -5,6 +5,7 @@ import type { OutfitCanvasLayout } from '../lib/outfitLayout';
 import { OutfitRecommendations } from './OutfitRecommendations';
 import { LookbookComposition } from './LookbookComposition';
 import { hasWhiteColor } from '../lib/lookImageRendering';
+import { SelectDropdown } from './SelectDropdown';
 
 interface OutfitsPageProps {
   outfits: Outfit[];
@@ -512,23 +513,22 @@ export function OutfitsPage({
                       Add a Look
                     </button>
                   {showDayLookPicker && (
-                  <select
+                  <SelectDropdown
                     value=""
-                    onChange={(event) => {
-                      const outfitId = event.target.value;
+                    onChange={(outfitId) => {
                       const outfit = outfits.find((candidate) => candidate.id === outfitId);
                       if (outfit) {
                         addLookToDate(selectedDateKey, outfit);
                         setShowDayLookPicker(false);
                       }
                     }}
-                    className="mt-3 w-full border border-stone-200 bg-white px-3 py-2.5 text-[11px] text-stone-600 outline-none focus:border-stone-400"
-                  >
-                    <option value="">Add a look…</option>
-                    {outfits.map((outfit) => (
-                      <option key={outfit.id} value={outfit.id}>{getDisplayName(outfit)}</option>
-                    ))}
-                  </select>
+                    options={[
+                      { value: '', label: 'Add a look…' },
+                      ...outfits.map((outfit) => ({ value: outfit.id, label: getDisplayName(outfit) })),
+                    ]}
+                    ariaLabel="Add a look to this date"
+                    className="mt-3 w-full text-[11px]"
+                  />
                   )}
                   </div>
                 </div>
