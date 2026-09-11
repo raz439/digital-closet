@@ -9,6 +9,8 @@ import { LookbookComposition } from './LookbookComposition';
 import type { LookbookCompositionPiece } from './LookbookComposition';
 import { hasWhiteColor } from '../lib/lookImageRendering';
 import { getVisibleImageBounds } from '../lib/imageStorage';
+import { createRecommendationCoreLayouts } from '../lib/recommendationLayout';
+import type { RecommendationLayoutItem } from '../lib/recommendationLayout';
 
 interface OutfitRecommendationsProps {
   onSaveOutfit?: (items: ClothingItem[], name: string, layouts: Record<string, OutfitCanvasLayout>) => Promise<void>;
@@ -17,21 +19,29 @@ interface OutfitRecommendationsProps {
 
 let generalIdeasRotation = 0;
 
-const getItems = (outfit: RecommendedOutfit): ClothingItem[] => [
-  outfit.top,
-  outfit.bottom,
-  outfit.dress,
-  outfit.shoes,
-  outfit.bag,
-  outfit.jacket,
-  outfit.knitwearLayer,
-  ...outfit.accessories,
-].filter(Boolean) as ClothingItem[];
+const getRecommendationLayoutItems = (outfit: RecommendedOutfit): RecommendationLayoutItem[] => {
+  const entries: RecommendationLayoutItem[] = [];
+  if (outfit.top) entries.push({ item: outfit.top, role: 'core-top' });
+  if (outfit.bottom) entries.push({ item: outfit.bottom, role: 'core-bottom' });
+  if (outfit.dress) entries.push({ item: outfit.dress, role: 'core-one-piece' });
+  if (outfit.shoes) entries.push({ item: outfit.shoes, role: 'shoes' });
+  if (outfit.bag) entries.push({ item: outfit.bag, role: 'bag' });
+  if (outfit.jacket) entries.push({ item: outfit.jacket, role: 'layer' });
+  if (outfit.knitwearLayer) entries.push({ item: outfit.knitwearLayer, role: 'layer' });
+  outfit.accessories.forEach((item) => entries.push({ item, role: 'accessory' }));
+  return entries;
+};
+
+const getItems = (outfit: RecommendedOutfit): ClothingItem[] =>
+  getRecommendationLayoutItems(outfit).map(({ item }) => item);
 
 const getRecommendationPieces = async (outfit: RecommendedOutfit): Promise<LookbookCompositionPiece[]> => {
-  const items = getItems(outfit);
+  const layoutItems = getRecommendationLayoutItems(outfit);
+  const items = layoutItems.map(({ item }) => item);
   const bounds = Object.fromEntries(await Promise.all(items.map(async (item) => [item.id, await getVisibleImageBounds(item.image_url)] as const)));
-  const layouts = createRecommendationTemplateLayouts(items, bounds);
+  const templateLayouts = createRecommendationTemplateLayouts(items, bounds);
+  const coreLayouts = createRecommendationCoreLayouts(layoutItems, bounds);
+  const layouts = { ...templateLayouts, ...coreLayouts };
   return items.map((item) => ({ id: item.id, imageRef: item.image_url, category: normalizeCategory(item.category), alt: item.name, isWhite: hasWhiteColor(item.colors, item.color), layout: layouts[item.id] }));
 };
 const layoutsFromPieces = (pieces: LookbookCompositionPiece[]) => Object.fromEntries(pieces.map((piece) => [piece.id, piece.layout as OutfitCanvasLayout]));
