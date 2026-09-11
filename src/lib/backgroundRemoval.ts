@@ -19,7 +19,7 @@ function blobToDataUrl(blob: Blob): Promise<string> {
 async function runProvider(imageSource: string): Promise<Blob> {
   const providerWork = import('@imgly/background-removal').then(({ removeBackground }) =>
     removeBackground(imageSource, {
-      device: 'gpu',
+      device: 'cpu',
       output: { format: 'image/png' },
     })
   );
