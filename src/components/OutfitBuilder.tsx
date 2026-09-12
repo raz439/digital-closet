@@ -193,7 +193,8 @@ export function OutfitBuilder({ allItems, onSave, onClose, existingOutfit, initi
         return {
           id,
           name: item.name,
-          imageUrl: item.image_url,
+          imageUrl: item.high_quality_cutout_url || item.image_url,
+          fallbackImageUrl: item.high_quality_cutout_url ? item.image_url : undefined,
           category: normalizeCategory(item.category),
           sub_category: item.sub_category,
           isWhite: hasWhiteColor(item.colors, item.color),
@@ -205,6 +206,7 @@ export function OutfitBuilder({ allItems, onSave, onClose, existingOutfit, initi
           id,
           name: 'Saved wardrobe piece',
           imageUrl: savedItem.snapshot_image_ref,
+          fallbackImageUrl: undefined,
           category: normalizeCategory(savedItem.snapshot_category),
           sub_category: undefined,
           isWhite: false,
@@ -213,7 +215,7 @@ export function OutfitBuilder({ allItems, onSave, onClose, existingOutfit, initi
       return null;
     })
     .filter(
-      (piece): piece is { id: string; name: string; imageUrl: string; category: Category; sub_category: string | undefined; isWhite: boolean } => piece !== null
+      (piece): piece is { id: string; name: string; imageUrl: string; fallbackImageUrl: string | undefined; category: Category; sub_category: string | undefined; isWhite: boolean } => piece !== null
     );
   const [visibleBounds, setVisibleBounds] = useState<Record<string, VisibleImageBounds>>({});
 
@@ -233,14 +235,14 @@ export function OutfitBuilder({ allItems, onSave, onClose, existingOutfit, initi
   useEffect(() => {
     let active = true;
     selectedPieces.forEach((piece) => {
-      void getVisibleImageBounds(piece.imageUrl).then((bounds) => {
+      void getVisibleImageBounds(piece.imageUrl, piece.fallbackImageUrl).then((bounds) => {
         if (active) setVisibleBounds((current) => ({ ...current, [piece.id]: bounds }));
       });
     });
     return () => {
       active = false;
     };
-  }, [selectedPieces.map((piece) => `${piece.id}:${piece.imageUrl}`).join('|')]);
+  }, [selectedPieces.map((piece) => `${piece.id}:${piece.imageUrl}:${piece.fallbackImageUrl ?? ''}`).join('|')]);
 
   const removeSelected = (itemId: string) => {
     setSelectedIds((prev) => prev.filter((id) => id !== itemId));
@@ -547,6 +549,7 @@ export function OutfitBuilder({ allItems, onSave, onClose, existingOutfit, initi
                       >
                         <LookImage
                           storedUrl={item.imageUrl}
+                          fallbackStoredUrl={item.fallbackImageUrl}
                           isWhite={item.isWhite}
                           alt={item.name}
                           draggable={false}

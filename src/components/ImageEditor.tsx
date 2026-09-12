@@ -8,16 +8,23 @@ import {
   strengthenCutoutOpacity,
   CutoutOpacityStrength,
 } from '../lib/imageProcessing';
-import { removeImageBackgroundForItem } from '../lib/whiteBackgroundRemoval';
+import { BackgroundRemovalMode, removeImageBackgroundByMode } from '../lib/whiteBackgroundRemoval';
 
 interface ImageEditorProps {
   imageSource: string;
-  isWhite?: boolean;
+  processedCutoutSource?: string;
+  backgroundRemovalMode?: BackgroundRemovalMode;
   onSave: (processedImage: string) => void;
   onSkip: () => void;
 }
 
-export function ImageEditor({ imageSource, isWhite = false, onSave, onSkip }: ImageEditorProps) {
+export function ImageEditor({
+  imageSource,
+  processedCutoutSource,
+  backgroundRemovalMode = 'standard',
+  onSave,
+  onSkip,
+}: ImageEditorProps) {
   const [editState, setEditState] = useState<ImageEditState>({
     zoom: 1,
     offsetX: 0,
@@ -47,7 +54,14 @@ export function ImageEditor({ imageSource, isWhite = false, onSave, onSkip }: Im
     setEditPreview(null);
     setPreviewUrl('');
 
-    removeImageBackgroundForItem(imageSource, isWhite)
+    if (processedCutoutSource) {
+      setIsolatedImageSource(processedCutoutSource);
+      return () => {
+        active = false;
+      };
+    }
+
+    removeImageBackgroundByMode(imageSource, backgroundRemovalMode)
       .then(({ dataUrl }) => {
         if (active) setIsolatedImageSource(dataUrl);
       })
@@ -61,7 +75,7 @@ export function ImageEditor({ imageSource, isWhite = false, onSave, onSkip }: Im
     return () => {
       active = false;
     };
-  }, [imageSource, isWhite]);
+  }, [imageSource, processedCutoutSource, backgroundRemovalMode]);
 
   const workingImageSource = opacityStrength === 'normal'
     ? isolatedImageSource

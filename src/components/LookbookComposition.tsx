@@ -6,6 +6,7 @@ import type { OutfitCanvasLayout } from '../lib/outfitLayout';
 export interface LookbookCompositionPiece {
   id: string;
   imageRef: string;
+  fallbackImageRef?: string;
   category: Category;
   alt: string;
   isWhite?: boolean;
@@ -32,9 +33,9 @@ export function LookbookComposition({ pieces, mode = 'recommendation' }: { piece
             }}
           >
             {mode === 'saved' ? (
-              <LookImage storedUrl={piece.imageRef} isWhite={isWhite} alt={piece.alt} className={`h-full w-full object-contain object-center ${isWhite ? 'drop-shadow-[0_2px_2px_rgba(68,64,60,0.14)]' : 'drop-shadow-[0_8px_10px_rgba(68,64,60,0.10)]'}`} />
+              <LookImage storedUrl={piece.imageRef} fallbackStoredUrl={piece.fallbackImageRef} isWhite={isWhite} alt={piece.alt} className={`h-full w-full object-contain object-center ${isWhite ? 'drop-shadow-[0_2px_2px_rgba(68,64,60,0.14)]' : 'drop-shadow-[0_8px_10px_rgba(68,64,60,0.10)]'}`} />
             ) : (
-              <LookImage storedUrl={piece.imageRef} isWhite={isWhite} alt={piece.alt} className={`h-full w-full object-contain object-center ${isWhite ? 'drop-shadow-[0_2px_2px_rgba(68,64,60,0.14)]' : 'drop-shadow-[0_8px_10px_rgba(68,64,60,0.10)]'}`} />
+              <LookImage storedUrl={piece.imageRef} fallbackStoredUrl={piece.fallbackImageRef} isWhite={isWhite} alt={piece.alt} className={`h-full w-full object-contain object-center ${isWhite ? 'drop-shadow-[0_2px_2px_rgba(68,64,60,0.14)]' : 'drop-shadow-[0_8px_10px_rgba(68,64,60,0.10)]'}`} />
             )}
           </div>
         );

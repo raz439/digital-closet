@@ -9,10 +9,11 @@ export function hasWhiteColor(colors?: string[], legacyColor?: string): boolean 
 
 interface LookImageProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, 'src'> {
   storedUrl: string;
+  fallbackStoredUrl?: string;
   isWhite: boolean;
 }
 
-export function LookImage({ storedUrl, isWhite, ...props }: LookImageProps) {
+export function LookImage({ storedUrl, fallbackStoredUrl, isWhite, ...props }: LookImageProps) {
   void isWhite;
-  return createElement(StoredImage, { storedUrl, ...props });
+  return createElement(StoredImage, { storedUrl, fallbackStoredUrl, ...props });
 }

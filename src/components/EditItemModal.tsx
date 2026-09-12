@@ -3,9 +3,8 @@ import { X, Upload, Check, Loader2, ImagePlus } from 'lucide-react';
 import { ClothingItem, Category, Style, Season, getCategoryLabel, normalizeCategory, normalizeFit, normalizeHeelHeight, getTypeOptions, getValidSubCategory, STYLE_OPTIONS, FIT_OPTIONS, HEEL_HEIGHT_OPTIONS, COLOR_VALUES, getPatternOptions, getValidPattern, getItemLengthOptions, getValidItemLength, categoryHasFit, categoryHasSleeves, getSleeveOptions, getValidSleeveLength } from '../lib/supabase';
 import { BrandAutocomplete } from './BrandAutocomplete';
 import { useResolvedImageUrl } from '../lib/imageStorage';
-import { compressUploadedImage, processToCatalogImage } from '../lib/imageProcessing';
-import { removeImageBackgroundForItem } from '../lib/whiteBackgroundRemoval';
-import { hasWhiteColor } from '../lib/lookImageRendering';
+import { compressUploadedImage, processToCatalogImage, resizeImageToMaxDimension } from '../lib/imageProcessing';
+import { BackgroundRemovalMode, removeImageBackgroundByMode } from '../lib/whiteBackgroundRemoval';
 import { SelectDropdown } from './SelectDropdown';
 
 interface EditItemModalProps {
@@ -16,11 +15,23 @@ interface EditItemModalProps {
 
 const CATEGORY_OPTIONS: Category[] = ['tops', 'bottoms', 'dresses', 'knitwear', 'jackets-coats', 'shoes', 'bags', 'accessories'];
 const SEASON_OPTIONS: Season[] = ['spring', 'summer', 'fall', 'winter', 'all year'];
+
+const readUploadedFile = (file: File): Promise<string> => new Promise((resolve, reject) => {
+  const reader = new FileReader();
+  reader.onload = () => typeof reader.result === 'string'
+    ? resolve(reader.result)
+    : reject(new Error('Could not read the original uploaded image.'));
+  reader.onerror = () => reject(reader.error ?? new Error('Could not read the original uploaded image.'));
+  reader.readAsDataURL(file);
+});
+
 export function EditItemModal({ item, onClose, onSave }: EditItemModalProps) {
   const [form, setForm] = useState({
     name: item.name,
     category: normalizeCategory(item.category),
     image_url: item.image_url || '',
+    original_image_url: item.original_image_url || '',
+    high_quality_cutout_url: item.high_quality_cutout_url || '',
     brand: item.brand || '',
     notes: item.notes || '',
     favorite: item.favorite,
@@ -33,7 +44,12 @@ export function EditItemModal({ item, onClose, onSave }: EditItemModalProps) {
     heel_height: normalizeHeelHeight(item.heel_height),
     style: Array.isArray(item.style) ? item.style : item.style ? [item.style] : [] as Style[],
     season: Array.isArray(item.season) ? item.season : item.season ? [item.season] : [] as Season[],
+    background_removal_mode: (item.background_removal_mode ?? 'standard') as BackgroundRemovalMode,
   });
+
+  const [replacementBackgroundRemovalMode, setReplacementBackgroundRemovalMode] = useState<BackgroundRemovalMode>(
+    item.background_removal_mode ?? 'standard'
+  );
 
   const [saving, setSaving] = useState(false);
   const [processingImage, setProcessingImage] = useState(false);
@@ -81,22 +97,49 @@ export function EditItemModal({ item, onClose, onSave }: EditItemModalProps) {
     setProcessingImage(true);
     setError('');
     try {
-      const compressedImage = await compressUploadedImage(file);
-      let replacementImage = compressedImage;
+      const originalImage = await readUploadedFile(file);
+      let replacementImage = originalImage;
+      let highQualityCutout = '';
       try {
-        const { dataUrl: isolatedImage } = await removeImageBackgroundForItem(
-          compressedImage,
-          hasWhiteColor(form.colors, item.color)
+        const highQualitySource = await resizeImageToMaxDimension(originalImage);
+        const { dataUrl: isolatedHighQualityImage } = await removeImageBackgroundByMode(
+          highQualitySource,
+          replacementBackgroundRemovalMode
         );
-        const processedImage = await processToCatalogImage(isolatedImage);
+        if (!isolatedHighQualityImage.startsWith('data:image/png')) {
+          throw new Error('High-quality background removal returned an unusable image.');
+        }
+        highQualityCutout = isolatedHighQualityImage;
+        const processedImage = await processToCatalogImage(isolatedHighQualityImage);
         if (!processedImage.dataUrl.startsWith('data:image/png')) {
           throw new Error('Transparent image processing returned an unusable image.');
         }
         replacementImage = processedImage.dataUrl;
-      } catch (backgroundError) {
-        console.warn('Automatic background removal failed; using the compressed replacement image.', backgroundError);
+      } catch (sharedProcessingError) {
+        console.warn('Shared high-quality image processing failed; trying the catalog fallback.', sharedProcessingError);
+        const compressedImage = await compressUploadedImage(file);
+        replacementImage = compressedImage;
+        try {
+          const { dataUrl: isolatedImage } = await removeImageBackgroundByMode(
+            compressedImage,
+            replacementBackgroundRemovalMode
+          );
+          const processedImage = await processToCatalogImage(isolatedImage);
+          if (!processedImage.dataUrl.startsWith('data:image/png')) {
+            throw new Error('Transparent image processing returned an unusable image.');
+          }
+          replacementImage = processedImage.dataUrl;
+        } catch (fallbackError) {
+          console.warn('Automatic background removal fallback failed; using the compressed replacement image.', fallbackError);
+        }
       }
-      setForm((current) => ({ ...current, image_url: replacementImage }));
+      setForm((current) => ({
+        ...current,
+        image_url: replacementImage,
+        original_image_url: originalImage,
+        high_quality_cutout_url: highQualityCutout,
+        background_removal_mode: replacementBackgroundRemovalMode,
+      }));
     } catch (imageError) {
       console.error('Error preparing replacement image:', imageError);
       setError('Could not process this image. Please try another file.');
@@ -133,6 +176,9 @@ export function EditItemModal({ item, onClose, onSave }: EditItemModalProps) {
         style: form.style,
         season: form.season,
         image_url: form.image_url || item.image_url,
+        original_image_url: form.original_image_url || undefined,
+        high_quality_cutout_url: form.high_quality_cutout_url || undefined,
+        background_removal_mode: form.background_removal_mode,
         brand: form.brand.trim(),
         notes: form.notes.trim(),
         favorite: form.favorite,
@@ -215,6 +261,41 @@ export function EditItemModal({ item, onClose, onSave }: EditItemModalProps) {
             </p>
           </div>
 
+          <div className="mx-auto -mt-2 max-w-sm space-y-2">
+            <p className="text-center text-[9px] tracking-[0.14em] uppercase text-stone-400">Replacement cutout processing</p>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                aria-pressed={replacementBackgroundRemovalMode === 'standard'}
+                disabled={processingImage}
+                onClick={() => setReplacementBackgroundRemovalMode('standard')}
+                className={`border px-3 py-2 text-left transition-colors disabled:cursor-wait disabled:opacity-50 ${
+                  replacementBackgroundRemovalMode === 'standard'
+                    ? 'border-stone-500 bg-stone-50 text-stone-700'
+                    : 'border-stone-200 text-stone-500 hover:border-stone-300'
+                }`}
+              >
+                <span className="block text-[10px] tracking-wide">Standard Cutout</span>
+              </button>
+              <button
+                type="button"
+                aria-pressed={replacementBackgroundRemovalMode === 'preserve_texture'}
+                disabled={processingImage}
+                onClick={() => setReplacementBackgroundRemovalMode('preserve_texture')}
+                className={`border px-3 py-2 text-left transition-colors disabled:cursor-wait disabled:opacity-50 ${
+                  replacementBackgroundRemovalMode === 'preserve_texture'
+                    ? 'border-stone-500 bg-stone-50 text-stone-700'
+                    : 'border-stone-200 text-stone-500 hover:border-stone-300'
+                }`}
+              >
+                <span className="block text-[10px] tracking-wide">Preserve Fine Texture</span>
+                <span className="mt-1 block text-[8px] leading-relaxed text-stone-400">
+                  Best for stripes, ribbed fabrics, and fine textures on clean white backgrounds.
+                </span>
+              </button>
+            </div>
+          </div>
+
           {/* Name */}
           <div>
             <label className="block text-[9px] tracking-[0.16em] uppercase text-stone-400 mb-1">Name *</label>
@@ -274,27 +355,15 @@ export function EditItemModal({ item, onClose, onSave }: EditItemModalProps) {
             </div>
           </div>
 
-          {/* Brand & Image URL */}
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-[9px] tracking-[0.16em] uppercase text-stone-400 mb-1">Brand</label>
-              <BrandAutocomplete
-                value={form.brand}
-                onChange={(brand) => setForm((f) => ({ ...f, brand }))}
-                placeholder="Optional"
-                className="w-full text-[11px] text-stone-600 placeholder-stone-300 border-0 border-b border-stone-100 bg-transparent py-1.5 focus:outline-none focus:border-stone-500"
-              />
-            </div>
-            <div>
-              <label className="block text-[9px] tracking-[0.16em] uppercase text-stone-400 mb-1">Image URL</label>
-              <input
-                type="url"
-                value={form.image_url}
-                onChange={(e) => setForm((f) => ({ ...f, image_url: e.target.value }))}
-                placeholder="https://..."
-                className="w-full text-[11px] text-stone-600 placeholder-stone-300 border-0 border-b border-stone-100 bg-transparent py-1.5 focus:outline-none focus:border-stone-500"
-              />
-            </div>
+          {/* Brand */}
+          <div>
+            <label className="block text-[9px] tracking-[0.16em] uppercase text-stone-400 mb-1">Brand</label>
+            <BrandAutocomplete
+              value={form.brand}
+              onChange={(brand) => setForm((f) => ({ ...f, brand }))}
+              placeholder="Optional"
+              className="w-full text-[11px] text-stone-600 placeholder-stone-300 border-0 border-b border-stone-100 bg-transparent py-1.5 focus:outline-none focus:border-stone-500"
+            />
           </div>
 
           {/* Colors */}

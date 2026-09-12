@@ -82,6 +82,7 @@ export function getPatternOptions(category: Category | '', subCategory: string):
 
 export function getItemLengthOptions(category: Category | '', subCategory: string): string[] {
   const type = normalizeOption(subCategory);
+  if (category === 'tops' && type === 'bodysuit') return [];
   if (category === 'dresses') {
     if (type === 'jumpsuit') return PANT_LENGTH_OPTIONS;
     if (type === 'dress') return SKIRT_DRESS_LENGTH_OPTIONS;
@@ -139,6 +140,9 @@ export interface ClothingItem {
   style: Style | Style[];
   season: Season | Season[];
   image_url: string;
+  original_image_url?: string;
+  high_quality_cutout_url?: string;
+  background_removal_mode?: 'standard' | 'preserve_texture';
   brand: string;
   notes: string;
   favorite: boolean;

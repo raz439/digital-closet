@@ -19,7 +19,7 @@ interface OutfitsPageProps {
 }
 
 type OutfitView = 'saved' | 'recommendations' | 'calendar';
-type ResolvedLookPiece = { outfitItem: OutfitItem; imageUrl: string; category: Category; alt: string; isWhite: boolean };
+type ResolvedLookPiece = { outfitItem: OutfitItem; imageUrl: string; fallbackImageUrl?: string; category: Category; alt: string; isWhite: boolean };
 
 const LOOK_CALENDAR_KEY = 'wardrobe_look_calendar';
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -46,8 +46,8 @@ function loadCalendarAssignments(): Record<string, string[]> {
   }
 }
 
-const toLookbookPieces = (entries: ResolvedLookPiece[]) => entries.map(({ outfitItem, imageUrl, category, alt, isWhite }) => ({
-  id: outfitItem.id, imageRef: imageUrl, category, alt, isWhite,
+const toLookbookPieces = (entries: ResolvedLookPiece[]) => entries.map(({ outfitItem, imageUrl, fallbackImageUrl, category, alt, isWhite }) => ({
+  id: outfitItem.id, imageRef: imageUrl, fallbackImageRef: fallbackImageUrl, category, alt, isWhite,
   layout: {
     ...(Number.isFinite(outfitItem.x) ? { x: outfitItem.x } : {}), ...(Number.isFinite(outfitItem.y) ? { y: outfitItem.y } : {}),
     ...(Number.isFinite(outfitItem.scale) ? { scale: outfitItem.scale } : {}), ...(Number.isFinite(outfitItem.rotation) ? { rotation: outfitItem.rotation } : {}),
@@ -149,7 +149,8 @@ export function OutfitsPage({
         if (item) {
           return {
             outfitItem,
-            imageUrl: item.image_url,
+            imageUrl: item.high_quality_cutout_url || item.image_url,
+            fallbackImageUrl: item.high_quality_cutout_url ? item.image_url : undefined,
             category: normalizeCategory(item.category),
             alt: item.name,
             isWhite: hasWhiteColor(item.colors, item.color),

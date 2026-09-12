@@ -159,6 +159,8 @@ export default function App() {
 
   const handleAddItem = async (item: Omit<ClothingItem, 'id' | 'created_at'>) => {
     let imageId: string | null = null;
+    let originalImageId: string | null = null;
+    let highQualityCutoutId: string | null = null;
     try {
       let itemToSave = item;
       if (item.has_image && item.image_url.startsWith('data:image/')) {
@@ -166,11 +168,30 @@ export default function App() {
         await saveImage(imageId, item.image_url);
         itemToSave = { ...item, image_url: createImageReference(imageId) };
       }
+      if (item.original_image_url?.startsWith('data:image/')) {
+        originalImageId = crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        await saveImage(originalImageId, item.original_image_url);
+        itemToSave = { ...itemToSave, original_image_url: createImageReference(originalImageId) };
+      }
+      if (item.high_quality_cutout_url?.startsWith('data:image/')) {
+        highQualityCutoutId = crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        try {
+          await saveImage(highQualityCutoutId, item.high_quality_cutout_url);
+          itemToSave = { ...itemToSave, high_quality_cutout_url: createImageReference(highQualityCutoutId) };
+        } catch (highQualityStorageError) {
+          await deleteImage(highQualityCutoutId).catch(() => undefined);
+          highQualityCutoutId = null;
+          itemToSave = { ...itemToSave, high_quality_cutout_url: undefined };
+          console.warn('Could not store the high-quality cutout; using the catalog image.', highQualityStorageError);
+        }
+      }
 
       const newItem = addLocalItem(itemToSave);
       setItems((prev) => [newItem, ...prev]);
     } catch (error) {
       if (imageId) await deleteImage(imageId).catch(() => undefined);
+      if (originalImageId) await deleteImage(originalImageId).catch(() => undefined);
+      if (highQualityCutoutId) await deleteImage(highQualityCutoutId).catch(() => undefined);
       console.error('Error adding item:', error);
       throw error;
     }
@@ -216,10 +237,14 @@ export default function App() {
         }
       }
 
-      const imageId = getImageId(item.image_url);
-      if (imageId) {
-        await deleteImage(imageId).catch((error) => console.error('Error deleting wardrobe image:', error));
-      }
+      const imageIds = [...new Set([
+        getImageId(item.image_url),
+        getImageId(item.original_image_url ?? ''),
+        getImageId(item.high_quality_cutout_url ?? ''),
+      ].filter((imageId): imageId is string => Boolean(imageId)))];
+      await Promise.all(imageIds.map((imageId) =>
+        deleteImage(imageId).catch((error) => console.error('Error deleting wardrobe image:', error))
+      ));
       deleteLocalItem(id);
       setItems((prev) => prev.filter((i) => i.id !== id));
     } catch (error) {
@@ -234,7 +259,11 @@ export default function App() {
   const handleSaveEditedItem = async (updatedItem: ClothingItem) => {
     const previousItem = items.find((item) => item.id === updatedItem.id);
     const previousImageId = getImageId(previousItem?.image_url ?? '');
+    const previousOriginalImageId = getImageId(previousItem?.original_image_url ?? '');
+    const previousHighQualityCutoutId = getImageId(previousItem?.high_quality_cutout_url ?? '');
     let replacementImageId: string | null = null;
+    let replacementOriginalImageId: string | null = null;
+    let replacementHighQualityCutoutId: string | null = null;
     try {
       let itemToSave = updatedItem;
       if (updatedItem.has_image && updatedItem.image_url.startsWith('data:image/')) {
@@ -242,18 +271,43 @@ export default function App() {
         await saveImage(replacementImageId, updatedItem.image_url);
         itemToSave = { ...updatedItem, image_url: createImageReference(replacementImageId) };
       }
+      if (updatedItem.original_image_url?.startsWith('data:image/')) {
+        replacementOriginalImageId = crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        await saveImage(replacementOriginalImageId, updatedItem.original_image_url);
+        itemToSave = { ...itemToSave, original_image_url: createImageReference(replacementOriginalImageId) };
+      }
+      if (updatedItem.high_quality_cutout_url?.startsWith('data:image/')) {
+        replacementHighQualityCutoutId = crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        try {
+          await saveImage(replacementHighQualityCutoutId, updatedItem.high_quality_cutout_url);
+          itemToSave = { ...itemToSave, high_quality_cutout_url: createImageReference(replacementHighQualityCutoutId) };
+        } catch (highQualityStorageError) {
+          await deleteImage(replacementHighQualityCutoutId).catch(() => undefined);
+          replacementHighQualityCutoutId = null;
+          itemToSave = { ...itemToSave, high_quality_cutout_url: undefined };
+          console.warn('Could not store the high-quality cutout; using the catalog image.', highQualityStorageError);
+        }
+      }
 
       updateLocalItem(itemToSave.id, itemToSave);
       setItems((prev) => prev.map((i) => (i.id === itemToSave.id ? itemToSave : i)));
       setEditingItem(null);
 
-      if (replacementImageId && previousImageId && previousImageId !== replacementImageId) {
-        await deleteImage(previousImageId).catch((error) =>
-          console.error('Error deleting replaced wardrobe image:', error)
-        );
-      }
+      const activeImageIds = new Set([
+        getImageId(itemToSave.image_url),
+        getImageId(itemToSave.original_image_url ?? ''),
+        getImageId(itemToSave.high_quality_cutout_url ?? ''),
+      ].filter((imageId): imageId is string => Boolean(imageId)));
+      const replacedImageIds = [...new Set([previousImageId, previousOriginalImageId, previousHighQualityCutoutId]
+        .filter((imageId): imageId is string => imageId !== null)
+        .filter((imageId) => !activeImageIds.has(imageId)))];
+      await Promise.all(replacedImageIds.map((imageId) =>
+        deleteImage(imageId).catch((error) => console.error('Error deleting replaced wardrobe image:', error))
+      ));
     } catch (error) {
       if (replacementImageId) await deleteImage(replacementImageId).catch(() => undefined);
+      if (replacementOriginalImageId) await deleteImage(replacementOriginalImageId).catch(() => undefined);
+      if (replacementHighQualityCutoutId) await deleteImage(replacementHighQualityCutoutId).catch(() => undefined);
       console.error('Error updating item:', error);
       throw error;
     }
@@ -354,7 +408,13 @@ export default function App() {
   const handleExportWardrobe = async () => {
     const images: Record<string, string> = {};
     const missingImageIds: string[] = [];
-    const imageIds = [...new Set(items.map((item) => getImageId(item.image_url)).filter((id): id is string => Boolean(id)))];
+    const imageIds = [...new Set(items.flatMap((item) => [
+      item.image_url,
+      item.original_image_url ?? '',
+      item.high_quality_cutout_url ?? '',
+    ])
+      .map((reference) => getImageId(reference))
+      .filter((id): id is string => Boolean(id)))];
 
     await Promise.all(
       imageIds.map(async (imageId) => {
@@ -430,7 +490,11 @@ export default function App() {
             typeof (item as ClothingItem).id === 'string' &&
             typeof (item as ClothingItem).name === 'string' &&
             typeof (item as ClothingItem).category === 'string' &&
-            typeof (item as ClothingItem).image_url === 'string'
+            typeof (item as ClothingItem).image_url === 'string' &&
+            ((item as ClothingItem).original_image_url === undefined ||
+              typeof (item as ClothingItem).original_image_url === 'string') &&
+            ((item as ClothingItem).high_quality_cutout_url === undefined ||
+              typeof (item as ClothingItem).high_quality_cutout_url === 'string')
         )
       ) {
         throw new Error('Invalid wardrobe backup structure.');
@@ -439,7 +503,12 @@ export default function App() {
       const requiredImageIds = backupVersion === 2 ? [
         ...new Set(
           (importedItems as ClothingItem[])
-            .map((item) => getImageId(item.image_url))
+            .flatMap((item) => [
+              item.image_url,
+              item.original_image_url ?? '',
+              item.high_quality_cutout_url ?? '',
+            ])
+            .map((reference) => getImageId(reference))
             .filter((id): id is string => Boolean(id))
         ),
       ] : [];

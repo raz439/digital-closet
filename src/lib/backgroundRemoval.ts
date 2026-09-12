@@ -1,4 +1,4 @@
-const BACKGROUND_REMOVAL_TIMEOUT_MS = 45_000;
+const BACKGROUND_REMOVAL_TIMEOUT_MS = 120_000;
 
 let cachedImageSource = '';
 let cachedRemoval: Promise<string> | null = null;

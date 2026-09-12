@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { ImagePlus, X } from 'lucide-react';
 import { ClothingItem, getCategoryLabel, normalizeCategory } from '../lib/supabase';
 import { useResolvedImageUrl } from '../lib/imageStorage';
@@ -28,8 +29,19 @@ function Detail({ label, value }: DetailProps) {
 
 export function ItemDetailsModal({ item, onClose, onEdit, onStyle }: ItemDetailsModalProps) {
   const colors = item.colors?.length ? item.colors : item.color ? [item.color] : [];
-  const resolvedImageUrl = useResolvedImageUrl(item.image_url || '');
+  const resolvedHighQualityCutoutUrl = useResolvedImageUrl(item.high_quality_cutout_url || '');
+  const resolvedCatalogImageUrl = useResolvedImageUrl(item.image_url || '');
+  const [failedImageUrls, setFailedImageUrls] = useState<Set<string>>(() => new Set());
+  const imageCandidates = [
+    ...(resolvedHighQualityCutoutUrl ? [resolvedHighQualityCutoutUrl] : []),
+    ...(resolvedCatalogImageUrl ? [resolvedCatalogImageUrl] : []),
+  ];
+  const resolvedImageUrl = imageCandidates.find((url) => !failedImageUrls.has(url)) || '';
   const hasImage = Boolean(resolvedImageUrl.trim());
+
+  useEffect(() => {
+    setFailedImageUrls(new Set());
+  }, [item.id, item.image_url, item.high_quality_cutout_url]);
 
   return (
     <div
@@ -53,7 +65,12 @@ export function ItemDetailsModal({ item, onClose, onEdit, onStyle }: ItemDetails
 
         <div className="flex min-h-[360px] items-center justify-center bg-stone-50/50 p-8 md:min-h-[620px]">
           {hasImage ? (
-            <img src={resolvedImageUrl} alt={item.name} className="h-full max-h-[560px] w-full object-contain object-center" />
+            <img
+              src={resolvedImageUrl}
+              alt={item.name}
+              onError={() => setFailedImageUrls((current) => new Set(current).add(resolvedImageUrl))}
+              className="h-full max-h-[560px] w-full object-contain object-center"
+            />
           ) : (
             <div className="flex flex-col items-center text-stone-300">
               <ImagePlus className="mb-2 h-10 w-10" strokeWidth={1} />

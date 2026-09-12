@@ -1,4 +1,4 @@
-import { createElement, ImgHTMLAttributes, ReactNode, useEffect, useState } from 'react';
+import { createElement, ImgHTMLAttributes, ReactNode, SyntheticEvent, useEffect, useState } from 'react';
 import type { ClothingItem } from './supabase';
 
 const DATABASE_NAME = 'digital-closet';
@@ -118,38 +118,46 @@ export function createLookSnapshotReference(clothingItemId: string): string {
   return createImageReference(getLookSnapshotImageId(clothingItemId));
 }
 
-export async function resolveImageDataForSnapshot(storedUrl: string): Promise<string> {
-  const imageId = getImageId(storedUrl);
-  if (imageId) {
-    const storedImage = await getImage(imageId);
-    if (!storedImage) throw new Error('The wardrobe image is missing from local image storage.');
-    return storedImage;
+export async function resolveImageDataForSnapshot(storedUrl: string, fallbackStoredUrl = ''): Promise<string> {
+  try {
+    const imageId = getImageId(storedUrl);
+    if (imageId) {
+      const storedImage = await getImage(imageId);
+      if (!storedImage) throw new Error('The wardrobe image is missing from local image storage.');
+      return storedImage;
+    }
+
+    if (storedUrl.startsWith('data:image/')) return storedUrl;
+    if (!storedUrl) throw new Error('The wardrobe item has no image to preserve.');
+
+    const response = await fetch(storedUrl);
+    if (!response.ok) throw new Error(`Could not load the wardrobe image (${response.status}).`);
+    const blob = await response.blob();
+    if (!blob.type.startsWith('image/')) throw new Error('The wardrobe image source did not return an image.');
+
+    return await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === 'string') resolve(reader.result);
+        else reject(new Error('Could not read the wardrobe image.'));
+      };
+      reader.onerror = () => reject(reader.error ?? new Error('Could not read the wardrobe image.'));
+      reader.readAsDataURL(blob);
+    });
+  } catch (error) {
+    if (fallbackStoredUrl && fallbackStoredUrl !== storedUrl) {
+      return resolveImageDataForSnapshot(fallbackStoredUrl);
+    }
+    throw error;
   }
-
-  if (storedUrl.startsWith('data:image/')) return storedUrl;
-  if (!storedUrl) throw new Error('The wardrobe item has no image to preserve.');
-
-  const response = await fetch(storedUrl);
-  if (!response.ok) throw new Error(`Could not load the wardrobe image (${response.status}).`);
-  const blob = await response.blob();
-  if (!blob.type.startsWith('image/')) throw new Error('The wardrobe image source did not return an image.');
-
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') resolve(reader.result);
-      else reject(new Error('Could not read the wardrobe image.'));
-    };
-    reader.onerror = () => reject(reader.error ?? new Error('Could not read the wardrobe image.'));
-    reader.readAsDataURL(blob);
-  });
 }
 
-export function getVisibleImageBounds(storedUrl: string): Promise<VisibleImageBounds> {
-  const cached = visibleBoundsCache.get(storedUrl);
+export function getVisibleImageBounds(storedUrl: string, fallbackStoredUrl = ''): Promise<VisibleImageBounds> {
+  const cacheKey = `${storedUrl}\u0000${fallbackStoredUrl}`;
+  const cached = visibleBoundsCache.get(cacheKey);
   if (cached) return cached;
 
-  const calculation = resolveImageDataForSnapshot(storedUrl).then(async (resolvedUrl) => {
+  const calculation = resolveImageDataForSnapshot(storedUrl, fallbackStoredUrl).then(async (resolvedUrl) => {
     const image = new Image();
     image.src = resolvedUrl;
     await image.decode();
@@ -190,7 +198,7 @@ export function getVisibleImageBounds(storedUrl: string): Promise<VisibleImageBo
     console.warn('Could not calculate visible image bounds; using the full image bounds.', error);
     return FULL_IMAGE_BOUNDS;
   });
-  visibleBoundsCache.set(storedUrl, calculation);
+  visibleBoundsCache.set(cacheKey, calculation);
   return calculation;
 }
 
@@ -228,41 +236,67 @@ export function getImageId(reference: string): string | null {
   return reference.startsWith(REFERENCE_PREFIX) ? reference.slice(REFERENCE_PREFIX.length) || null : null;
 }
 
-export function useResolvedImageUrl(storedUrl: string): string {
+export function useResolvedImageUrl(storedUrl: string, fallbackStoredUrl = ''): string {
   const [resolvedUrl, setResolvedUrl] = useState(() => (getImageId(storedUrl) ? '' : storedUrl));
 
   useEffect(() => {
-    const imageId = getImageId(storedUrl);
-    if (!imageId) {
-      setResolvedUrl(storedUrl);
-      return;
-    }
-
     let active = true;
-    setResolvedUrl('');
-    getImage(imageId)
+    const resolveStoredUrl = async (reference: string): Promise<string> => {
+      const imageId = getImageId(reference);
+      if (!imageId) return reference;
+      return (await getImage(imageId)) ?? '';
+    };
+
+    if (getImageId(storedUrl)) setResolvedUrl('');
+    resolveStoredUrl(storedUrl)
+      .then(async (image) => image || (fallbackStoredUrl ? resolveStoredUrl(fallbackStoredUrl) : ''))
       .then((image) => {
-        if (active) setResolvedUrl(image ?? '');
+        if (active) setResolvedUrl(image);
       })
       .catch((error) => {
         console.error('Error loading wardrobe image:', error);
-        if (active) setResolvedUrl('');
+        if (!active) return;
+        if (!fallbackStoredUrl) {
+          setResolvedUrl('');
+          return;
+        }
+        resolveStoredUrl(fallbackStoredUrl)
+          .then((image) => { if (active) setResolvedUrl(image); })
+          .catch((fallbackError) => {
+            console.error('Error loading fallback wardrobe image:', fallbackError);
+            if (active) setResolvedUrl('');
+          });
       });
 
     return () => {
       active = false;
     };
-  }, [storedUrl]);
+  }, [storedUrl, fallbackStoredUrl]);
 
   return resolvedUrl;
 }
 
 interface StoredImageProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, 'src'> {
   storedUrl: string;
+  fallbackStoredUrl?: string;
   fallback?: ReactNode;
 }
 
-export function StoredImage({ storedUrl, fallback = null, ...props }: StoredImageProps) {
-  const resolvedUrl = useResolvedImageUrl(storedUrl);
-  return resolvedUrl ? createElement('img', { ...props, src: resolvedUrl }) : fallback;
+export function StoredImage({ storedUrl, fallbackStoredUrl = '', fallback = null, ...props }: StoredImageProps) {
+  const resolvedUrl = useResolvedImageUrl(storedUrl, fallbackStoredUrl);
+  const resolvedFallbackUrl = useResolvedImageUrl(fallbackStoredUrl);
+  const [failedUrl, setFailedUrl] = useState('');
+  const displayedUrl = resolvedUrl && resolvedUrl !== failedUrl ? resolvedUrl : resolvedFallbackUrl;
+  const { onError, ...imageProps } = props;
+
+  useEffect(() => setFailedUrl(''), [storedUrl, fallbackStoredUrl]);
+
+  return displayedUrl ? createElement('img', {
+    ...imageProps,
+    src: displayedUrl,
+    onError: (event: SyntheticEvent<HTMLImageElement>) => {
+      if (displayedUrl !== resolvedFallbackUrl) setFailedUrl(displayedUrl);
+      onError?.(event);
+    },
+  }) : fallback;
 }

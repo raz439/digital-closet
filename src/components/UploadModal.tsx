@@ -1,12 +1,11 @@
 import { useState, useRef } from 'react';
-import { X, ImagePlus, Link, Loader2, Check, Sparkles, ExternalLink, Wand2 } from 'lucide-react';
+import { X, ImagePlus, Loader2, Check, Sparkles, Wand2 } from 'lucide-react';
 import { Category, Style, Season, ClothingItem, AITags, getCategoryLabel, getTypeOptions, getValidSubCategory, normalizeFit, STYLE_OPTIONS, FIT_OPTIONS, HEEL_HEIGHT_OPTIONS, COLOR_VALUES, getPatternOptions, getValidPattern, getItemLengthOptions, getValidItemLength, categoryHasFit, categoryHasSleeves, getSleeveOptions, getValidSleeveLength } from '../lib/supabase';
 import { BrandAutocomplete } from './BrandAutocomplete';
 import { ImageEditor } from './ImageEditor';
 import { analyzeClothingImage } from '../lib/imageClassifier';
-import { compressUploadedImage, processToCatalogImage } from '../lib/imageProcessing';
-import { removeImageBackgroundForItem } from '../lib/whiteBackgroundRemoval';
-import { hasWhiteColor } from '../lib/lookImageRendering';
+import { compressUploadedImage, processToCatalogImage, resizeImageToMaxDimension } from '../lib/imageProcessing';
+import { BackgroundRemovalMode, removeImageBackgroundByMode } from '../lib/whiteBackgroundRemoval';
 import { predictCategory } from '../lib/categoryPrediction';
 import { SelectDropdown } from './SelectDropdown';
 
@@ -14,6 +13,24 @@ interface UploadModalProps {
   onClose: () => void;
   onSave: (item: Omit<ClothingItem, 'id' | 'created_at'>) => Promise<void>;
 }
+
+declare global {
+  interface Window {
+    __DIGITAL_CLOSET_BYPASS_UPLOAD_COMPRESSION__?: boolean;
+    __DIGITAL_CLOSET_BYPASS_BACKGROUND_REMOVAL__?: boolean;
+    __DIGITAL_CLOSET_BYPASS_CATALOG_PROCESSING__?: boolean;
+  }
+}
+
+const readUploadedFile = (file: File): Promise<string> => new Promise((resolve, reject) => {
+  const reader = new FileReader();
+  reader.onload = () => typeof reader.result === 'string'
+    ? resolve(reader.result)
+    : reject(new Error('Could not read the original uploaded image.'));
+  reader.onerror = () => reject(reader.error ?? new Error('Could not read the original uploaded image.'));
+  reader.readAsDataURL(file);
+});
+
 
 const CATEGORY_OPTIONS: Category[] = ['tops', 'bottoms', 'dresses', 'knitwear', 'jackets-coats', 'shoes', 'bags', 'accessories'];
 const SEASON_OPTIONS: Season[] = ['spring', 'summer', 'fall', 'winter', 'all year'];
@@ -30,11 +47,12 @@ const EMPTY_AI_TAGS: AITags = {
   season: '',
 };
 
-const PLACEHOLDER_IMAGE = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjI1MCIgdmlld0JveD0iMCAwIDIwMCAyNTAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CiAgPHJlY3Qgd2lkdGg9IjIwMCIgaGVpZ2h0PSIyNTAiIGZpbGw9IiNGNUY1RjQiLz4KICA8cGF0aCBkPSJNNjAgMTAwSDE0MFYxNTBINjBWMTAwWiIgZmlsbD0iI0NENENEQi8+CiAgPHBhdGggZD0iTTg1IDgwSDExNVYxMTBIODVWODBaIiBmaWxsPSIjOTk5OTk5Ii8+CiAgPHRleHQgeD0iMTAwIiB5PSIxNzAiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIiBmaWxsPSIjOTk5OTk5IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5ObyBwaG90byB5ZXQ8L3RleHQ+Cjwvc3ZnPg==';
-
 export function UploadModal({ onClose, onSave }: UploadModalProps) {
   const [step, setStep] = useState<Step>('source');
   const [originalImageUrl, setOriginalImageUrl] = useState<string>('');
+  const [originalUploadedImageUrl, setOriginalUploadedImageUrl] = useState<string>('');
+  const [highQualityCutoutUrl, setHighQualityCutoutUrl] = useState<string>('');
+  const [editorCutoutUrl, setEditorCutoutUrl] = useState<string>('');
   const [form, setForm] = useState({
     name: '',
     category: '' as Category | '',
@@ -53,8 +71,8 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
     sleeve_length: '',
     item_length: '',
     heel_height: '',
-    product_url: '',
     has_image: false,
+    background_removal_mode: 'standard' as BackgroundRemovalMode,
   });
   const [preview, setPreview] = useState<string>('');
   const [workingImageUrl, setWorkingImageUrl] = useState<string>('');
@@ -65,19 +83,13 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
   const colorAnalysisIdRef = useRef(0);
   const colorAnalysisCacheRef = useRef<{ imageUrl: string; result: Promise<AITags> } | null>(null);
 
-  // Product URL reference state
-  const [productUrl, setProductUrl] = useState('');
-  const [fetchingProduct, setFetchingProduct] = useState(false);
-  const [productFetched, setProductFetched] = useState(false);
-  const [productHint, setProductHint] = useState('');
-
   // AI tagging state
   const [analyzing, setAnalyzing] = useState(false);
   const [analyzeError, setAnalyzeError] = useState('');
   const [aiTags, setAiTags] = useState<AITags | null>(null);
   const [tagMode, setTagMode] = useState<'use' | 'fix' | null>(null);
 
-  const hasImage = !!workingImageUrl && workingImageUrl !== PLACEHOLDER_IMAGE;
+  const hasImage = !!workingImageUrl;
   const typeOptions = getTypeOptions(form.category);
   const patternOptions = getPatternOptions(form.category, form.sub_category);
   const patternValue = getValidPattern(form.category, form.sub_category, form.pattern);
@@ -130,40 +142,87 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
 
     setProcessingUpload(true);
     setError('');
+    const backgroundRemovalMode = form.background_removal_mode;
     try {
-      const url = await compressUploadedImage(file);
-      setOriginalImageUrl(url); // Store original for editing
-      setPreview(url);
+      const originalUpload = await readUploadedFile(file);
+      setOriginalUploadedImageUrl(originalUpload);
+      setOriginalImageUrl(originalUpload);
+      setPreview(originalUpload);
 
       let routingColors = form.colors;
       try {
-        const tags = await getColorAnalysis(url);
+        const tags = await getColorAnalysis(originalUpload);
         const suggestedColors = tags.colors.filter((color) => COLOR_VALUES.includes(color));
         if (suggestedColors.length > 0) routingColors = suggestedColors;
       } catch (analysisError) {
         console.warn('Local color detection failed before background removal.', analysisError);
       }
 
-      let finalImageUrl = url;
+      const bypassBackgroundRemoval = import.meta.env.DEV
+        && window.__DIGITAL_CLOSET_BYPASS_BACKGROUND_REMOVAL__ === true;
+      const bypassCatalogProcessing = import.meta.env.DEV
+        && window.__DIGITAL_CLOSET_BYPASS_CATALOG_PROCESSING__ === true;
+      let finalImageUrl = originalUpload;
+      let nextHighQualityCutoutUrl = '';
+      let nextEditorCutoutUrl = '';
+
       try {
-        const { dataUrl: isolatedImageUrl } = await removeImageBackgroundForItem(
-          url,
-          hasWhiteColor(routingColors, form.color)
-        );
+        const highQualitySource = await resizeImageToMaxDimension(originalUpload);
+        setOriginalImageUrl(highQualitySource);
+        const removalResult = bypassBackgroundRemoval
+          ? { dataUrl: highQualitySource, method: 'debug-bypass' }
+          : await removeImageBackgroundByMode(highQualitySource, backgroundRemovalMode);
+        const isolatedImageUrl = removalResult.dataUrl;
         if (!isolatedImageUrl.startsWith('data:image/')) {
           throw new Error('Background removal returned an unusable image.');
         }
-        const processedImage = await processToCatalogImage(isolatedImageUrl);
-        if (!processedImage.dataUrl.startsWith('data:image/png')) {
+        if (!bypassBackgroundRemoval && !isolatedImageUrl.startsWith('data:image/png')) {
+          throw new Error('High-quality background removal returned an unusable image.');
+        }
+        nextHighQualityCutoutUrl = isolatedImageUrl;
+        nextEditorCutoutUrl = isolatedImageUrl;
+        const catalogImageUrl = bypassCatalogProcessing
+          ? isolatedImageUrl
+          : (await processToCatalogImage(isolatedImageUrl)).dataUrl;
+        if (!bypassCatalogProcessing && !catalogImageUrl.startsWith('data:image/png')) {
           throw new Error('Transparent image processing returned an unusable image.');
         }
-        finalImageUrl = processedImage.dataUrl;
-      } catch (backgroundError) {
-        console.warn('Automatic background removal failed; using the uploaded image.', backgroundError);
+        finalImageUrl = catalogImageUrl;
+      } catch (sharedProcessingError) {
+        console.warn('Shared high-quality image processing failed; trying the catalog fallback.', sharedProcessingError);
+
+        const bypassUploadCompression = import.meta.env.DEV
+          && window.__DIGITAL_CLOSET_BYPASS_UPLOAD_COMPRESSION__ === true;
+        const fallbackSource = bypassUploadCompression
+          ? originalUpload
+          : await compressUploadedImage(file);
+        finalImageUrl = fallbackSource;
+
+        try {
+          const fallbackRemovalResult = bypassBackgroundRemoval
+            ? { dataUrl: fallbackSource, method: 'debug-bypass' }
+            : await removeImageBackgroundByMode(fallbackSource, backgroundRemovalMode);
+          const fallbackCutoutUrl = fallbackRemovalResult.dataUrl;
+          if (!fallbackCutoutUrl.startsWith('data:image/')) {
+            throw new Error('Fallback background removal returned an unusable image.');
+          }
+          if (!nextEditorCutoutUrl) nextEditorCutoutUrl = fallbackCutoutUrl;
+          const fallbackCatalogImageUrl = bypassCatalogProcessing
+            ? fallbackCutoutUrl
+            : (await processToCatalogImage(fallbackCutoutUrl)).dataUrl;
+          if (!bypassCatalogProcessing && !fallbackCatalogImageUrl.startsWith('data:image/png')) {
+            throw new Error('Fallback catalog processing returned an unusable image.');
+          }
+          finalImageUrl = fallbackCatalogImageUrl;
+        } catch (fallbackError) {
+          console.warn('Automatic background removal fallback failed; using the compressed image.', fallbackError);
+        }
       }
 
       setPreview(finalImageUrl);
       setWorkingImageUrl(finalImageUrl);
+      setHighQualityCutoutUrl(nextHighQualityCutoutUrl);
+      setEditorCutoutUrl(nextEditorCutoutUrl);
       setForm((f) => ({
         ...f,
         image_url: finalImageUrl,
@@ -191,69 +250,8 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
     if (file) handleImageFile(file);
   };
 
-  // Try to fetch product info (gently, not aggressively)
-  const handleFetchProductInfo = async () => {
-    if (!productUrl.trim()) return;
-    setFetchingProduct(true);
-    setProductHint('');
-
-    // Extract domain for display
-    let domain = '';
-    try {
-      const url = new URL(productUrl);
-      domain = url.hostname.replace('www.', '');
-      setForm((f) => ({ ...f, product_url: productUrl.trim() }));
-      setProductHint(`Saved reference from ${domain}`);
-    } catch {
-      setProductHint('Saved as reference');
-      setForm((f) => ({ ...f, product_url: productUrl.trim() }));
-    }
-
-    // Try to fetch product data (but don't stress if it fails)
-    try {
-      const apiUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/extract-product`;
-      const res = await fetch(apiUrl, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
-        },
-        body: JSON.stringify({ url: productUrl.trim() }),
-      });
-      const data = await res.json();
-
-      if (!data.error && data.title) {
-        // Success! Pre-fill what we got
-        setForm((f) => ({
-          ...f,
-          name: data.title || f.name,
-          brand: data.brand || f.brand,
-          notes: f.notes || (data.source ? `From ${data.source}` : f.notes),
-        }));
-        setProductFetched(true);
-
-        // If we got an image, offer it (but don't force it)
-        if (data.image_url) {
-          setHint(`Got info from ${domain}. Add your own photo below.`);
-        }
-      } else {
-        // Failed but that's okay
-        setHint(`Couldn't fetch details, but saved link for reference. Add your photo below.`);
-      }
-    } catch {
-      // Network error - that's fine, just use as reference
-      setHint(`Saved link as reference. Add your photo below.`);
-    }
-
-    setFetchingProduct(false);
-  };
-
-  const setHint = (message: string) => {
-    setProductHint(message);
-  };
-
   const handleAnalyzeImage = async () => {
-    if (!form.image_url || form.image_url === PLACEHOLDER_IMAGE) return;
+    if (!form.image_url) return;
     setAnalyzing(true);
     setAnalyzeError('');
     const [colorResult, categoryResult] = await Promise.allSettled([
@@ -312,14 +310,12 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
   };
 
   const goToTagging = () => {
-    setError('');
-    // If we have an image, show tagging choices
-    if (hasImage) {
-      setStep('tagging-choice');
-    } else {
-      // Skip to manual tagging for placeholder images
-      setStep('review');
+    if (!hasImage) {
+      setError('Add a photo of the piece.');
+      return;
     }
+    setError('');
+    setStep('tagging-choice');
   };
 
   const startAiAnalysis = () => {
@@ -356,6 +352,10 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!hasImage) {
+      setError('Add a photo of the piece.');
+      return;
+    }
     if (!form.name.trim()) {
       setError('Give this piece a name.');
       return;
@@ -380,6 +380,9 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
         style: form.style,
         season: form.season,
         image_url: workingImageUrl || form.image_url || '',
+        original_image_url: originalUploadedImageUrl || undefined,
+        high_quality_cutout_url: highQualityCutoutUrl || undefined,
+        background_removal_mode: form.background_removal_mode,
         brand: form.brand.trim(),
         notes: form.notes.trim(),
         favorite: form.favorite,
@@ -392,7 +395,6 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
         item_length: itemLengthOptions.length > 0 ? itemLengthValue || undefined : undefined,
         shoe_type: undefined,
         heel_height: form.category === 'shoes' ? form.heel_height || undefined : undefined,
-        product_url: form.product_url.trim() || undefined,
         has_image: hasImage,
       };
 
@@ -426,7 +428,7 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
             <h2 className="text-[13px] font-light tracking-[0.22em] uppercase text-stone-700">Add a Piece</h2>
             <p className="text-[10px] text-stone-400 mt-0.5 tracking-wide">
               {step === 'source'
-                ? 'Add reference & photo'
+                ? 'Upload your piece'
                 : step === 'choice'
                 ? 'Choose next step'
                 : step === 'edit'
@@ -445,81 +447,29 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
 
         {/* Step 1: Source */}
         {step === 'source' && (
-          <div className="px-7 py-5 space-y-5">
-            {/* Product URL reference */}
-            <div className="space-y-2.5">
-              <label className="block text-[10px] tracking-[0.16em] uppercase text-stone-400">Product Page (optional)</label>
-              <div className="flex gap-2">
-                <input
-                  type="url"
-                  value={productUrl}
-                  onChange={(e) => { setProductUrl(e.target.value); setProductHint(''); setProductFetched(false); }}
-                  placeholder="Paste product link for reference..."
-                  className="flex-1 text-[11px] text-stone-700 placeholder-stone-300 border border-stone-200 bg-transparent px-3 py-2 focus:outline-none focus:border-stone-400"
-                />
-                <button
-                  type="button"
-                  onClick={handleFetchProductInfo}
-                  disabled={fetchingProduct || !productUrl.trim()}
-                  className="flex items-center gap-1.5 text-[10px] tracking-[0.14em] uppercase bg-stone-800 text-white px-4 py-2 hover:bg-stone-700 transition-colors disabled:opacity-40 flex-shrink-0"
-                >
-                  {fetchingProduct ? (
-                    <Loader2 className="w-3 h-3 animate-spin" strokeWidth={1.5} />
-                  ) : productFetched ? (
-                    <Check className="w-3 h-3" strokeWidth={2} />
-                  ) : (
-                    <>
-                      <Link className="w-3 h-3" strokeWidth={1.5} />
-                      Save Link
-                    </>
-                  )}
-                </button>
-              </div>
-              {productHint && (
-                <p className="text-[10px] text-stone-500 flex items-center gap-1.5">
-                  <Check className="w-3 h-3 text-emerald-500" strokeWidth={2} />
-                  {productHint}
-                </p>
-              )}
-              {form.product_url && (
-                <a
-                  href={form.product_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-[9px] text-stone-400 hover:text-stone-600 transition-colors"
-                >
-                  <ExternalLink className="w-3 h-3" strokeWidth={1.5} />
-                  View product page
-                </a>
-              )}
-            </div>
-
-            {/* Divider */}
-            <div className="flex items-center gap-3">
-              <div className="flex-1 h-px bg-stone-100" />
-              <span className="text-[9px] text-stone-300 tracking-[0.12em] uppercase">add a photo</span>
-              <div className="flex-1 h-px bg-stone-100" />
-            </div>
-
+          <div className="px-7 py-6 space-y-5">
             {/* Image upload area */}
-            <div>
+            <div className="space-y-4">
               <div
                 onDrop={handleDrop}
                 onDragOver={(e) => e.preventDefault()}
                 onClick={() => {
                   if (!processingUpload) fileInputRef.current?.click();
                 }}
-                className={`relative border border-dashed border-stone-200 transition-colors duration-200 aspect-[3/4] max-h-56 flex items-center justify-center bg-stone-50/30 overflow-hidden ${
-                  processingUpload ? 'cursor-wait' : 'cursor-pointer hover:border-stone-400'
+                className={`relative mx-auto flex aspect-[3/4] w-full max-w-[300px] items-center justify-center overflow-hidden rounded-[4px] border border-dashed bg-stone-50/40 transition-colors duration-200 ${
+                  processingUpload
+                    ? 'cursor-wait border-stone-300'
+                    : 'cursor-pointer border-stone-200 hover:border-stone-400 hover:bg-stone-50/70'
                 }`}
               >
                 {preview ? (
                   <img src={preview} alt="Preview" className="w-full h-full object-contain object-center" />
                 ) : (
-                  <div className="text-center p-6">
-                    <ImagePlus className="w-6 h-6 text-stone-300 mx-auto mb-2" strokeWidth={1} />
-                    <p className="text-[10px] text-stone-400 tracking-wide">Drop a photo here or click to browse</p>
-                    <p className="text-[9px] text-stone-300 mt-1">You can also add a photo later</p>
+                  <div className="px-8 text-center">
+                    <ImagePlus className="mx-auto mb-4 h-9 w-9 text-stone-300" strokeWidth={1} />
+                    <p className="text-[11px] uppercase tracking-[0.14em] text-stone-600">Upload a photo</p>
+                    <p className="mt-2 text-[10px] tracking-wide text-stone-400">Click to browse or drag and drop</p>
+                    <p className="mt-1 text-[9px] text-stone-300">One image is required</p>
                   </div>
                 )}
                 {processingUpload && (
@@ -538,20 +488,39 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
                 />
               </div>
 
-              <div className="mt-2">
-                <input
-                  type="url"
-                  placeholder="Or paste an image URL directly..."
-                  value={form.image_url.startsWith('data:') ? '' : form.image_url}
-                  onChange={(e) => {
-                    const url = e.target.value;
-                    setOriginalImageUrl(url);
-                    setWorkingImageUrl(url);
-                    setForm((f) => ({ ...f, image_url: url, has_image: !!url }));
-                    setPreview(url);
-                  }}
-                  className="w-full text-[11px] text-stone-600 placeholder-stone-300 border-0 border-b border-stone-100 bg-transparent py-1 focus:outline-none focus:border-stone-400"
-                />
+              <div className="mx-auto max-w-md space-y-2">
+                <p className="text-center text-[8px] tracking-[0.14em] uppercase text-stone-400">Cutout processing</p>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    aria-pressed={form.background_removal_mode === 'standard'}
+                    disabled={processingUpload}
+                    onClick={() => setForm((current) => ({ ...current, background_removal_mode: 'standard' }))}
+                    className={`border px-3 py-2 text-left transition-colors disabled:cursor-wait disabled:opacity-50 ${
+                      form.background_removal_mode === 'standard'
+                        ? 'border-stone-300 bg-stone-50 text-stone-700'
+                        : 'border-stone-100 text-stone-400 hover:border-stone-300'
+                    }`}
+                  >
+                    <span className="block text-[9px] tracking-wide">Standard Cutout</span>
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={form.background_removal_mode === 'preserve_texture'}
+                    disabled={processingUpload}
+                    onClick={() => setForm((current) => ({ ...current, background_removal_mode: 'preserve_texture' }))}
+                    className={`border px-3 py-2 text-left transition-colors disabled:cursor-wait disabled:opacity-50 ${
+                      form.background_removal_mode === 'preserve_texture'
+                        ? 'border-stone-300 bg-stone-50 text-stone-700'
+                        : 'border-stone-100 text-stone-400 hover:border-stone-300'
+                    }`}
+                  >
+                    <span className="block text-[9px] tracking-wide">Preserve Fine Texture</span>
+                    <span className="mt-1 block text-[8px] leading-relaxed text-stone-400">
+                      Best for stripes, ribbed fabrics, and fine textures on clean white backgrounds.
+                    </span>
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -560,31 +529,15 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
             )}
 
             {/* Continue */}
-            <div className="flex justify-between pt-2">
-              {!hasImage && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    // Allow continuing without image
-                    setPreview(PLACEHOLDER_IMAGE);
-                    setWorkingImageUrl(PLACEHOLDER_IMAGE);
-                    setForm((f) => ({ ...f, image_url: PLACEHOLDER_IMAGE, has_image: false }));
-                    goToReview();
-                  }}
-                  className="text-[10px] tracking-[0.14em] uppercase text-stone-400 px-4 py-2 hover:text-stone-700 transition-colors"
-                >
-                  Skip Photo
-                </button>
-              )}
-              <div className="flex-1" />
+            <div className="flex justify-end pt-2">
               <button
                 type="button"
-                onClick={hasImage ? goToChoice : goToTagging}
-                disabled={processingUpload}
-                className="flex items-center gap-1.5 text-[10px] tracking-[0.14em] uppercase bg-stone-800 text-white px-5 py-2.5 hover:bg-stone-700 transition-colors disabled:cursor-wait disabled:opacity-50"
+                onClick={goToChoice}
+                disabled={processingUpload || !hasImage}
+                className="flex items-center gap-1.5 text-[10px] tracking-[0.14em] uppercase bg-stone-800 text-white px-5 py-2.5 hover:bg-stone-700 transition-colors disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {hasImage && <Wand2 className="w-3 h-3" strokeWidth={1.5} />}
-                {hasImage ? 'Next' : 'Continue'}
+                <Wand2 className="w-3 h-3" strokeWidth={1.5} />
+                Next
               </button>
             </div>
           </div>
@@ -633,7 +586,8 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
           <div className="px-7 py-6">
             <ImageEditor
               imageSource={originalImageUrl}
-              isWhite={hasWhiteColor(form.colors, form.color)}
+              processedCutoutSource={editorCutoutUrl || undefined}
+              backgroundRemovalMode={form.background_removal_mode}
               onSave={handleProcessedImage}
               onSkip={handleSkipEdit}
             />
@@ -828,22 +782,6 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
                 />
               </div>
             </div>
-
-            {/* Product link reference */}
-            {form.product_url && (
-              <div className="flex items-center gap-2 text-[10px] text-stone-400 bg-stone-50 px-3 py-2">
-                <Link className="w-3 h-3" strokeWidth={1.5} />
-                <span className="flex-1 truncate">{form.product_url}</span>
-                <a
-                  href={form.product_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-stone-500 hover:text-stone-700 transition-colors"
-                >
-                  <ExternalLink className="w-3 h-3" strokeWidth={1.5} />
-                </a>
-              </div>
-            )}
 
             {/* Category & Type */}
             <div className="grid grid-cols-2 gap-4">

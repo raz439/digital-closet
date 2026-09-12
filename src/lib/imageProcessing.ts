@@ -28,6 +28,7 @@ export interface ImagePreview {
 const CATALOG_ASPECT_RATIO = 3 / 4;
 const CATALOG_WIDTH = 600;
 const CATALOG_HEIGHT = 800;
+export const HIGH_QUALITY_CUTOUT_MAX_DIMENSION = 1800;
 
 export type CutoutOpacityStrength = 'stronger' | 'max';
 
@@ -128,6 +129,46 @@ export function compressUploadedImage(file: File): Promise<string> {
     };
 
     image.src = objectUrl;
+  });
+}
+
+export function resizeImageToMaxDimension(
+  imageSource: string,
+  maxDimension = HIGH_QUALITY_CUTOUT_MAX_DIMENSION,
+): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.crossOrigin = 'anonymous';
+
+    image.onload = () => {
+      try {
+        const largestDimension = Math.max(image.naturalWidth, image.naturalHeight);
+        if (!largestDimension) throw new Error('The selected image has invalid dimensions.');
+        if (largestDimension <= maxDimension) {
+          resolve(imageSource);
+          return;
+        }
+
+        const scale = maxDimension / largestDimension;
+        const width = Math.max(1, Math.round(image.naturalWidth * scale));
+        const height = Math.max(1, Math.round(image.naturalHeight * scale));
+        const canvas = document.createElement('canvas');
+        const context = canvas.getContext('2d');
+        if (!context) throw new Error('Could not prepare the high-quality cutout.');
+
+        canvas.width = width;
+        canvas.height = height;
+        context.imageSmoothingEnabled = true;
+        context.imageSmoothingQuality = 'high';
+        context.drawImage(image, 0, 0, width, height);
+        resolve(canvas.toDataURL('image/png'));
+      } catch (error) {
+        reject(error instanceof Error ? error : new Error('Could not resize the high-quality cutout source.'));
+      }
+    };
+
+    image.onerror = () => reject(new Error('Failed to load the high-quality cutout source.'));
+    image.src = imageSource;
   });
 }
 
@@ -337,7 +378,8 @@ function findItemBounds(
 // Create product-style catalog image
 export async function processToCatalogImage(
   imageSource: string,
-  options: ImageEditState = { zoom: 1, offsetX: 0, offsetY: 0, rotation: 0 }
+  options: ImageEditState = { zoom: 1, offsetX: 0, offsetY: 0, rotation: 0 },
+  outputSize: { width: number; height: number } = { width: CATALOG_WIDTH, height: CATALOG_HEIGHT },
 ): Promise<ProcessedImage> {
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -388,8 +430,8 @@ export async function processToCatalogImage(
           return;
         }
 
-        catalogCanvas.width = CATALOG_WIDTH;
-        catalogCanvas.height = CATALOG_HEIGHT;
+        catalogCanvas.width = outputSize.width;
+        catalogCanvas.height = outputSize.height;
 
         // Find clothing item bounds
         const itemBounds = findItemBounds(tempCtx, sourceWidth, sourceHeight);
@@ -410,13 +452,13 @@ export async function processToCatalogImage(
         // Calculate scale to fit item with padding and zoom
         const padding = 0.1; // 10% padding on each side
         let scale = Math.min(
-          (CATALOG_WIDTH * (1 - padding * 2)) / itemWidth,
-          (CATALOG_HEIGHT * (1 - padding * 2)) / itemHeight
+          (outputSize.width * (1 - padding * 2)) / itemWidth,
+          (outputSize.height * (1 - padding * 2)) / itemHeight
         ) * zoom;
 
         // Center position
-        const centerX = CATALOG_WIDTH / 2 + offsetX;
-        const centerY = CATALOG_HEIGHT / 2 + offsetY;
+        const centerX = outputSize.width / 2 + offsetX;
+        const centerY = outputSize.height / 2 + offsetY;
 
         // Draw the isolated item
         catalogCtx.save();
@@ -444,8 +486,8 @@ export async function processToCatalogImage(
 
         resolve({
           dataUrl: catalogCanvas.toDataURL('image/png'),
-          width: CATALOG_WIDTH,
-          height: CATALOG_HEIGHT,
+          width: outputSize.width,
+          height: outputSize.height,
         });
       } catch (err) {
         reject(err);
@@ -455,6 +497,20 @@ export async function processToCatalogImage(
     img.onerror = () => reject(new Error('Failed to load image'));
     img.src = imageSource;
   });
+}
+
+export async function processToHighQualityCutout(imageSource: string): Promise<ProcessedImage> {
+  const source = await loadImage(imageSource);
+  const outputHeight = Math.min(
+    HIGH_QUALITY_CUTOUT_MAX_DIMENSION,
+    Math.max(CATALOG_HEIGHT, source.width, source.height),
+  );
+  const outputWidth = Math.round(outputHeight * CATALOG_ASPECT_RATIO);
+  return processToCatalogImage(
+    imageSource,
+    { zoom: 1, offsetX: 0, offsetY: 0, rotation: 0 },
+    { width: outputWidth, height: outputHeight },
+  );
 }
 
 // Load image and get dimensions
