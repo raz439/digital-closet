@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react';
 import { X, ImagePlus, Loader2, Check, Sparkles, Wand2 } from 'lucide-react';
-import { Category, Style, Season, ClothingItem, AITags, getCategoryLabel, getTypeOptions, getValidSubCategory, normalizeFit, STYLE_OPTIONS, FIT_OPTIONS, HEEL_HEIGHT_OPTIONS, COLOR_VALUES, getPatternOptions, getValidPattern, getItemLengthOptions, getValidItemLength, categoryHasFit, categoryHasSleeves, getSleeveOptions, getValidSleeveLength } from '../lib/supabase';
+import { Category, Style, Season, ClothingItem, AITags, getCategoryLabel, getTypeOptions, getValidSubCategory, normalizeFit, normalizeAITags, CATEGORY_OPTIONS, STYLE_OPTIONS, SEASON_OPTIONS, FIT_OPTIONS, HEEL_HEIGHT_OPTIONS, COLOR_VALUES, getPatternOptions, getValidPattern, getItemLengthOptions, getValidItemLength, categoryHasFit, categoryHasSleeves, getSleeveOptions, getValidSleeveLength } from '../lib/supabase';
 import { BrandAutocomplete } from './BrandAutocomplete';
 import { ImageEditor } from './ImageEditor';
 import { analyzeClothingImage } from '../lib/imageClassifier';
@@ -32,8 +32,6 @@ const readUploadedFile = (file: File): Promise<string> => new Promise((resolve, 
 });
 
 
-const CATEGORY_OPTIONS: Category[] = ['tops', 'bottoms', 'dresses', 'knitwear', 'jackets-coats', 'shoes', 'bags', 'accessories'];
-const SEASON_OPTIONS: Season[] = ['spring', 'summer', 'fall', 'winter', 'all year'];
 type Step = 'source' | 'choice' | 'edit' | 'tagging' | 'tagging-choice' | 'review';
 
 const EMPTY_AI_TAGS: AITags = {
@@ -43,6 +41,7 @@ const EMPTY_AI_TAGS: AITags = {
   pattern: '',
   fit: '',
   sleeveLength: '',
+  itemLength: '',
   style: '',
   season: '',
 };
@@ -254,38 +253,45 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
     if (!form.image_url) return;
     setAnalyzing(true);
     setAnalyzeError('');
-    const [colorResult, categoryResult] = await Promise.allSettled([
-      getColorAnalysis(form.image_url),
-      predictCategory(form.image_url),
-    ]);
+    try {
+      const [colorResult, categoryResult] = await Promise.allSettled([
+        getColorAnalysis(form.image_url),
+        predictCategory(form.image_url),
+      ]);
 
-    if (colorResult.status === 'rejected') {
-      console.warn('Local color detection failed:', colorResult.reason);
-    }
-    if (categoryResult.status === 'rejected') {
-      console.warn('Category prediction failed:', categoryResult.reason);
-    }
+      if (colorResult.status === 'rejected') {
+        console.warn('Local color detection failed:', colorResult.reason);
+      }
 
-    if (colorResult.status === 'rejected' && categoryResult.status === 'rejected') {
-      setAnalyzeError('Could not analyze image. You can still add tags manually.');
+      const categoryPrediction = categoryResult.status === 'fulfilled' ? categoryResult.value : null;
+      if (colorResult.status === 'rejected' && !categoryPrediction) {
+        setAnalyzeError('Could not analyze image. You can still add tags manually.');
+        return;
+      }
+
+      const tags = colorResult.status === 'fulfilled' ? colorResult.value : EMPTY_AI_TAGS;
+      const category = categoryPrediction?.category || tags.category;
+      setAiTags(normalizeAITags({ ...tags, category }));
+    } finally {
       setAnalyzing(false);
-      return;
     }
-
-    const tags = colorResult.status === 'fulfilled' ? colorResult.value : EMPTY_AI_TAGS;
-    const category = categoryResult.status === 'fulfilled' ? categoryResult.value.category : tags.category;
-    setAiTags({ ...tags, category });
-    setAnalyzing(false);
   };
 
   const applyAiTags = () => {
     if (!aiTags) return;
-    const suggestedColors = aiTags.colors.filter((color) => COLOR_VALUES.includes(color));
+    const validatedTags = normalizeAITags(aiTags);
     setForm((f) => ({
       ...f,
-      category: aiTags.category ? aiTags.category as Category : f.category,
-      colors: suggestedColors.length > 0 ? suggestedColors : f.colors,
-      color: suggestedColors[0] || f.color,
+      category: validatedTags.category as Category | '',
+      sub_category: validatedTags.subCategory,
+      colors: validatedTags.colors,
+      color: validatedTags.colors[0] || '',
+      pattern: validatedTags.pattern,
+      fit: validatedTags.fit,
+      sleeve_length: validatedTags.sleeveLength,
+      item_length: validatedTags.itemLength,
+      style: validatedTags.style ? [validatedTags.style as Style] : [],
+      season: validatedTags.season ? [validatedTags.season as Season] : [],
     }));
   };
 
@@ -692,6 +698,7 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
                     <div><span className="text-stone-400">Pattern:</span> <span className="text-stone-700 capitalize">{aiTags.pattern}</span></div>
                     <div><span className="text-stone-400">Fit:</span> <span className="text-stone-700 capitalize">{aiTags.fit}</span></div>
                     <div><span className="text-stone-400">Sleeve:</span> <span className="text-stone-700 capitalize">{aiTags.sleeveLength}</span></div>
+                    {aiTags.itemLength && <div><span className="text-stone-400">Length:</span> <span className="text-stone-700 capitalize">{aiTags.itemLength}</span></div>}
                     <div><span className="text-stone-400">Style:</span> <span className="text-stone-700 capitalize">{aiTags.style}</span></div>
                     <div><span className="text-stone-400">Season:</span> <span className="text-stone-700 capitalize">{aiTags.season}</span></div>
                   </div>

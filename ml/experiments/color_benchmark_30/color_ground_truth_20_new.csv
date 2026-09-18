@@ -17,5 +17,5 @@ filename,predicted_primary,predicted_secondary,expected_primary,expected_seconda
 שמלה פרחונית שחור לבן עם שרוולים.png,Black,Gray,Black,White,FALSE,,
 שמלת מיני מבד טול עם ורדים.jpg,Black,Burgundy,Black,Red,FALSE,,
 ג'קט בומבר חום עור.webp,Brown,,Brown,,FALSE,,
-ג'ינס נמוך כחול אמריקן איגל.png,Blue,,Denim,,TRUE,denim,
+ג'ינס נמוך כחול אמריקן איגל.png,Blue,,Blue,,FALSE,,denim
 שעון יד צמיד זהב.webp,Brown,White,Gold,,TRUE,gold,

@@ -6,7 +6,9 @@ export type Style = 'casual' | 'basic' | 'elegant' | 'classic' | 'sporty' | 'str
 export type Season = 'spring' | 'summer' | 'fall' | 'winter' | 'all year';
 export type Occasion = 'casual' | 'work' | 'party' | 'date' | 'travel';
 
+export const CATEGORY_OPTIONS: Category[] = ['tops', 'bottoms', 'dresses', 'knitwear', 'jackets-coats', 'shoes', 'bags', 'accessories'];
 export const STYLE_OPTIONS: Style[] = ['casual', 'basic', 'elegant', 'classic', 'sporty', 'streetwear', 'going out', 'girly', 'romantic', 'minimal', 'business', 'bohemian', 'edgy', 'cozy', 'beachy'];
+export const SEASON_OPTIONS: Season[] = ['spring', 'summer', 'fall', 'winter', 'all year'];
 
 export const COLOR_OPTIONS = [
   { value: 'white', label: 'White', hex: '#F5F5F0' },
@@ -192,8 +194,33 @@ export interface AITags {
   pattern: string;
   fit: string;
   sleeveLength: string;
+  itemLength: string;
   style: string;
   season: string;
+}
+
+export function normalizeAITags(tags: AITags): AITags {
+  const normalizedCategory = normalizeCategory(tags.category || '');
+  const category = CATEGORY_OPTIONS.includes(normalizedCategory) ? normalizedCategory : '';
+  const subCategory = category ? getValidSubCategory(category, tags.subCategory || '') : '';
+  const colors = Array.from(new Set(
+    (Array.isArray(tags.colors) ? tags.colors : [])
+      .map((color) => getValidOption(COLOR_VALUES, color))
+      .filter(Boolean)
+  ));
+  const normalizedFit = normalizeFit(tags.fit || '') || '';
+
+  return {
+    category,
+    subCategory,
+    colors,
+    pattern: category ? getValidPattern(category, subCategory, tags.pattern || '') : '',
+    fit: category && categoryHasFit(category) ? getValidOption(FIT_OPTIONS, normalizedFit) : '',
+    sleeveLength: category ? getValidSleeveLength(category, tags.sleeveLength || '') : '',
+    itemLength: category ? getValidItemLength(category, subCategory, tags.itemLength || '') : '',
+    style: getValidOption(STYLE_OPTIONS, tags.style || ''),
+    season: getValidOption(SEASON_OPTIONS, tags.season || ''),
+  };
 }
 
 // LocalStorage keys

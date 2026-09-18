@@ -33,7 +33,7 @@ SELECTION = [
     {"filename": "גופיית משבצות תכלת לבן.jpg", "role": "substantial two-color garment", "material": False},
     {"filename": "טופ עם הדפס כחול ירוק.webp", "role": "substantial two-color garment", "material": False},
     {"filename": "טי שירט אוברסייז פסים שחור לבן.png", "role": "print/stripe garment", "material": False},
-    {"filename": "ג'ינס די98 בהיר.png", "role": "Denim diagnostic", "material": True},
+    {"filename": "ג'ינס די98 בהיר.png", "role": "Blue garment (denim fabric) diagnostic", "material": False},
 ]
 
 

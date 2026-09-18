@@ -1,0 +1,3767 @@
+{
+  "configuration": {
+    "segmentation": "BiRefNet general via rembg; unchanged",
+    "working_image_max_side": 768,
+    "mask": "adaptive >=0.8 foreground, 1-2px erosion, >=0.97 thin-detail preservation",
+    "clustering": "5-cluster KMeans in CIELAB; seed 42; unchanged",
+    "mapper": "frozen RGB13 CIELAB kNN; k=9; inverse-DeltaE weighting",
+    "near_white_override": "existing White/Gray lighting collapse at L* >= 85",
+    "additional_color_threshold_percent": 15,
+    "actual_max_output_colors": 4,
+    "actual_output_note": "The primary plus up to three additional colors at or above the configured area threshold.",
+    "material_aware_labels": [
+      "Gold",
+      "Silver"
+    ],
+    "model_retrained": false
+  },
+  "images": [
+    {
+      "filename": "אולסטאר לבנות עם פלטפורמה.jpg",
+      "source_path": "dataset\\test\\images\\אולסטאר לבנות עם פלטפורמה.jpg",
+      "working_dimensions": [
+        360,
+        480
+      ],
+      "foreground_percent": 20.12847222222222,
+      "adaptive_erosion_px": 1,
+      "aggregated_color_percentages": {
+        "Gray": 97.4785808751653,
+        "Black": 2.5214191248346847
+      },
+      "rgb_prediction": [
+        "Gray"
+      ],
+      "material_route_prediction": null,
+      "predicted_colors": [
+        "Gray"
+      ],
+      "clusters": [
+        {
+          "cluster_number": 1,
+          "median_rgb": [
+            204,
+            203,
+            208
+          ],
+          "median_lab": [
+            81.92108778797531,
+            1.2656680241064366,
+            -2.5909049702337317
+          ],
+          "area_percent": 58.674026795468926,
+          "mapped_labels": [
+            "Gray"
+          ],
+          "area_allocation": {
+            "Gray": 1.0
+          }
+        },
+        {
+          "cluster_number": 2,
+          "median_rgb": [
+            220,
+            220,
+            224
+          ],
+          "median_lab": [
+            87.73718416317605,
+            0.5743177531221111,
+            -2.3295345398759437
+          ],
+          "area_percent": 31.050543384509226,
+          "mapped_labels": [
+            "White"
+          ],
+          "area_allocation": {
+            "White": 1.0
+          }
+        },
+        {
+          "cluster_number": 3,
+          "median_rgb": [
+            176,
+            173,
+            174
+          ],
+          "median_lab": [
+            71.0956309194302,
+            1.2723347731711798,
+            -2.2246235363815536
+          ],
+          "area_percent": 5.683974469553217,
+          "mapped_labels": [
+            "Gray"
+          ],
+          "area_allocation": {
+            "Gray": 1.0
+          }
+        },
+        {
+          "cluster_number": 4,
+          "median_rgb": [
+            60,
+            60,
+            64
+          ],
+          "median_lab": [
+            25.382368920007103,
+            0.799746562621162,
+            -2.767560698916416
+          ],
+          "area_percent": 2.5214191248346847,
+          "mapped_labels": [
+            "Black"
+          ],
+          "area_allocation": {
+            "Black": 1.0
+          }
+        },
+        {
+          "cluster_number": 5,
+          "median_rgb": [
+            121,
+            122,
+            125
+          ],
+          "median_lab": [
+            51.26837402460029,
+            0.44596337202426617,
+            -2.2934416383590728
+          ],
+          "area_percent": 2.0700362256339484,
+          "mapped_labels": [
+            "Gray"
+          ],
+          "area_allocation": {
+            "Gray": 1.0
+          }
+        }
+      ],
+      "debug_path": "experiments\\color_benchmark_30_current\\debug\\01_אולסטאר לבנות עם פלטפורמה.png"
+    },
+    {
+      "filename": "ג'ינס די98 לבן.webp",
+      "source_path": "dataset\\test\\images\\ג'ינס די98 לבן.webp",
+      "working_dimensions": [
+        532,
+        768
+      ],
+      "foreground_percent": 19.08457667606516,
+      "adaptive_erosion_px": 2,
+      "aggregated_color_percentages": {
+        "White": 100.0
+      },
+      "rgb_prediction": [
+        "White"
+      ],
+      "material_route_prediction": null,
+      "predicted_colors": [
+        "White"
+      ],
+      "clusters": [
+        {
+          "cluster_number": 1,
+          "median_rgb": [
+            217,
+            216,
+            220
+          ],
+          "median_lab": [
+            86.54556511316672,
+            0.8818077155963722,
+            -1.3529193160888964
+          ],
+          "area_percent": 31.553703109971142,
+          "mapped_labels": [
+            "Gray"
+          ],
+          "area_allocation": {
+            "Gray": 1.0
+          }
+        },
+        {
+          "cluster_number": 2,
+          "median_rgb": [
+            227,
+            227,
+            229
+          ],
+          "median_lab": [
+            90.23645367054294,
+            0.3594192158739573,
+            -0.9738066985987004
+          ],
+          "area_percent": 28.346264828470662,
+          "mapped_labels": [
+            "White"
+          ],
+          "area_allocation": {
+            "White": 1.0
+          }
+        },
+        {
+          "cluster_number": 3,
+          "median_rgb": [
+            224,
+            223,
+            226
+          ],
+          "median_lab": [
+            88.97616438886902,
+            0.8765135639861033,
+            -1.3437459648175887
+          ],
+          "area_percent": 28.280859249759537,
+          "mapped_labels": [
+            "White"
+          ],
+          "area_allocation": {
+            "White": 1.0
+          }
+        },
+        {
+          "cluster_number": 4,
+          "median_rgb": [
+            212,
+            212,
+            215
+          ],
+          "median_lab": [
+            84.86588237264948,
+            1.2516463112808296,
+            -2.33963180829333
+          ],
+          "area_percent": 11.73453029817249,
+          "mapped_labels": [
+            "White",
+            "Gray"
+          ],
+          "area_allocation": {
+            "White": 0.5239691539084695,
+            "Gray": 0.4760308460915304
+          }
+        },
+        {
+          "cluster_number": 5,
+          "median_rgb": [
+            112,
+            104,
+            101
+          ],
+          "median_lab": [
+            44.64351256789639,
+            1.6566216948244867,
+            1.0325883305323968
+          ],
+          "area_percent": 0.08464251362616224,
+          "mapped_labels": [
+            "Gray"
+          ],
+          "area_allocation": {
+            "Gray": 1.0
+          }
+        }
+      ],
+      "debug_path": "experiments\\color_benchmark_30_current\\debug\\02_ג'ינס די98 לבן.png"
+    },
+    {
+      "filename": "גופיית סאטן שנהב עם תחרה פרחונית.png",
+      "source_path": "dataset\\test\\images\\גופיית סאטן שנהב עם תחרה פרחונית.png",
+      "working_dimensions": [
+        615,
+        768
+      ],
+      "foreground_percent": 41.552337398373986,
+      "adaptive_erosion_px": 2,
+      "aggregated_color_percentages": {
+        "White": 100.0
+      },
+      "rgb_prediction": [
+        "White"
+      ],
+      "material_route_prediction": null,
+      "predicted_colors": [
+        "White"
+      ],
+      "clusters": [
+        {
+          "cluster_number": 1,
+          "median_rgb": [
+            237,
+            235,
+            232
+          ],
+          "median_lab": [
+            93.14760741619283,
+            -0.030741028403724613,
+            2.048985197054143
+          ],
+          "area_percent": 38.53255885050444,
+          "mapped_labels": [
+            "White"
+          ],
+          "area_allocation": {
+            "White": 1.0
+          }
+        },
+        {
+          "cluster_number": 2,
+          "median_rgb": [
+            243,
+            242,
+            240
+          ],
+          "median_lab": [
+            95.51783690595295,
+            -0.01826982881991679,
+            1.1972939573671404
+          ],
+          "area_percent": 29.859370223173343,
+          "mapped_labels": [
+            "White"
+          ],
+          "area_allocation": {
+            "White": 1.0
+          }
+        },
+        {
+          "cluster_number": 3,
+          "median_rgb": [
+            230,
+            228,
+            223
+          ],
+          "median_lab": [
+            90.64122737589497,
+            0.13599630187394185,
+            2.4186303735863612
+          ],
+          "area_percent": 22.97564455314379,
+          "mapped_labels": [
+            "White"
+          ],
+          "area_allocation": {
+            "White": 1.0
+          }
+        },
+        {
+          "cluster_number": 4,
+          "median_rgb": [
+            224,
+            219,
+            212
+          ],
+          "median_lab": [
+            87.6132084601332,
+            0.48119006696262234,
+            4.02818272622536
+          ],
+          "area_percent": 6.675838173851013,
+          "mapped_labels": [
+            "Gray"
+          ],
+          "area_allocation": {
+            "Gray": 1.0
+          }
+        },
+        {
+          "cluster_number": 5,
+          "median_rgb": [
+            212,
+            205,
+            195
+          ],
+          "median_lab": [
+            82.74903330083859,
+            1.0214396764881561,
+            5.800018462009771
+          ],
+          "area_percent": 1.9565881993274228,
+          "mapped_labels": [
+            "Gray"
+          ],
+          "area_allocation": {
+            "Gray": 1.0
+          }
+        }
+      ],
+      "debug_path": "experiments\\color_benchmark_30_current\\debug\\03_גופיית סאטן שנהב עם תחרה פרחונית.png"
+    },
+    {
+      "filename": "מכנס סאטן בז'.png",
+      "source_path": "dataset\\test\\images\\מכנס סאטן בז'.png",
+      "working_dimensions": [
+        615,
+        768
+      ],
+      "foreground_percent": 46.74585027100271,
+      "adaptive_erosion_px": 2,
+      "aggregated_color_percentages": {
+        "Gray": 99.14488880836996,
+        "Brown": 0.8551111916300557
+      },
+      "rgb_prediction": [
+        "Gray"
+      ],
+      "material_route_prediction": null,
+      "predicted_colors": [
+        "Gray"
+      ],
+      "clusters": [
+        {
+          "cluster_number": 1,
+          "median_rgb": [
+            220,
+            211,
+            203
+          ],
+          "median_lab": [
+            85.11137737565659,
+            1.7404412754759013,
+            5.183344568646975
+          ],
+          "area_percent": 44.55863037275239,
+          "mapped_labels": [
+            "Gray"
+          ],
+          "area_allocation": {
+            "Gray": 1.0
+          }
+        },
+        {
+          "cluster_number": 2,
+          "median_rgb": [
+            212,
+            202,
+            193
+          ],
+          "median_lab": [
+            81.9433469567727,
+            2.0918063061241,
+            5.853625971629173
+          ],
+          "area_percent": 35.018796141129584,
+          "mapped_labels": [
+            "Gray"
+          ],
+          "area_allocation": {
+            "Gray": 1.0
+          }
+        },
+        {
+          "cluster_number": 3,
+          "median_rgb": [
+            231,
+            225,
+            218
+          ],
+          "median_lab": [
+            89.74315216418267,
+            1.1605917274419286,
+            3.772412665278435
+          ],
+          "area_percent": 14.55863037275239,
+          "mapped_labels": [
+            "White"
+          ],
+          "area_allocation": {
+            "White": 1.0
+          }
+        },
+        {
+          "cluster_number": 4,
+          "median_rgb": [
+            197,
+            184,
+            172
+          ],
+          "median_lab": [
+            75.49697435003122,
+            2.9229042854053144,
+            7.584935941032156
+          ],
+          "area_percent": 5.008831921735586,
+          "mapped_labels": [
+            "Gray"
+          ],
+          "area_allocation": {
+            "Gray": 1.0
+          }
+        },
+        {
+          "cluster_number": 5,
+          "median_rgb": [
+            149,
+            131,
+            115
+          ],
+          "median_lab": [
+            55.822478480164,
+            4.522727677743421,
+            11.044224661466906
+          ],
+          "area_percent": 0.8551111916300557,
+          "mapped_labels": [
+            "Brown"
+          ],
+          "area_allocation": {
+            "Brown": 1.0
+          }
+        }
+      ],
+      "debug_path": "experiments\\color_benchmark_30_current\\debug\\04_מכנס סאטן בז'.png"
+    },
+    {
+      "filename": "סריג שמנת רחב.webp",
+      "source_path": "dataset\\test\\images\\סריג שמנת רחב.webp",
+      "working_dimensions": [
+        532,
+        768
+      ],
+      "foreground_percent": 29.988056077694235,
+      "adaptive_erosion_px": 2,
+      "aggregated_color_percentages": {
+        "Beige": 99.1348633737064,
+        "Brown": 0.8651366262936241
+      },
+      "rgb_prediction": [
+        "Beige"
+      ],
+      "material_route_prediction": null,
+      "predicted_colors": [
+        "Beige"
+      ],
+      "clusters": [
+        {
+          "cluster_number": 1,
+          "median_rgb": [
+            241,
+            227,
+            205
+          ],
+          "median_lab": [
+            90.84608276595388,
+            0.9950087378673977,
+            12.44853471348788
+          ],
+          "area_percent": 57.312036825438284,
+          "mapped_labels": [
+            "Beige"
+          ],
+          "area_allocation": {
+            "Beige": 1.0
+          }
+        },
+        {
+          "cluster_number": 2,
+          "median_rgb": [
+            235,
+            221,
+            197
+          ],
+          "median_lab": [
+            88.62699816109267,
+            1.286859413342778,
+            13.2475611335781
+          ],
+          "area_percent": 27.770069537396758,
+          "mapped_labels": [
+            "Beige"
+          ],
+          "area_allocation": {
+            "Beige": 1.0
+          }
+        },
+        {
+          "cluster_number": 3,
+          "median_rgb": [
+            225,
+            209,
+            186
+          ],
+          "median_lab": [
+            84.690337997902,
+            1.8081383276330465,
+            13.887203676504512
+          ],
+          "area_percent": 11.393686134961314,
+          "mapped_labels": [
+            "Beige"
+          ],
+          "area_allocation": {
+            "Beige": 1.0
+          }
+        },
+        {
+          "cluster_number": 4,
+          "median_rgb": [
+            212,
+            194,
+            169
+          ],
+          "median_lab": [
+            79.25033582547817,
+            2.5518725694190225,
+            15.325984920535983
+          ],
+          "area_percent": 2.659070875910026,
+          "mapped_labels": [
+            "Beige"
+          ],
+          "area_allocation": {
+            "Beige": 1.0
+          }
+        },
+        {
+          "cluster_number": 5,
+          "median_rgb": [
+            187,
+            163,
+            133
+          ],
+          "median_lab": [
+            68.45644908547695,
+            4.569216818309907,
+            18.93617464909223
+          ],
+          "area_percent": 0.8651366262936241,
+          "mapped_labels": [
+            "Brown"
+          ],
+          "area_allocation": {
+            "Brown": 1.0
+          }
+        }
+      ],
+      "debug_path": "experiments\\color_benchmark_30_current\\debug\\05_סריג שמנת רחב.png"
+    },
+    {
+      "filename": "ברמודה מחוייטת אפורה.png",
+      "source_path": "dataset\\test\\images\\ברמודה מחוייטת אפורה.png",
+      "working_dimensions": [
+        615,
+        768
+      ],
+      "foreground_percent": 55.13952405149052,
+      "adaptive_erosion_px": 2,
+      "aggregated_color_percentages": {
+        "Gray": 28.77570219056578,
+        "Black": 1.4310672528653983
+      },
+      "rgb_prediction": [
+        "Gray"
+      ],
+      "material_route_prediction": null,
+      "predicted_colors": [
+        "Gray"
+      ],
+      "clusters": [
+        {
+          "cluster_number": 1,
+          "median_rgb": [
+            91,
+            90,
+            95
+          ],
+          "median_lab": [
+            38.48564650927781,
+            1.4686417998109325,
+            -2.7456878013680908
+          ],
+          "area_percent": 36.0101368863632,
+          "mapped_labels": [],
+          "area_allocation": {}
+        },
+        {
+          "cluster_number": 2,
+          "median_rgb": [
+            100,
+            99,
+            104
+          ],
+          "median_lab": [
+            42.11695893227438,
+            1.2909162084880355,
+            -2.6951919034883254
+          ],
+          "area_percent": 33.783093670205616,
+          "mapped_labels": [],
+          "area_allocation": {}
+        },
+        {
+          "cluster_number": 3,
+          "median_rgb": [
+            82,
+            81,
+            86
+          ],
+          "median_lab": [
+            34.70258127372257,
+            1.513682182132381,
+            -2.814670522132534
+          ],
+          "area_percent": 14.455430337704225,
+          "mapped_labels": [
+            "Gray"
+          ],
+          "area_allocation": {
+            "Gray": 1.0
+          }
+        },
+        {
+          "cluster_number": 4,
+          "median_rgb": [
+            109,
+            109,
+            113
+          ],
+          "median_lab": [
+            46.066199902036146,
+            1.1735519520494897,
+            -2.612573705864718
+          ],
+          "area_percent": 14.320271852861557,
+          "mapped_labels": [
+            "Gray"
+          ],
+          "area_allocation": {
+            "Gray": 1.0
+          }
+        },
+        {
+          "cluster_number": 5,
+          "median_rgb": [
+            53,
+            52,
+            57
+          ],
+          "median_lab": [
+            22.072810761801065,
+            1.337625675394194,
+            -2.4774512793032666
+          ],
+          "area_percent": 1.4310672528653983,
+          "mapped_labels": [
+            "Black"
+          ],
+          "area_allocation": {
+            "Black": 1.0
+          }
+        }
+      ],
+      "debug_path": "experiments\\color_benchmark_30_current\\debug\\06_ברמודה מחוייטת אפורה.png"
+    },
+    {
+      "filename": "טי שירט אפורה בהירה עם כיווצים.png",
+      "source_path": "dataset\\test\\images\\טי שירט אפורה בהירה עם כיווצים.png",
+      "working_dimensions": [
+        576,
+        768
+      ],
+      "foreground_percent": 47.59385850694444,
+      "adaptive_erosion_px": 2,
+      "aggregated_color_percentages": {
+        "Gray": 100.0
+      },
+      "rgb_prediction": [
+        "Gray"
+      ],
+      "material_route_prediction": null,
+      "predicted_colors": [
+        "Gray"
+      ],
+      "clusters": [
+        {
+          "cluster_number": 1,
+          "median_rgb": [
+            178,
+            173,
+            170
+          ],
+          "median_lab": [
+            71.0722016480629,
+            1.235398842515445,
+            2.166993372304171
+          ],
+          "area_percent": 40.02042367246129,
+          "mapped_labels": [
+            "Gray"
+          ],
+          "area_allocation": {
+            "Gray": 1.0
+          }
+        },
+        {
+          "cluster_number": 2,
+          "median_rgb": [
+            185,
+            180,
+            177
+          ],
+          "median_lab": [
+            73.47039079851689,
+            1.2224396998572473,
+            2.1508657940924047
+          ],
+          "area_percent": 28.65963712358697,
+          "mapped_labels": [
+            "Gray"
+          ],
+          "area_allocation": {
+            "Gray": 1.0
+          }
+        },
+        {
+          "cluster_number": 3,
+          "median_rgb": [
+            164,
+            159,
+            156
+          ],
+          "median_lab": [
+            65.9011041156598,
+            1.2623095108701965,
+            2.220172212996885
+          ],
+          "area_percent": 20.299705519141256,
+          "mapped_labels": [
+            "Gray"
+          ],
+          "area_allocation": {
+            "Gray": 1.0
+          }
+        },
+        {
+          "cluster_number": 4,
+          "median_rgb": [
+            150,
+            145,
+            142
+          ],
+          "median_lab": [
+            60.50529492255633,
+            1.4543136690363667,
+            2.3607770863275146
+          ],
+          "area_percent": 9.16832905861119,
+          "mapped_labels": [
+            "Gray"
+          ],
+          "area_allocation": {
+            "Gray": 1.0
+          }
+        },
+        {
+          "cluster_number": 5,
+          "median_rgb": [
+            125,
+            119,
+            116
+          ],
+          "median_lab": [
+            50.58622724153102,
+            1.5260649513545443,
+            2.4358138931298345
+          ],
+          "area_percent": 1.851904626199297,
+          "mapped_labels": [
+            "Gray"
+          ],
+          "area_allocation": {
+            "Gray": 1.0
+          }
+        }
+      ],
+      "debug_path": "experiments\\color_benchmark_30_current\\debug\\07_טי שירט אפורה בהירה עם כיווצים.png"
+    },
+    {
+      "filename": "סריג אפור.avif",
+      "source_path": "dataset\\test\\images\\סריג אפור.avif",
+      "working_dimensions": [
+        512,
+        768
+      ],
+      "foreground_percent": 29.882049560546875,
+      "adaptive_erosion_px": 2,
+      "aggregated_color_percentages": {
+        "Gray": 96.1387562659041,
+        "Black": 3.86124373409588
+      },
+      "rgb_prediction": [
+        "Gray"
+      ],
+      "material_route_prediction": null,
+      "predicted_colors": [
+        "Gray"
+      ],
+      "clusters": [
+        {
+          "cluster_number": 1,
+          "median_rgb": [
+            134,
+            133,
+            129
+          ],
+          "median_lab": [
+            55.51093047722354,
+            -0.40207253280433175,
+            2.289936164173745
+          ],
+          "area_percent": 33.94694513238185,
+          "mapped_labels": [
+            "Gray"
+          ],
+          "area_allocation": {
+            "Gray": 1.0
+          }
+        },
+        {
+          "cluster_number": 2,
+          "median_rgb": [
+            111,
+            109,
+            105
+          ],
+          "median_lab": [
+            46.04542973610519,
+            -0.4113694107846233,
+            2.3953215431484653
+          ],
+          "area_percent": 25.118935157998656,
+          "mapped_labels": [
+            "Gray"
+          ],
+          "area_allocation": {
+            "Gray": 1.0
+          }
+        },
+        {
+          "cluster_number": 3,
+          "median_rgb": [
+            156,
+            155,
+            151
+          ],
+          "median_lab": [
+            63.95394746259656,
+            -0.39462700860803945,
+            2.22571006012362
+          ],
+          "area_percent": 23.47299171921941,
+          "mapped_labels": [
+            "Gray"
+          ],
+          "area_allocation": {
+            "Gray": 1.0
+          }
+        },
+        {
+          "cluster_number": 4,
+          "median_rgb": [
+            83,
+            81,
+            76
+          ],
+          "median_lab": [
+            34.42578665153825,
+            -0.19027090665502122,
+            2.9786249360762684
+          ],
+          "area_percent": 13.5998842563042,
+          "mapped_labels": [
+            "Gray"
+          ],
+          "area_allocation": {
+            "Gray": 1.0
+          }
+        },
+        {
+          "cluster_number": 5,
+          "median_rgb": [
+            36,
+            33,
+            29
+          ],
+          "median_lab": [
+            12.901596650376359,
+            0.3303448786313168,
+            2.8179644526702075
+          ],
+          "area_percent": 3.86124373409588,
+          "mapped_labels": [
+            "Black"
+          ],
+          "area_allocation": {
+            "Black": 1.0
+          }
+        }
+      ],
+      "debug_path": "experiments\\color_benchmark_30_current\\debug\\08_סריג אפור.png"
+    },
+    {
+      "filename": "גופיית סבא חומה הודיס.png",
+      "source_path": "dataset\\test\\images\\גופיית סבא חומה הודיס.png",
+      "working_dimensions": [
+        615,
+        768
+      ],
+      "foreground_percent": 52.03252032520326,
+      "adaptive_erosion_px": 2,
+      "aggregated_color_percentages": {
+        "Brown": 97.20906575520834,
+        "Black": 2.6985677083333335,
+        "Gray": 0.09236653645833333
+      },
+      "rgb_prediction": [
+        "Brown"
+      ],
+      "material_route_prediction": null,
+      "predicted_colors": [
+        "Brown"
+      ],
+      "clusters": [
+        {
+          "cluster_number": 1,
+          "median_rgb": [
+            57,
+            43,
+            36
+          ],
+          "median_lab": [
+            18.934039174705262,
+            5.3438959544278575,
+            6.8156854017359825
+          ],
+          "area_percent": 37.413736979166664,
+          "mapped_labels": [
+            "Brown"
+          ],
+          "area_allocation": {
+            "Brown": 1.0
+          }
+        },
+        {
+          "cluster_number": 2,
+          "median_rgb": [
+            50,
+            37,
+            30
+          ],
+          "median_lab": [
+            15.978581621885851,
+            5.094261012448559,
+            6.629377337630993
+          ],
+          "area_percent": 35.33121744791667,
+          "mapped_labels": [
+            "Brown"
+          ],
+          "area_allocation": {
+            "Brown": 1.0
+          }
+        },
+        {
+          "cluster_number": 3,
+          "median_rgb": [
+            65,
+            50,
+            43
+          ],
+          "median_lab": [
+            22.109061782782796,
+            5.583521691312182,
+            7.009410511731817
+          ],
+          "area_percent": 24.464111328125,
+          "mapped_labels": [
+            "Brown"
+          ],
+          "area_allocation": {
+            "Brown": 1.0
+          }
+        },
+        {
+          "cluster_number": 4,
+          "median_rgb": [
+            38,
+            28,
+            23
+          ],
+          "median_lab": [
+            11.387337091800518,
+            4.077103043791663,
+            5.35030931960025
+          ],
+          "area_percent": 2.6985677083333335,
+          "mapped_labels": [
+            "Black"
+          ],
+          "area_allocation": {
+            "Black": 1.0
+          }
+        },
+        {
+          "cluster_number": 5,
+          "median_rgb": [
+            172,
+            172,
+            174
+          ],
+          "median_lab": [
+            70.38383686931199,
+            0.23843240156440348,
+            -1.5722350572855648
+          ],
+          "area_percent": 0.09236653645833333,
+          "mapped_labels": [
+            "Gray"
+          ],
+          "area_allocation": {
+            "Gray": 1.0
+          }
+        }
+      ],
+      "debug_path": "experiments\\color_benchmark_30_current\\debug\\09_גופיית סבא חומה הודיס.png"
+    },
+    {
+      "filename": "טופ מחשוף נמוך חומה.jpeg",
+      "source_path": "dataset\\test\\images\\טופ מחשוף נמוך חומה.jpeg",
+      "working_dimensions": [
+        512,
+        768
+      ],
+      "foreground_percent": 21.01618448893229,
+      "adaptive_erosion_px": 2,
+      "aggregated_color_percentages": {
+        "Brown": 96.72914725492805,
+        "Black": 3.2708527450719393
+      },
+      "rgb_prediction": [
+        "Brown"
+      ],
+      "material_route_prediction": null,
+      "predicted_colors": [
+        "Brown"
+      ],
+      "clusters": [
+        {
+          "cluster_number": 1,
+          "median_rgb": [
+            59,
+            48,
+            45
+          ],
+          "median_lab": [
+            20.98461758036413,
+            4.406752169255901,
+            3.1508548825233795
+          ],
+          "area_percent": 34.30099589782064,
+          "mapped_labels": [
+            "Brown"
+          ],
+          "area_allocation": {
+            "Brown": 1.0
+          }
+        },
+        {
+          "cluster_number": 2,
+          "median_rgb": [
+            56,
+            45,
+            42
+          ],
+          "median_lab": [
+            19.576489893780312,
+            4.614782546500912,
+            3.1903701390970873
+          ],
+          "area_percent": 33.22402255593606,
+          "mapped_labels": [
+            "Brown"
+          ],
+          "area_allocation": {
+            "Brown": 1.0
+          }
+        },
+        {
+          "cluster_number": 3,
+          "median_rgb": [
+            63,
+            52,
+            49
+          ],
+          "median_lab": [
+            22.745035805168172,
+            4.497653230352505,
+            3.113975319765072
+          ],
+          "area_percent": 23.50706083084258,
+          "mapped_labels": [
+            "Brown"
+          ],
+          "area_allocation": {
+            "Brown": 1.0
+          }
+        },
+        {
+          "cluster_number": 4,
+          "median_rgb": [
+            69,
+            58,
+            55
+          ],
+          "median_lab": [
+            25.427223252014993,
+            4.371654728584016,
+            4.217391370603007
+          ],
+          "area_percent": 5.69706797032878,
+          "mapped_labels": [
+            "Brown"
+          ],
+          "area_allocation": {
+            "Brown": 1.0
+          }
+        },
+        {
+          "cluster_number": 5,
+          "median_rgb": [
+            46,
+            35,
+            33
+          ],
+          "median_lab": [
+            15.026342799331012,
+            4.684290449687822,
+            3.328621911735069
+          ],
+          "area_percent": 3.2708527450719393,
+          "mapped_labels": [
+            "Black"
+          ],
+          "area_allocation": {
+            "Black": 1.0
+          }
+        }
+      ],
+      "debug_path": "experiments\\color_benchmark_30_current\\debug\\10_טופ מחשוף נמוך חומה.png"
+    },
+    {
+      "filename": "גופיית בטן בורדו עם כפתורים.png",
+      "source_path": "dataset\\test\\images\\גופיית בטן בורדו עם כפתורים.png",
+      "working_dimensions": [
+        576,
+        768
+      ],
+      "foreground_percent": 31.65215386284722,
+      "adaptive_erosion_px": 2,
+      "aggregated_color_percentages": {
+        "Burgundy": 99.13583156571607,
+        "Brown": 0.8641684342839187
+      },
+      "rgb_prediction": [
+        "Burgundy"
+      ],
+      "material_route_prediction": null,
+      "predicted_colors": [
+        "Burgundy"
+      ],
+      "clusters": [
+        {
+          "cluster_number": 1,
+          "median_rgb": [
+            118,
+            13,
+            27
+          ],
+          "median_lab": [
+            24.328921449101415,
+            43.240510688967724,
+            22.49028620120854
+          ],
+          "area_percent": 49.69539848163463,
+          "mapped_labels": [
+            "Burgundy"
+          ],
+          "area_allocation": {
+            "Burgundy": 1.0
+          }
+        },
+        {
+          "cluster_number": 2,
+          "median_rgb": [
+            106,
+            8,
+            21
+          ],
+          "median_lab": [
+            21.304186594974773,
+            40.551727285459584,
+            21.941146728417237
+          ],
+          "area_percent": 32.639856019540204,
+          "mapped_labels": [
+            "Burgundy"
+          ],
+          "area_allocation": {
+            "Burgundy": 1.0
+          }
+        },
+        {
+          "cluster_number": 3,
+          "median_rgb": [
+            133,
+            21,
+            36
+          ],
+          "median_lab": [
+            28.432946517315436,
+            46.28992037436569,
+            22.238043709297262
+          ],
+          "area_percent": 15.135802998164536,
+          "mapped_labels": [
+            "Burgundy"
+          ],
+          "area_allocation": {
+            "Burgundy": 1.0
+          }
+        },
+        {
+          "cluster_number": 4,
+          "median_rgb": [
+            76,
+            8,
+            15
+          ],
+          "median_lab": [
+            14.024422206608286,
+            29.73708918666147,
+            13.803455895987927
+          ],
+          "area_percent": 1.6647740663767059,
+          "mapped_labels": [
+            "Burgundy"
+          ],
+          "area_allocation": {
+            "Burgundy": 1.0
+          }
+        },
+        {
+          "cluster_number": 5,
+          "median_rgb": [
+            162,
+            117,
+            89
+          ],
+          "median_lab": [
+            53.149984825137366,
+            12.58726639871491,
+            19.578324678606496
+          ],
+          "area_percent": 0.8641684342839187,
+          "mapped_labels": [
+            "Brown"
+          ],
+          "area_allocation": {
+            "Brown": 1.0
+          }
+        }
+      ],
+      "debug_path": "experiments\\color_benchmark_30_current\\debug\\11_גופיית בטן בורדו עם כפתורים.png"
+    },
+    {
+      "filename": "סריג בורדו.webp",
+      "source_path": "dataset\\test\\images\\סריג בורדו.webp",
+      "working_dimensions": [
+        532,
+        768
+      ],
+      "foreground_percent": 30.184102835213032,
+      "adaptive_erosion_px": 2,
+      "aggregated_color_percentages": {
+        "Burgundy": 99.77133590107441,
+        "Black": 0.22866409892560308
+      },
+      "rgb_prediction": [
+        "Burgundy"
+      ],
+      "material_route_prediction": null,
+      "predicted_colors": [
+        "Burgundy"
+      ],
+      "clusters": [
+        {
+          "cluster_number": 1,
+          "median_rgb": [
+            79,
+            27,
+            43
+          ],
+          "median_lab": [
+            18.32108325817996,
+            26.508955740328773,
+            1.4156199774903233
+          ],
+          "area_percent": 49.76444354348267,
+          "mapped_labels": [
+            "Burgundy"
+          ],
+          "area_allocation": {
+            "Burgundy": 1.0
+          }
+        },
+        {
+          "cluster_number": 2,
+          "median_rgb": [
+            71,
+            23,
+            39
+          ],
+          "median_lab": [
+            16.0487188144607,
+            24.402594661978416,
+            0.8936567448295407
+          ],
+          "area_percent": 27.892965740928442,
+          "mapped_labels": [
+            "Burgundy"
+          ],
+          "area_allocation": {
+            "Burgundy": 1.0
+          }
+        },
+        {
+          "cluster_number": 3,
+          "median_rgb": [
+            87,
+            32,
+            49
+          ],
+          "median_lab": [
+            21.10644902146663,
+            27.374860675137725,
+            2.120073676070877
+          ],
+          "area_percent": 20.645449016825463,
+          "mapped_labels": [
+            "Burgundy"
+          ],
+          "area_allocation": {
+            "Burgundy": 1.0
+          }
+        },
+        {
+          "cluster_number": 4,
+          "median_rgb": [
+            47,
+            14,
+            27
+          ],
+          "median_lab": [
+            9.120527871414946,
+            18.130879265090826,
+            -0.9324477922871499
+          ],
+          "area_percent": 1.468477599837827,
+          "mapped_labels": [
+            "Burgundy"
+          ],
+          "area_allocation": {
+            "Burgundy": 1.0
+          }
+        },
+        {
+          "cluster_number": 5,
+          "median_rgb": [
+            76,
+            76,
+            87
+          ],
+          "median_lab": [
+            32.46720768413097,
+            2.4586791267487556,
+            -6.969882659858157
+          ],
+          "area_percent": 0.22866409892560308,
+          "mapped_labels": [
+            "Black"
+          ],
+          "area_allocation": {
+            "Black": 1.0
+          }
+        }
+      ],
+      "debug_path": "experiments\\color_benchmark_30_current\\debug\\12_סריג בורדו.png"
+    },
+    {
+      "filename": "גופיית פסים צבעונית שיין.png",
+      "source_path": "dataset\\test\\images\\גופיית פסים צבעונית שיין.png",
+      "working_dimensions": [
+        768,
+        654
+      ],
+      "foreground_percent": 41.82514653414883,
+      "adaptive_erosion_px": 2,
+      "aggregated_color_percentages": {
+        "Blue": 30.03579656886079,
+        "Burgundy": 24.2664559492755,
+        "Black": 23.577657609626993,
+        "White": 22.120089872236715
+      },
+      "rgb_prediction": [
+        "Blue",
+        "Burgundy",
+        "Black",
+        "White"
+      ],
+      "material_route_prediction": null,
+      "predicted_colors": [
+        "Blue",
+        "Burgundy",
+        "Black",
+        "White"
+      ],
+      "clusters": [
+        {
+          "cluster_number": 1,
+          "median_rgb": [
+            114,
+            33,
+            25
+          ],
+          "median_lab": [
+            26.118220348551972,
+            34.58935370421495,
+            25.09674302682165
+          ],
+          "area_percent": 24.2664559492755,
+          "mapped_labels": [
+            "Burgundy"
+          ],
+          "area_allocation": {
+            "Burgundy": 1.0
+          }
+        },
+        {
+          "cluster_number": 2,
+          "median_rgb": [
+            30,
+            30,
+            32
+          ],
+          "median_lab": [
+            11.337214324791216,
+            0.5015542192612354,
+            -1.2180422856443662
+          ],
+          "area_percent": 23.577657609626993,
+          "mapped_labels": [
+            "Black"
+          ],
+          "area_allocation": {
+            "Black": 1.0
+          }
+        },
+        {
+          "cluster_number": 3,
+          "median_rgb": [
+            164,
+            185,
+            194
+          ],
+          "median_lab": [
+            73.88786509562078,
+            -5.284196745847069,
+            -7.139646705298608
+          ],
+          "area_percent": 22.904091852472437,
+          "mapped_labels": [
+            "Blue"
+          ],
+          "area_allocation": {
+            "Blue": 1.0
+          }
+        },
+        {
+          "cluster_number": 4,
+          "median_rgb": [
+            208,
+            218,
+            223
+          ],
+          "median_lab": [
+            86.37917081446922,
+            -2.223874297623163,
+            -3.559281890253163
+          ],
+          "area_percent": 22.120089872236715,
+          "mapped_labels": [
+            "White"
+          ],
+          "area_allocation": {
+            "White": 1.0
+          }
+        },
+        {
+          "cluster_number": 5,
+          "median_rgb": [
+            133,
+            155,
+            166
+          ],
+          "median_lab": [
+            62.76886231599805,
+            -5.805952349244636,
+            -8.126300365623562
+          ],
+          "area_percent": 7.131704716388354,
+          "mapped_labels": [
+            "Blue"
+          ],
+          "area_allocation": {
+            "Blue": 1.0
+          }
+        }
+      ],
+      "debug_path": "experiments\\color_benchmark_30_current\\debug\\13_גופיית פסים צבעונית שיין.png"
+    },
+    {
+      "filename": "צעיף משבצות עבה בצבעי סגול ירוק לבן.png",
+      "source_path": "dataset\\test\\images\\צעיף משבצות עבה בצבעי סגול ירוק לבן.png",
+      "working_dimensions": [
+        640,
+        768
+      ],
+      "foreground_percent": 46.67561848958333,
+      "adaptive_erosion_px": 2,
+      "aggregated_color_percentages": {
+        "Purple": 46.55043152297097,
+        "Black": 20.944991718246012,
+        "Green": 18.94690959811699,
+        "White": 13.557667160666028
+      },
+      "rgb_prediction": [
+        "Purple",
+        "Black",
+        "Green"
+      ],
+      "material_route_prediction": null,
+      "predicted_colors": [
+        "Purple",
+        "Black",
+        "Green"
+      ],
+      "clusters": [
+        {
+          "cluster_number": 1,
+          "median_rgb": [
+            137,
+            99,
+            120
+          ],
+          "median_lab": [
+            46.6886091617513,
+            21.34383916780913,
+            -6.257357868042357
+          ],
+          "area_percent": 23.283061633684945,
+          "mapped_labels": [
+            "Purple"
+          ],
+          "area_allocation": {
+            "Purple": 1.0
+          }
+        },
+        {
+          "cluster_number": 2,
+          "median_rgb": [
+            194,
+            164,
+            189
+          ],
+          "median_lab": [
+            70.47495690632437,
+            14.95549799886875,
+            -8.342713102054333
+          ],
+          "area_percent": 23.267369889286027,
+          "mapped_labels": [
+            "Purple"
+          ],
+          "area_allocation": {
+            "Purple": 1.0
+          }
+        },
+        {
+          "cluster_number": 3,
+          "median_rgb": [
+            79,
+            66,
+            71
+          ],
+          "median_lab": [
+            29.664656906016937,
+            4.576213687401243,
+            -0.4616748075958854
+          ],
+          "area_percent": 20.944991718246012,
+          "mapped_labels": [
+            "Black"
+          ],
+          "area_allocation": {
+            "Black": 1.0
+          }
+        },
+        {
+          "cluster_number": 4,
+          "median_rgb": [
+            71,
+            150,
+            138
+          ],
+          "median_lab": [
+            56.974406782361385,
+            -26.769241021248906,
+            -0.8042422212676814
+          ],
+          "area_percent": 18.94690959811699,
+          "mapped_labels": [
+            "Green"
+          ],
+          "area_allocation": {
+            "Green": 1.0
+          }
+        },
+        {
+          "cluster_number": 5,
+          "median_rgb": [
+            228,
+            220,
+            219
+          ],
+          "median_lab": [
+            88.21941378021099,
+            1.3514752362887017,
+            2.303786585944212
+          ],
+          "area_percent": 13.557667160666028,
+          "mapped_labels": [
+            "White"
+          ],
+          "area_allocation": {
+            "White": 1.0
+          }
+        }
+      ],
+      "debug_path": "experiments\\color_benchmark_30_current\\debug\\14_צעיף משבצות עבה בצבעי סגול ירוק לבן.png"
+    },
+    {
+      "filename": "שמלה כתומה עם פרחים וכפתורים.png",
+      "source_path": "dataset\\test\\images\\שמלה כתומה עם פרחים וכפתורים.png",
+      "working_dimensions": [
+        512,
+        768
+      ],
+      "foreground_percent": 47.63590494791667,
+      "adaptive_erosion_px": 2,
+      "aggregated_color_percentages": {
+        "Orange": 67.25997266592637,
+        "Gray": 15.892735115742717,
+        "Pink": 6.048731528145554,
+        "Red": 5.878961305202016
+      },
+      "rgb_prediction": [
+        "Orange",
+        "Gray"
+      ],
+      "material_route_prediction": null,
+      "predicted_colors": [
+        "Orange",
+        "Gray"
+      ],
+      "clusters": [
+        {
+          "cluster_number": 1,
+          "median_rgb": [
+            170,
+            58,
+            33
+          ],
+          "median_lab": [
+            40.71416531540843,
+            44.44525794704343,
+            39.12035886483001
+          ],
+          "area_percent": 67.25997266592637,
+          "mapped_labels": [
+            "Orange"
+          ],
+          "area_allocation": {
+            "Orange": 1.0
+          }
+        },
+        {
+          "cluster_number": 2,
+          "median_rgb": [
+            218,
+            193,
+            189
+          ],
+          "median_lab": [
+            80.0370984258696,
+            7.682505618413105,
+            5.234858582399116
+          ],
+          "area_percent": 15.892735115742717,
+          "mapped_labels": [
+            "Gray"
+          ],
+          "area_allocation": {
+            "Gray": 1.0
+          }
+        },
+        {
+          "cluster_number": 3,
+          "median_rgb": [
+            209,
+            150,
+            138
+          ],
+          "median_lab": [
+            67.41804968369189,
+            19.377470840351904,
+            15.098229156019283
+          ],
+          "area_percent": 6.048731528145554,
+          "mapped_labels": [
+            "Pink"
+          ],
+          "area_allocation": {
+            "Pink": 1.0
+          }
+        },
+        {
+          "cluster_number": 4,
+          "median_rgb": [
+            190,
+            99,
+            82
+          ],
+          "median_lab": [
+            52.36841846798073,
+            33.02505297768379,
+            25.470943609154144
+          ],
+          "area_percent": 5.878961305202016,
+          "mapped_labels": [
+            "Red"
+          ],
+          "area_allocation": {
+            "Red": 1.0
+          }
+        },
+        {
+          "cluster_number": 5,
+          "median_rgb": [
+            109,
+            104,
+            98
+          ],
+          "median_lab": [
+            44.03975371921633,
+            0.17717911825393395,
+            3.6594068737717533
+          ],
+          "area_percent": 4.919599384983344,
+          "mapped_labels": [],
+          "area_allocation": {}
+        }
+      ],
+      "debug_path": "experiments\\color_benchmark_30_current\\debug\\15_שמלה כתומה עם פרחים וכפתורים.png"
+    },
+    {
+      "filename": "שמלה צהובה ירוקה פרחונית.jpg",
+      "source_path": "dataset\\test\\images\\שמלה צהובה ירוקה פרחונית.jpg",
+      "working_dimensions": [
+        512,
+        768
+      ],
+      "foreground_percent": 18.59715779622396,
+      "adaptive_erosion_px": 2,
+      "aggregated_color_percentages": {
+        "White": 34.75733997018885,
+        "Yellow": 26.452609843149588,
+        "Beige": 23.321071560435954,
+        "Green": 15.468978626225608
+      },
+      "rgb_prediction": [
+        "White",
+        "Yellow",
+        "Beige",
+        "Green"
+      ],
+      "material_route_prediction": null,
+      "predicted_colors": [
+        "White",
+        "Yellow",
+        "Beige",
+        "Green"
+      ],
+      "clusters": [
+        {
+          "cluster_number": 1,
+          "median_rgb": [
+            244,
+            241,
+            230
+          ],
+          "median_lab": [
+            94.95966864015466,
+            -0.8842723659898133,
+            5.536679753026452
+          ],
+          "area_percent": 34.75733997018885,
+          "mapped_labels": [
+            "White"
+          ],
+          "area_allocation": {
+            "White": 1.0
+          }
+        },
+        {
+          "cluster_number": 2,
+          "median_rgb": [
+            234,
+            231,
+            200
+          ],
+          "median_lab": [
+            91.24739640486817,
+            -5.013467370481722,
+            15.551887432630807
+          ],
+          "area_percent": 23.321071560435954,
+          "mapped_labels": [
+            "Beige"
+          ],
+          "area_allocation": {
+            "Beige": 1.0
+          }
+        },
+        {
+          "cluster_number": 3,
+          "median_rgb": [
+            168,
+            190,
+            98
+          ],
+          "median_lab": [
+            73.6578281894538,
+            -22.35895948746641,
+            43.375237795725894
+          ],
+          "area_percent": 15.468978626225608,
+          "mapped_labels": [
+            "Green"
+          ],
+          "area_allocation": {
+            "Green": 1.0
+          }
+        },
+        {
+          "cluster_number": 4,
+          "median_rgb": [
+            229,
+            223,
+            157
+          ],
+          "median_lab": [
+            88.3830487938391,
+            -10.331168150741643,
+            31.67779006051901
+          ],
+          "area_percent": 14.928822459556661,
+          "mapped_labels": [
+            "Yellow"
+          ],
+          "area_allocation": {
+            "Yellow": 1.0
+          }
+        },
+        {
+          "cluster_number": 5,
+          "median_rgb": [
+            233,
+            214,
+            108
+          ],
+          "median_lab": [
+            85.78192474775769,
+            -7.813553515374494,
+            54.615435973456464
+          ],
+          "area_percent": 11.523787383592927,
+          "mapped_labels": [
+            "Yellow"
+          ],
+          "area_allocation": {
+            "Yellow": 1.0
+          }
+        }
+      ],
+      "debug_path": "experiments\\color_benchmark_30_current\\debug\\16_שמלה צהובה ירוקה פרחונית.png"
+    },
+    {
+      "filename": "גופיית מחוך פרחונית בכחול ולבן.png",
+      "source_path": "dataset\\test\\images\\גופיית מחוך פרחונית בכחול ולבן.png",
+      "working_dimensions": [
+        768,
+        576
+      ],
+      "foreground_percent": 56.234854239004626,
+      "adaptive_erosion_px": 2,
+      "aggregated_color_percentages": {
+        "White": 84.69841014612184,
+        "Blue": 10.044821417803952,
+        "Gray": 5.256768436074206
+      },
+      "rgb_prediction": [
+        "White"
+      ],
+      "material_route_prediction": null,
+      "predicted_colors": [
+        "White"
+      ],
+      "clusters": [
+        {
+          "cluster_number": 1,
+          "median_rgb": [
+            244,
+            244,
+            244
+          ],
+          "median_lab": [
+            96.21495432799979,
+            -1.616917910673976e-05,
+            6.467671620491444e-06
+          ],
+          "area_percent": 69.98934737603763,
+          "mapped_labels": [
+            "White"
+          ],
+          "area_allocation": {
+            "White": 1.0
+          }
+        },
+        {
+          "cluster_number": 2,
+          "median_rgb": [
+            209,
+            216,
+            222
+          ],
+          "median_lab": [
+            86.05950548224983,
+            -1.3390634428308013,
+            -3.0193037380840337
+          ],
+          "area_percent": 14.709062770084216,
+          "mapped_labels": [
+            "White"
+          ],
+          "area_allocation": {
+            "White": 1.0
+          }
+        },
+        {
+          "cluster_number": 3,
+          "median_rgb": [
+            166,
+            188,
+            209
+          ],
+          "median_lab": [
+            75.11253523968665,
+            -2.807425571660249,
+            -13.222626954311023
+          ],
+          "area_percent": 6.875163306735272,
+          "mapped_labels": [
+            "Blue"
+          ],
+          "area_allocation": {
+            "Blue": 1.0
+          }
+        },
+        {
+          "cluster_number": 4,
+          "median_rgb": [
+            161,
+            172,
+            169
+          ],
+          "median_lab": [
+            69.37811982902645,
+            -4.491839401075614,
+            0.554064214936334
+          ],
+          "area_percent": 5.256768436074206,
+          "mapped_labels": [
+            "Gray"
+          ],
+          "area_allocation": {
+            "Gray": 1.0
+          }
+        },
+        {
+          "cluster_number": 5,
+          "median_rgb": [
+            112,
+            136,
+            154
+          ],
+          "median_lab": [
+            55.54832987599795,
+            -3.521580530239321,
+            -11.949709208423576
+          ],
+          "area_percent": 3.1696581110686797,
+          "mapped_labels": [
+            "Blue"
+          ],
+          "area_allocation": {
+            "Blue": 1.0
+          }
+        }
+      ],
+      "debug_path": "experiments\\color_benchmark_30_current\\debug\\17_גופיית מחוך פרחונית בכחול ולבן.png"
+    },
+    {
+      "filename": "שמלה כחולה עם פרחים לבנים.jpg",
+      "source_path": "dataset\\test\\images\\שמלה כחולה עם פרחים לבנים.jpg",
+      "working_dimensions": [
+        599,
+        768
+      ],
+      "foreground_percent": 23.74943482192543,
+      "adaptive_erosion_px": 2,
+      "aggregated_color_percentages": {
+        "Blue": 100.0
+      },
+      "rgb_prediction": [
+        "Blue"
+      ],
+      "material_route_prediction": null,
+      "predicted_colors": [
+        "Blue"
+      ],
+      "clusters": [
+        {
+          "cluster_number": 1,
+          "median_rgb": [
+            1,
+            76,
+            179
+          ],
+          "median_lab": [
+            34.94093800126893,
+            22.718685012538653,
+            -59.823107879648575
+          ],
+          "area_percent": 56.194224520616906,
+          "mapped_labels": [
+            "Blue"
+          ],
+          "area_allocation": {
+            "Blue": 1.0
+          }
+        },
+        {
+          "cluster_number": 2,
+          "median_rgb": [
+            1,
+            53,
+            137
+          ],
+          "median_lab": [
+            24.87009256303493,
+            21.49842549990211,
+            -51.15180144374341
+          ],
+          "area_percent": 23.557731911582994,
+          "mapped_labels": [
+            "Blue"
+          ],
+          "area_allocation": {
+            "Blue": 1.0
+          }
+        },
+        {
+          "cluster_number": 3,
+          "median_rgb": [
+            44,
+            97,
+            175
+          ],
+          "median_lab": [
+            41.71464115482397,
+            9.547584025243333,
+            -45.7637367067516
+          ],
+          "area_percent": 9.231614113770537,
+          "mapped_labels": [
+            "Blue"
+          ],
+          "area_allocation": {
+            "Blue": 1.0
+          }
+        },
+        {
+          "cluster_number": 4,
+          "median_rgb": [
+            101,
+            139,
+            195
+          ],
+          "median_lab": [
+            57.12449344843576,
+            2.541913453114719,
+            -32.110933579766396
+          ],
+          "area_percent": 6.968102146354858,
+          "mapped_labels": [
+            "Blue"
+          ],
+          "area_allocation": {
+            "Blue": 1.0
+          }
+        },
+        {
+          "cluster_number": 5,
+          "median_rgb": [
+            170,
+            190,
+            221
+          ],
+          "median_lab": [
+            76.36118673342855,
+            -0.08891510655167911,
+            -16.605880807744853
+          ],
+          "area_percent": 4.048327307674706,
+          "mapped_labels": [
+            "Blue"
+          ],
+          "area_allocation": {
+            "Blue": 1.0
+          }
+        }
+      ],
+      "debug_path": "experiments\\color_benchmark_30_current\\debug\\18_שמלה כחולה עם פרחים לבנים.png"
+    },
+    {
+      "filename": "שמלת סאטן לבנה עם פרחים כחולים.jpg",
+      "source_path": "dataset\\test\\images\\שמלת סאטן לבנה עם פרחים כחולים.jpg",
+      "working_dimensions": [
+        512,
+        768
+      ],
+      "foreground_percent": 16.840362548828125,
+      "adaptive_erosion_px": 2,
+      "aggregated_color_percentages": {
+        "White": 62.98343375768284,
+        "Gray": 31.507573355079355,
+        "Blue": 5.508992887237802
+      },
+      "rgb_prediction": [
+        "White",
+        "Gray"
+      ],
+      "material_route_prediction": null,
+      "predicted_colors": [
+        "White",
+        "Gray"
+      ],
+      "clusters": [
+        {
+          "cluster_number": 1,
+          "median_rgb": [
+            230,
+            227,
+            222
+          ],
+          "median_lab": [
+            90.43890698874596,
+            0.13520632340091598,
+            2.796479629888071
+          ],
+          "area_percent": 62.98343375768284,
+          "mapped_labels": [
+            "White"
+          ],
+          "area_allocation": {
+            "White": 1.0
+          }
+        },
+        {
+          "cluster_number": 2,
+          "median_rgb": [
+            214,
+            210,
+            203
+          ],
+          "median_lab": [
+            84.28067665636841,
+            -0.20892337939515393,
+            3.8401823181855033
+          ],
+          "area_percent": 23.672963952944016,
+          "mapped_labels": [
+            "Gray"
+          ],
+          "area_allocation": {
+            "Gray": 1.0
+          }
+        },
+        {
+          "cluster_number": 3,
+          "median_rgb": [
+            187,
+            181,
+            169
+          ],
+          "median_lab": [
+            73.87250146901805,
+            0.21958383916600988,
+            6.814457233141768
+          ],
+          "area_percent": 7.834609402135338,
+          "mapped_labels": [
+            "Gray"
+          ],
+          "area_allocation": {
+            "Gray": 1.0
+          }
+        },
+        {
+          "cluster_number": 4,
+          "median_rgb": [
+            139,
+            153,
+            170
+          ],
+          "median_lab": [
+            62.54810742392645,
+            -1.4395573426426167,
+            -9.86920204436441
+          ],
+          "area_percent": 3.6198070040320753,
+          "mapped_labels": [
+            "Blue"
+          ],
+          "area_allocation": {
+            "Blue": 1.0
+          }
+        },
+        {
+          "cluster_number": 5,
+          "median_rgb": [
+            69,
+            75,
+            115
+          ],
+          "median_lab": [
+            33.21183835052841,
+            9.791391035035069,
+            -25.422506984056437
+          ],
+          "area_percent": 1.8891858832057264,
+          "mapped_labels": [
+            "Blue"
+          ],
+          "area_allocation": {
+            "Blue": 1.0
+          }
+        }
+      ],
+      "debug_path": "experiments\\color_benchmark_30_current\\debug\\19_שמלת סאטן לבנה עם פרחים כחולים.png"
+    },
+    {
+      "filename": "טי שירט אוברסייז פסים שחור לבן.png",
+      "source_path": "dataset\\test\\images\\טי שירט אוברסייז פסים שחור לבן.png",
+      "working_dimensions": [
+        768,
+        615
+      ],
+      "foreground_percent": 52.0066903794038,
+      "adaptive_erosion_px": 2,
+      "aggregated_color_percentages": {
+        "Black": 68.05746667860836,
+        "White": 26.761331715776876,
+        "Gray": 5.181201605614767
+      },
+      "rgb_prediction": [
+        "Black",
+        "White"
+      ],
+      "material_route_prediction": null,
+      "predicted_colors": [
+        "Black",
+        "White"
+      ],
+      "clusters": [
+        {
+          "cluster_number": 1,
+          "median_rgb": [
+            18,
+            21,
+            39
+          ],
+          "median_lab": [
+            7.389735297646276,
+            4.184272601056527,
+            -12.550388936990664
+          ],
+          "area_percent": 55.060291974368795,
+          "mapped_labels": [
+            "Black"
+          ],
+          "area_allocation": {
+            "Black": 1.0
+          }
+        },
+        {
+          "cluster_number": 2,
+          "median_rgb": [
+            247,
+            247,
+            247
+          ],
+          "median_lab": [
+            97.23210349160895,
+            -1.631882212693725e-05,
+            6.5275288507749e-06
+          ],
+          "area_percent": 26.761331715776876,
+          "mapped_labels": [
+            "White"
+          ],
+          "area_allocation": {
+            "White": 1.0
+          }
+        },
+        {
+          "cluster_number": 3,
+          "median_rgb": [
+            12,
+            15,
+            30
+          ],
+          "median_lab": [
+            4.616124842831603,
+            2.8934359505655567,
+            -9.794220880985888
+          ],
+          "area_percent": 12.997174704239573,
+          "mapped_labels": [
+            "Black"
+          ],
+          "area_allocation": {
+            "Black": 1.0
+          }
+        },
+        {
+          "cluster_number": 4,
+          "median_rgb": [
+            172,
+            171,
+            176
+          ],
+          "median_lab": [
+            70.30491059759696,
+            0.8938362724496551,
+            -2.0681738837420527
+          ],
+          "area_percent": 2.7552740211205107,
+          "mapped_labels": [
+            "Gray"
+          ],
+          "area_allocation": {
+            "Gray": 1.0
+          }
+        },
+        {
+          "cluster_number": 5,
+          "median_rgb": [
+            84,
+            84,
+            94
+          ],
+          "median_lab": [
+            35.96065353291554,
+            1.987038668782748,
+            -5.326590809236542
+          ],
+          "area_percent": 2.425927584494256,
+          "mapped_labels": [
+            "Gray"
+          ],
+          "area_allocation": {
+            "Gray": 1.0
+          }
+        }
+      ],
+      "debug_path": "experiments\\color_benchmark_30_current\\debug\\20_טי שירט אוברסייז פסים שחור לבן.png"
+    },
+    {
+      "filename": "תיק זברה.webp",
+      "source_path": "dataset\\test\\images\\תיק זברה.webp",
+      "working_dimensions": [
+        512,
+        768
+      ],
+      "foreground_percent": 20.095062255859375,
+      "adaptive_erosion_px": 2,
+      "aggregated_color_percentages": {
+        "Black": 54.54775554627486,
+        "Gray": 37.00089854082033
+      },
+      "rgb_prediction": [
+        "Black",
+        "Gray"
+      ],
+      "material_route_prediction": null,
+      "predicted_colors": [
+        "Black",
+        "Gray"
+      ],
+      "clusters": [
+        {
+          "cluster_number": 1,
+          "median_rgb": [
+            206,
+            204,
+            199
+          ],
+          "median_lab": [
+            82.09723199168485,
+            -0.20470715178810828,
+            2.8431443982063653
+          ],
+          "area_percent": 30.378273029854334,
+          "mapped_labels": [
+            "Gray"
+          ],
+          "area_allocation": {
+            "Gray": 1.0
+          }
+        },
+        {
+          "cluster_number": 2,
+          "median_rgb": [
+            46,
+            44,
+            43
+          ],
+          "median_lab": [
+            18.140536413395452,
+            0.7178433116021427,
+            0.32186818923541916
+          ],
+          "area_percent": 28.857081387549517,
+          "mapped_labels": [
+            "Black"
+          ],
+          "area_allocation": {
+            "Black": 1.0
+          }
+        },
+        {
+          "cluster_number": 3,
+          "median_rgb": [
+            60,
+            58,
+            58
+          ],
+          "median_lab": [
+            24.58327454497219,
+            0.6524015813504369,
+            0.3051596865860762
+          ],
+          "area_percent": 25.690674158725336,
+          "mapped_labels": [
+            "Black"
+          ],
+          "area_allocation": {
+            "Black": 1.0
+          }
+        },
+        {
+          "cluster_number": 4,
+          "median_rgb": [
+            100,
+            98,
+            96
+          ],
+          "median_lab": [
+            41.64358521782465,
+            0.38842613579803675,
+            0.8771164174470547
+          ],
+          "area_percent": 8.451345912904817,
+          "mapped_labels": [],
+          "area_allocation": {}
+        },
+        {
+          "cluster_number": 5,
+          "median_rgb": [
+            152,
+            149,
+            145
+          ],
+          "median_lab": [
+            62.002720704240744,
+            0.15585791738342847,
+            2.0622130932738347
+          ],
+          "area_percent": 6.622625510965994,
+          "mapped_labels": [
+            "Gray"
+          ],
+          "area_allocation": {
+            "Gray": 1.0
+          }
+        }
+      ],
+      "debug_path": "experiments\\color_benchmark_30_current\\debug\\21_תיק זברה.png"
+    },
+    {
+      "filename": "סריג עבה בז' עם פסים שחורים וצווארון.png",
+      "source_path": "dataset\\test\\images\\סריג עבה בז' עם פסים שחורים וצווארון.png",
+      "working_dimensions": [
+        576,
+        768
+      ],
+      "foreground_percent": 40.56916413483796,
+      "adaptive_erosion_px": 2,
+      "aggregated_color_percentages": {
+        "Beige": 59.17365503022873,
+        "Gray": 20.46694341515059,
+        "Black": 15.9351405566545,
+        "Brown": 4.424260997966177
+      },
+      "rgb_prediction": [
+        "Beige",
+        "Gray",
+        "Black"
+      ],
+      "material_route_prediction": null,
+      "predicted_colors": [
+        "Beige",
+        "Gray",
+        "Black"
+      ],
+      "clusters": [
+        {
+          "cluster_number": 1,
+          "median_rgb": [
+            182,
+            170,
+            152
+          ],
+          "median_lab": [
+            70.14945670730474,
+            1.4492642602289552,
+            10.691755866182874
+          ],
+          "area_percent": 30.88401638202435,
+          "mapped_labels": [
+            "Beige"
+          ],
+          "area_allocation": {
+            "Beige": 1.0
+          }
+        },
+        {
+          "cluster_number": 2,
+          "median_rgb": [
+            203,
+            191,
+            175
+          ],
+          "median_lab": [
+            77.90690002222058,
+            1.2243737380203679,
+            9.518419315419324
+          ],
+          "area_percent": 28.289638648204384,
+          "mapped_labels": [
+            "Beige"
+          ],
+          "area_allocation": {
+            "Beige": 1.0
+          }
+        },
+        {
+          "cluster_number": 3,
+          "median_rgb": [
+            157,
+            144,
+            126
+          ],
+          "median_lab": [
+            60.468232608451046,
+            1.5674389167769087,
+            11.490987536532348
+          ],
+          "area_percent": 20.46694341515059,
+          "mapped_labels": [
+            "Gray"
+          ],
+          "area_allocation": {
+            "Gray": 1.0
+          }
+        },
+        {
+          "cluster_number": 4,
+          "median_rgb": [
+            11,
+            12,
+            11
+          ],
+          "median_lab": [
+            3.236073421332371,
+            -0.16801017024559162,
+            0.3881058931364756
+          ],
+          "area_percent": 15.9351405566545,
+          "mapped_labels": [
+            "Black"
+          ],
+          "area_allocation": {
+            "Black": 1.0
+          }
+        },
+        {
+          "cluster_number": 5,
+          "median_rgb": [
+            119,
+            108,
+            90
+          ],
+          "median_lab": [
+            46.13511756350423,
+            1.4249508813593548,
+            11.572463826674861
+          ],
+          "area_percent": 4.424260997966177,
+          "mapped_labels": [
+            "Brown"
+          ],
+          "area_allocation": {
+            "Brown": 1.0
+          }
+        }
+      ],
+      "debug_path": "experiments\\color_benchmark_30_current\\debug\\22_סריג עבה בז' עם פסים שחורים וצווארון.png"
+    },
+    {
+      "filename": "ג'ינס פסים כחול לבן.webp",
+      "source_path": "dataset\\test\\images\\ג'ינס פסים כחול לבן.webp",
+      "working_dimensions": [
+        512,
+        768
+      ],
+      "foreground_percent": 34.22597249348958,
+      "adaptive_erosion_px": 2,
+      "aggregated_color_percentages": {
+        "Blue": 62.94526756921431,
+        "Gray": 25.368920063604342,
+        "Black": 11.685812367181345
+      },
+      "rgb_prediction": [
+        "Blue",
+        "Gray"
+      ],
+      "material_route_prediction": null,
+      "predicted_colors": [
+        "Blue",
+        "Gray"
+      ],
+      "clusters": [
+        {
+          "cluster_number": 1,
+          "median_rgb": [
+            22,
+            34,
+            59
+          ],
+          "median_lab": [
+            13.493405883119316,
+            3.627149651189071,
+            -17.44777913007678
+          ],
+          "area_percent": 35.95577417485251,
+          "mapped_labels": [
+            "Blue"
+          ],
+          "area_allocation": {
+            "Blue": 1.0
+          }
+        },
+        {
+          "cluster_number": 2,
+          "median_rgb": [
+            35,
+            47,
+            69
+          ],
+          "median_lab": [
+            19.202825750722226,
+            2.1916458083524604,
+            -15.526802930091232
+          ],
+          "area_percent": 26.9894933943618,
+          "mapped_labels": [
+            "Blue"
+          ],
+          "area_allocation": {
+            "Blue": 1.0
+          }
+        },
+        {
+          "cluster_number": 3,
+          "median_rgb": [
+            151,
+            151,
+            147
+          ],
+          "median_lab": [
+            62.36108592974452,
+            -0.5765563039900612,
+            1.9784932503095431
+          ],
+          "area_percent": 13.2023598995408,
+          "mapped_labels": [
+            "Gray"
+          ],
+          "area_allocation": {
+            "Gray": 1.0
+          }
+        },
+        {
+          "cluster_number": 4,
+          "median_rgb": [
+            113,
+            115,
+            119
+          ],
+          "median_lab": [
+            48.55564862949474,
+            -0.1377600906689036,
+            -2.201595761406705
+          ],
+          "area_percent": 12.166560164063544,
+          "mapped_labels": [
+            "Gray"
+          ],
+          "area_allocation": {
+            "Gray": 1.0
+          }
+        },
+        {
+          "cluster_number": 5,
+          "median_rgb": [
+            73,
+            78,
+            91
+          ],
+          "median_lab": [
+            33.212970173973446,
+            0.6839411712103172,
+            -7.8715061414162175
+          ],
+          "area_percent": 11.685812367181345,
+          "mapped_labels": [
+            "Black"
+          ],
+          "area_allocation": {
+            "Black": 1.0
+          }
+        }
+      ],
+      "debug_path": "experiments\\color_benchmark_30_current\\debug\\23_ג'ינס פסים כחול לבן.png"
+    },
+    {
+      "filename": "מכנס ירוק זית עם פס מותן לבן.png",
+      "source_path": "dataset\\test\\images\\מכנס ירוק זית עם פס מותן לבן.png",
+      "working_dimensions": [
+        576,
+        768
+      ],
+      "foreground_percent": 46.8555591724537,
+      "adaptive_erosion_px": 2,
+      "aggregated_color_percentages": {
+        "Black": 48.59992087767882,
+        "White": 4.263921186448855,
+        "Gray": 0.21710393006358736
+      },
+      "rgb_prediction": [
+        "Black"
+      ],
+      "material_route_prediction": null,
+      "predicted_colors": [
+        "Black"
+      ],
+      "clusters": [
+        {
+          "cluster_number": 1,
+          "median_rgb": [
+            71,
+            69,
+            52
+          ],
+          "median_lab": [
+            29.015067206619698,
+            -2.451989736837662,
+            10.984100608713309
+          ],
+          "area_percent": 46.91905400580873,
+          "mapped_labels": [],
+          "area_allocation": {}
+        },
+        {
+          "cluster_number": 2,
+          "median_rgb": [
+            66,
+            64,
+            46
+          ],
+          "median_lab": [
+            26.77629298703313,
+            -2.4516320820015536,
+            10.836285524027666
+          ],
+          "area_percent": 45.924235552939585,
+          "mapped_labels": [
+            "Black"
+          ],
+          "area_allocation": {
+            "Black": 1.0
+          }
+        },
+        {
+          "cluster_number": 3,
+          "median_rgb": [
+            238,
+            238,
+            237
+          ],
+          "median_lab": [
+            94.0978378987781,
+            -0.018290867827897017,
+            0.482519145928495
+          ],
+          "area_percent": 4.263921186448855,
+          "mapped_labels": [
+            "White"
+          ],
+          "area_allocation": {
+            "White": 1.0
+          }
+        },
+        {
+          "cluster_number": 4,
+          "median_rgb": [
+            47,
+            46,
+            31
+          ],
+          "median_lab": [
+            18.6387999926012,
+            -2.2548993338876997,
+            9.677613457138555
+          ],
+          "area_percent": 2.675685324739234,
+          "mapped_labels": [
+            "Black"
+          ],
+          "area_allocation": {
+            "Black": 1.0
+          }
+        },
+        {
+          "cluster_number": 5,
+          "median_rgb": [
+            156,
+            156,
+            152
+          ],
+          "median_lab": [
+            64.13267675776346,
+            -0.4054136451204504,
+            2.1016311490221096
+          ],
+          "area_percent": 0.21710393006358736,
+          "mapped_labels": [
+            "Gray"
+          ],
+          "area_allocation": {
+            "Gray": 1.0
+          }
+        }
+      ],
+      "debug_path": "experiments\\color_benchmark_30_current\\debug\\24_מכנס ירוק זית עם פס מותן לבן.png"
+    },
+    {
+      "filename": "ג'קט פרווה לבן עם קווים שחורים.png",
+      "source_path": "dataset\\test\\images\\ג'קט פרווה לבן עם קווים שחורים.png",
+      "working_dimensions": [
+        615,
+        768
+      ],
+      "foreground_percent": 54.56893631436315,
+      "adaptive_erosion_px": 2,
+      "aggregated_color_percentages": {
+        "Gray": 49.815705749980594,
+        "White": 42.63249786606658,
+        "Black": 7.55179638395282
+      },
+      "rgb_prediction": [
+        "Gray",
+        "White"
+      ],
+      "material_route_prediction": null,
+      "predicted_colors": [
+        "Gray",
+        "White"
+      ],
+      "clusters": [
+        {
+          "cluster_number": 1,
+          "median_rgb": [
+            235,
+            233,
+            228
+          ],
+          "median_lab": [
+            92.29690771142651,
+            0.15639615762808035,
+            2.2839539503672457
+          ],
+          "area_percent": 42.63249786606658,
+          "mapped_labels": [
+            "White"
+          ],
+          "area_allocation": {
+            "White": 1.0
+          }
+        },
+        {
+          "cluster_number": 2,
+          "median_rgb": [
+            218,
+            213,
+            206
+          ],
+          "median_lab": [
+            85.55706353623579,
+            0.4839454049344605,
+            4.156224772385353
+          ],
+          "area_percent": 39.092496314114996,
+          "mapped_labels": [
+            "Gray"
+          ],
+          "area_allocation": {
+            "Gray": 1.0
+          }
+        },
+        {
+          "cluster_number": 3,
+          "median_rgb": [
+            190,
+            183,
+            174
+          ],
+          "median_lab": [
+            74.75178741457215,
+            0.87035289313947,
+            5.869020479565346
+          ],
+          "area_percent": 7.762473810817102,
+          "mapped_labels": [
+            "Gray"
+          ],
+          "area_allocation": {
+            "Gray": 1.0
+          }
+        },
+        {
+          "cluster_number": 4,
+          "median_rgb": [
+            27,
+            26,
+            26
+          ],
+          "median_lab": [
+            9.573265608474966,
+            -6.499833588025083e-07,
+            0.15837839549188715
+          ],
+          "area_percent": 7.55179638395282,
+          "mapped_labels": [
+            "Black"
+          ],
+          "area_allocation": {
+            "Black": 1.0
+          }
+        },
+        {
+          "cluster_number": 5,
+          "median_rgb": [
+            125,
+            118,
+            111
+          ],
+          "median_lab": [
+            50.14515105756743,
+            1.0850211681413535,
+            4.615737290781219
+          ],
+          "area_percent": 2.9607356250484984,
+          "mapped_labels": [
+            "Gray"
+          ],
+          "area_allocation": {
+            "Gray": 1.0
+          }
+        }
+      ],
+      "debug_path": "experiments\\color_benchmark_30_current\\debug\\25_ג'קט פרווה לבן עם קווים שחורים.png"
+    },
+    {
+      "filename": "גופיית נצנצים כסופים.jpg",
+      "source_path": "dataset\\test\\images\\גופיית נצנצים כסופים.jpg",
+      "working_dimensions": [
+        512,
+        768
+      ],
+      "foreground_percent": 11.977895100911457,
+      "adaptive_erosion_px": 1,
+      "aggregated_color_percentages": {
+        "Gray": 100.00000000000001
+      },
+      "rgb_prediction": [
+        "Gray"
+      ],
+      "material_route_prediction": "Silver",
+      "predicted_colors": [
+        "Silver"
+      ],
+      "clusters": [
+        {
+          "cluster_number": 1,
+          "median_rgb": [
+            202,
+            203,
+            200
+          ],
+          "median_lab": [
+            81.50657608586333,
+            -0.8694886543740843,
+            1.2479609236610845
+          ],
+          "area_percent": 36.238561328265995,
+          "mapped_labels": [
+            "Gray"
+          ],
+          "area_allocation": {
+            "Gray": 1.0
+          }
+        },
+        {
+          "cluster_number": 2,
+          "median_rgb": [
+            219,
+            220,
+            217
+          ],
+          "median_lab": [
+            87.55919662584151,
+            -0.5399195380277888,
+            1.23252665474336
+          ],
+          "area_percent": 24.389052846132614,
+          "mapped_labels": [
+            "Gray"
+          ],
+          "area_allocation": {
+            "Gray": 1.0
+          }
+        },
+        {
+          "cluster_number": 3,
+          "median_rgb": [
+            182,
+            183,
+            180
+          ],
+          "median_lab": [
+            74.23244461674945,
+            -0.9123779485007422,
+            1.021465097271479
+          ],
+          "area_percent": 22.53338712074566,
+          "mapped_labels": [
+            "Gray"
+          ],
+          "area_allocation": {
+            "Gray": 1.0
+          }
+        },
+        {
+          "cluster_number": 4,
+          "median_rgb": [
+            154,
+            156,
+            154
+          ],
+          "median_lab": [
+            64.20633386647917,
+            -0.9108292875943391,
+            0.9314483553874986
+          ],
+          "area_percent": 12.01936346843882,
+          "mapped_labels": [
+            "Gray"
+          ],
+          "area_allocation": {
+            "Gray": 1.0
+          }
+        },
+        {
+          "cluster_number": 5,
+          "median_rgb": [
+            122,
+            123,
+            121
+          ],
+          "median_lab": [
+            51.61843574756294,
+            -0.9240703787151278,
+            0.8436411857011827
+          ],
+          "area_percent": 4.819635236416909,
+          "mapped_labels": [
+            "Gray"
+          ],
+          "area_allocation": {
+            "Gray": 1.0
+          }
+        }
+      ],
+      "debug_path": "experiments\\color_benchmark_30_current\\debug\\26_גופיית נצנצים כסופים.png"
+    },
+    {
+      "filename": "סנדלים זהובות שיין.png",
+      "source_path": "dataset\\test\\images\\סנדלים זהובות שיין.png",
+      "working_dimensions": [
+        768,
+        702
+      ],
+      "foreground_percent": 19.677038817663817,
+      "adaptive_erosion_px": 2,
+      "aggregated_color_percentages": {
+        "Beige": 88.04177742586204,
+        "Brown": 9.509266067153064,
+        "Black": 2.448956506984899
+      },
+      "rgb_prediction": [
+        "Beige"
+      ],
+      "material_route_prediction": "Gold",
+      "predicted_colors": [
+        "Gold"
+      ],
+      "clusters": [
+        {
+          "cluster_number": 1,
+          "median_rgb": [
+            228,
+            211,
+            179
+          ],
+          "median_lab": [
+            85.18947147012193,
+            0.7402524412226663,
+            18.14102702228024
+          ],
+          "area_percent": 59.69684972569424,
+          "mapped_labels": [
+            "Beige"
+          ],
+          "area_allocation": {
+            "Beige": 1.0
+          }
+        },
+        {
+          "cluster_number": 2,
+          "median_rgb": [
+            205,
+            183,
+            142
+          ],
+          "median_lab": [
+            75.20134661525778,
+            1.9200437978135199,
+            23.44084256956065
+          ],
+          "area_percent": 23.491318364345908,
+          "mapped_labels": [
+            "Beige"
+          ],
+          "area_allocation": {
+            "Beige": 1.0
+          }
+        },
+        {
+          "cluster_number": 3,
+          "median_rgb": [
+            169,
+            142,
+            97
+          ],
+          "median_lab": [
+            60.54010323026394,
+            3.840083647062398,
+            27.590180725641144
+          ],
+          "area_percent": 9.509266067153064,
+          "mapped_labels": [
+            "Brown"
+          ],
+          "area_allocation": {
+            "Brown": 1.0
+          }
+        },
+        {
+          "cluster_number": 4,
+          "median_rgb": [
+            250,
+            243,
+            223
+          ],
+          "median_lab": [
+            95.87858508361515,
+            -0.504397759568953,
+            9.826313283179289
+          ],
+          "area_percent": 4.85360933582188,
+          "mapped_labels": [
+            "Beige"
+          ],
+          "area_allocation": {
+            "Beige": 1.0
+          }
+        },
+        {
+          "cluster_number": 5,
+          "median_rgb": [
+            63,
+            58,
+            57
+          ],
+          "median_lab": [
+            24.746271059506213,
+            1.716652841719804,
+            -0.15786011414085088
+          ],
+          "area_percent": 2.448956506984899,
+          "mapped_labels": [
+            "Black"
+          ],
+          "area_allocation": {
+            "Black": 1.0
+          }
+        }
+      ],
+      "debug_path": "experiments\\color_benchmark_30_current\\debug\\27_סנדלים זהובות שיין.png"
+    },
+    {
+      "filename": "תיק צד זהב קטן.png",
+      "source_path": "dataset\\test\\images\\תיק צד זהב קטן.png",
+      "working_dimensions": [
+        615,
+        768
+      ],
+      "foreground_percent": 30.51363482384824,
+      "adaptive_erosion_px": 2,
+      "aggregated_color_percentages": {
+        "Beige": 60.131693981487906,
+        "Brown": 39.868306018512094
+      },
+      "rgb_prediction": [
+        "Beige",
+        "Brown"
+      ],
+      "material_route_prediction": "Gold",
+      "predicted_colors": [
+        "Gold"
+      ],
+      "clusters": [
+        {
+          "cluster_number": 1,
+          "median_rgb": [
+            224,
+            199,
+            164
+          ],
+          "median_lab": [
+            81.4334794096232,
+            3.0815404728596896,
+            20.02510177594905
+          ],
+          "area_percent": 30.2174546564716,
+          "mapped_labels": [
+            "Beige"
+          ],
+          "area_allocation": {
+            "Beige": 1.0
+          }
+        },
+        {
+          "cluster_number": 2,
+          "median_rgb": [
+            244,
+            230,
+            206
+          ],
+          "median_lab": [
+            91.75413879172773,
+            0.7500173491676865,
+            12.591205574838105
+          ],
+          "area_percent": 29.914239325016307,
+          "mapped_labels": [
+            "Beige"
+          ],
+          "area_allocation": {
+            "Beige": 1.0
+          }
+        },
+        {
+          "cluster_number": 3,
+          "median_rgb": [
+            197,
+            161,
+            116
+          ],
+          "median_lab": [
+            68.4359109317179,
+            7.107197148683852,
+            28.886109157848527
+          ],
+          "area_percent": 20.511788623527288,
+          "mapped_labels": [
+            "Brown"
+          ],
+          "area_allocation": {
+            "Brown": 1.0
+          }
+        },
+        {
+          "cluster_number": 4,
+          "median_rgb": [
+            155,
+            114,
+            68
+          ],
+          "median_lab": [
+            51.452316889939475,
+            11.224179975069305,
+            31.73710863683067
+          ],
+          "area_percent": 13.34425001040785,
+          "mapped_labels": [
+            "Brown"
+          ],
+          "area_allocation": {
+            "Brown": 1.0
+          }
+        },
+        {
+          "cluster_number": 5,
+          "median_rgb": [
+            92,
+            58,
+            27
+          ],
+          "median_lab": [
+            27.954805564331444,
+            11.218341227216627,
+            23.929268355791965
+          ],
+          "area_percent": 6.012267384576956,
+          "mapped_labels": [
+            "Brown"
+          ],
+          "area_allocation": {
+            "Brown": 1.0
+          }
+        }
+      ],
+      "debug_path": "experiments\\color_benchmark_30_current\\debug\\28_תיק צד זהב קטן.png"
+    },
+    {
+      "filename": "ג'ינס נמוך פלייר כחול כהה.avif",
+      "source_path": "dataset\\test\\images\\ג'ינס נמוך פלייר כחול כהה.avif",
+      "working_dimensions": [
+        512,
+        768
+      ],
+      "foreground_percent": 30.945841471354168,
+      "adaptive_erosion_px": 2,
+      "aggregated_color_percentages": {
+        "Blue": 83.38236744354228,
+        "Black": 14.240163045264783,
+        "Gray": 2.377469511192926
+      },
+      "rgb_prediction": [
+        "Blue"
+      ],
+      "material_route_prediction": null,
+      "predicted_colors": [
+        "Blue"
+      ],
+      "clusters": [
+        {
+          "cluster_number": 1,
+          "median_rgb": [
+            40,
+            53,
+            69
+          ],
+          "median_lab": [
+            21.656698337632307,
+            -0.5888411651415182,
+            -11.709322760558882
+          ],
+          "area_percent": 34.36852831925315,
+          "mapped_labels": [
+            "Blue"
+          ],
+          "area_allocation": {
+            "Blue": 1.0
+          }
+        },
+        {
+          "cluster_number": 2,
+          "median_rgb": [
+            55,
+            71,
+            89
+          ],
+          "median_lab": [
+            29.591367892291423,
+            -1.238326326983008,
+            -12.632859396846952
+          ],
+          "area_percent": 30.358140758028995,
+          "mapped_labels": [
+            "Blue"
+          ],
+          "area_allocation": {
+            "Blue": 1.0
+          }
+        },
+        {
+          "cluster_number": 3,
+          "median_rgb": [
+            74,
+            91,
+            110
+          ],
+          "median_lab": [
+            38.00907680373797,
+            -2.0685887811453805,
+            -12.201842968156129
+          ],
+          "area_percent": 18.655698366260147,
+          "mapped_labels": [
+            "Blue"
+          ],
+          "area_allocation": {
+            "Blue": 1.0
+          }
+        },
+        {
+          "cluster_number": 4,
+          "median_rgb": [
+            28,
+            38,
+            51
+          ],
+          "median_lab": [
+            14.977261995881634,
+            -0.22371614240516285,
+            -9.223640426905389
+          ],
+          "area_percent": 14.240163045264783,
+          "mapped_labels": [
+            "Black"
+          ],
+          "area_allocation": {
+            "Black": 1.0
+          }
+        },
+        {
+          "cluster_number": 5,
+          "median_rgb": [
+            114,
+            129,
+            143
+          ],
+          "median_lab": [
+            53.24759465056964,
+            -2.693430508098227,
+            -8.356878140444035
+          ],
+          "area_percent": 2.377469511192926,
+          "mapped_labels": [
+            "Gray"
+          ],
+          "area_allocation": {
+            "Gray": 1.0
+          }
+        }
+      ],
+      "debug_path": "experiments\\color_benchmark_30_current\\debug\\29_ג'ינס נמוך פלייר כחול כהה.png"
+    },
+    {
+      "filename": "ג'קט עור שחור מבריק.jpg",
+      "source_path": "dataset\\test\\images\\ג'קט עור שחור מבריק.jpg",
+      "working_dimensions": [
+        512,
+        768
+      ],
+      "foreground_percent": 19.756571451822914,
+      "adaptive_erosion_px": 2,
+      "aggregated_color_percentages": {
+        "Black": 42.877738588677495,
+        "Gray": 34.83767989084262
+      },
+      "rgb_prediction": [
+        "Black",
+        "Gray"
+      ],
+      "material_route_prediction": null,
+      "predicted_colors": [
+        "Black",
+        "Gray"
+      ],
+      "clusters": [
+        {
+          "cluster_number": 1,
+          "median_rgb": [
+            75,
+            75,
+            75
+          ],
+          "median_lab": [
+            31.888747393429796,
+            -6.942327990255848e-06,
+            2.776931196102339e-06
+          ],
+          "area_percent": 24.916973457250986,
+          "mapped_labels": [
+            "Gray"
+          ],
+          "area_allocation": {
+            "Gray": 1.0
+          }
+        },
+        {
+          "cluster_number": 2,
+          "median_rgb": [
+            13,
+            13,
+            13
+          ],
+          "median_lab": [
+            3.6355123399995826,
+            -1.4314549406924115e-06,
+            6.268124130848207e-07
+          ],
+          "area_percent": 24.093144195865406,
+          "mapped_labels": [
+            "Black"
+          ],
+          "area_allocation": {
+            "Black": 1.0
+          }
+        },
+        {
+          "cluster_number": 3,
+          "median_rgb": [
+            102,
+            102,
+            102
+          ],
+          "median_lab": [
+            43.19229153606109,
+            -8.504638993045432e-06,
+            3.4252914726806694e-06
+          ],
+          "area_percent": 22.28458152047988,
+          "mapped_labels": [],
+          "area_allocation": {}
+        },
+        {
+          "cluster_number": 4,
+          "median_rgb": [
+            48,
+            47,
+            47
+          ],
+          "median_lab": [
+            19.436529672803253,
+            -5.153093701748546e-06,
+            2.0877807926922287e-06
+          ],
+          "area_percent": 18.78459439281209,
+          "mapped_labels": [
+            "Black"
+          ],
+          "area_allocation": {
+            "Black": 1.0
+          }
+        },
+        {
+          "cluster_number": 5,
+          "median_rgb": [
+            135,
+            135,
+            135
+          ],
+          "median_lab": [
+            56.315467151319965,
+            -1.033433838504294e-05,
+            4.178356816098017e-06
+          ],
+          "area_percent": 9.920706433591638,
+          "mapped_labels": [
+            "Gray"
+          ],
+          "area_allocation": {
+            "Gray": 1.0
+          }
+        }
+      ],
+      "debug_path": "experiments\\color_benchmark_30_current\\debug\\30_ג'קט עור שחור מבריק.png"
+    }
+  ]
+}

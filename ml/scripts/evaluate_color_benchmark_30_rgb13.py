@@ -25,7 +25,7 @@ COMPARISON_PATH = EXPERIMENT / "color_benchmark_30_rgb13_comparison.csv"
 CACHE_PATH = EXPERIMENT / "color_benchmark_30_rgb13_pipeline_checkpoint.json"
 ORIGINAL_DETAILS = ROOT / "experiments" / "color_extraction_10_v2" / "color_extraction_10_v2_cluster_details.json"
 RGB13_LABELS = ["White", "Beige", "Brown", "Black", "Gray", "Blue", "Green", "Yellow", "Orange", "Red", "Pink", "Purple", "Burgundy"]
-MATERIALS = {"Denim", "Gold", "Silver"}
+MATERIALS = {"Gold", "Silver"}
 
 
 def truth_rows():

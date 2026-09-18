@@ -1,27 +1,27 @@
 shade_name,hex,rgb,final_official_labels,color_group_id,split
 Absolute zero,#0048BA,"0,72,186",Blue,color_group_0001,train
-Acid green,#B0BF1A,"176,191,26",Green,color_group_0002,validation
+Acid green,#B0BF1A,"176,191,26",Green,color_group_0002,train
 Aero,#7CB9E8,"124,185,232",Blue,color_group_0003,train
 Aero blue,#C9FFE5,"201,255,229",Green,color_group_0004,train
 African violet,#B284BE,"178,132,190",Purple,color_group_0005,train
 Air Force blue (RAF),#5D8AA8,"93,138,168",Blue,color_group_0006,train
 Air Force blue (USAF),#00308F,"0,48,143",Blue,color_group_0007,train
-Air superiority blue,#72A0C1,"114,160,193",Blue,color_group_0008,train
+Air superiority blue,#72A0C1,"114,160,193",Blue,color_group_0008,validation
 Alabama crimson,#AF002A,"175,0,42",Red,color_group_0009,train
-Alabaster,#F2F0E6,"242,240,230",White,color_group_0010,train
+Alabaster,#F2F0E6,"242,240,230",White,color_group_0010,validation
 Alice blue,#F0F8FF,"240,248,255",Blue,color_group_0011,train
-Alien Armpit,#84DE02,"132,222,2",Green,color_group_0012,train
+Alien Armpit,#84DE02,"132,222,2",Green,color_group_0012,test
 Alizarin crimson,#E32636,"227,38,54",Red,color_group_0013,validation
 Alloy orange,#C46210,"196,98,16",Orange,color_group_0014,train
-Almond,#EFDECD,"239,222,205",Beige,color_group_0015,train
+Almond,#EFDECD,"239,222,205",Beige,color_group_0015,test
 Amaranth,#E52B50,"229,43,80",Red,color_group_0016,train
 Amaranth deep purple,#9F2B68,"159,43,104",Purple,color_group_0017,train
 Amaranth pink,#F19CBB,"241,156,187",Pink,color_group_0018,train
 Amaranth purple,#AB274F,"171,39,79",Burgundy,color_group_0019,train
-Amaranth red,#D3212D,"211,33,45",Red,color_group_0020,validation
+Amaranth red,#D3212D,"211,33,45",Red,color_group_0020,test
 Amazon,#3B7A57,"59,122,87",Green,color_group_0021,train
 Amazonite,#00C4B0,"0,196,176",Green,color_group_0022,train
-Amber,#FFBF00,"255,191,0",Orange,color_group_0023,validation
+Amber,#FFBF00,"255,191,0",Orange,color_group_0023,test
 Amber (SAE/ECE),#FF7E00,"255,126,0",Orange,color_group_0024,test
 American rose,#FF033E,"255,3,62",Pink,color_group_0025,train
 Amethyst,#9966CC,"153,102,204",Purple,color_group_0026,train
@@ -32,20 +32,20 @@ Antique bronze,#665D1E,"102,93,30",Brown,color_group_0030,train
 Antique fuchsia,#915C83,"145,92,131",Purple,color_group_0031,train
 Antique ruby,#841B2D,"132,27,45",Burgundy,color_group_0032,train
 Antique white,#FAEBD7,"250,235,215",Beige,color_group_0033,test
-Ao (English),#008000,"0,128,0",Green,color_group_0034,validation
+Ao (English),#008000,"0,128,0",Green,color_group_0034,test
 Apple green,#8DB600,"141,182,0",Green,color_group_0035,train
 Apricot,#FBCEB1,"251,206,177",Orange,color_group_0036,train
-Aqua,#00FFFF,"0,255,255",Blue,color_group_0037,validation
+Aqua,#00FFFF,"0,255,255",Blue,color_group_0037,test
 Aquamarine,#7FFFD4,"127,255,212",Blue + Green,color_group_0038,train
-Arctic lime,#D0FF14,"208,255,20",Green + Yellow,color_group_0039,train
+Arctic lime,#D0FF14,"208,255,20",Green + Yellow,color_group_0039,validation
 Army green,#4B5320,"75,83,32",Green,color_group_0040,train
 Arsenic,#3B444B,"59,68,75",Black,color_group_0041,train
 Artichoke,#8F9779,"143,151,121",Green,color_group_0042,train
 Arylide yellow,#E9D66B,"233,214,107",Yellow,color_group_0043,validation
 Ash grey,#B2BEB5,"178,190,181",Gray,color_group_0044,train
-Asparagus,#87A96B,"135,169,107",Green,color_group_0045,train
+Asparagus,#87A96B,"135,169,107",Green,color_group_0045,validation
 Atomic tangerine,#FF9966,"255,153,102",Orange,color_group_0046,validation
-Auburn,#A52A2A,"165,42,42",Red,color_group_0047,test
+Auburn,#A52A2A,"165,42,42",Red,color_group_0047,validation
 Aureolin,#FDEE00,"253,238,0",Yellow,color_group_0048,validation
 AuroMetalSaurus,#6E7F80,"110,127,128",Gray,color_group_0049,train
 Avocado,#568203,"86,130,3",Green,color_group_0050,train
@@ -55,19 +55,19 @@ Azure,#007FFF,"0,127,255",Blue,color_group_0053,train
 Azure mist,#F0FFFF,"240,255,255",Blue,color_group_0054,train
 Azure (web color),#F0FFFF,"240,255,255",Blue,color_group_0054,train
 Azureish white,#DBE9F4,"219,233,244",White,color_group_0055,train
-Baby blue,#89CFF0,"137,207,240",Blue,color_group_0056,validation
+Baby blue,#89CFF0,"137,207,240",Blue,color_group_0056,train
 Baby blue eyes,#A1CAF1,"161,202,241",Blue,color_group_0057,train
-Baby pink,#F4C2C2,"244,194,194",Pink,color_group_0058,test
+Baby pink,#F4C2C2,"244,194,194",Pink,color_group_0058,validation
 Baby powder,#FEFEFA,"254,254,250",White,color_group_0059,train
 Baker-Miller pink,#FF91AF,"255,145,175",Pink,color_group_0060,test
 Ball blue,#21ABCD,"33,171,205",Blue,color_group_0061,train
 Banana Mania,#FAE7B5,"250,231,181",Yellow,color_group_0062,train
 Banana yellow,#FFE135,"255,225,53",Yellow,color_group_0063,train
-Bangladesh green,#006A4E,"0,106,78",Green,color_group_0064,train
+Bangladesh green,#006A4E,"0,106,78",Green,color_group_0064,validation
 Barbie pink,#E0218A,"224,33,138",Pink,color_group_0065,train
 Barn red,#7C0A02,"124,10,2",Red,color_group_0066,train
 Battery Charged Blue,#1DACD6,"29,172,214",Blue,color_group_0067,validation
-Battleship grey,#848482,"132,132,130",Gray,color_group_0068,validation
+Battleship grey,#848482,"132,132,130",Gray,color_group_0068,test
 Bazaar,#98777B,"152,119,123",Purple,color_group_0069,train
 B'dazzled blue,#2E5894,"46,88,148",Blue,color_group_0070,train
 Beau blue,#BCD4E6,"188,212,230",Blue,color_group_0071,validation
@@ -77,38 +77,38 @@ Beige,#F5F5DC,"245,245,220",Beige,color_group_0074,train
 Big dip o’ruby,#9C2542,"156,37,66",Burgundy,color_group_0075,train
 Big Foot Feet,#E88E5A,"232,142,90",Orange,color_group_0076,train
 Bisque,#FFE4C4,"255,228,196",Beige,color_group_0077,train
-Bistre,#3D2B1F,"61,43,31",Black,color_group_0078,train
+Bistre,#3D2B1F,"61,43,31",Brown,color_group_0078,train
 Bistre brown,#967117,"150,113,23",Brown,color_group_0079,test
 Bitter lemon,#CAE00D,"202,224,13",Yellow,color_group_0080,train
-Bitter lime,#BFFF00,"191,255,0",Green,color_group_0081,train
+Bitter lime,#BFFF00,"191,255,0",Green,color_group_0081,test
 Bittersweet,#FE6F5E,"254,111,94",Red,color_group_0082,train
 Bittersweet shimmer,#BF4F51,"191,79,81",Red,color_group_0083,train
 Black,#000000,"0,0,0",Black,color_group_0084,validation
 Black bean,#3D0C02,"61,12,2",Black,color_group_0085,train
 Black Coral,#54626F,"84,98,111",Pink + Orange,color_group_0086,train
 Black leather jacket,#253529,"37,53,41",Black,color_group_0087,train
-Black olive,#3B3C36,"59,60,54",Black + Green,color_group_0088,test
+Black olive,#3B3C36,"59,60,54",Black + Green,color_group_0088,train
 Black Shadows,#BFAFB2,"191,175,178",Gray,color_group_0089,train
 Blanched almond,#FFEBCD,"255,235,205",Beige,color_group_0090,train
 Blast-off bronze,#A57164,"165,113,100",Brown,color_group_0091,train
 Bleu de France,#318CE7,"49,140,231",Blue,color_group_0092,train
-Blizzard Blue,#ACE5EE,"172,229,238",Blue,color_group_0093,test
+Blizzard Blue,#ACE5EE,"172,229,238",Blue,color_group_0093,train
 Blond,#FAF0BE,"250,240,190",Yellow,color_group_0094,train
-Blue,#0000FF,"0,0,255",Blue,color_group_0095,train
-Blue Bell,#A2A2D0,"162,162,208",Blue,color_group_0096,validation
-Blue Bolt,#00B9FB,"0,185,251",Blue,color_group_0097,test
+Blue,#0000FF,"0,0,255",Blue,color_group_0095,test
+Blue Bell,#A2A2D0,"162,162,208",Blue,color_group_0096,train
+Blue Bolt,#00B9FB,"0,185,251",Blue,color_group_0097,train
 Blue (Crayola),#1F75FE,"31,117,254",Blue,color_group_0098,train
-Blue-gray,#6699CC,"102,153,204",Blue,color_group_0099,validation
-Blue-green,#0D98BA,"13,152,186",Blue + Green,color_group_0100,test
-Blue Grey,#708C9F,"112,140,159",Blue + Gray,color_group_0101,test
+Blue-gray,#6699CC,"102,153,204",Blue,color_group_0099,train
+Blue-green,#0D98BA,"13,152,186",Blue + Green,color_group_0100,validation
+Blue Grey,#708C9F,"112,140,159",Blue + Gray,color_group_0101,validation
 Blue Jeans,#5DADEC,"93,173,236",Blue,color_group_0102,train
-Blue Lagoon,#ACE5EE,"172,229,238",Blue,color_group_0093,test
+Blue Lagoon,#ACE5EE,"172,229,238",Blue,color_group_0093,train
 Blue-magenta violet,#553592,"85,53,146",Blue,color_group_0103,train
 Blue (Munsell),#0093AF,"0,147,175",Blue,color_group_0104,train
 Blue (NCS),#0087BD,"0,135,189",Blue,color_group_0105,test
 Blue (Pantone),#0018A8,"0,24,168",Blue,color_group_0106,train
 Blue (pigment),#333399,"51,51,153",Blue,color_group_0107,train
-Blue Purple,#5F37C6,"95,55,198",Blue + Purple,color_group_0108,validation
+Blue Purple,#5F37C6,"95,55,198",Blue + Purple,color_group_0108,train
 Blue (RYB),#0247FE,"2,71,254",Blue,color_group_0109,train
 Blue sapphire,#126180,"18,97,128",Blue,color_group_0110,train
 Blue-violet,#8A2BE2,"138,43,226",Blue + Purple,color_group_0111,train
@@ -117,13 +117,13 @@ Blueberry,#4F86F7,"79,134,247",Blue,color_group_0113,train
 Bluebonnet,#1C1CF0,"28,28,240",Blue,color_group_0114,train
 Blush,#DE5D83,"222,93,131",Pink,color_group_0115,train
 Bole,#79443B,"121,68,59",Brown,color_group_0116,test
-Bondi blue,#0095B6,"0,149,182",Blue,color_group_0100,test
-Bone,#E3DAC9,"227,218,201",Gray,color_group_0117,train
+Bondi blue,#0095B6,"0,149,182",Blue,color_group_0100,validation
+Bone,#E3DAC9,"227,218,201",Beige,color_group_0117,train
 Booger Buster,#DDE26A,"221,226,106",Yellow,color_group_0118,train
 Boston University Red,#CC0000,"204,0,0",Red,color_group_0119,train
-Bottle green,#006A4E,"0,106,78",Green,color_group_0064,train
+Bottle green,#006A4E,"0,106,78",Green,color_group_0064,validation
 Boysenberry,#873260,"135,50,96",Purple,color_group_0120,train
-Brandeis blue,#0070FF,"0,112,255",Blue,color_group_0121,train
+Brandeis blue,#0070FF,"0,112,255",Blue,color_group_0121,validation
 Brass,#B5A642,"181,166,66",Yellow,color_group_0122,train
 Brick,#A63D2E,"166,61,46",Red,color_group_0123,train
 Brick red,#CB4154,"203,65,84",Red,color_group_0124,train
@@ -133,36 +133,36 @@ Bright green,#66FF00,"102,255,0",Green,color_group_0126,train
 Bright lavender,#BF94E4,"191,148,228",Purple,color_group_0127,train
 Bright lilac,#D891EF,"216,145,239",Purple,color_group_0128,train
 Bright maroon,#C32148,"195,33,72",Burgundy,color_group_0129,test
-Bright navy blue,#1974D2,"25,116,210",Blue,color_group_0130,train
+Bright navy blue,#1974D2,"25,116,210",Blue,color_group_0130,validation
 Bright pink,#FF007F,"255,0,127",Pink,color_group_0131,test
 Bright Purple,#B126D5,"177,38,213",Purple,color_group_0132,train
 Bright turquoise,#08E8DE,"8,232,222",Blue + Green,color_group_0133,train
 Bright ube,#D19FE8,"209,159,232",Purple,color_group_0134,train
 Bright Yellow (Crayola),#FFAA1D,"255,170,29",Yellow,color_group_0135,train
 Brilliant azure,#3399FF,"51,153,255",Blue,color_group_0136,train
-Brilliant lavender,#F4BBFF,"244,187,255",Purple,color_group_0137,test
+Brilliant lavender,#F4BBFF,"244,187,255",Purple,color_group_0137,validation
 Brilliant rose,#FF55A3,"255,85,163",Pink,color_group_0138,validation
 Brink pink,#FB607F,"251,96,127",Pink,color_group_0139,train
-British racing green,#004225,"0,66,37",Green,color_group_0140,test
+British racing green,#004225,"0,66,37",Green,color_group_0140,train
 Bronze,#CD7F32,"205,127,50",Orange,color_group_0141,train
 Bronze Yellow,#737000,"115,112,0",Yellow,color_group_0142,train
 Brown,#865629,"134,86,41",Brown,color_group_0143,train
 Brown-nose,#6B4423,"107,68,35",Brown,color_group_0144,test
 Brown Sugar,#AF6E4D,"175,110,77",Brown,color_group_0145,train
 Brown (traditional),#964B00,"150,75,0",Brown,color_group_0146,train
-Brown (web),#A52A2A,"165,42,42",Red,color_group_0047,test
+Brown (web),#A52A2A,"165,42,42",Red,color_group_0047,validation
 Brown Yellow,#CC9966,"204,153,102",Brown + Yellow,color_group_0147,train
-Brunswick green,#1B4D3E,"27,77,62",Green,color_group_0148,train
+Brunswick green,#1B4D3E,"27,77,62",Green,color_group_0148,test
 Bubble gum,#FFC1CC,"255,193,204",Pink,color_group_0149,validation
 Bubbles,#E7FEFF,"231,254,255",Blue,color_group_0150,train
 Bud green,#7BB661,"123,182,97",Green,color_group_0151,train
-Buff,#F0DC82,"240,220,130",Yellow,color_group_0152,test
+Buff,#F0DC82,"240,220,130",Yellow,color_group_0152,validation
 Bulgarian rose,#480607,"72,6,7",Burgundy,color_group_0153,train
 Burgundy,#800020,"128,0,32",Burgundy,color_group_0154,train
 Burlywood,#DEB887,"222,184,135",Brown,color_group_0155,train
 Burnished Brown,#A17A74,"161,122,116",Brown,color_group_0156,train
-Burnt orange,#CC5500,"204,85,0",Orange,color_group_0157,test
-Burnt sienna,#E97451,"233,116,81",Orange,color_group_0158,test
+Burnt orange,#CC5500,"204,85,0",Orange,color_group_0157,validation
+Burnt sienna,#E97451,"233,116,81",Orange,color_group_0158,validation
 Burnt umber,#8A3324,"138,51,36",Brown,color_group_0159,train
 Byzantine,#BD33A4,"189,51,164",Purple,color_group_0160,train
 Byzantium,#702963,"112,41,99",Purple,color_group_0161,train
@@ -172,19 +172,19 @@ Cadet grey,#91A3B0,"145,163,176",Gray,color_group_0164,train
 Cadmium green,#006B3C,"0,107,60",Green,color_group_0165,train
 Cadmium orange,#ED872D,"237,135,45",Orange,color_group_0166,train
 Cadmium red,#E30022,"227,0,34",Red,color_group_0167,test
-Cadmium yellow,#FFF600,"255,246,0",Yellow,color_group_0168,test
+Cadmium yellow,#FFF600,"255,246,0",Yellow,color_group_0168,validation
 Café au lait,#A67B5B,"166,123,91",Brown,color_group_0169,validation
 Café noir,#4B3621,"75,54,33",Brown,color_group_0170,train
 Cal Poly Pomona green,#1E4D2B,"30,77,43",Green,color_group_0171,train
 Cambridge Blue,#A3C1AD,"163,193,173",Green,color_group_0172,train
 Camel,#C19A6B,"193,154,107",Brown,color_group_0173,validation
-Cameo pink,#EFBBCC,"239,187,204",Pink,color_group_0174,test
+Cameo pink,#EFBBCC,"239,187,204",Pink,color_group_0174,validation
 Camouflage green,#78866B,"120,134,107",Green,color_group_0175,train
 Canary,#FFFF99,"255,255,153",Yellow,color_group_0176,test
 Canary yellow,#FFEF00,"255,239,0",Yellow,color_group_0048,validation
-Candy apple red,#FF0800,"255,8,0",Red,color_group_0177,validation
-Candy pink,#E4717A,"228,113,122",Pink,color_group_0178,test
-Capri,#00BFFF,"0,191,255",Blue,color_group_0179,validation
+Candy apple red,#FF0800,"255,8,0",Red,color_group_0177,test
+Candy pink,#E4717A,"228,113,122",Pink,color_group_0178,validation
+Capri,#00BFFF,"0,191,255",Blue,color_group_0179,test
 Caput mortuum,#592720,"89,39,32",Burgundy,color_group_0180,train
 Cardinal,#C41E3A,"196,30,58",Red,color_group_0181,train
 Caribbean green,#00CC99,"0,204,153",Green,color_group_0182,train
@@ -196,40 +196,40 @@ Carnation pink,#FFA6C9,"255,166,201",Pink,color_group_0187,train
 Carnelian,#B31B1B,"179,27,27",Red,color_group_0188,validation
 Carolina blue,#56A0D3,"86,160,211",Blue,color_group_0189,train
 Carrot orange,#ED9121,"237,145,33",Orange,color_group_0190,train
-Castleton green,#00563F,"0,86,63",Green,color_group_0191,validation
+Castleton green,#00563F,"0,86,63",Green,color_group_0191,test
 Catalina blue,#062A78,"6,42,120",Blue,color_group_0192,train
 Catawba,#703642,"112,54,66",Burgundy,color_group_0193,train
 Cedar Chest,#C95A49,"201,90,73",Red,color_group_0194,train
 Ceil,#92A1CF,"146,161,207",Blue,color_group_0195,train
 Celadon,#ACE1AF,"172,225,175",Green,color_group_0196,train
-Celadon blue,#007BA7,"0,123,167",Blue,color_group_0197,test
+Celadon blue,#007BA7,"0,123,167",Blue,color_group_0197,validation
 Celadon green,#2F847C,"47,132,124",Green,color_group_0198,train
 Celeste,#B2FFFF,"178,255,255",Blue,color_group_0199,train
-Celestial blue,#4997D0,"73,151,208",Blue,color_group_0200,train
+Celestial blue,#4997D0,"73,151,208",Blue,color_group_0200,test
 Cerise,#DE3163,"222,49,99",Pink,color_group_0201,test
-Cerise pink,#EC3B83,"236,59,131",Pink,color_group_0202,train
-Cerulean,#007BA7,"0,123,167",Blue,color_group_0197,test
+Cerise pink,#EC3B83,"236,59,131",Pink,color_group_0202,test
+Cerulean,#007BA7,"0,123,167",Blue,color_group_0197,validation
 Cerulean blue,#2A52BE,"42,82,190",Blue,color_group_0203,train
 Cerulean frost,#6D9BC3,"109,155,195",Blue,color_group_0204,train
-CG Blue,#007AA5,"0,122,165",Blue,color_group_0197,test
+CG Blue,#007AA5,"0,122,165",Blue,color_group_0197,validation
 CG Red,#E03C31,"224,60,49",Red,color_group_0205,test
 Chamoisee,#A0785A,"160,120,90",Brown,color_group_0206,train
 Champagne,#F7E7CE,"247,231,206",Beige,color_group_0207,train
-Champagne pink,#F1DDCF,"241,221,207",Pink,color_group_0015,train
+Champagne pink,#F1DDCF,"241,221,207",Pink,color_group_0015,test
 Charcoal,#36454F,"54,69,79",Gray,color_group_0208,train
 Charleston green,#232B2B,"35,43,43",Green,color_group_0209,train
-Charm pink,#E68FAC,"230,143,172",Pink,color_group_0210,validation
+Charm pink,#E68FAC,"230,143,172",Pink,color_group_0210,train
 Chartreuse,#A4DC2E,"164,220,46",Green,color_group_0211,train
 Chartreuse (traditional),#DFFF00,"223,255,0",Green + Yellow,color_group_0212,test
-Chartreuse (web),#7FFF00,"127,255,0",Green,color_group_0213,train
+Chartreuse (web),#7FFF00,"127,255,0",Green,color_group_0213,validation
 Cherry,#DE3163,"222,49,99",Pink,color_group_0201,test
-Cherry blossom pink,#FFB7C5,"255,183,197",Pink,color_group_0214,validation
+Cherry blossom pink,#FFB7C5,"255,183,197",Pink,color_group_0214,test
 Chestnut,#954535,"149,69,53",Brown,color_group_0215,train
 China pink,#DE6FA1,"222,111,161",Pink,color_group_0216,validation
 China rose,#A8516E,"168,81,110",Pink,color_group_0217,train
-Chinese red,#AA381E,"170,56,30",Red,color_group_0218,train
+Chinese red,#AA381E,"170,56,30",Orange,color_group_0218,test
 Chinese violet,#856088,"133,96,136",Purple,color_group_0219,train
-Chlorophyll green,#4AFF00,"74,255,0",Green,color_group_0220,test
+Chlorophyll green,#4AFF00,"74,255,0",Green,color_group_0220,validation
 Chocolate (traditional),#7B3F00,"123,63,0",Brown,color_group_0221,train
 Chocolate (web),#D2691E,"210,105,30",Orange,color_group_0222,test
 Chrome yellow,#FFA700,"255,167,0",Yellow,color_group_0223,train
@@ -240,13 +240,13 @@ Cinnamon[citation needed],#D2691E,"210,105,30",Orange,color_group_0222,test
 Citrine,#E4D00A,"228,208,10",Yellow,color_group_0226,train
 Citron,#9FA91F,"159,169,31",Yellow,color_group_0227,train
 Claret,#7F1734,"127,23,52",Burgundy,color_group_0228,train
-Classic rose,#FBCCE7,"251,204,231",Pink,color_group_0229,validation
+Classic rose,#FBCCE7,"251,204,231",Pink,color_group_0229,train
 Cobalt Blue,#0047AB,"0,71,171",Blue,color_group_0230,train
 Cocoa brown,#D2691E,"210,105,30",Orange,color_group_0222,test
 Coconut,#965A3E,"150,90,62",Brown,color_group_0231,train
-Coffee,#6F4E37,"111,78,55",Brown,color_group_0232,validation
+Coffee,#6F4E37,"111,78,55",Brown,color_group_0232,test
 Columbia Blue,#C4D8E2,"196,216,226",Blue,color_group_0233,train
-Congo pink,#F88379,"248,131,121",Pink,color_group_0234,validation
+Congo pink,#F88379,"248,131,121",Pink,color_group_0234,test
 Cool Black,#002E63,"0,46,99",Black,color_group_0235,train
 Cool grey,#8C92AC,"140,146,172",Blue + Gray,color_group_0236,train
 Copper,#B87333,"184,115,51",Orange,color_group_0237,train
@@ -256,9 +256,9 @@ Copper red,#CB6D51,"203,109,81",Red,color_group_0240,train
 Copper rose,#996666,"153,102,102",Pink,color_group_0241,train
 Coquelicot,#FF3800,"255,56,0",Red,color_group_0242,train
 Coral,#FF7F50,"255,127,80",Pink + Orange,color_group_0243,train
-Coral pink,#F88379,"248,131,121",Pink,color_group_0234,validation
+Coral pink,#F88379,"248,131,121",Pink,color_group_0234,test
 Coral red,#FF4040,"255,64,64",Red,color_group_0244,train
-Coral Reef,#FD7C6E,"253,124,110",Pink + Orange,color_group_0245,validation
+Coral Reef,#FD7C6E,"253,124,110",Pink + Orange,color_group_0245,test
 Cordovan,#893F45,"137,63,69",Brown,color_group_0246,train
 Corn,#FBEC5D,"251,236,93",Yellow,color_group_0247,test
 Cornell Red,#B31B1B,"179,27,27",Red,color_group_0188,validation
@@ -268,34 +268,34 @@ Cosmic Cobalt,#2E2D88,"46,45,136",Blue,color_group_0250,train
 Cosmic latte,#FFF8E7,"255,248,231",White,color_group_0251,validation
 Cotton candy,#FFBCD9,"255,188,217",Pink,color_group_0252,train
 Coyote brown,#81613C,"129,97,60",Brown,color_group_0253,train
-Cream,#FFFDD0,"255,253,208",Beige,color_group_0254,validation
+Cream,#FFFDD0,"255,253,208",Beige,color_group_0254,test
 Crimson,#DC143C,"220,20,60",Red,color_group_0255,train
 Crimson glory,#BE0032,"190,0,50",Red,color_group_0256,train
 Crimson red,#990000,"153,0,0",Red,color_group_0257,test
 Cultured,#F5F5F5,"245,245,245",White,color_group_0028,test
-Cyan,#00FFFF,"0,255,255",Blue,color_group_0037,validation
+Cyan,#00FFFF,"0,255,255",Blue,color_group_0037,test
 Cyan azure,#4E82B4,"78,130,180",Blue,color_group_0258,test
-Cyan-blue azure,#4682BF,"70,130,191",Blue,color_group_0259,test
-Cyan cobalt blue,#28589C,"40,88,156",Blue,color_group_0260,test
+Cyan-blue azure,#4682BF,"70,130,191",Blue,color_group_0259,train
+Cyan cobalt blue,#28589C,"40,88,156",Blue,color_group_0260,train
 Cyan cornflower blue,#188BC2,"24,139,194",Blue,color_group_0105,test
 Cyan (process),#00B7EB,"0,183,235",Blue,color_group_0261,train
 Cyber grape,#58427C,"88,66,124",Purple,color_group_0262,train
-Cyber yellow,#FFD300,"255,211,0",Yellow,color_group_0263,validation
+Cyber yellow,#FFD300,"255,211,0",Yellow,color_group_0263,test
 Cyclamen,#F56FA1,"245,111,161",Pink,color_group_0264,train
-Daffodil,#FFFF31,"255,255,49",Yellow,color_group_0265,validation
+Daffodil,#FFFF31,"255,255,49",Yellow,color_group_0265,test
 Dandelion,#F0E130,"240,225,48",Yellow,color_group_0266,train
 Dark blue,#00008B,"0,0,139",Blue,color_group_0267,train
-Dark blue-gray,#666699,"102,102,153",Gray + Blue,color_group_0268,test
-Dark brown,#654321,"101,67,33",Brown,color_group_0269,train
+Dark blue-gray,#666699,"102,102,153",Gray + Blue,color_group_0268,train
+Dark brown,#654321,"101,67,33",Brown,color_group_0269,test
 Dark brown-tangelo,#88654E,"136,101,78",Brown,color_group_0270,train
 Dark byzantium,#5D3954,"93,57,84",Purple,color_group_0271,train
 Dark candy apple red,#A40000,"164,0,0",Red,color_group_0272,train
 Dark cerulean,#08457E,"8,69,126",Blue,color_group_0273,train
 Dark chestnut,#986960,"152,105,96",Brown,color_group_0274,train
-Dark coral,#CD5B45,"205,91,69",Pink + Orange,color_group_0275,test
+Dark coral,#CD5B45,"205,91,69",Pink + Orange,color_group_0275,validation
 Dark cyan,#008B8B,"0,139,139",Blue,color_group_0276,train
 Dark electric blue,#536878,"83,104,120",Blue,color_group_0277,validation
-Dark gray (X11),#A9A9A9,"169,169,169",Gray,color_group_0278,test
+Dark gray (X11),#A9A9A9,"169,169,169",Gray,color_group_0278,validation
 Dark green,#013220,"1,50,32",Green,color_group_0279,train
 Dark green (X11),#006400,"0,100,0",Green,color_group_0280,test
 Dark Grey,#434646,"67,70,70",Gray,color_group_0281,train
@@ -305,19 +305,19 @@ Dark jungle green,#1A2421,"26,36,33",Green,color_group_0284,train
 Dark khaki,#BDB76B,"189,183,107",Brown,color_group_0285,train
 Dark lava,#483C32,"72,60,50",Brown,color_group_0286,validation
 Dark lavender,#734F96,"115,79,150",Purple,color_group_0287,train
-Dark liver,#534B4F,"83,75,79",Black,color_group_0288,test
+Dark liver,#534B4F,"83,75,79",Black,color_group_0288,validation
 Dark liver (horses),#543D37,"84,61,55",Brown,color_group_0289,train
 Dark magenta,#8B008B,"139,0,139",Purple,color_group_0290,train
-Dark medium gray,#A9A9A9,"169,169,169",Gray,color_group_0278,test
-Dark midnight blue,#003366,"0,51,102",Blue,color_group_0291,test
+Dark medium gray,#A9A9A9,"169,169,169",Gray,color_group_0278,validation
+Dark midnight blue,#003366,"0,51,102",Blue,color_group_0291,validation
 Dark moss green,#4A5D23,"74,93,35",Green,color_group_0292,train
-Dark olive green,#556B2F,"85,107,47",Green,color_group_0293,train
+Dark olive green,#556B2F,"85,107,47",Green,color_group_0293,validation
 Dark orange,#FF8C00,"255,140,0",Orange,color_group_0294,train
 Dark orchid,#9932CC,"153,50,204",Purple,color_group_0295,train
 Dark pastel blue,#779ECB,"119,158,203",Blue,color_group_0296,train
 Dark pastel green,#03C03C,"3,192,60",Green,color_group_0297,train
 Dark pastel purple,#966FD6,"150,111,214",Purple,color_group_0298,train
-Dark pastel red,#C23B22,"194,59,34",Red,color_group_0299,train
+Dark pastel red,#C23B22,"194,59,34",Orange,color_group_0299,train
 Dark pink,#E75480,"231,84,128",Pink,color_group_0300,train
 Dark powder blue,#003399,"0,51,153",Blue,color_group_0301,train
 Dark puce,#4F3A3C,"79,58,60",Brown,color_group_0302,train
@@ -326,25 +326,25 @@ Dark raspberry,#872657,"135,38,87",Burgundy,color_group_0304,train
 Dark red,#8B0000,"139,0,0",Red,color_group_0305,train
 Dark salmon,#E9967A,"233,150,122",Orange,color_group_0306,train
 Dark scarlet,#560319,"86,3,25",Purple,color_group_0307,train
-Dark sea green,#8FBC8F,"143,188,143",Green,color_group_0308,train
+Dark sea green,#8FBC8F,"143,188,143",Green,color_group_0308,validation
 Dark sienna,#3C1414,"60,20,20",Burgundy,color_group_0309,train
 Dark sky blue,#8CBED6,"140,190,214",Blue,color_group_0310,train
 Dark slate blue,#483D8B,"72,61,139",Blue,color_group_0311,train
 Dark slate gray,#2F4F4F,"47,79,79",Gray,color_group_0312,train
-Dark spring green,#177245,"23,114,69",Green,color_group_0313,train
+Dark spring green,#177245,"23,114,69",Green,color_group_0313,validation
 Dark tan,#918151,"145,129,81",Brown,color_group_0314,train
 Dark tangerine,#FFA812,"255,168,18",Orange,color_group_0315,train
 Dark taupe,#483C32,"72,60,50",Brown,color_group_0286,validation
 Dark Teal,#226C68,"34,108,104",Blue + Green,color_group_0316,train
 Dark terra cotta,#CC4E5C,"204,78,92",Red,color_group_0317,train
-Dark turquoise,#00CED1,"0,206,209",Blue + Green,color_group_0318,validation
+Dark turquoise,#00CED1,"0,206,209",Blue + Green,color_group_0318,test
 Dark vanilla,#D1BEA8,"209,190,168",Beige,color_group_0319,train
 Dark violet,#9400D3,"148,0,211",Purple,color_group_0320,train
 Dark yellow,#9B870C,"155,135,12",Yellow,color_group_0321,train
 Dartmouth green,#00703C,"0,112,60",Green,color_group_0322,train
 Davy's grey,#555555,"85,85,85",Gray,color_group_0323,train
 Debian red,#D70A53,"215,10,83",Red,color_group_0324,train
-Deep aquamarine,#40826D,"64,130,109",Green,color_group_0325,validation
+Deep aquamarine,#40826D,"64,130,109",Green,color_group_0325,train
 Deep Blue,#1F2797,"31,39,151",Blue,color_group_0326,train
 Deep carmine,#A9203E,"169,32,62",Burgundy,color_group_0327,train
 Deep carmine pink,#EF3038,"239,48,56",Red,color_group_0328,train
@@ -361,970 +361,982 @@ Deep koamaru,#333366,"51,51,102",Purple,color_group_0337,train
 Deep lemon,#F5C71A,"245,199,26",Yellow,color_group_0338,train
 Deep lilac,#9955BB,"153,85,187",Purple,color_group_0339,train
 Deep magenta,#CC00CC,"204,0,204",Pink,color_group_0340,train
-Deep maroon,#820000,"130,0,0",Burgundy,color_group_0341,validation
-Deep mauve,#D473D4,"212,115,212",Purple,color_group_0342,test
+Deep maroon,#820000,"130,0,0",Burgundy,color_group_0341,test
+Deep mauve,#D473D4,"212,115,212",Purple,color_group_0342,validation
 Deep moss green,#355E3B,"53,94,59",Green,color_group_0343,test
 Deep peach,#FFCBA4,"255,203,164",Beige,color_group_0344,validation
 Deep pink,#FF1493,"255,20,147",Pink,color_group_0345,validation
 Deep puce,#A95C68,"169,92,104",Pink,color_group_0346,train
 Deep Purple,#531966,"83,25,102",Purple,color_group_0347,train
-Deep Red,#850101,"133,1,1",Red,color_group_0341,validation
+Deep Red,#850101,"133,1,1",Red,color_group_0341,test
 Deep ruby,#843F5B,"132,63,91",Brown,color_group_0348,train
 Deep saffron,#FF9933,"255,153,51",Orange,color_group_0349,train
-Deep sky blue,#00BFFF,"0,191,255",Blue,color_group_0179,validation
+Deep sky blue,#00BFFF,"0,191,255",Blue,color_group_0179,test
 Deep Space Sparkle,#4A646C,"74,100,108",Blue,color_group_0350,train
-Deep spring bud,#556B2F,"85,107,47",Green,color_group_0293,train
+Deep spring bud,#556B2F,"85,107,47",Green,color_group_0293,validation
 Deep Taupe,#7E5E60,"126,94,96",Brown,color_group_0351,train
 Deep Tuscan red,#66424D,"102,66,77",Burgundy,color_group_0352,train
 Deep violet,#330066,"51,0,102",Purple,color_group_0353,train
 Deer,#BA8759,"186,135,89",Brown,color_group_0354,train
-Desaturated cyan,#669999,"102,153,153",Blue,color_group_0355,train
+Denim,#1560BD,"21,96,189",Blue,color_group_0355,train
+Denim Blue,#2243B6,"34,67,182",Blue,color_group_0356,train
+Desaturated cyan,#669999,"102,153,153",Blue,color_group_0357,train
 Desert,#C19A6B,"193,154,107",Brown,color_group_0173,validation
-Desert sand,#EDC9AF,"237,201,175",Pink,color_group_0356,train
-Desire,#EA3C53,"234,60,83",Red,color_group_0357,train
-Diamond,#B9F2FF,"185,242,255",Blue,color_group_0358,train
-Dim gray,#696969,"105,105,105",Gray,color_group_0359,validation
-Dingy Dungeon,#C53151,"197,49,81",Pink,color_group_0360,train
-Dirt,#9B7653,"155,118,83",Brown,color_group_0361,validation
-Dodger blue,#1E90FF,"30,144,255",Blue,color_group_0362,train
-Dogwood rose,#D71868,"215,24,104",Pink,color_group_0363,train
-Dollar bill,#85BB65,"133,187,101",Green,color_group_0364,test
-Dolphin Gray,#828E84,"130,142,132",Green + Gray,color_group_0365,train
-Donkey brown,#664C28,"102,76,40",Brown,color_group_0366,train
+Desert sand,#EDC9AF,"237,201,175",Pink,color_group_0358,train
+Desire,#EA3C53,"234,60,83",Red,color_group_0359,train
+Diamond,#B9F2FF,"185,242,255",Blue,color_group_0360,train
+Dim gray,#696969,"105,105,105",Gray,color_group_0361,validation
+Dingy Dungeon,#C53151,"197,49,81",Pink,color_group_0362,train
+Dirt,#9B7653,"155,118,83",Brown,color_group_0363,validation
+Dodger blue,#1E90FF,"30,144,255",Blue,color_group_0364,train
+Dogwood rose,#D71868,"215,24,104",Pink,color_group_0365,train
+Dollar bill,#85BB65,"133,187,101",Green,color_group_0366,train
+Dolphin Gray,#828E84,"130,142,132",Green + Gray,color_group_0367,train
+Donkey brown,#664C28,"102,76,40",Brown,color_group_0368,train
 Drab,#967117,"150,113,23",Brown,color_group_0079,test
-Duke blue,#00009C,"0,0,156",Blue,color_group_0367,train
-Dust storm,#E5CCC9,"229,204,201",Purple,color_group_0368,train
-Dutch white,#EFDFBB,"239,223,187",White,color_group_0369,validation
-Earth yellow,#E1A95F,"225,169,95",Yellow,color_group_0370,train
-Ebony,#555D50,"85,93,80",Black,color_group_0371,train
-Ecru,#C2B280,"194,178,128",Beige,color_group_0372,train
-Eerie black,#1B1B1B,"27,27,27",Black,color_group_0373,train
-Eggplant,#614051,"97,64,81",Purple,color_group_0374,train
-Eggshell,#F0EAD6,"240,234,214",Beige,color_group_0375,train
-Egyptian blue,#1034A6,"16,52,166",Blue,color_group_0376,train
-Electric blue,#7DF9FF,"125,249,255",Blue,color_group_0377,train
+Duke blue,#00009C,"0,0,156",Blue,color_group_0369,test
+Dust storm,#E5CCC9,"229,204,201",Purple,color_group_0370,train
+Dutch white,#EFDFBB,"239,223,187",White,color_group_0371,train
+Earth yellow,#E1A95F,"225,169,95",Yellow,color_group_0372,train
+Ebony,#555D50,"85,93,80",Black,color_group_0373,train
+Ecru,#C2B280,"194,178,128",Beige,color_group_0374,validation
+Eerie black,#1B1B1B,"27,27,27",Black,color_group_0375,train
+Eggplant,#614051,"97,64,81",Purple,color_group_0376,train
+Eggshell,#F0EAD6,"240,234,214",Beige,color_group_0377,train
+Egyptian blue,#1034A6,"16,52,166",Blue,color_group_0378,train
+Electric blue,#7DF9FF,"125,249,255",Blue,color_group_0379,train
 Electric crimson,#FF003F,"255,0,63",Red,color_group_0025,train
-Electric cyan,#00FFFF,"0,255,255",Blue,color_group_0037,validation
-Electric green,#00FF00,"0,255,0",Green,color_group_0378,validation
-Electric indigo,#6F00FF,"111,0,255",Purple,color_group_0379,train
-Electric lavender,#F4BBFF,"244,187,255",Purple,color_group_0137,test
-Electric lime,#CCFF00,"204,255,0",Green + Yellow,color_group_0039,train
-Electric purple,#BF00FF,"191,0,255",Purple,color_group_0380,train
-Electric ultramarine,#3F00FF,"63,0,255",Blue,color_group_0381,train
-Electric violet,#8F00FF,"143,0,255",Purple,color_group_0382,test
-Electric yellow,#FFFF33,"255,255,51",Yellow,color_group_0265,validation
-Emerald,#50C878,"80,200,120",Green,color_group_0383,test
-Eminence,#6C3082,"108,48,130",Purple,color_group_0384,train
-English green,#1B4D3E,"27,77,62",Green,color_group_0148,train
-English lavender,#B48395,"180,131,149",Purple,color_group_0385,test
-English red,#AB4B52,"171,75,82",Red,color_group_0386,train
-English vermillion,#CC474B,"204,71,75",Red,color_group_0387,train
-English violet,#563C5C,"86,60,92",Purple,color_group_0388,validation
-Eton blue,#96C8A2,"150,200,162",Green,color_group_0389,train
-Eucalyptus,#44D7A8,"68,215,168",Green,color_group_0390,train
+Electric cyan,#00FFFF,"0,255,255",Blue,color_group_0037,test
+Electric green,#00FF00,"0,255,0",Green,color_group_0380,validation
+Electric indigo,#6F00FF,"111,0,255",Purple,color_group_0381,train
+Electric lavender,#F4BBFF,"244,187,255",Purple,color_group_0137,validation
+Electric lime,#CCFF00,"204,255,0",Green + Yellow,color_group_0039,validation
+Electric purple,#BF00FF,"191,0,255",Purple,color_group_0382,train
+Electric ultramarine,#3F00FF,"63,0,255",Blue,color_group_0383,validation
+Electric violet,#8F00FF,"143,0,255",Purple,color_group_0384,validation
+Electric yellow,#FFFF33,"255,255,51",Yellow,color_group_0265,test
+Emerald,#50C878,"80,200,120",Green,color_group_0385,validation
+Eminence,#6C3082,"108,48,130",Purple,color_group_0386,train
+English green,#1B4D3E,"27,77,62",Green,color_group_0148,test
+English lavender,#B48395,"180,131,149",Purple,color_group_0387,train
+English red,#AB4B52,"171,75,82",Red,color_group_0388,train
+English vermillion,#CC474B,"204,71,75",Red,color_group_0389,train
+English violet,#563C5C,"86,60,92",Purple,color_group_0390,test
+Eton blue,#96C8A2,"150,200,162",Green,color_group_0391,train
+Eucalyptus,#44D7A8,"68,215,168",Green,color_group_0392,train
 Fallow,#C19A6B,"193,154,107",Brown,color_group_0173,validation
-Falu red,#801818,"128,24,24",Red,color_group_0391,train
-Fandango,#B53389,"181,51,137",Purple,color_group_0392,train
-Fandango pink,#DE5285,"222,82,133",Pink,color_group_0393,train
-Fashion fuchsia,#F400A1,"244,0,161",Pink,color_group_0394,validation
-Fawn,#E5AA70,"229,170,112",Orange,color_group_0395,train
-Feldgrau,#4D5D53,"77,93,83",Green,color_group_0396,train
-Feldspar,#FDD5B1,"253,213,177",Orange,color_group_0397,validation
-Fern green,#4F7942,"79,121,66",Green,color_group_0398,train
-Ferrari Red,#FF2800,"255,40,0",Red,color_group_0399,train
-Field drab,#6C541E,"108,84,30",Brown,color_group_0400,train
-Fiery Rose,#FF5470,"255,84,112",Pink,color_group_0401,train
-Fire engine red,#CE2029,"206,32,41",Red,color_group_0020,validation
-Firebrick,#B22222,"178,34,34",Red,color_group_0402,train
-Flame,#E25822,"226,88,34",Red,color_group_0403,train
+Falu red,#801818,"128,24,24",Red,color_group_0393,train
+Fandango,#B53389,"181,51,137",Purple,color_group_0394,train
+Fandango pink,#DE5285,"222,82,133",Pink,color_group_0395,train
+Fashion fuchsia,#F400A1,"244,0,161",Pink,color_group_0396,test
+Fawn,#E5AA70,"229,170,112",Orange,color_group_0397,train
+Feldgrau,#4D5D53,"77,93,83",Green,color_group_0398,train
+Feldspar,#FDD5B1,"253,213,177",Orange,color_group_0399,validation
+Fern green,#4F7942,"79,121,66",Green,color_group_0400,train
+Ferrari Red,#FF2800,"255,40,0",Red,color_group_0401,train
+Field drab,#6C541E,"108,84,30",Brown,color_group_0402,train
+Fiery Rose,#FF5470,"255,84,112",Pink,color_group_0403,train
+Fire engine red,#CE2029,"206,32,41",Red,color_group_0020,test
+Firebrick,#B22222,"178,34,34",Red,color_group_0404,train
+Flame,#E25822,"226,88,34",Orange,color_group_0405,train
 Flamingo pink,#FC8EAC,"252,142,172",Pink,color_group_0060,test
 Flattery,#6B4423,"107,68,35",Brown,color_group_0144,test
-Flavescent,#F7E98E,"247,233,142",Yellow,color_group_0404,train
-Flax,#EEDC82,"238,220,130",Yellow,color_group_0152,test
-Flesh,#E7AF8C,"231,175,140",Beige,color_group_0405,train
-Flirt,#A2006D,"162,0,109",Purple,color_group_0406,train
-Floral white,#FFFAF0,"255,250,240",White,color_group_0407,train
-Fluorescent orange,#FFBF00,"255,191,0",Orange,color_group_0023,validation
+Flavescent,#F7E98E,"247,233,142",Yellow,color_group_0406,train
+Flax,#EEDC82,"238,220,130",Yellow,color_group_0152,validation
+Flesh,#E7AF8C,"231,175,140",Beige,color_group_0407,train
+Flirt,#A2006D,"162,0,109",Purple,color_group_0408,train
+Floral white,#FFFAF0,"255,250,240",White,color_group_0409,train
+Fluorescent orange,#FFBF00,"255,191,0",Orange,color_group_0023,test
 Fluorescent pink,#FF1493,"255,20,147",Pink,color_group_0345,validation
-Fluorescent yellow,#CCFF00,"204,255,0",Green + Yellow,color_group_0039,train
-Folly,#FF004F,"255,0,79",Red,color_group_0408,train
-Forest Green,#2A6B2A,"42,107,42",Green,color_group_0409,train
-Forest green (traditional),#014421,"1,68,33",Green,color_group_0410,validation
-Forest green (web),#228B22,"34,139,34",Green,color_group_0411,train
+Fluorescent yellow,#CCFF00,"204,255,0",Green + Yellow,color_group_0039,validation
+Folly,#FF004F,"255,0,79",Red,color_group_0410,train
+Forest Green,#2A6B2A,"42,107,42",Green,color_group_0411,train
+Forest green (traditional),#014421,"1,68,33",Green,color_group_0412,validation
+Forest green (web),#228B22,"34,139,34",Green,color_group_0413,train
 French beige,#A67B5B,"166,123,91",Brown,color_group_0169,validation
-French bistre,#856D4D,"133,109,77",Brown,color_group_0412,train
-French blue,#0072BB,"0,114,187",Blue,color_group_0413,train
-French fuchsia,#FD3F92,"253,63,146",Pink,color_group_0414,train
-French lilac,#86608E,"134,96,142",Purple,color_group_0415,test
-French lime,#9EFD38,"158,253,56",Green,color_group_0416,test
-French mauve,#D473D4,"212,115,212",Purple,color_group_0342,test
-French pink,#FD6C9E,"253,108,158",Pink,color_group_0417,train
-French plum,#811453,"129,20,83",Burgundy,color_group_0418,train
-French puce,#4E1609,"78,22,9",Pink,color_group_0419,train
-French raspberry,#C72C48,"199,44,72",Pink,color_group_0420,train
-French rose,#F64A8A,"246,74,138",Pink,color_group_0421,train
-French sky blue,#77B5FE,"119,181,254",Blue,color_group_0422,train
-French violet,#8806CE,"136,6,206",Purple,color_group_0423,train
-French wine,#AC1E44,"172,30,68",Burgundy,color_group_0424,train
-Fresh Air,#A6E7FF,"166,231,255",Blue,color_group_0425,test
-Frostbite,#E936A7,"233,54,167",Pink,color_group_0426,train
-Fuchsia,#FF00FF,"255,0,255",Pink,color_group_0427,test
+French bistre,#856D4D,"133,109,77",Brown,color_group_0414,train
+French blue,#0072BB,"0,114,187",Blue,color_group_0415,test
+French fuchsia,#FD3F92,"253,63,146",Pink,color_group_0416,train
+French lilac,#86608E,"134,96,142",Purple,color_group_0417,test
+French lime,#9EFD38,"158,253,56",Green,color_group_0418,train
+French mauve,#D473D4,"212,115,212",Purple,color_group_0342,validation
+French pink,#FD6C9E,"253,108,158",Pink,color_group_0419,train
+French plum,#811453,"129,20,83",Burgundy,color_group_0420,train
+French puce,#4E1609,"78,22,9",Pink,color_group_0421,train
+French raspberry,#C72C48,"199,44,72",Pink,color_group_0422,train
+French rose,#F64A8A,"246,74,138",Pink,color_group_0423,train
+French sky blue,#77B5FE,"119,181,254",Blue,color_group_0424,train
+French violet,#8806CE,"136,6,206",Purple,color_group_0425,train
+French wine,#AC1E44,"172,30,68",Burgundy,color_group_0426,train
+Fresh Air,#A6E7FF,"166,231,255",Blue,color_group_0427,train
+Frostbite,#E936A7,"233,54,167",Pink,color_group_0428,train
+Fuchsia,#FF00FF,"255,0,255",Pink,color_group_0429,test
 Fuchsia (Crayola),#C154C1,"193,84,193",Purple,color_group_0334,validation
-Fuchsia pink,#FF77FF,"255,119,255",Pink,color_group_0428,test
-Fuchsia purple,#CC397B,"204,57,123",Pink + Purple,color_group_0429,test
-Fuchsia rose,#C74375,"199,67,117",Pink,color_group_0430,train
-Fulvous,#E48400,"228,132,0",Orange,color_group_0431,train
-Fuschia,#D227A6,"210,39,166",Purple,color_group_0432,validation
-Fuscia,#D129A4,"209,41,164",Purple,color_group_0432,validation
-Fuzzy Wuzzy,#CC6666,"204,102,102",Red,color_group_0433,train
-Gainsboro,#DCDCDC,"220,220,220",Gray,color_group_0434,test
-Gamboge,#E49B0F,"228,155,15",Orange,color_group_0435,train
-Gamboge orange (brown),#996600,"153,102,0",Brown + Orange,color_group_0436,train
-Gargoyle Gas,#FFDF46,"255,223,70",Yellow,color_group_0437,train
-Generic viridian,#007F66,"0,127,102",Green,color_group_0438,train
-Ghost white,#F8F8FF,"248,248,255",White,color_group_0439,train
-Giant's Club,#B05C52,"176,92,82",Brown,color_group_0440,train
-Giants orange,#FE5A1D,"254,90,29",Orange,color_group_0441,train
-Ginger,#B06500,"176,101,0",Orange,color_group_0442,train
-Glaucous,#6082B6,"96,130,182",Blue,color_group_0443,train
-Glitter,#E6E8FA,"230,232,250",Purple,color_group_0444,validation
-Glossy Grape,#AB92B3,"171,146,179",Purple,color_group_0445,train
-GO green,#00AB66,"0,171,102",Green,color_group_0446,validation
-Gold Fusion,#85754E,"133,117,78",Green,color_group_0447,train
-Golden brown,#996515,"153,101,21",Brown,color_group_0448,train
-Golden poppy,#FCC200,"252,194,0",Yellow,color_group_0449,train
-Golden yellow,#FFDF00,"255,223,0",Yellow,color_group_0450,validation
-Granite Gray,#676767,"103,103,103",Gray,color_group_0359,validation
-Granny Smith Apple,#A8E4A0,"168,228,160",Green,color_group_0451,train
-Grape,#6F2DA8,"111,45,168",Purple,color_group_0452,train
-Grass Green,#49B52E,"73,181,46",Green,color_group_0453,train
-Gray,#808080,"128,128,128",Gray,color_group_0068,validation
-Gray-asparagus,#465945,"70,89,69",Gray,color_group_0454,train
+Fuchsia pink,#FF77FF,"255,119,255",Pink,color_group_0430,test
+Fuchsia purple,#CC397B,"204,57,123",Pink + Purple,color_group_0431,train
+Fuchsia rose,#C74375,"199,67,117",Pink,color_group_0432,train
+Fulvous,#E48400,"228,132,0",Orange,color_group_0433,train
+Fuschia,#D227A6,"210,39,166",Purple,color_group_0434,train
+Fuscia,#D129A4,"209,41,164",Purple,color_group_0434,train
+Fuzzy Wuzzy,#CC6666,"204,102,102",Red,color_group_0435,train
+Gainsboro,#DCDCDC,"220,220,220",Gray,color_group_0436,train
+Gamboge,#E49B0F,"228,155,15",Orange,color_group_0437,train
+Gamboge orange (brown),#996600,"153,102,0",Brown + Orange,color_group_0438,train
+Gargoyle Gas,#FFDF46,"255,223,70",Yellow,color_group_0439,train
+Generic viridian,#007F66,"0,127,102",Green,color_group_0440,train
+Ghost white,#F8F8FF,"248,248,255",White,color_group_0441,train
+Giant's Club,#B05C52,"176,92,82",Brown,color_group_0442,train
+Giants orange,#FE5A1D,"254,90,29",Orange,color_group_0443,train
+Ginger,#B06500,"176,101,0",Orange,color_group_0444,train
+Glaucous,#6082B6,"96,130,182",Blue,color_group_0445,train
+Glitter,#E6E8FA,"230,232,250",Purple,color_group_0446,validation
+Glossy Grape,#AB92B3,"171,146,179",Purple,color_group_0447,train
+GO green,#00AB66,"0,171,102",Green,color_group_0448,train
+Gold Fusion,#85754E,"133,117,78",Green,color_group_0449,train
+Golden brown,#996515,"153,101,21",Brown,color_group_0450,train
+Golden poppy,#FCC200,"252,194,0",Yellow,color_group_0451,train
+Golden yellow,#FFDF00,"255,223,0",Yellow,color_group_0452,test
+Granite Gray,#676767,"103,103,103",Gray,color_group_0361,validation
+Granny Smith Apple,#A8E4A0,"168,228,160",Green,color_group_0453,train
+Grape,#6F2DA8,"111,45,168",Purple,color_group_0454,train
+Grass Green,#49B52E,"73,181,46",Green,color_group_0455,train
+Gray,#808080,"128,128,128",Gray,color_group_0068,test
+Gray-asparagus,#465945,"70,89,69",Gray,color_group_0456,train
 Gray-blue,#8C92AC,"140,146,172",Blue + Gray,color_group_0236,train
-Gray (HTML/CSS gray),#808080,"128,128,128",Gray,color_group_0068,validation
-Gray (X11 gray),#BEBEBE,"190,190,190",Gray,color_group_0455,test
-Green,#46BA3F,"70,186,63",Green,color_group_0456,train
-Green-blue,#1164B4,"17,100,180",Blue + Green,color_group_0457,train
-Green (Color Wheel) (X11 green),#00FF00,"0,255,0",Green,color_group_0378,validation
-Green (Crayola),#1CAC78,"28,172,120",Green,color_group_0458,train
-Green-cyan,#009966,"0,153,102",Blue + Green,color_group_0459,train
-Green (HTML/CSS color),#008000,"0,128,0",Green,color_group_0034,validation
-Green Lizard,#A7F432,"167,244,50",Green,color_group_0460,validation
-Green (Munsell),#00A877,"0,168,119",Green,color_group_0461,train
-Green (NCS),#009F6B,"0,159,107",Green,color_group_0462,train
-Green (Pantone),#00AD43,"0,173,67",Green,color_group_0463,train
-Green (pigment),#00A550,"0,165,80",Green,color_group_0464,test
-Green (RYB),#66B032,"102,176,50",Green,color_group_0465,train
-Green Sheen,#6EAEA1,"110,174,161",Green,color_group_0466,train
-Green-yellow,#ADFF2F,"173,255,47",Green + Yellow,color_group_0467,train
-Grey,#919490,"145,148,144",Gray,color_group_0468,train
-Grey Blue,#6C8DA3,"108,141,163",Blue + Gray,color_group_0469,validation
-Grey Green,#7A9C75,"122,156,117",Gray + Green,color_group_0470,test
-Grizzly,#885818,"136,88,24",Brown,color_group_0471,train
-Grullo,#A99A86,"169,154,134",Gray,color_group_0472,train
-Gunmetal,#2A3439,"42,52,57",Black,color_group_0473,train
-Guppie green,#00FF7F,"0,255,127",Green,color_group_0474,validation
-Halayà úbe,#663854,"102,56,84",Purple,color_group_0475,train
-Han blue,#446CCF,"68,108,207",Blue,color_group_0476,train
-Han purple,#5218FA,"82,24,250",Purple,color_group_0477,train
+Gray (HTML/CSS gray),#808080,"128,128,128",Gray,color_group_0068,test
+Gray (X11 gray),#BEBEBE,"190,190,190",Gray,color_group_0457,train
+Green,#46BA3F,"70,186,63",Green,color_group_0458,train
+Green-blue,#1164B4,"17,100,180",Blue + Green,color_group_0459,train
+Green (Color Wheel) (X11 green),#00FF00,"0,255,0",Green,color_group_0380,validation
+Green (Crayola),#1CAC78,"28,172,120",Green,color_group_0460,train
+Green-cyan,#009966,"0,153,102",Blue + Green,color_group_0461,validation
+Green (HTML/CSS color),#008000,"0,128,0",Green,color_group_0034,test
+Green Lizard,#A7F432,"167,244,50",Green,color_group_0462,test
+Green (Munsell),#00A877,"0,168,119",Green,color_group_0463,train
+Green (NCS),#009F6B,"0,159,107",Green,color_group_0464,train
+Green (Pantone),#00AD43,"0,173,67",Green,color_group_0465,train
+Green (pigment),#00A550,"0,165,80",Green,color_group_0466,train
+Green (RYB),#66B032,"102,176,50",Green,color_group_0467,train
+Green Sheen,#6EAEA1,"110,174,161",Green,color_group_0468,train
+Green-yellow,#ADFF2F,"173,255,47",Green + Yellow,color_group_0469,train
+Grey,#919490,"145,148,144",Gray,color_group_0470,train
+Grey Blue,#6C8DA3,"108,141,163",Blue + Gray,color_group_0471,test
+Grey Green,#7A9C75,"122,156,117",Gray + Green,color_group_0472,test
+Grizzly,#885818,"136,88,24",Brown,color_group_0473,train
+Grullo,#A99A86,"169,154,134",Beige,color_group_0474,train
+Gunmetal,#2A3439,"42,52,57",Black,color_group_0475,train
+Guppie green,#00FF7F,"0,255,127",Green,color_group_0476,train
+Halayà úbe,#663854,"102,56,84",Purple,color_group_0477,train
+Han blue,#446CCF,"68,108,207",Blue,color_group_0478,train
+Han purple,#5218FA,"82,24,250",Purple,color_group_0479,train
 Hansa yellow,#E9D66B,"233,214,107",Yellow,color_group_0043,validation
-Harlequin,#3FFF00,"63,255,0",Green,color_group_0220,test
-Harlequin green,#46CB18,"70,203,24",Green,color_group_0478,train
-Harvard crimson,#C90016,"201,0,22",Red,color_group_0479,validation
-Harvest gold,#DA9100,"218,145,0",Orange,color_group_0480,train
-Heart Gold,#808000,"128,128,0",Green,color_group_0481,test
-Heat Wave,#FF7A00,"255,122,0",Orange,color_group_0482,validation
+Harlequin,#3FFF00,"63,255,0",Green,color_group_0220,validation
+Harlequin green,#46CB18,"70,203,24",Green,color_group_0480,train
+Harvard crimson,#C90016,"201,0,22",Red,color_group_0481,validation
+Harvest gold,#DA9100,"218,145,0",Orange,color_group_0482,train
+Heart Gold,#808000,"128,128,0",Green,color_group_0483,test
+Heat Wave,#FF7A00,"255,122,0",Orange,color_group_0484,validation
 Heidelberg Red[2],#960018,"150,0,24",Burgundy,color_group_0183,validation
-Heliotrope,#DF73FF,"223,115,255",Purple,color_group_0483,train
-Heliotrope gray,#AA98A9,"170,152,169",Gray,color_group_0484,test
-Heliotrope magenta,#AA00BB,"170,0,187",Purple,color_group_0485,train
-Hollywood cerise,#F400A1,"244,0,161",Pink,color_group_0394,validation
-Honeydew,#F0FFF0,"240,255,240",Green,color_group_0486,train
-Honolulu blue,#006DB0,"0,109,176",Blue,color_group_0487,train
-Hooker's green,#49796B,"73,121,107",Green,color_group_0488,test
-Hot magenta,#FF1DCE,"255,29,206",Pink,color_group_0489,train
-Hot pink,#FF69B4,"255,105,180",Pink,color_group_0490,train
+Heliotrope,#DF73FF,"223,115,255",Purple,color_group_0485,train
+Heliotrope gray,#AA98A9,"170,152,169",Gray,color_group_0486,validation
+Heliotrope magenta,#AA00BB,"170,0,187",Purple,color_group_0487,train
+Hollywood cerise,#F400A1,"244,0,161",Pink,color_group_0396,test
+Honeydew,#F0FFF0,"240,255,240",Green,color_group_0488,validation
+Honolulu blue,#006DB0,"0,109,176",Blue,color_group_0489,train
+Hooker's green,#49796B,"73,121,107",Green,color_group_0490,train
+Hot magenta,#FF1DCE,"255,29,206",Pink,color_group_0491,train
+Hot pink,#FF69B4,"255,105,180",Pink,color_group_0492,train
 Hunter green,#355E3B,"53,94,59",Green,color_group_0343,test
-Iceberg,#71A6D2,"113,166,210",Blue,color_group_0491,validation
-Icterine,#FCF75E,"252,247,94",Yellow,color_group_0492,train
-Iguana Green,#71BC78,"113,188,120",Green,color_group_0493,train
-Illuminating Emerald,#319177,"49,145,119",Green,color_group_0494,train
-Imperial,#602F6B,"96,47,107",Purple,color_group_0495,train
-Imperial blue,#002395,"0,35,149",Blue,color_group_0496,test
-Imperial purple,#66023C,"102,2,60",Purple,color_group_0497,test
-Imperial red,#ED2939,"237,41,57",Red,color_group_0498,test
-Inchworm,#B2EC5D,"178,236,93",Green,color_group_0499,train
-Independence,#4C516D,"76,81,109",Gray,color_group_0500,train
-India green,#138808,"19,136,8",Green,color_group_0501,train
-Indian red,#CD5C5C,"205,92,92",Red,color_group_0502,train
-Indian yellow,#E3A857,"227,168,87",Yellow,color_group_0503,train
-Indigo,#4B0082,"75,0,130",Purple,color_group_0504,validation
-Indigo dye,#091F92,"9,31,146",Purple,color_group_0496,test
-Indigo (web),#4B0082,"75,0,130",Purple,color_group_0504,validation
-Infra Red,#FF496C,"255,73,108",Red,color_group_0505,train
-Interdimensional Blue,#360CCC,"54,12,204",Blue,color_group_0506,train
-International Klein Blue,#002FA7,"0,47,167",Blue,color_group_0507,test
-International orange (aerospace),#FF4F00,"255,79,0",Orange,color_group_0508,train
-International orange (engineering),#BA160C,"186,22,12",Red,color_group_0509,train
-International orange (Golden Gate Bridge),#C0362C,"192,54,44",Red,color_group_0510,train
-Iris,#5A4FCF,"90,79,207",Purple,color_group_0511,train
-Irresistible,#B3446C,"179,68,108",Pink,color_group_0512,test
-Isabelline,#F4F0EC,"244,240,236",Gray,color_group_0513,train
-Islamic green,#009000,"0,144,0",Green,color_group_0514,train
+Iceberg,#71A6D2,"113,166,210",Blue,color_group_0493,train
+Icterine,#FCF75E,"252,247,94",Yellow,color_group_0494,train
+Iguana Green,#71BC78,"113,188,120",Green,color_group_0495,train
+Illuminating Emerald,#319177,"49,145,119",Green,color_group_0496,train
+Imperial,#602F6B,"96,47,107",Purple,color_group_0497,train
+Imperial blue,#002395,"0,35,149",Blue,color_group_0498,test
+Imperial purple,#66023C,"102,2,60",Purple,color_group_0499,validation
+Imperial red,#ED2939,"237,41,57",Red,color_group_0500,validation
+Inchworm,#B2EC5D,"178,236,93",Green,color_group_0501,train
+Independence,#4C516D,"76,81,109",Blue,color_group_0502,test
+India green,#138808,"19,136,8",Green,color_group_0503,train
+Indian red,#CD5C5C,"205,92,92",Red,color_group_0504,train
+Indian yellow,#E3A857,"227,168,87",Yellow,color_group_0505,train
+Indigo,#4B0082,"75,0,130",Purple,color_group_0506,validation
+Indigo dye,#091F92,"9,31,146",Purple,color_group_0498,test
+Indigo (web),#4B0082,"75,0,130",Purple,color_group_0506,validation
+Infra Red,#FF496C,"255,73,108",Red,color_group_0507,train
+Interdimensional Blue,#360CCC,"54,12,204",Blue,color_group_0508,train
+International Klein Blue,#002FA7,"0,47,167",Blue,color_group_0509,validation
+International orange (aerospace),#FF4F00,"255,79,0",Orange,color_group_0510,train
+International orange (engineering),#BA160C,"186,22,12",Orange,color_group_0511,train
+International orange (Golden Gate Bridge),#C0362C,"192,54,44",Orange,color_group_0512,train
+Iris,#5A4FCF,"90,79,207",Purple,color_group_0513,train
+Irresistible,#B3446C,"179,68,108",Pink,color_group_0514,validation
+Isabelline,#F4F0EC,"244,240,236",White,color_group_0515,train
+Islamic green,#009000,"0,144,0",Green,color_group_0516,train
 Italian sky blue,#B2FFFF,"178,255,255",Blue,color_group_0199,train
-Ivory,#FFFFF0,"255,255,240",White,color_group_0515,train
-Jade,#00A86B,"0,168,107",Green,color_group_0516,train
-Japanese carmine,#9D2933,"157,41,51",Burgundy,color_group_0517,train
-Japanese indigo,#264348,"38,67,72",Green,color_group_0518,train
-Japanese violet,#5B3256,"91,50,86",Purple,color_group_0519,train
-Jasmine,#F8DE7E,"248,222,126",Yellow,color_group_0520,test
-Jasper,#D73B3E,"215,59,62",Red,color_group_0521,train
-Jazzberry jam,#A50B5E,"165,11,94",Burgundy,color_group_0522,train
-Jelly Bean,#DA614E,"218,97,78",Red,color_group_0523,train
-Jet,#343434,"52,52,52",Black,color_group_0524,train
-Jonquil,#F4CA16,"244,202,22",Yellow,color_group_0525,train
-Jordy blue,#8AB9F1,"138,185,241",Blue,color_group_0526,train
-June bud,#BDDA57,"189,218,87",Yellow,color_group_0527,train
-Jungle green,#29AB87,"41,171,135",Green,color_group_0528,train
-Kelly green,#4CBB17,"76,187,23",Green,color_group_0529,validation
-Kenyan copper,#7C1C05,"124,28,5",Burgundy,color_group_0530,train
-Keppel,#3AB09E,"58,176,158",Green,color_group_0531,train
-Key Lime,#E8F48C,"232,244,140",Green + Yellow,color_group_0532,train
-Khaki,#A29F54,"162,159,84",Brown,color_group_0533,train
-Khaki (HTML/CSS) (Khaki),#C3B091,"195,176,145",Brown,color_group_0534,train
-Khaki (X11) (Light khaki),#F0E68C,"240,230,140",Yellow,color_group_0535,train
-Kiwi,#8EE53F,"142,229,63",Green,color_group_0536,train
-Kobe,#882D17,"136,45,23",Red,color_group_0537,validation
-Kobi,#E79FC4,"231,159,196",Pink,color_group_0538,train
+Ivory,#FFFFF0,"255,255,240",White,color_group_0517,train
+Jade,#00A86B,"0,168,107",Green,color_group_0518,train
+Japanese carmine,#9D2933,"157,41,51",Burgundy,color_group_0519,test
+Japanese indigo,#264348,"38,67,72",Green,color_group_0520,train
+Japanese violet,#5B3256,"91,50,86",Purple,color_group_0521,train
+Jasmine,#F8DE7E,"248,222,126",Yellow,color_group_0522,validation
+Jasper,#D73B3E,"215,59,62",Red,color_group_0523,train
+Jazzberry jam,#A50B5E,"165,11,94",Burgundy,color_group_0524,train
+Jelly Bean,#DA614E,"218,97,78",Red,color_group_0525,train
+Jet,#343434,"52,52,52",Black,color_group_0526,train
+Jonquil,#F4CA16,"244,202,22",Yellow,color_group_0527,train
+Jordy blue,#8AB9F1,"138,185,241",Blue,color_group_0528,train
+June bud,#BDDA57,"189,218,87",Yellow,color_group_0529,train
+Jungle green,#29AB87,"41,171,135",Green,color_group_0530,train
+Kelly green,#4CBB17,"76,187,23",Green,color_group_0531,train
+Kenyan copper,#7C1C05,"124,28,5",Burgundy,color_group_0532,train
+Keppel,#3AB09E,"58,176,158",Green,color_group_0533,train
+Key Lime,#E8F48C,"232,244,140",Green + Yellow,color_group_0534,train
+Khaki,#A29F54,"162,159,84",Brown,color_group_0535,train
+Khaki (HTML/CSS) (Khaki),#C3B091,"195,176,145",Brown,color_group_0536,train
+Khaki (X11) (Light khaki),#F0E68C,"240,230,140",Yellow,color_group_0537,validation
+Kiwi,#8EE53F,"142,229,63",Green,color_group_0538,train
+Kobe,#882D17,"136,45,23",Red,color_group_0539,test
+Kobi,#E79FC4,"231,159,196",Pink,color_group_0540,train
 Kobicha,#6B4423,"107,68,35",Brown,color_group_0144,test
-Kombu green,#354230,"53,66,48",Green,color_group_0539,train
-KSU Purple,#512888,"81,40,136",Purple,color_group_0540,train
-KU Crimson,#E8000D,"232,0,13",Red,color_group_0541,train
-La Salle Green,#087830,"8,120,48",Green,color_group_0542,train
-Languid lavender,#D6CADD,"214,202,221",Purple,color_group_0543,train
-Lapis lazuli,#26619C,"38,97,156",Blue,color_group_0544,test
-Laser Lemon,#FFFF66,"255,255,102",Yellow,color_group_0545,validation
-Laurel green,#A9BA9D,"169,186,157",Green,color_group_0546,train
-Lava,#CF1020,"207,16,32",Red,color_group_0547,train
-Lavendar,#B487D4,"180,135,212",Purple,color_group_0548,validation
-Lavender,#B384D3,"179,132,211",Purple,color_group_0548,validation
-Lavender blue,#CCCCFF,"204,204,255",Purple,color_group_0549,train
-Lavender blush,#FFF0F5,"255,240,245",Pink,color_group_0550,train
-Lavender (floral),#B57EDC,"181,126,220",Purple,color_group_0551,train
-Lavender gray,#C4C3D0,"196,195,208",Gray + Purple,color_group_0552,validation
-Lavender indigo,#9457EB,"148,87,235",Purple,color_group_0553,test
-Lavender magenta,#EE82EE,"238,130,238",Purple,color_group_0554,train
-Lavender mist,#E6E6FA,"230,230,250",Purple,color_group_0444,validation
-Lavender pink,#FBAED2,"251,174,210",Pink + Purple,color_group_0555,train
-Lavender purple,#967BB6,"150,123,182",Purple,color_group_0556,train
-Lavender rose,#FBA0E3,"251,160,227",Pink + Purple,color_group_0557,train
-Lavender (web),#E6E6FA,"230,230,250",Purple,color_group_0444,validation
-Lawn green,#7CFC00,"124,252,0",Green,color_group_0213,train
-Leaf Green,#53B134,"83,177,52",Green,color_group_0558,train
-Lemon,#FFF700,"255,247,0",Yellow,color_group_0168,test
-Lemon chiffon,#FFFACD,"255,250,205",Yellow,color_group_0254,validation
-Lemon curry,#CCA01D,"204,160,29",Yellow,color_group_0559,train
-Lemon glacier,#FDFF00,"253,255,0",Yellow,color_group_0560,test
+Kombu green,#354230,"53,66,48",Green,color_group_0541,test
+KSU Purple,#512888,"81,40,136",Purple,color_group_0542,train
+KU Crimson,#E8000D,"232,0,13",Red,color_group_0543,train
+La Salle Green,#087830,"8,120,48",Green,color_group_0544,train
+Languid lavender,#D6CADD,"214,202,221",Purple,color_group_0545,train
+Lapis lazuli,#26619C,"38,97,156",Blue,color_group_0546,train
+Laser Lemon,#FFFF66,"255,255,102",Yellow,color_group_0547,train
+Laurel green,#A9BA9D,"169,186,157",Green,color_group_0548,train
+Lava,#CF1020,"207,16,32",Red,color_group_0549,train
+Lavendar,#B487D4,"180,135,212",Purple,color_group_0550,test
+Lavender,#B384D3,"179,132,211",Purple,color_group_0550,test
+Lavender blue,#CCCCFF,"204,204,255",Purple,color_group_0551,test
+Lavender blush,#FFF0F5,"255,240,245",Pink,color_group_0552,train
+Lavender (floral),#B57EDC,"181,126,220",Purple,color_group_0553,train
+Lavender gray,#C4C3D0,"196,195,208",Gray + Purple,color_group_0554,validation
+Lavender indigo,#9457EB,"148,87,235",Purple,color_group_0555,validation
+Lavender magenta,#EE82EE,"238,130,238",Purple,color_group_0556,test
+Lavender mist,#E6E6FA,"230,230,250",Purple,color_group_0446,validation
+Lavender pink,#FBAED2,"251,174,210",Pink + Purple,color_group_0557,validation
+Lavender purple,#967BB6,"150,123,182",Purple,color_group_0558,validation
+Lavender rose,#FBA0E3,"251,160,227",Pink + Purple,color_group_0559,train
+Lavender (web),#E6E6FA,"230,230,250",Purple,color_group_0446,validation
+Lawn green,#7CFC00,"124,252,0",Green,color_group_0213,validation
+Leaf Green,#53B134,"83,177,52",Green,color_group_0560,train
+Lemon,#FFF700,"255,247,0",Yellow,color_group_0168,validation
+Lemon chiffon,#FFFACD,"255,250,205",Yellow,color_group_0254,test
+Lemon curry,#CCA01D,"204,160,29",Yellow,color_group_0561,train
+Lemon glacier,#FDFF00,"253,255,0",Yellow,color_group_0562,validation
 Lemon lime,#E3FF00,"227,255,0",Green + Yellow,color_group_0212,test
-Lemon meringue,#F6EABE,"246,234,190",Yellow,color_group_0561,train
-Lemon yellow,#FFF44F,"255,244,79",Yellow,color_group_0562,train
-Liberty,#545AA7,"84,90,167",Purple,color_group_0563,train
-Licorice,#1A1110,"26,17,16",Black,color_group_0564,train
-Light apricot,#FDD5B1,"253,213,177",Orange,color_group_0397,validation
-Light blue,#ADD8E6,"173,216,230",Blue,color_group_0565,train
-Light brown,#B5651D,"181,101,29",Brown,color_group_0566,train
-Light carmine pink,#E66771,"230,103,113",Pink,color_group_0567,train
-Light cobalt blue,#88ACE0,"136,172,224",Blue,color_group_0568,train
-Light coral,#F08080,"240,128,128",Pink + Orange,color_group_0569,train
-Light cornflower blue,#93CCEA,"147,204,234",Blue,color_group_0570,train
-Light crimson,#F56991,"245,105,145",Red,color_group_0571,train
-Light cyan,#E0FFFF,"224,255,255",Blue,color_group_0572,train
-Light deep pink,#FF5CCD,"255,92,205",Pink,color_group_0573,train
-Light French beige,#C8AD7F,"200,173,127",Beige,color_group_0574,train
-Light fuchsia pink,#F984EF,"249,132,239",Pink,color_group_0575,train
-Light goldenrod yellow,#FAFAD2,"250,250,210",Yellow,color_group_0576,train
-Light gray,#D3D3D3,"211,211,211",Gray,color_group_0577,train
-Light grayish magenta,#CC99CC,"204,153,204",Pink,color_group_0578,train
-Light green,#90EE90,"144,238,144",Green,color_group_0579,train
-Light Grey,#C8CBC6,"200,203,198",Gray,color_group_0580,train
-Light hot pink,#FFB3DE,"255,179,222",Pink,color_group_0581,train
-Light khaki,#F0E68C,"240,230,140",Yellow,color_group_0535,train
-Light medium orchid,#D39BCB,"211,155,203",Purple,color_group_0582,train
+Lemon meringue,#F6EABE,"246,234,190",Yellow,color_group_0563,train
+Lemon yellow,#FFF44F,"255,244,79",Yellow,color_group_0564,train
+Liberty,#545AA7,"84,90,167",Purple,color_group_0565,train
+Licorice,#1A1110,"26,17,16",Black,color_group_0566,train
+Light apricot,#FDD5B1,"253,213,177",Orange,color_group_0399,validation
+Light blue,#ADD8E6,"173,216,230",Blue,color_group_0567,train
+Light brown,#B5651D,"181,101,29",Brown,color_group_0568,train
+Light carmine pink,#E66771,"230,103,113",Pink,color_group_0569,train
+Light cobalt blue,#88ACE0,"136,172,224",Blue,color_group_0570,train
+Light coral,#F08080,"240,128,128",Pink + Orange,color_group_0571,train
+Light cornflower blue,#93CCEA,"147,204,234",Blue,color_group_0572,train
+Light crimson,#F56991,"245,105,145",Red,color_group_0573,train
+Light cyan,#E0FFFF,"224,255,255",Blue,color_group_0574,train
+Light deep pink,#FF5CCD,"255,92,205",Pink,color_group_0575,train
+Light French beige,#C8AD7F,"200,173,127",Beige,color_group_0576,train
+Light fuchsia pink,#F984EF,"249,132,239",Pink,color_group_0577,train
+Light goldenrod yellow,#FAFAD2,"250,250,210",Yellow,color_group_0578,train
+Light gray,#D3D3D3,"211,211,211",Gray,color_group_0579,validation
+Light grayish magenta,#CC99CC,"204,153,204",Pink,color_group_0580,train
+Light green,#90EE90,"144,238,144",Green,color_group_0581,train
+Light Grey,#C8CBC6,"200,203,198",Gray,color_group_0582,train
+Light hot pink,#FFB3DE,"255,179,222",Pink,color_group_0583,train
+Light khaki,#F0E68C,"240,230,140",Yellow,color_group_0537,validation
+Light medium orchid,#D39BCB,"211,155,203",Purple,color_group_0584,train
 Light moss green,#ADDFAD,"173,223,173",Green,color_group_0196,train
-Light Orange,#EFA149,"239,161,73",Orange,color_group_0583,train
-Light orchid,#E6A8D7,"230,168,215",Purple,color_group_0584,train
-Light pastel purple,#B19CD9,"177,156,217",Purple,color_group_0585,train
-Light pink,#FFB6C1,"255,182,193",Pink,color_group_0214,validation
-Light Purple,#B470D4,"180,112,212",Purple,color_group_0586,train
-Light Red,#E04B54,"224,75,84",Red,color_group_0587,train
-Light red ochre,#E97451,"233,116,81",Orange,color_group_0158,test
-Light salmon,#FFA07A,"255,160,122",Orange,color_group_0588,train
-Light salmon pink,#FF9999,"255,153,153",Pink,color_group_0589,train
-Light sea green,#20B2AA,"32,178,170",Green,color_group_0590,test
-Light sky blue,#87CEFA,"135,206,250",Blue,color_group_0591,train
-Light slate gray,#778899,"119,136,153",Gray,color_group_0592,train
-Light steel blue,#B0C4DE,"176,196,222",Blue,color_group_0593,train
-Light taupe,#B38B6D,"179,139,109",Brown,color_group_0594,train
-Light Teal,#61D5B6,"97,213,182",Blue + Green,color_group_0595,train
-Light Thulian pink,#E68FAC,"230,143,172",Pink,color_group_0210,validation
-Light yellow,#FFFFE0,"255,255,224",Yellow,color_group_0596,train
-Lilac,#C8A2C8,"200,162,200",Purple,color_group_0597,train
-Lilac Luster,#AE98AA,"174,152,170",Purple,color_group_0484,test
-Lime,#84E635,"132,230,53",Green,color_group_0598,train
-Lime (color wheel),#BFFF00,"191,255,0",Green,color_group_0081,train
-Lime green,#32CD32,"50,205,50",Green,color_group_0599,validation
-Lime (web) (X11 green),#00FF00,"0,255,0",Green,color_group_0378,validation
-Limerick,#9DC209,"157,194,9",Green,color_group_0600,train
-Lincoln green,#195905,"25,89,5",Green,color_group_0601,train
-Linen,#FAF0E6,"250,240,230",Beige,color_group_0602,train
+Light Orange,#EFA149,"239,161,73",Orange,color_group_0585,train
+Light orchid,#E6A8D7,"230,168,215",Purple,color_group_0586,train
+Light pastel purple,#B19CD9,"177,156,217",Purple,color_group_0587,train
+Light pink,#FFB6C1,"255,182,193",Pink,color_group_0214,test
+Light Purple,#B470D4,"180,112,212",Purple,color_group_0588,train
+Light Red,#E04B54,"224,75,84",Red,color_group_0589,train
+Light red ochre,#E97451,"233,116,81",Orange,color_group_0158,validation
+Light salmon,#FFA07A,"255,160,122",Orange,color_group_0590,train
+Light salmon pink,#FF9999,"255,153,153",Pink,color_group_0591,train
+Light sea green,#20B2AA,"32,178,170",Green,color_group_0592,train
+Light sky blue,#87CEFA,"135,206,250",Blue,color_group_0593,train
+Light slate gray,#778899,"119,136,153",Gray,color_group_0594,train
+Light steel blue,#B0C4DE,"176,196,222",Blue,color_group_0595,train
+Light taupe,#B38B6D,"179,139,109",Brown,color_group_0596,train
+Light Teal,#61D5B6,"97,213,182",Blue + Green,color_group_0597,train
+Light Thulian pink,#E68FAC,"230,143,172",Pink,color_group_0210,train
+Light yellow,#FFFFE0,"255,255,224",Yellow,color_group_0598,train
+Lilac,#C8A2C8,"200,162,200",Purple,color_group_0599,train
+Lilac Luster,#AE98AA,"174,152,170",Purple,color_group_0486,validation
+Lime,#84E635,"132,230,53",Green,color_group_0600,test
+Lime (color wheel),#BFFF00,"191,255,0",Green,color_group_0081,test
+Lime green,#32CD32,"50,205,50",Green,color_group_0601,train
+Lime (web) (X11 green),#00FF00,"0,255,0",Green,color_group_0380,validation
+Limerick,#9DC209,"157,194,9",Green,color_group_0602,train
+Lincoln green,#195905,"25,89,5",Green,color_group_0603,train
+Linen,#FAF0E6,"250,240,230",Beige,color_group_0604,train
 Liseran Purple,#DE6FA1,"222,111,161",Pink,color_group_0216,validation
-Little boy blue,#6CA0DC,"108,160,220",Blue,color_group_0603,train
-Liver,#674C47,"103,76,71",Brown,color_group_0604,test
-Liver chestnut,#987456,"152,116,86",Brown,color_group_0605,train
-Liver (dogs),#B86D29,"184,109,41",Orange,color_group_0606,train
-Liver (organ),#6C2E1F,"108,46,31",Brown,color_group_0607,train
-Livid,#6699CC,"102,153,204",Blue,color_group_0099,validation
-Loeen(lopen)look/vomit+indogo+Lopen+Gabriel,#15F2FD,"21,242,253",Blue,color_group_0608,train
-Lumber,#FFE4CD,"255,228,205",Pink,color_group_0609,train
-Lust,#E62020,"230,32,32",Red,color_group_0610,train
-Maastricht Blue,#001C3D,"0,28,61",Blue,color_group_0611,train
-Macaroni and Cheese,#FFBD88,"255,189,136",Orange,color_group_0612,train
-Madder Lake,#CC3336,"204,51,54",Red,color_group_0613,validation
-Magenta,#FF00FF,"255,0,255",Pink,color_group_0427,test
+Little boy blue,#6CA0DC,"108,160,220",Blue,color_group_0605,train
+Liver,#674C47,"103,76,71",Brown,color_group_0606,validation
+Liver chestnut,#987456,"152,116,86",Brown,color_group_0607,train
+Liver (dogs),#B86D29,"184,109,41",Orange,color_group_0608,train
+Liver (organ),#6C2E1F,"108,46,31",Brown,color_group_0609,train
+Livid,#6699CC,"102,153,204",Blue,color_group_0099,train
+Loeen(lopen)look/vomit+indogo+Lopen+Gabriel,#15F2FD,"21,242,253",Blue,color_group_0610,train
+Lumber,#FFE4CD,"255,228,205",Pink,color_group_0611,train
+Lust,#E62020,"230,32,32",Red,color_group_0612,train
+Maastricht Blue,#001C3D,"0,28,61",Blue,color_group_0613,train
+Macaroni and Cheese,#FFBD88,"255,189,136",Orange,color_group_0614,train
+Madder Lake,#CC3336,"204,51,54",Red,color_group_0615,validation
+Magenta,#FF00FF,"255,0,255",Pink,color_group_0429,test
 Magenta (Crayola),#FF55A3,"255,85,163",Pink,color_group_0138,validation
-Magenta (dye),#CA1F7B,"202,31,123",Pink,color_group_0614,train
-Magenta haze,#9F4576,"159,69,118",Pink,color_group_0615,train
-Magenta (Pantone),#D0417E,"208,65,126",Pink,color_group_0616,train
-Magenta-pink,#CC338B,"204,51,139",Pink,color_group_0617,train
+Magenta (dye),#CA1F7B,"202,31,123",Pink,color_group_0616,train
+Magenta haze,#9F4576,"159,69,118",Pink,color_group_0617,train
+Magenta (Pantone),#D0417E,"208,65,126",Pink,color_group_0618,train
+Magenta-pink,#CC338B,"204,51,139",Pink,color_group_0619,train
 Magenta (process),#FF0090,"255,0,144",Pink,color_group_0345,validation
-Magic mint,#AAF0D1,"170,240,209",Green,color_group_0618,train
-Magic Potion,#FF4466,"255,68,102",Red,color_group_0619,train
-Magnolia,#F8F4FF,"248,244,255",Purple,color_group_0620,train
-Mahogany,#C04000,"192,64,0",Red,color_group_0621,train
+Magic mint,#AAF0D1,"170,240,209",Green,color_group_0620,train
+Magic Potion,#FF4466,"255,68,102",Red,color_group_0621,train
+Magnolia,#F8F4FF,"248,244,255",Purple,color_group_0622,train
+Mahogany,#C04000,"192,64,0",Red,color_group_0623,train
 Maize,#FBEC5D,"251,236,93",Yellow,color_group_0247,test
-Majorelle Blue,#6050DC,"96,80,220",Blue,color_group_0622,train
-Malachite,#0BDA51,"11,218,81",Green,color_group_0623,train
-Manatee,#979AAA,"151,154,170",Gray,color_group_0624,train
-Mandarin,#F37A48,"243,122,72",Orange,color_group_0625,train
-Mango Tango,#FF8243,"255,130,67",Orange,color_group_0626,train
-Mantis,#74C365,"116,195,101",Green,color_group_0627,train
-Mardi Gras,#880085,"136,0,133",Purple,color_group_0628,train
-Marigold,#EAA221,"234,162,33",Yellow,color_group_0629,train
-Maroon,#7F1D33,"127,29,51",Burgundy,color_group_0630,train
+Majorelle Blue,#6050DC,"96,80,220",Blue,color_group_0624,validation
+Malachite,#0BDA51,"11,218,81",Green,color_group_0625,train
+Manatee,#979AAA,"151,154,170",Gray,color_group_0626,train
+Mandarin,#F37A48,"243,122,72",Orange,color_group_0627,train
+Mango Tango,#FF8243,"255,130,67",Orange,color_group_0628,train
+Mantis,#74C365,"116,195,101",Green,color_group_0629,train
+Mardi Gras,#880085,"136,0,133",Purple,color_group_0630,train
+Marigold,#EAA221,"234,162,33",Yellow,color_group_0631,train
+Maroon,#7F1D33,"127,29,51",Burgundy,color_group_0632,train
 Maroon (Crayola),#C32148,"195,33,72",Burgundy,color_group_0129,test
-Maroon (HTML/CSS),#800000,"128,0,0",Burgundy,color_group_0341,validation
-Maroon (X11),#B03060,"176,48,96",Burgundy,color_group_0631,test
-Mauve,#E0B0FF,"224,176,255",Purple,color_group_0632,train
-Mauve taupe,#915F6D,"145,95,109",Purple,color_group_0633,validation
-Mauvelous,#EF98AA,"239,152,170",Pink,color_group_0634,train
-Maximum Blue,#47ABCC,"71,171,204",Blue,color_group_0635,train
-Maximum Blue Green,#30BFBF,"48,191,191",Blue + Green,color_group_0636,validation
-Maximum Blue Purple,#ACACE6,"172,172,230",Blue + Purple,color_group_0637,test
-Maximum Green,#5E8C31,"94,140,49",Green,color_group_0638,test
-Maximum Green Yellow,#D9E650,"217,230,80",Green + Yellow,color_group_0639,train
-Maximum Purple,#733380,"115,51,128",Purple,color_group_0640,train
-Maximum Red,#D92121,"217,33,33",Red,color_group_0641,train
-Maximum Red Purple,#A63A79,"166,58,121",Red + Purple,color_group_0642,train
-Maximum Yellow,#FAFA37,"250,250,55",Yellow,color_group_0643,train
-Maximum Yellow Red,#F2BA49,"242,186,73",Yellow + Red,color_group_0644,train
-May green,#4C9141,"76,145,65",Green,color_group_0645,train
-Maya blue,#73C2FB,"115,194,251",Blue,color_group_0646,train
-Meat brown,#E5B73B,"229,183,59",Yellow,color_group_0647,train
-Medium aquamarine,#66DDAA,"102,221,170",Blue + Green,color_group_0648,train
-Medium blue,#0000CD,"0,0,205",Blue,color_group_0649,train
-Medium candy apple red,#E2062C,"226,6,44",Red,color_group_0650,train
-Medium carmine,#AF4035,"175,64,53",Red,color_group_0651,validation
-Medium champagne,#F3E5AB,"243,229,171",Yellow,color_group_0652,test
-Medium electric blue,#035096,"3,80,150",Blue,color_group_0653,train
-Medium jungle green,#1C352D,"28,53,45",Green,color_group_0654,train
-Medium lavender magenta,#DDA0DD,"221,160,221",Purple,color_group_0655,test
-Medium orchid,#BA55D3,"186,85,211",Purple,color_group_0656,train
-Medium Persian blue,#0067A5,"0,103,165",Blue,color_group_0657,test
-Medium purple,#9370DB,"147,112,219",Purple,color_group_0658,train
-Medium red-violet,#BB3385,"187,51,133",Red + Purple,color_group_0659,train
-Medium ruby,#AA4069,"170,64,105",Purple,color_group_0660,train
-Medium sea green,#3CB371,"60,179,113",Green,color_group_0661,train
-Medium sky blue,#80DAEB,"128,218,235",Blue,color_group_0662,train
-Medium slate blue,#7B68EE,"123,104,238",Blue,color_group_0663,train
-Medium spring bud,#C9DC87,"201,220,135",Yellow,color_group_0664,train
-Medium spring green,#00FA9A,"0,250,154",Green,color_group_0665,train
-Medium taupe,#674C47,"103,76,71",Brown,color_group_0604,test
-Medium turquoise,#48D1CC,"72,209,204",Blue + Green,color_group_0666,train
+Maroon (HTML/CSS),#800000,"128,0,0",Burgundy,color_group_0341,test
+Maroon (X11),#B03060,"176,48,96",Burgundy,color_group_0633,test
+Mauve,#E0B0FF,"224,176,255",Purple,color_group_0634,train
+Mauve taupe,#915F6D,"145,95,109",Purple,color_group_0635,test
+Mauvelous,#EF98AA,"239,152,170",Pink,color_group_0636,train
+Maximum Blue,#47ABCC,"71,171,204",Blue,color_group_0637,train
+Maximum Blue Green,#30BFBF,"48,191,191",Blue + Green,color_group_0638,test
+Maximum Blue Purple,#ACACE6,"172,172,230",Blue + Purple,color_group_0639,train
+Maximum Green,#5E8C31,"94,140,49",Green,color_group_0640,train
+Maximum Green Yellow,#D9E650,"217,230,80",Green + Yellow,color_group_0641,train
+Maximum Purple,#733380,"115,51,128",Purple,color_group_0642,validation
+Maximum Red,#D92121,"217,33,33",Red,color_group_0643,train
+Maximum Red Purple,#A63A79,"166,58,121",Red + Purple,color_group_0644,train
+Maximum Yellow,#FAFA37,"250,250,55",Yellow,color_group_0645,train
+Maximum Yellow Red,#F2BA49,"242,186,73",Yellow + Red,color_group_0646,test
+May green,#4C9141,"76,145,65",Green,color_group_0647,train
+Maya blue,#73C2FB,"115,194,251",Blue,color_group_0648,train
+Meat brown,#E5B73B,"229,183,59",Yellow,color_group_0649,train
+Medium aquamarine,#66DDAA,"102,221,170",Blue + Green,color_group_0650,train
+Medium blue,#0000CD,"0,0,205",Blue,color_group_0651,train
+Medium candy apple red,#E2062C,"226,6,44",Red,color_group_0652,train
+Medium carmine,#AF4035,"175,64,53",Red,color_group_0653,test
+Medium champagne,#F3E5AB,"243,229,171",Yellow,color_group_0654,test
+Medium electric blue,#035096,"3,80,150",Blue,color_group_0655,train
+Medium jungle green,#1C352D,"28,53,45",Green,color_group_0656,validation
+Medium lavender magenta,#DDA0DD,"221,160,221",Purple,color_group_0657,test
+Medium orchid,#BA55D3,"186,85,211",Purple,color_group_0658,test
+Medium Persian blue,#0067A5,"0,103,165",Blue,color_group_0659,test
+Medium purple,#9370DB,"147,112,219",Purple,color_group_0660,train
+Medium red-violet,#BB3385,"187,51,133",Red + Purple,color_group_0661,train
+Medium ruby,#AA4069,"170,64,105",Purple,color_group_0662,train
+Medium sea green,#3CB371,"60,179,113",Green,color_group_0663,train
+Medium sky blue,#80DAEB,"128,218,235",Blue,color_group_0664,train
+Medium slate blue,#7B68EE,"123,104,238",Blue,color_group_0665,train
+Medium spring bud,#C9DC87,"201,220,135",Yellow,color_group_0666,train
+Medium spring green,#00FA9A,"0,250,154",Green,color_group_0667,train
+Medium taupe,#674C47,"103,76,71",Brown,color_group_0606,validation
+Medium turquoise,#48D1CC,"72,209,204",Blue + Green,color_group_0668,train
 Medium Tuscan red,#79443B,"121,68,59",Brown,color_group_0116,test
-Medium vermilion,#D9603B,"217,96,59",Red,color_group_0667,train
-Medium violet-red,#C71585,"199,21,133",Red + Purple,color_group_0668,test
-Mellow apricot,#F8B878,"248,184,120",Orange,color_group_0669,train
-Mellow yellow,#F8DE7E,"248,222,126",Yellow,color_group_0520,test
-Melon,#FDBCB4,"253,188,180",Pink,color_group_0670,train
-Metallic Seaweed,#0A7E8C,"10,126,140",Blue,color_group_0671,train
-Metallic Sunburst,#9C7C38,"156,124,56",Brown,color_group_0672,train
-Mexican pink,#E4007C,"228,0,124",Pink,color_group_0673,train
-Middle Blue,#7ED4E6,"126,212,230",Blue,color_group_0674,train
-Middle Blue Green,#8DD9CC,"141,217,204",Blue + Green,color_group_0675,train
-Middle Blue Purple,#8B72BE,"139,114,190",Blue + Purple,color_group_0676,train
-Middle Green,#4D8C57,"77,140,87",Green,color_group_0677,train
-Middle Green Yellow,#ACBF60,"172,191,96",Green + Yellow,color_group_0678,train
-Middle Purple,#D982B5,"217,130,181",Purple,color_group_0679,train
-Middle Red,#E58E73,"229,142,115",Red,color_group_0680,train
-Middle Red Purple,#A55353,"165,83,83",Red,color_group_0681,train
-Middle Yellow,#FFEB00,"255,235,0",Yellow,color_group_0682,train
-Middle Yellow Red,#ECB176,"236,177,118",Yellow + Red,color_group_0683,test
-Midnight,#702670,"112,38,112",Purple,color_group_0684,train
-Midnight blue,#191970,"25,25,112",Blue,color_group_0685,validation
-Midnight green (eagle green),#004953,"0,73,83",Green,color_group_0686,train
-Mikado yellow,#FFC40C,"255,196,12",Yellow,color_group_0449,train
-Milk,#FDFFF5,"253,255,245",White,color_group_0687,train
-Mimi Pink,#FFDAE9,"255,218,233",Pink,color_group_0688,train
-Mindaro,#E3F988,"227,249,136",Yellow,color_group_0689,train
-Ming,#36747D,"54,116,125",Blue,color_group_0690,train
-Minion Yellow,#F5E050,"245,224,80",Yellow,color_group_0691,train
-Mint,#3EB489,"62,180,137",Green,color_group_0692,validation
-Mint cream,#F5FFFA,"245,255,250",White + Green,color_group_0693,train
-Mint green,#98FF98,"152,255,152",Green,color_group_0694,train
-Misty Moss,#BBB477,"187,180,119",Green,color_group_0695,train
-Misty rose,#FFE4E1,"255,228,225",Pink,color_group_0696,train
+Medium vermilion,#D9603B,"217,96,59",Red,color_group_0669,train
+Medium violet-red,#C71585,"199,21,133",Red + Purple,color_group_0670,test
+Mellow apricot,#F8B878,"248,184,120",Orange,color_group_0671,train
+Mellow yellow,#F8DE7E,"248,222,126",Yellow,color_group_0522,validation
+Melon,#FDBCB4,"253,188,180",Pink,color_group_0672,train
+Metallic Seaweed,#0A7E8C,"10,126,140",Blue,color_group_0673,train
+Metallic Sunburst,#9C7C38,"156,124,56",Brown,color_group_0674,train
+Mexican pink,#E4007C,"228,0,124",Pink,color_group_0675,train
+Middle Blue,#7ED4E6,"126,212,230",Blue,color_group_0676,train
+Middle Blue Green,#8DD9CC,"141,217,204",Blue + Green,color_group_0677,train
+Middle Blue Purple,#8B72BE,"139,114,190",Blue + Purple,color_group_0678,train
+Middle Green,#4D8C57,"77,140,87",Green,color_group_0679,train
+Middle Green Yellow,#ACBF60,"172,191,96",Green + Yellow,color_group_0680,train
+Middle Purple,#D982B5,"217,130,181",Purple,color_group_0681,train
+Middle Red,#E58E73,"229,142,115",Red,color_group_0682,train
+Middle Red Purple,#A55353,"165,83,83",Red,color_group_0683,train
+Middle Yellow,#FFEB00,"255,235,0",Yellow,color_group_0684,train
+Middle Yellow Red,#ECB176,"236,177,118",Yellow + Red,color_group_0685,train
+Midnight,#702670,"112,38,112",Purple,color_group_0686,train
+Midnight blue,#191970,"25,25,112",Blue,color_group_0687,train
+Midnight green (eagle green),#004953,"0,73,83",Green,color_group_0688,train
+Mikado yellow,#FFC40C,"255,196,12",Yellow,color_group_0451,train
+Milk,#FDFFF5,"253,255,245",White,color_group_0689,train
+Mimi Pink,#FFDAE9,"255,218,233",Pink,color_group_0690,train
+Mindaro,#E3F988,"227,249,136",Yellow,color_group_0691,train
+Ming,#36747D,"54,116,125",Blue,color_group_0692,train
+Minion Yellow,#F5E050,"245,224,80",Yellow,color_group_0693,train
+Mint,#3EB489,"62,180,137",Green,color_group_0694,train
+Mint cream,#F5FFFA,"245,255,250",White + Green,color_group_0695,train
+Mint green,#98FF98,"152,255,152",Green,color_group_0696,train
+Misty Moss,#BBB477,"187,180,119",Green,color_group_0697,train
+Misty rose,#FFE4E1,"255,228,225",Pink,color_group_0698,train
 Moccasin,#FAEBD7,"250,235,215",Beige,color_group_0033,test
 Mode beige,#967117,"150,113,23",Brown,color_group_0079,test
-Moonstone blue,#73A9C2,"115,169,194",Blue,color_group_0697,train
-Mordant red 19,#AE0C00,"174,12,0",Red,color_group_0698,train
-Moss green,#8A9A5B,"138,154,91",Green,color_group_0699,test
-Mountain Meadow,#30BA8F,"48,186,143",Green,color_group_0700,train
-Mountbatten pink,#997A8D,"153,122,141",Pink,color_group_0701,train
-MSU Green,#18453B,"24,69,59",Green,color_group_0702,train
-Mughal green,#306030,"48,96,48",Green,color_group_0703,train
-Mulberry,#C54B8C,"197,75,140",Purple,color_group_0704,train
-Mummy's Tomb,#828E84,"130,142,132",Green + Gray,color_group_0365,train
-Mustard,#FFDB58,"255,219,88",Yellow,color_group_0705,train
-Mustard Yellow,#D2BD27,"210,189,39",Yellow,color_group_0706,train
-Myrtle green,#317873,"49,120,115",Green,color_group_0707,train
-Mystic,#D65282,"214,82,130",Pink,color_group_0708,train
-Mystic Maroon,#AD4379,"173,67,121",Burgundy,color_group_0709,train
-Nadeshiko pink,#F6ADC6,"246,173,198",Pink,color_group_0710,train
-Napier green,#2A8000,"42,128,0",Green,color_group_0711,train
-Naples yellow,#FADA5E,"250,218,94",Yellow,color_group_0712,test
-Navajo white,#FFDEAD,"255,222,173",White,color_group_0713,train
-Navy,#000080,"0,0,128",Blue,color_group_0714,train
-Navy Blue,#1B2866,"27,40,102",Blue,color_group_0715,train
-Navy purple,#9457EB,"148,87,235",Purple,color_group_0553,test
-Neon Carrot,#FFA343,"255,163,67",Orange,color_group_0716,train
-Neon fuchsia,#FE4164,"254,65,100",Pink,color_group_0619,train
-Neon green,#39FF14,"57,255,20",Green,color_group_0220,test
-New Car,#214FC6,"33,79,198",Blue,color_group_0717,train
-New York pink,#D7837F,"215,131,127",Pink,color_group_0718,train
-Nickel,#727472,"114,116,114",Gray,color_group_0719,train
-Non-photo blue,#A4DDED,"164,221,237",Blue,color_group_0720,train
-North Texas Green,#059033,"5,144,51",Green,color_group_0721,validation
-Nyanza,#E9FFDB,"233,255,219",Green,color_group_0722,train
-Ocean Blue,#4F42B5,"79,66,181",Blue,color_group_0723,train
-Ocean Boat Blue,#0077BE,"0,119,190",Blue,color_group_0724,test
-Ocean Green,#48BF91,"72,191,145",Green,color_group_0725,train
-Ochre,#CC7722,"204,119,34",Orange,color_group_0726,train
-Office green,#008000,"0,128,0",Green,color_group_0034,validation
-Ogre Odor,#FD5240,"253,82,64",Red,color_group_0727,train
-Old burgundy,#43302E,"67,48,46",Brown,color_group_0728,train
-Old heliotrope,#563C5C,"86,60,92",Purple,color_group_0388,validation
+Moonstone blue,#73A9C2,"115,169,194",Blue,color_group_0699,train
+Mordant red 19,#AE0C00,"174,12,0",Red,color_group_0700,train
+Moss green,#8A9A5B,"138,154,91",Green,color_group_0701,test
+Mountain Meadow,#30BA8F,"48,186,143",Green,color_group_0702,train
+Mountbatten pink,#997A8D,"153,122,141",Pink,color_group_0703,train
+MSU Green,#18453B,"24,69,59",Green,color_group_0704,train
+Mughal green,#306030,"48,96,48",Green,color_group_0705,train
+Mulberry,#C54B8C,"197,75,140",Purple,color_group_0706,train
+Mummy's Tomb,#828E84,"130,142,132",Green + Gray,color_group_0367,train
+Mustard,#FFDB58,"255,219,88",Yellow,color_group_0707,train
+Mustard Yellow,#D2BD27,"210,189,39",Yellow,color_group_0708,train
+Myrtle green,#317873,"49,120,115",Green,color_group_0709,train
+Mystic,#D65282,"214,82,130",Pink,color_group_0710,train
+Mystic Maroon,#AD4379,"173,67,121",Burgundy,color_group_0711,train
+Nadeshiko pink,#F6ADC6,"246,173,198",Pink,color_group_0712,train
+Napier green,#2A8000,"42,128,0",Green,color_group_0713,train
+Naples yellow,#FADA5E,"250,218,94",Yellow,color_group_0714,test
+Navajo white,#FFDEAD,"255,222,173",White,color_group_0715,train
+Navy,#000080,"0,0,128",Blue,color_group_0716,train
+Navy Blue,#1B2866,"27,40,102",Blue,color_group_0717,validation
+Navy purple,#9457EB,"148,87,235",Purple,color_group_0555,validation
+Neon Carrot,#FFA343,"255,163,67",Orange,color_group_0718,train
+Neon fuchsia,#FE4164,"254,65,100",Pink,color_group_0621,train
+Neon green,#39FF14,"57,255,20",Green,color_group_0220,validation
+New Car,#214FC6,"33,79,198",Blue,color_group_0719,train
+New York pink,#D7837F,"215,131,127",Pink,color_group_0720,train
+Nickel,#727472,"114,116,114",Gray,color_group_0721,test
+Non-photo blue,#A4DDED,"164,221,237",Blue,color_group_0722,train
+North Texas Green,#059033,"5,144,51",Green,color_group_0723,train
+Nyanza,#E9FFDB,"233,255,219",Green,color_group_0724,train
+Ocean Blue,#4F42B5,"79,66,181",Blue,color_group_0725,train
+Ocean Boat Blue,#0077BE,"0,119,190",Blue,color_group_0726,train
+Ocean Green,#48BF91,"72,191,145",Green,color_group_0727,train
+Ochre,#CC7722,"204,119,34",Orange,color_group_0728,train
+Office green,#008000,"0,128,0",Green,color_group_0034,test
+Ogre Odor,#FD5240,"253,82,64",Red,color_group_0729,train
+Old burgundy,#43302E,"67,48,46",Brown,color_group_0730,train
+Old heliotrope,#563C5C,"86,60,92",Purple,color_group_0390,test
 Old lace,#FDF5E6,"253,245,230",White,color_group_0251,validation
-Old lavender,#796878,"121,104,120",Purple,color_group_0729,train
-Old mauve,#673147,"103,49,71",Burgundy,color_group_0730,validation
-Old moss green,#867E36,"134,126,54",Green,color_group_0731,train
-Old rose,#C08081,"192,128,129",Pink,color_group_0732,train
-Old silver,#848482,"132,132,130",Gray,color_group_0068,validation
-Olive,#808000,"128,128,0",Green,color_group_0481,test
-Olive Drab (#3),#6B8E23,"107,142,35",Green,color_group_0733,train
-Olive Drab #7,#3C341F,"60,52,31",Brown,color_group_0734,test
-Olive Green,#758D2D,"117,141,45",Green,color_group_0735,train
-Olivine,#9AB973,"154,185,115",Green,color_group_0736,train
-Onyx,#353839,"53,56,57",Black,color_group_0737,train
-Opera mauve,#B784A7,"183,132,167",Purple,color_group_0738,train
-Orange,#E77923,"231,121,35",Orange,color_group_0739,train
+Old lavender,#796878,"121,104,120",Purple,color_group_0731,train
+Old mauve,#673147,"103,49,71",Burgundy,color_group_0732,validation
+Old moss green,#867E36,"134,126,54",Green,color_group_0733,train
+Old rose,#C08081,"192,128,129",Pink,color_group_0734,train
+Old silver,#848482,"132,132,130",Gray,color_group_0068,test
+Olive,#808000,"128,128,0",Green,color_group_0483,test
+Olive Drab (#3),#6B8E23,"107,142,35",Green,color_group_0735,train
+Olive Drab #7,#3C341F,"60,52,31",Brown,color_group_0736,test
+Olive Green,#758D2D,"117,141,45",Green,color_group_0737,train
+Olivine,#9AB973,"154,185,115",Green,color_group_0738,train
+Onyx,#353839,"53,56,57",Black,color_group_0739,train
+Opera mauve,#B784A7,"183,132,167",Purple,color_group_0740,train
+Orange,#E77923,"231,121,35",Orange,color_group_0741,train
 Orange (color wheel),#FF7F00,"255,127,0",Orange,color_group_0024,test
-Orange (Crayola),#FF7538,"255,117,56",Orange,color_group_0740,train
-Orange (Pantone),#FF5800,"255,88,0",Orange,color_group_0741,validation
-Orange peel,#FF9F00,"255,159,0",Orange,color_group_0742,validation
-Orange-red,#FF4500,"255,69,0",Orange + Red,color_group_0743,validation
-Orange (RYB),#FB9902,"251,153,2",Orange,color_group_0744,test
-Orange Soda,#FA5B3D,"250,91,61",Orange,color_group_0745,train
+Orange (Crayola),#FF7538,"255,117,56",Orange,color_group_0742,train
+Orange (Pantone),#FF5800,"255,88,0",Orange,color_group_0743,validation
+Orange peel,#FF9F00,"255,159,0",Orange,color_group_0744,test
+Orange-red,#FF4500,"255,69,0",Orange + Red,color_group_0745,validation
+Orange (RYB),#FB9902,"251,153,2",Orange,color_group_0746,test
+Orange Soda,#FA5B3D,"250,91,61",Orange,color_group_0747,train
 Orange (web),#FFA500,"255,165,0",Orange,color_group_0223,train
-Orange-yellow,#F8D568,"248,213,104",Yellow + Orange,color_group_0746,test
-Orchid,#DA70D6,"218,112,214",Purple,color_group_0747,validation
-Orchid pink,#F2BDCD,"242,189,205",Pink,color_group_0174,test
-Orioles orange,#FB4F14,"251,79,20",Orange,color_group_0748,train
-Otter brown,#654321,"101,67,33",Brown,color_group_0269,train
+Orange-yellow,#F8D568,"248,213,104",Yellow + Orange,color_group_0748,train
+Orchid,#DA70D6,"218,112,214",Purple,color_group_0749,train
+Orchid pink,#F2BDCD,"242,189,205",Pink,color_group_0174,validation
+Orioles orange,#FB4F14,"251,79,20",Orange,color_group_0750,train
+Otter brown,#654321,"101,67,33",Brown,color_group_0269,test
 OU Crimson Red,#990000,"153,0,0",Red,color_group_0257,test
-Outer Space,#414A4C,"65,74,76",Black,color_group_0749,train
-Outrageous Orange,#FF6E4A,"255,110,74",Orange,color_group_0750,train
-Oxford Blue,#002147,"0,33,71",Blue,color_group_0751,train
+Outer Space,#414A4C,"65,74,76",Black,color_group_0751,train
+Outrageous Orange,#FF6E4A,"255,110,74",Orange,color_group_0752,train
+Oxford Blue,#002147,"0,33,71",Blue,color_group_0753,train
 Pacific Blue,#1CA9C9,"28,169,201",Blue,color_group_0061,train
 Pakistan green,#006600,"0,102,0",Green,color_group_0280,test
-Palatinate blue,#273BE2,"39,59,226",Blue,color_group_0752,train
-Palatinate purple,#682860,"104,40,96",Purple,color_group_0753,train
+Palatinate blue,#273BE2,"39,59,226",Blue,color_group_0754,train
+Palatinate purple,#682860,"104,40,96",Purple,color_group_0755,train
 Pale aqua,#BCD4E6,"188,212,230",Blue,color_group_0071,validation
-Pale blue,#AFEEEE,"175,238,238",Blue,color_group_0754,validation
-Pale brown,#987654,"152,118,84",Brown,color_group_0361,validation
-Pale carmine,#AF4035,"175,64,53",Red,color_group_0651,validation
-Pale cerulean,#9BC4E2,"155,196,226",Blue,color_group_0755,train
-Pale chestnut,#DDADAF,"221,173,175",Pink,color_group_0756,train
+Pale blue,#AFEEEE,"175,238,238",Blue,color_group_0756,train
+Pale brown,#987654,"152,118,84",Brown,color_group_0363,validation
+Pale carmine,#AF4035,"175,64,53",Red,color_group_0653,test
+Pale cerulean,#9BC4E2,"155,196,226",Blue,color_group_0757,train
+Pale chestnut,#DDADAF,"221,173,175",Pink,color_group_0758,train
 Pale copper,#DA8A67,"218,138,103",Orange,color_group_0238,test
-Pale cornflower blue,#ABCDEF,"171,205,239",Blue,color_group_0757,validation
-Pale cyan,#87D3F8,"135,211,248",Blue,color_group_0758,train
-Pale gold,#E6BE8A,"230,190,138",Beige,color_group_0759,train
-Pale goldenrod,#EEE8AA,"238,232,170",Yellow,color_group_0760,train
-Pale green,#98FB98,"152,251,152",Green,color_group_0761,train
-Pale lavender,#DCD0FF,"220,208,255",Purple,color_group_0762,train
-Pale magenta,#F984E5,"249,132,229",Pink,color_group_0763,test
-Pale magenta-pink,#FF99CC,"255,153,204",Pink,color_group_0764,train
-Pale pink,#FADADD,"250,218,221",Pink,color_group_0765,train
-Pale plum,#DDA0DD,"221,160,221",Purple,color_group_0655,test
-Pale Purple,#B286C6,"178,134,198",Purple,color_group_0766,train
-Pale red-violet,#DB7093,"219,112,147",Red + Purple,color_group_0767,validation
-Pale robin egg blue,#96DED1,"150,222,209",Blue,color_group_0768,train
-Pale silver,#C9C0BB,"201,192,187",Gray,color_group_0769,train
-Pale spring bud,#ECEBBD,"236,235,189",Green,color_group_0770,train
-Pale taupe,#BC987E,"188,152,126",Brown,color_group_0771,train
-Pale turquoise,#AFEEEE,"175,238,238",Blue,color_group_0754,validation
-Pale violet,#CC99FF,"204,153,255",Purple,color_group_0772,train
-Pale violet-red,#DB7093,"219,112,147",Red + Purple,color_group_0767,validation
-Pale Yellow,#EBEC79,"235,236,121",Yellow,color_group_0773,train
-Palm Leaf,#6F9940,"111,153,64",Green,color_group_0774,train
-Pansy purple,#78184A,"120,24,74",Purple,color_group_0775,train
-Paolo Veronese green,#009B7D,"0,155,125",Green,color_group_0776,train
-Papaya whip,#FFEFD5,"255,239,213",Beige,color_group_0777,train
-Paradise pink,#E63E62,"230,62,98",Pink,color_group_0778,train
-Paris Green,#50C878,"80,200,120",Green,color_group_0383,test
-Parrot Pink,#D998A0,"217,152,160",Pink,color_group_0779,train
-Pastel blue,#AEC6CF,"174,198,207",Blue,color_group_0780,train
-Pastel brown,#836953,"131,105,83",Brown,color_group_0781,train
-Pastel gray,#CFCFC4,"207,207,196",Gray,color_group_0782,train
-Pastel green,#77DD77,"119,221,119",Green,color_group_0783,train
-Pastel magenta,#F49AC2,"244,154,194",Pink,color_group_0784,train
-Pastel orange,#FFB347,"255,179,71",Orange,color_group_0785,train
-Pastel pink,#DEA5A4,"222,165,164",Pink,color_group_0786,train
-Pastel purple,#B39EB5,"179,158,181",Purple,color_group_0787,train
-Pastel red,#FF6961,"255,105,97",Red,color_group_0788,train
-Pastel violet,#CB99C9,"203,153,201",Purple,color_group_0578,train
+Pale cornflower blue,#ABCDEF,"171,205,239",Blue,color_group_0759,train
+Pale cyan,#87D3F8,"135,211,248",Blue,color_group_0760,train
+Pale gold,#E6BE8A,"230,190,138",Beige,color_group_0761,train
+Pale goldenrod,#EEE8AA,"238,232,170",Yellow,color_group_0762,train
+Pale green,#98FB98,"152,251,152",Green,color_group_0763,train
+Pale lavender,#DCD0FF,"220,208,255",Purple,color_group_0764,train
+Pale magenta,#F984E5,"249,132,229",Pink,color_group_0765,train
+Pale magenta-pink,#FF99CC,"255,153,204",Pink,color_group_0766,train
+Pale pink,#FADADD,"250,218,221",Pink,color_group_0767,train
+Pale plum,#DDA0DD,"221,160,221",Purple,color_group_0657,test
+Pale Purple,#B286C6,"178,134,198",Purple,color_group_0768,train
+Pale red-violet,#DB7093,"219,112,147",Red + Purple,color_group_0769,validation
+Pale robin egg blue,#96DED1,"150,222,209",Blue,color_group_0770,train
+Pale silver,#C9C0BB,"201,192,187",Gray,color_group_0771,train
+Pale spring bud,#ECEBBD,"236,235,189",Green,color_group_0772,train
+Pale taupe,#BC987E,"188,152,126",Brown,color_group_0773,train
+Pale turquoise,#AFEEEE,"175,238,238",Blue,color_group_0756,train
+Pale violet,#CC99FF,"204,153,255",Purple,color_group_0774,train
+Pale violet-red,#DB7093,"219,112,147",Red + Purple,color_group_0769,validation
+Pale Yellow,#EBEC79,"235,236,121",Yellow,color_group_0775,train
+Palm Leaf,#6F9940,"111,153,64",Green,color_group_0776,train
+Pansy purple,#78184A,"120,24,74",Purple,color_group_0777,train
+Paolo Veronese green,#009B7D,"0,155,125",Green,color_group_0778,train
+Papaya whip,#FFEFD5,"255,239,213",Beige,color_group_0779,train
+Paradise pink,#E63E62,"230,62,98",Pink,color_group_0780,train
+Paris Green,#50C878,"80,200,120",Green,color_group_0385,validation
+Parrot Pink,#D998A0,"217,152,160",Pink,color_group_0781,train
+Pastel blue,#AEC6CF,"174,198,207",Blue,color_group_0782,train
+Pastel brown,#836953,"131,105,83",Brown,color_group_0783,train
+Pastel gray,#CFCFC4,"207,207,196",Gray,color_group_0784,train
+Pastel green,#77DD77,"119,221,119",Green,color_group_0785,train
+Pastel magenta,#F49AC2,"244,154,194",Pink,color_group_0786,train
+Pastel orange,#FFB347,"255,179,71",Orange,color_group_0787,train
+Pastel pink,#DEA5A4,"222,165,164",Pink,color_group_0788,train
+Pastel purple,#B39EB5,"179,158,181",Purple,color_group_0789,train
+Pastel red,#FF6961,"255,105,97",Red,color_group_0790,train
+Pastel violet,#CB99C9,"203,153,201",Purple,color_group_0580,train
 Pastel yellow,#FDFD96,"253,253,150",Yellow,color_group_0176,test
-Patriarch,#800080,"128,0,128",Purple,color_group_0789,test
+Patriarch,#800080,"128,0,128",Purple,color_group_0791,train
 Payne's grey,#536878,"83,104,120",Blue,color_group_0277,validation
-Pea Green,#8FB938,"143,185,56",Green,color_group_0790,train
+Pea Green,#8FB938,"143,185,56",Green,color_group_0792,train
 Peach,#FFCBA4,"255,203,164",Beige,color_group_0344,validation
-Peach-orange,#FFCC99,"255,204,153",Beige + Orange,color_group_0791,validation
-Peach puff,#FFDAB9,"255,218,185",Beige,color_group_0397,validation
-Peach-yellow,#FADFAD,"250,223,173",Beige + Yellow,color_group_0792,train
-Pear,#D1E231,"209,226,49",Yellow,color_group_0793,train
-Pearl,#EAE0C8,"234,224,200",Beige,color_group_0794,train
-Pearl Aqua,#88D8C0,"136,216,192",Blue,color_group_0795,train
-Pearly purple,#B768A2,"183,104,162",Purple,color_group_0796,train
-Peridot,#E6E200,"230,226,0",Yellow,color_group_0797,train
-Periwinkle,#CCCCFF,"204,204,255",Purple,color_group_0549,train
-Permanent Geranium Lake,#E12C2C,"225,44,44",Red,color_group_0798,train
-Persian blue,#1C39BB,"28,57,187",Blue,color_group_0799,validation
-Persian green,#00A693,"0,166,147",Green,color_group_0800,train
-Persian indigo,#32127A,"50,18,122",Purple,color_group_0801,train
-Persian orange,#D99058,"217,144,88",Orange,color_group_0802,train
-Persian pink,#F77FBE,"247,127,190",Pink,color_group_0803,train
-Persian plum,#701C1C,"112,28,28",Burgundy,color_group_0804,test
-Persian red,#CC3333,"204,51,51",Red,color_group_0613,validation
-Persian rose,#FE28A2,"254,40,162",Pink,color_group_0805,train
-Persimmon,#EC5800,"236,88,0",Orange,color_group_0806,train
-Peru,#CD853F,"205,133,63",Orange,color_group_0807,train
-Pewter Blue,#8BA8B7,"139,168,183",Blue,color_group_0808,train
-Phlox,#DF00FF,"223,0,255",Purple,color_group_0809,train
-Phthalo blue,#000F89,"0,15,137",Blue,color_group_0810,train
-Phthalo green,#123524,"18,53,36",Green,color_group_0811,train
-Picton blue,#45B1E8,"69,177,232",Blue,color_group_0812,train
-Pictorial carmine,#C30B4E,"195,11,78",Pink,color_group_0813,train
-Piggy pink,#FDDDE6,"253,221,230",Pink,color_group_0814,train
-Pine green,#01796F,"1,121,111",Green,color_group_0815,train
-Pineapple,#563C5C,"86,60,92",Purple,color_group_0388,validation
+Peach-orange,#FFCC99,"255,204,153",Beige + Orange,color_group_0793,validation
+Peach puff,#FFDAB9,"255,218,185",Beige,color_group_0399,validation
+Peach-yellow,#FADFAD,"250,223,173",Beige + Yellow,color_group_0794,train
+Pear,#D1E231,"209,226,49",Yellow,color_group_0795,train
+Pearl,#EAE0C8,"234,224,200",Beige,color_group_0796,train
+Pearl Aqua,#88D8C0,"136,216,192",Blue,color_group_0797,train
+Pearly purple,#B768A2,"183,104,162",Purple,color_group_0798,train
+Peridot,#E6E200,"230,226,0",Yellow,color_group_0799,train
+Periwinkle,#CCCCFF,"204,204,255",Purple,color_group_0551,test
+Permanent Geranium Lake,#E12C2C,"225,44,44",Red,color_group_0800,train
+Persian blue,#1C39BB,"28,57,187",Blue,color_group_0801,test
+Persian green,#00A693,"0,166,147",Green,color_group_0802,train
+Persian indigo,#32127A,"50,18,122",Purple,color_group_0803,train
+Persian orange,#D99058,"217,144,88",Orange,color_group_0804,train
+Persian pink,#F77FBE,"247,127,190",Pink,color_group_0805,train
+Persian plum,#701C1C,"112,28,28",Burgundy,color_group_0806,validation
+Persian red,#CC3333,"204,51,51",Red,color_group_0615,validation
+Persian rose,#FE28A2,"254,40,162",Pink,color_group_0807,train
+Persimmon,#EC5800,"236,88,0",Orange,color_group_0808,train
+Peru,#CD853F,"205,133,63",Orange,color_group_0809,train
+Pewter Blue,#8BA8B7,"139,168,183",Blue,color_group_0810,train
+Phlox,#DF00FF,"223,0,255",Purple,color_group_0811,test
+Phthalo blue,#000F89,"0,15,137",Blue,color_group_0812,train
+Phthalo green,#123524,"18,53,36",Green,color_group_0813,train
+Picton blue,#45B1E8,"69,177,232",Blue,color_group_0814,train
+Pictorial carmine,#C30B4E,"195,11,78",Pink,color_group_0815,train
+Piggy pink,#FDDDE6,"253,221,230",Pink,color_group_0816,train
+Pine green,#01796F,"1,121,111",Green,color_group_0817,train
+Pineapple,#563C5C,"86,60,92",Purple,color_group_0390,test
 Pink,#FFC0CB,"255,192,203",Pink,color_group_0149,validation
-Pink Flamingo,#FC74FD,"252,116,253",Pink,color_group_0428,test
-Pink lace,#FFDDF4,"255,221,244",Pink,color_group_0816,train
-Pink lavender,#D8B2D1,"216,178,209",Pink + Purple,color_group_0817,validation
+Pink Flamingo,#FC74FD,"252,116,253",Pink,color_group_0430,test
+Pink lace,#FFDDF4,"255,221,244",Pink,color_group_0818,train
+Pink lavender,#D8B2D1,"216,178,209",Pink + Purple,color_group_0819,test
 Pink-orange,#FF9966,"255,153,102",Orange,color_group_0046,validation
-Pink (Pantone),#D74894,"215,72,148",Pink,color_group_0818,train
-Pink pearl,#E7ACCF,"231,172,207",Pink,color_group_0819,train
-Pink raspberry,#980036,"152,0,54",Burgundy,color_group_0820,validation
-Pink Sherbet,#F78FA7,"247,143,167",Pink,color_group_0821,train
-Pinkish Purple,#CC45BB,"204,69,187",Purple,color_group_0822,train
-Pistachio,#93C572,"147,197,114",Green,color_group_0823,train
-Pixie Powder,#391285,"57,18,133",Purple,color_group_0824,train
-Platinum,#E5E4E2,"229,228,226",Gray,color_group_0825,train
-Plum,#8E4585,"142,69,133",Purple,color_group_0826,test
-Plum (web),#DDA0DD,"221,160,221",Purple,color_group_0655,test
-Plump Purple,#5946B2,"89,70,178",Purple,color_group_0827,train
-Polished Pine,#5DA493,"93,164,147",Green,color_group_0828,train
-Pomp and Power,#86608E,"134,96,142",Purple,color_group_0415,test
-Popstar,#BE4F62,"190,79,98",Pink,color_group_0829,train
-Portland Orange,#FF5A36,"255,90,54",Orange,color_group_0830,train
-Powder blue,#B0E0E6,"176,224,230",Blue,color_group_0831,train
-Princess Perfume,#FF85CF,"255,133,207",Pink,color_group_0832,train
-Princeton orange,#F58025,"245,128,37",Orange,color_group_0833,train
-Prune,#701C1C,"112,28,28",Burgundy,color_group_0804,test
-Prussian blue,#003153,"0,49,83",Blue,color_group_0834,train
-Psychedelic purple,#DF00FF,"223,0,255",Purple,color_group_0809,train
-Puce,#CC8899,"204,136,153",Pink,color_group_0835,train
-Puce red,#722F37,"114,47,55",Burgundy,color_group_0836,test
-Puke,#A5AC30,"165,172,48",Yellow,color_group_0837,train
-Puke Green,#95B22D,"149,178,45",Green,color_group_0838,train
-Pullman Brown (UPS Brown),#644117,"100,65,23",Brown,color_group_0839,train
-Pullman Green,#3B331C,"59,51,28",Brown,color_group_0734,test
-Pumpkin,#FF7518,"255,117,24",Orange,color_group_0840,train
-Purple,#8C32AE,"140,50,174",Purple,color_group_0841,train
-Purple Heart,#69359C,"105,53,156",Purple,color_group_0842,train
-Purple (HTML),#800080,"128,0,128",Purple,color_group_0789,test
-Purple mountain majesty,#9678B6,"150,120,182",Purple,color_group_0843,train
-Purple (Munsell),#9F00C5,"159,0,197",Purple,color_group_0844,train
-Purple navy,#4E5180,"78,81,128",Blue + Purple,color_group_0845,train
-Purple pizzazz,#FE4EDA,"254,78,218",Purple,color_group_0846,test
-Purple Plum,#9C51B6,"156,81,182",Purple,color_group_0847,train
-Purple taupe,#50404D,"80,64,77",Brown + Purple,color_group_0848,train
-Purple (X11),#A020F0,"160,32,240",Purple,color_group_0849,train
-Purpureus,#9A4EAE,"154,78,174",Purple,color_group_0850,train
-Quartz,#51484F,"81,72,79",Black,color_group_0851,train
-Queen blue,#436B95,"67,107,149",Blue,color_group_0852,validation
-Queen pink,#E8CCD7,"232,204,215",Pink,color_group_0853,train
-Quick Silver,#A6A6A6,"166,166,166",Gray,color_group_0278,test
-Quinacridone magenta,#8E3A59,"142,58,89",Pink,color_group_0854,train
+Pink (Pantone),#D74894,"215,72,148",Pink,color_group_0820,train
+Pink pearl,#E7ACCF,"231,172,207",Pink,color_group_0821,train
+Pink raspberry,#980036,"152,0,54",Burgundy,color_group_0822,train
+Pink Sherbet,#F78FA7,"247,143,167",Pink,color_group_0823,train
+Pinkish Purple,#CC45BB,"204,69,187",Purple,color_group_0824,train
+Pistachio,#93C572,"147,197,114",Green,color_group_0825,train
+Pixie Powder,#391285,"57,18,133",Purple,color_group_0826,train
+Platinum,#E5E4E2,"229,228,226",Gray,color_group_0827,train
+Plum,#8E4585,"142,69,133",Purple,color_group_0828,train
+Plum (web),#DDA0DD,"221,160,221",Purple,color_group_0657,test
+Plump Purple,#5946B2,"89,70,178",Purple,color_group_0829,train
+Polished Pine,#5DA493,"93,164,147",Green,color_group_0830,train
+Pomp and Power,#86608E,"134,96,142",Purple,color_group_0417,test
+Popstar,#BE4F62,"190,79,98",Pink,color_group_0831,train
+Portland Orange,#FF5A36,"255,90,54",Orange,color_group_0832,train
+Powder blue,#B0E0E6,"176,224,230",Blue,color_group_0833,test
+Princess Perfume,#FF85CF,"255,133,207",Pink,color_group_0834,train
+Princeton orange,#F58025,"245,128,37",Orange,color_group_0835,train
+Prune,#701C1C,"112,28,28",Burgundy,color_group_0806,validation
+Prussian blue,#003153,"0,49,83",Blue,color_group_0836,train
+Psychedelic purple,#DF00FF,"223,0,255",Purple,color_group_0811,test
+Puce,#CC8899,"204,136,153",Pink,color_group_0837,train
+Puce red,#722F37,"114,47,55",Burgundy,color_group_0838,validation
+Puke,#A5AC30,"165,172,48",Yellow,color_group_0839,train
+Puke Green,#95B22D,"149,178,45",Green,color_group_0840,train
+Pullman Brown (UPS Brown),#644117,"100,65,23",Brown,color_group_0841,train
+Pullman Green,#3B331C,"59,51,28",Brown,color_group_0736,test
+Pumpkin,#FF7518,"255,117,24",Orange,color_group_0842,train
+Purple,#8C32AE,"140,50,174",Purple,color_group_0843,train
+Purple Heart,#69359C,"105,53,156",Purple,color_group_0844,train
+Purple (HTML),#800080,"128,0,128",Purple,color_group_0791,train
+Purple mountain majesty,#9678B6,"150,120,182",Purple,color_group_0845,train
+Purple (Munsell),#9F00C5,"159,0,197",Purple,color_group_0846,train
+Purple navy,#4E5180,"78,81,128",Blue + Purple,color_group_0847,test
+Purple pizzazz,#FE4EDA,"254,78,218",Purple,color_group_0848,train
+Purple Plum,#9C51B6,"156,81,182",Purple,color_group_0849,train
+Purple taupe,#50404D,"80,64,77",Brown + Purple,color_group_0850,train
+Purple (X11),#A020F0,"160,32,240",Purple,color_group_0851,train
+Purpureus,#9A4EAE,"154,78,174",Purple,color_group_0852,train
+Quartz,#51484F,"81,72,79",Black,color_group_0853,test
+Queen blue,#436B95,"67,107,149",Blue,color_group_0854,test
+Queen pink,#E8CCD7,"232,204,215",Pink,color_group_0855,train
+Quick Silver,#A6A6A6,"166,166,166",Gray,color_group_0278,validation
+Quinacridone magenta,#8E3A59,"142,58,89",Pink,color_group_0856,train
 Rackley,#5D8AA8,"93,138,168",Blue,color_group_0006,train
-Radical Red,#FF355E,"255,53,94",Red,color_group_0855,train
-Raisin black,#242124,"36,33,36",Black,color_group_0856,train
-Rajah,#FBAB60,"251,171,96",Orange,color_group_0857,train
-Raspberry,#E30B5D,"227,11,93",Pink,color_group_0858,train
-Raspberry glace,#915F6D,"145,95,109",Purple,color_group_0633,validation
-Raspberry pink,#E25098,"226,80,152",Pink,color_group_0859,train
-Raspberry rose,#B3446C,"179,68,108",Pink,color_group_0512,test
-Raw Sienna,#D68A59,"214,138,89",Orange,color_group_0860,train
-Raw umber,#826644,"130,102,68",Brown,color_group_0861,train
-Razzle dazzle rose,#FF33CC,"255,51,204",Pink,color_group_0862,train
-Razzmatazz,#E3256B,"227,37,107",Pink,color_group_0863,train
-Razzmic Berry,#8D4E85,"141,78,133",Purple,color_group_0864,train
-Rebecca Purple,#663399,"102,51,153",Purple,color_group_0842,train
-Red,#FF0000,"255,0,0",Red,color_group_0177,validation
-Red-brown,#A52A2A,"165,42,42",Red,color_group_0047,test
-Red (Crayola),#EE204D,"238,32,77",Red,color_group_0865,train
-Red devil,#860111,"134,1,17",Red,color_group_0866,train
-Red (Munsell),#F2003C,"242,0,60",Red,color_group_0867,train
-Red (NCS),#C40233,"196,2,51",Red,color_group_0868,train
-Red-orange,#FF5349,"255,83,73",Orange + Red,color_group_0869,train
-Red (Pantone),#ED2939,"237,41,57",Red,color_group_0498,test
-Red (pigment),#ED1C24,"237,28,36",Red,color_group_0870,train
-Red-purple,#E40078,"228,0,120",Red + Purple,color_group_0871,train
-Red (RYB),#FE2712,"254,39,18",Red,color_group_0872,train
-Red Salsa,#FD3A4A,"253,58,74",Red,color_group_0873,test
-Red-violet,#C71585,"199,21,133",Red + Purple,color_group_0668,test
-Reddish Brown,#8E3B27,"142,59,39",Brown + Red,color_group_0874,train
-Redwood,#A45A52,"164,90,82",Brown,color_group_0875,train
-Regalia,#522D80,"82,45,128",Purple,color_group_0876,train
+Radical Red,#FF355E,"255,53,94",Red,color_group_0857,train
+Raisin black,#242124,"36,33,36",Black,color_group_0858,train
+Rajah,#FBAB60,"251,171,96",Orange,color_group_0859,train
+Raspberry,#E30B5D,"227,11,93",Pink,color_group_0860,train
+Raspberry glace,#915F6D,"145,95,109",Purple,color_group_0635,test
+Raspberry pink,#E25098,"226,80,152",Pink,color_group_0861,train
+Raspberry rose,#B3446C,"179,68,108",Pink,color_group_0514,validation
+Raw Sienna,#D68A59,"214,138,89",Orange,color_group_0862,train
+Raw umber,#826644,"130,102,68",Brown,color_group_0863,train
+Razzle dazzle rose,#FF33CC,"255,51,204",Pink,color_group_0864,train
+Razzmatazz,#E3256B,"227,37,107",Pink,color_group_0865,train
+Razzmic Berry,#8D4E85,"141,78,133",Purple,color_group_0866,validation
+Rebecca Purple,#663399,"102,51,153",Purple,color_group_0844,train
+Red,#FF0000,"255,0,0",Red,color_group_0177,test
+Red-brown,#A52A2A,"165,42,42",Red,color_group_0047,validation
+Red (Crayola),#EE204D,"238,32,77",Red,color_group_0867,train
+Red devil,#860111,"134,1,17",Red,color_group_0868,train
+Red (Munsell),#F2003C,"242,0,60",Red,color_group_0869,train
+Red (NCS),#C40233,"196,2,51",Red,color_group_0870,train
+Red-orange,#FF5349,"255,83,73",Orange + Red,color_group_0871,train
+Red (Pantone),#ED2939,"237,41,57",Red,color_group_0500,validation
+Red (pigment),#ED1C24,"237,28,36",Red,color_group_0872,train
+Red-purple,#E40078,"228,0,120",Red + Purple,color_group_0873,train
+Red (RYB),#FE2712,"254,39,18",Red,color_group_0874,train
+Red Salsa,#FD3A4A,"253,58,74",Red,color_group_0875,validation
+Red-violet,#C71585,"199,21,133",Red + Purple,color_group_0670,test
+Reddish Brown,#8E3B27,"142,59,39",Brown + Red,color_group_0876,train
+Redwood,#A45A52,"164,90,82",Brown,color_group_0877,train
+Regalia,#522D80,"82,45,128",Purple,color_group_0878,train
 Registration black,#000000,"0,0,0",Black,color_group_0084,validation
-Resolution blue,#002387,"0,35,135",Blue,color_group_0877,train
-Rhythm,#777696,"119,118,150",Gray,color_group_0878,train
-Rich black,#004040,"0,64,64",Black,color_group_0879,test
-Rich black (FOGRA29),#010B13,"1,11,19",Black,color_group_0880,train
+Resolution blue,#002387,"0,35,135",Blue,color_group_0879,train
+Rhythm,#777696,"119,118,150",Gray,color_group_0880,train
+Rich black,#004040,"0,64,64",Black,color_group_0881,test
+Rich black (FOGRA29),#010B13,"1,11,19",Black,color_group_0882,train
 Rich black (FOGRA39),#010203,"1,2,3",Black,color_group_0084,validation
-Rich brilliant lavender,#F1A7FE,"241,167,254",Purple,color_group_0881,train
+Rich brilliant lavender,#F1A7FE,"241,167,254",Purple,color_group_0883,train
 Rich carmine,#D70040,"215,0,64",Red,color_group_0184,validation
-Rich electric blue,#0892D0,"8,146,208",Blue,color_group_0882,train
-Rich lavender,#A76BCF,"167,107,207",Purple,color_group_0883,train
-Rich lilac,#B666D2,"182,102,210",Purple,color_group_0884,train
-Rich maroon,#B03060,"176,48,96",Burgundy,color_group_0631,test
-Rifle green,#444C38,"68,76,56",Green,color_group_0885,train
+Rich electric blue,#0892D0,"8,146,208",Blue,color_group_0884,train
+Rich lavender,#A76BCF,"167,107,207",Purple,color_group_0885,train
+Rich lilac,#B666D2,"182,102,210",Purple,color_group_0886,train
+Rich maroon,#B03060,"176,48,96",Burgundy,color_group_0633,test
+Rifle green,#444C38,"68,76,56",Green,color_group_0887,train
 Roast coffee,#704241,"112,66,65",Brown,color_group_0333,validation
-Robin egg blue,#00CCCC,"0,204,204",Blue,color_group_0318,validation
-Robins Egg Blue,#5ECEDB,"94,206,219",Blue,color_group_0886,train
-Rocket metallic,#8A7F80,"138,127,128",Gray,color_group_0887,train
-Roman silver,#838996,"131,137,150",Gray,color_group_0888,train
+Robin egg blue,#00CCCC,"0,204,204",Blue,color_group_0318,test
+Robins Egg Blue,#5ECEDB,"94,206,219",Blue,color_group_0888,train
+Rocket metallic,#8A7F80,"138,127,128",Gray,color_group_0889,train
+Roman silver,#838996,"131,137,150",Gray,color_group_0890,train
 Rose,#FF007F,"255,0,127",Pink,color_group_0131,test
-Rose bonbon,#F9429E,"249,66,158",Pink,color_group_0889,train
-Rose Dust,#9E5E6F,"158,94,111",Pink,color_group_0890,train
-Rose ebony,#674846,"103,72,70",Black + Pink,color_group_0891,validation
-Rose gold,#B76E79,"183,110,121",Pink,color_group_0892,train
+Rose bonbon,#F9429E,"249,66,158",Pink,color_group_0891,train
+Rose Dust,#9E5E6F,"158,94,111",Pink,color_group_0892,train
+Rose ebony,#674846,"103,72,70",Black + Pink,color_group_0893,train
+Rose gold,#B76E79,"183,110,121",Pink,color_group_0894,train
 Rose madder,#E32636,"227,38,54",Red,color_group_0013,validation
-Rose pink,#FF66CC,"255,102,204",Pink,color_group_0893,train
-Rose quartz,#AA98A9,"170,152,169",Gray,color_group_0484,test
-Rose red,#C21E56,"194,30,86",Red + Pink,color_group_0894,train
-Rose taupe,#905D5D,"144,93,93",Brown + Pink,color_group_0895,train
-Rose vale,#AB4E52,"171,78,82",Pink,color_group_0386,train
-Rosewood,#65000B,"101,0,11",Burgundy,color_group_0896,train
-Rosso corsa,#D40000,"212,0,0",Red,color_group_0897,train
-Rosy brown,#BC8F8F,"188,143,143",Brown,color_group_0898,train
-Royal azure,#0038A8,"0,56,168",Blue,color_group_0899,train
-Royal blue,#4169E1,"65,105,225",Blue,color_group_0900,train
-Royal fuchsia,#CA2C92,"202,44,146",Pink,color_group_0901,validation
-Royal purple,#7851A9,"120,81,169",Purple,color_group_0902,train
-Royal yellow,#FADA5E,"250,218,94",Yellow,color_group_0712,test
-Ruber,#CE4676,"206,70,118",Pink,color_group_0903,test
-Rubine red,#D10056,"209,0,86",Red,color_group_0904,train
-Ruby,#E0115F,"224,17,95",Pink,color_group_0905,train
-Ruby red,#9B111E,"155,17,30",Red,color_group_0906,train
-Ruddy,#FF0028,"255,0,40",Red,color_group_0907,train
-Ruddy brown,#BB6528,"187,101,40",Orange + Brown,color_group_0908,train
-Ruddy pink,#E18E96,"225,142,150",Pink,color_group_0909,train
-Rufous,#A81C07,"168,28,7",Red,color_group_0910,train
-Russet,#80461B,"128,70,27",Brown,color_group_0911,train
-Russian green,#679267,"103,146,103",Green,color_group_0912,train
-Russian violet,#32174D,"50,23,77",Purple,color_group_0913,train
-Rust,#B7410E,"183,65,14",Red,color_group_0914,train
-Rusty red,#DA2C43,"218,44,67",Red,color_group_0915,train
-Sacramento State green,#00563F,"0,86,63",Green,color_group_0191,validation
-Saddle brown,#8B4513,"139,69,19",Brown,color_group_0916,train
-Safety orange,#FF7800,"255,120,0",Orange,color_group_0482,validation
-Safety orange (blaze orange),#FF6700,"255,103,0",Orange,color_group_0917,train
-Safety yellow,#EED202,"238,210,2",Yellow,color_group_0918,train
-Saffron,#F4C430,"244,196,48",Yellow,color_group_0919,train
-Sage,#BCB88A,"188,184,138",Beige,color_group_0920,train
-Salmon,#FA8072,"250,128,114",Pink,color_group_0921,train
-Salmon pink,#FF91A4,"255,145,164",Pink,color_group_0922,train
-Sand,#C2B280,"194,178,128",Beige,color_group_0372,train
+Rose pink,#FF66CC,"255,102,204",Pink,color_group_0895,train
+Rose quartz,#AA98A9,"170,152,169",Gray,color_group_0486,validation
+Rose red,#C21E56,"194,30,86",Red + Pink,color_group_0896,train
+Rose taupe,#905D5D,"144,93,93",Brown + Pink,color_group_0897,train
+Rose vale,#AB4E52,"171,78,82",Pink,color_group_0388,train
+Rosewood,#65000B,"101,0,11",Burgundy,color_group_0898,train
+Rosso corsa,#D40000,"212,0,0",Red,color_group_0899,train
+Rosy brown,#BC8F8F,"188,143,143",Brown,color_group_0900,train
+Royal azure,#0038A8,"0,56,168",Blue,color_group_0901,train
+Royal blue,#4169E1,"65,105,225",Blue,color_group_0902,train
+Royal fuchsia,#CA2C92,"202,44,146",Pink,color_group_0903,test
+Royal purple,#7851A9,"120,81,169",Purple,color_group_0904,train
+Royal yellow,#FADA5E,"250,218,94",Yellow,color_group_0714,test
+Ruber,#CE4676,"206,70,118",Pink,color_group_0905,train
+Rubine red,#D10056,"209,0,86",Red,color_group_0906,train
+Ruby,#E0115F,"224,17,95",Pink,color_group_0907,train
+Ruby red,#9B111E,"155,17,30",Red,color_group_0908,train
+Ruddy,#FF0028,"255,0,40",Red,color_group_0909,train
+Ruddy brown,#BB6528,"187,101,40",Orange + Brown,color_group_0910,train
+Ruddy pink,#E18E96,"225,142,150",Pink,color_group_0911,train
+Rufous,#A81C07,"168,28,7",Red,color_group_0912,train
+Russet,#80461B,"128,70,27",Brown,color_group_0913,train
+Russian green,#679267,"103,146,103",Green,color_group_0914,train
+Russian violet,#32174D,"50,23,77",Purple,color_group_0915,train
+Rust,#B7410E,"183,65,14",Orange,color_group_0916,train
+Rusty red,#DA2C43,"218,44,67",Red,color_group_0917,train
+Sacramento State green,#00563F,"0,86,63",Green,color_group_0191,test
+Saddle brown,#8B4513,"139,69,19",Brown,color_group_0918,train
+Safety orange,#FF7800,"255,120,0",Orange,color_group_0484,validation
+Safety orange (blaze orange),#FF6700,"255,103,0",Orange,color_group_0919,train
+Safety yellow,#EED202,"238,210,2",Yellow,color_group_0920,train
+Saffron,#F4C430,"244,196,48",Yellow,color_group_0921,train
+Sage,#BCB88A,"188,184,138",Beige,color_group_0922,train
+Salmon,#FA8072,"250,128,114",Pink,color_group_0923,train
+Salmon pink,#FF91A4,"255,145,164",Pink,color_group_0924,train
+Sand,#C2B280,"194,178,128",Beige,color_group_0374,validation
 Sand dune,#967117,"150,113,23",Brown,color_group_0079,test
-Sandstorm,#ECD540,"236,213,64",Yellow,color_group_0923,train
-Sandy brown,#F4A460,"244,164,96",Orange,color_group_0924,train
-Sandy Tan,#FDD9B5,"253,217,181",Beige,color_group_0397,validation
+Sandstorm,#ECD540,"236,213,64",Yellow,color_group_0925,train
+Sandy brown,#F4A460,"244,164,96",Orange,color_group_0926,train
+Sandy Tan,#FDD9B5,"253,217,181",Beige,color_group_0399,validation
 Sandy taupe,#967117,"150,113,23",Brown,color_group_0079,test
-Sangria,#92000A,"146,0,10",Burgundy,color_group_0925,train
-Sap green,#507D2A,"80,125,42",Green,color_group_0926,train
-Sapphire,#0F52BA,"15,82,186",Blue,color_group_0927,test
-Sapphire blue,#0067A5,"0,103,165",Blue,color_group_0657,test
-Sasquatch Socks,#FF4681,"255,70,129",Red,color_group_0928,train
-Scarlet,#FD0E35,"253,14,53",Red,color_group_0929,test
+Sangria,#92000A,"146,0,10",Burgundy,color_group_0927,train
+Sap green,#507D2A,"80,125,42",Green,color_group_0928,validation
+Sapphire,#0F52BA,"15,82,186",Blue,color_group_0929,train
+Sapphire blue,#0067A5,"0,103,165",Blue,color_group_0659,test
+Sasquatch Socks,#FF4681,"255,70,129",Red,color_group_0930,train
+Scarlet,#FD0E35,"253,14,53",Red,color_group_0931,test
 Schauss pink,#FF91AF,"255,145,175",Pink,color_group_0060,test
-School bus yellow,#FFD800,"255,216,0",Yellow,color_group_0930,validation
-Screamin' Green,#66FF66,"102,255,102",Green,color_group_0931,train
-Sea blue,#006994,"0,105,148",Blue,color_group_0932,train
-Sea Foam Green,#9FE2BF,"159,226,191",Green,color_group_0933,train
-Sea green,#2E8B57,"46,139,87",Green,color_group_0934,train
-Sea Serpent,#4BC7CF,"75,199,207",Blue,color_group_0935,train
-Seafoam,#62DE9F,"98,222,159",Green,color_group_0936,train
-Seafoam Green,#5FDF99,"95,223,153",Green,color_group_0937,train
-Seal brown,#59260B,"89,38,11",Brown,color_group_0938,train
-Seashell,#FFF5EE,"255,245,238",Beige,color_group_0939,train
-Selective yellow,#FFBA00,"255,186,0",Yellow,color_group_0940,train
-Sepia,#704214,"112,66,20",Brown,color_group_0941,train
-Shadow,#8A795D,"138,121,93",Brown,color_group_0942,train
-Shadow blue,#778BA5,"119,139,165",Blue,color_group_0943,validation
-Shampoo,#FFCFF1,"255,207,241",Pink,color_group_0944,train
-Shamrock green,#009E60,"0,158,96",Green,color_group_0945,train
-Sheen Green,#8FD400,"143,212,0",Green,color_group_0946,train
-Shimmering Blush,#D98695,"217,134,149",Pink,color_group_0947,train
-Shiny Shamrock,#5FA778,"95,167,120",Green,color_group_0948,train
-Shocking pink,#FC0FC0,"252,15,192",Pink,color_group_0949,train
-Shocking pink (Crayola),#FF6FFF,"255,111,255",Pink,color_group_0950,validation
-Sienna,#882D17,"136,45,23",Red,color_group_0537,validation
-Silver chalice,#ACACAC,"172,172,172",Gray,color_group_0278,test
-Silver Lake blue,#5D89BA,"93,137,186",Blue,color_group_0951,train
-Silver pink,#C4AEAD,"196,174,173",Gray,color_group_0952,train
-Silver sand,#BFC1C2,"191,193,194",Gray,color_group_0455,test
-Sinopia,#CB410B,"203,65,11",Red,color_group_0953,train
-Sizzling Red,#FF3855,"255,56,85",Red,color_group_0954,train
-Sizzling Sunrise,#FFDB00,"255,219,0",Yellow,color_group_0930,validation
-Skobeloff,#007474,"0,116,116",Green,color_group_0955,train
-Sky blue,#87CEEB,"135,206,235",Blue,color_group_0956,train
-Sky magenta,#CF71AF,"207,113,175",Pink,color_group_0957,train
-Slate,#6B7D84,"107,125,132",Gray,color_group_0958,train
-Slate blue,#6A5ACD,"106,90,205",Purple,color_group_0959,train
-Slate gray,#708090,"112,128,144",Gray,color_group_0960,train
-Slimy Green,#299617,"41,150,23",Green,color_group_0961,train
+School bus yellow,#FFD800,"255,216,0",Yellow,color_group_0932,validation
+Screamin' Green,#66FF66,"102,255,102",Green,color_group_0933,train
+Sea blue,#006994,"0,105,148",Blue,color_group_0934,train
+Sea Foam Green,#9FE2BF,"159,226,191",Green,color_group_0935,train
+Sea green,#2E8B57,"46,139,87",Green,color_group_0936,train
+Sea Serpent,#4BC7CF,"75,199,207",Blue,color_group_0937,train
+Seafoam,#62DE9F,"98,222,159",Green,color_group_0938,train
+Seafoam Green,#5FDF99,"95,223,153",Green,color_group_0939,train
+Seal brown,#59260B,"89,38,11",Brown,color_group_0940,train
+Seashell,#FFF5EE,"255,245,238",Beige,color_group_0941,train
+Selective yellow,#FFBA00,"255,186,0",Yellow,color_group_0942,train
+Sepia,#704214,"112,66,20",Brown,color_group_0943,train
+Shadow,#8A795D,"138,121,93",Brown,color_group_0944,train
+Shadow blue,#778BA5,"119,139,165",Blue,color_group_0945,train
+Shampoo,#FFCFF1,"255,207,241",Pink,color_group_0946,train
+Shamrock green,#009E60,"0,158,96",Green,color_group_0947,train
+Sheen Green,#8FD400,"143,212,0",Green,color_group_0948,test
+Shimmering Blush,#D98695,"217,134,149",Pink,color_group_0949,train
+Shiny Shamrock,#5FA778,"95,167,120",Green,color_group_0950,train
+Shocking pink,#FC0FC0,"252,15,192",Pink,color_group_0951,train
+Shocking pink (Crayola),#FF6FFF,"255,111,255",Pink,color_group_0952,validation
+Sienna,#882D17,"136,45,23",Red,color_group_0539,test
+Silver chalice,#ACACAC,"172,172,172",Gray,color_group_0278,validation
+Silver Lake blue,#5D89BA,"93,137,186",Blue,color_group_0953,train
+Silver pink,#C4AEAD,"196,174,173",Gray,color_group_0954,train
+Silver sand,#BFC1C2,"191,193,194",Gray,color_group_0457,train
+Sinopia,#CB410B,"203,65,11",Orange,color_group_0955,train
+Sizzling Red,#FF3855,"255,56,85",Red,color_group_0956,train
+Sizzling Sunrise,#FFDB00,"255,219,0",Yellow,color_group_0932,validation
+Skobeloff,#007474,"0,116,116",Green,color_group_0957,test
+Sky blue,#87CEEB,"135,206,235",Blue,color_group_0958,train
+Sky magenta,#CF71AF,"207,113,175",Pink,color_group_0959,train
+Slate,#6B7D84,"107,125,132",Gray,color_group_0960,train
+Slate blue,#6A5ACD,"106,90,205",Purple,color_group_0961,train
+Slate gray,#708090,"112,128,144",Gray,color_group_0962,train
+Slimy Green,#299617,"41,150,23",Green,color_group_0963,train
 Smalt (Dark powder blue),#003399,"0,51,153",Blue,color_group_0301,train
-Smashed Pumpkin,#FF6D3A,"255,109,58",Orange,color_group_0962,train
-Smitten,#C84186,"200,65,134",Purple,color_group_0963,train
-Smoke,#738276,"115,130,118",Green,color_group_0964,train
-Smokey Topaz,#832A0D,"131,42,13",Burgundy,color_group_0965,validation
-Smoky black,#100C08,"16,12,8",Black,color_group_0966,train
-Smoky Topaz,#933D41,"147,61,65",Brown,color_group_0967,train
-Snow,#FFFAFA,"255,250,250",White,color_group_0968,train
-Soap,#CEC8EF,"206,200,239",Purple,color_group_0969,train
-Solid pink,#893843,"137,56,67",Burgundy,color_group_0970,train
-Sonic silver,#757575,"117,117,117",Gray,color_group_0719,train
-Space cadet,#1D2951,"29,41,81",Black,color_group_0971,validation
-Spanish bistre,#807532,"128,117,50",Brown,color_group_0972,train
-Spanish blue,#0070B8,"0,112,184",Blue,color_group_0413,train
-Spanish carmine,#D10047,"209,0,71",Pink,color_group_0973,train
-Spanish crimson,#E51A4C,"229,26,76",Red,color_group_0974,train
-Spanish gray,#989898,"152,152,152",Gray,color_group_0975,train
-Spanish green,#009150,"0,145,80",Green,color_group_0976,train
-Spanish orange,#E86100,"232,97,0",Orange,color_group_0977,train
-Spanish pink,#F7BFBE,"247,191,190",Pink,color_group_0978,train
+Smashed Pumpkin,#FF6D3A,"255,109,58",Orange,color_group_0964,train
+Smitten,#C84186,"200,65,134",Purple,color_group_0965,train
+Smoke,#738276,"115,130,118",Green,color_group_0966,train
+Smokey Topaz,#832A0D,"131,42,13",Burgundy,color_group_0967,train
+Smoky black,#100C08,"16,12,8",Black,color_group_0968,train
+Smoky Topaz,#933D41,"147,61,65",Brown,color_group_0969,train
+Snow,#FFFAFA,"255,250,250",White,color_group_0970,train
+Soap,#CEC8EF,"206,200,239",Purple,color_group_0971,train
+Solid pink,#893843,"137,56,67",Burgundy,color_group_0972,train
+Sonic silver,#757575,"117,117,117",Gray,color_group_0721,test
+Space cadet,#1D2951,"29,41,81",Blue,color_group_0973,train
+Spanish bistre,#807532,"128,117,50",Brown,color_group_0974,train
+Spanish blue,#0070B8,"0,112,184",Blue,color_group_0415,test
+Spanish carmine,#D10047,"209,0,71",Pink,color_group_0975,train
+Spanish crimson,#E51A4C,"229,26,76",Red,color_group_0976,train
+Spanish gray,#989898,"152,152,152",Gray,color_group_0977,train
+Spanish green,#009150,"0,145,80",Green,color_group_0978,train
+Spanish orange,#E86100,"232,97,0",Orange,color_group_0979,train
+Spanish pink,#F7BFBE,"247,191,190",Pink,color_group_0980,train
 Spanish red,#E60026,"230,0,38",Red,color_group_0167,test
-Spanish sky blue,#00FFFF,"0,255,255",Blue,color_group_0037,validation
-Spanish violet,#4C2882,"76,40,130",Purple,color_group_0979,validation
-Spanish viridian,#007F5C,"0,127,92",Green,color_group_0980,test
-Spartan Crimson,#9E1316,"158,19,22",Red,color_group_0981,train
-Spicy mix,#8B5F4D,"139,95,77",Brown,color_group_0982,train
-Spiro Disco Ball,#0FC0FC,"15,192,252",Blue,color_group_0983,train
-Spring bud,#A7FC00,"167,252,0",Green,color_group_0984,train
-Spring Frost,#87FF2A,"135,255,42",Green,color_group_0985,train
-Spring green,#00FF7F,"0,255,127",Green,color_group_0474,validation
-St. Patrick's blue,#23297A,"35,41,122",Blue,color_group_0986,train
-Star command blue,#007BB8,"0,123,184",Blue,color_group_0987,train
+Spanish sky blue,#00FFFF,"0,255,255",Blue,color_group_0037,test
+Spanish violet,#4C2882,"76,40,130",Purple,color_group_0981,train
+Spanish viridian,#007F5C,"0,127,92",Green,color_group_0982,train
+Spartan Crimson,#9E1316,"158,19,22",Red,color_group_0983,train
+Spicy mix,#8B5F4D,"139,95,77",Brown,color_group_0984,train
+Spiro Disco Ball,#0FC0FC,"15,192,252",Blue,color_group_0985,test
+Spring bud,#A7FC00,"167,252,0",Green,color_group_0986,train
+Spring Frost,#87FF2A,"135,255,42",Green,color_group_0987,train
+Spring green,#00FF7F,"0,255,127",Green,color_group_0476,train
+St. Patrick's blue,#23297A,"35,41,122",Blue,color_group_0988,train
+Star command blue,#007BB8,"0,123,184",Blue,color_group_0989,train
 Steel blue,#4682B4,"70,130,180",Blue,color_group_0258,test
-Steel pink,#CC33CC,"204,51,204",Purple,color_group_0988,train
-Steel Teal,#5F8A8B,"95,138,139",Blue + Green,color_group_0989,train
-Stil de grain yellow,#FADA5E,"250,218,94",Yellow,color_group_0712,test
+Steel pink,#CC33CC,"204,51,204",Purple,color_group_0990,train
+Steel Teal,#5F8A8B,"95,138,139",Blue + Green,color_group_0991,train
+Stil de grain yellow,#FADA5E,"250,218,94",Yellow,color_group_0714,test
 Stizza,#990000,"153,0,0",Red,color_group_0257,test
-Stormcloud,#4F666A,"79,102,106",Blue,color_group_0990,train
-Straw,#E4D96F,"228,217,111",Yellow,color_group_0991,train
-Strawberry,#FC5A8D,"252,90,141",Red,color_group_0992,train
-Sugar Plum,#914E75,"145,78,117",Purple,color_group_0993,train
-Sunburnt Cyclops,#FF404C,"255,64,76",Red,color_group_0873,test
-Sunglow,#FFCC33,"255,204,51",Yellow,color_group_0994,train
-Sunny,#F2F27A,"242,242,122",Yellow,color_group_0995,train
-Sunray,#E3AB57,"227,171,87",Orange,color_group_0503,train
+Stormcloud,#4F666A,"79,102,106",Blue,color_group_0992,train
+Straw,#E4D96F,"228,217,111",Yellow,color_group_0993,train
+Strawberry,#FC5A8D,"252,90,141",Red,color_group_0994,train
+Sugar Plum,#914E75,"145,78,117",Purple,color_group_0995,train
+Sunburnt Cyclops,#FF404C,"255,64,76",Red,color_group_0875,validation
+Sunglow,#FFCC33,"255,204,51",Yellow,color_group_0996,train
+Sunny,#F2F27A,"242,242,122",Yellow,color_group_0997,train
+Sunray,#E3AB57,"227,171,87",Orange,color_group_0505,train
 Sunset,#FAD6A5,"250,214,165",Beige,color_group_0331,test
-Sunset orange,#FD5E53,"253,94,83",Orange,color_group_0996,train
-Super pink,#CF6BA9,"207,107,169",Pink,color_group_0997,train
-Sweet Brown,#A83731,"168,55,49",Red,color_group_0998,train
-Tan,#D2B48C,"210,180,140",Brown,color_group_0999,train
-Tangelo,#F94D00,"249,77,0",Red,color_group_1000,train
-Tangerine,#F28500,"242,133,0",Orange,color_group_1001,train
-Tangerine yellow,#FFCC00,"255,204,0",Yellow,color_group_1002,train
-Tango pink,#E4717A,"228,113,122",Pink,color_group_0178,test
-Tart Orange,#FB4D46,"251,77,70",Orange,color_group_0869,train
+Sunset orange,#FD5E53,"253,94,83",Orange,color_group_0998,train
+Super pink,#CF6BA9,"207,107,169",Pink,color_group_0999,train
+Sweet Brown,#A83731,"168,55,49",Red,color_group_1000,train
+Tan,#D2B48C,"210,180,140",Brown,color_group_1001,train
+Tangelo,#F94D00,"249,77,0",Orange,color_group_1002,validation
+Tangerine,#F28500,"242,133,0",Orange,color_group_1003,train
+Tangerine yellow,#FFCC00,"255,204,0",Yellow,color_group_1004,train
+Tango pink,#E4717A,"228,113,122",Pink,color_group_0178,validation
+Tart Orange,#FB4D46,"251,77,70",Orange,color_group_0871,train
 Taupe,#483C32,"72,60,50",Brown,color_group_0286,validation
-Taupe gray,#8B8589,"139,133,137",Brown + Gray,color_group_1003,train
-Tea green,#D0F0C0,"208,240,192",Green,color_group_1004,train
-Tea rose,#F4C2C2,"244,194,194",Pink,color_group_0058,test
-Teal,#008080,"0,128,128",Blue + Green,color_group_1005,train
-Teal blue,#367588,"54,117,136",Blue + Green,color_group_1006,train
-Teal deer,#99E6B3,"153,230,179",Blue + Green,color_group_1007,test
-Teal green,#00827F,"0,130,127",Blue + Green,color_group_1008,validation
-Telemagenta,#CF3476,"207,52,118",Pink,color_group_1009,train
-Tenné (tawny),#CD5700,"205,87,0",Orange,color_group_0157,test
-Terra cotta,#E2725B,"226,114,91",Red,color_group_1010,train
-Thistle,#D8BFD8,"216,191,216",Purple,color_group_1011,test
+Taupe gray,#8B8589,"139,133,137",Brown + Gray,color_group_1005,train
+Tea green,#D0F0C0,"208,240,192",Green,color_group_1006,train
+Tea rose,#F4C2C2,"244,194,194",Pink,color_group_0058,validation
+Teal,#008080,"0,128,128",Blue + Green,color_group_1007,train
+Teal blue,#367588,"54,117,136",Blue + Green,color_group_1008,train
+Teal deer,#99E6B3,"153,230,179",Blue + Green,color_group_1009,train
+Teal green,#00827F,"0,130,127",Blue + Green,color_group_1010,train
+Telemagenta,#CF3476,"207,52,118",Pink,color_group_1011,train
+Tenné (tawny),#CD5700,"205,87,0",Orange,color_group_0157,validation
+Terra cotta,#E2725B,"226,114,91",Red,color_group_1012,train
+Thistle,#D8BFD8,"216,191,216",Purple,color_group_1013,train
 Thulian pink,#DE6FA1,"222,111,161",Pink,color_group_0216,validation
-Tickle Me Pink,#FC89AC,"252,137,172",Pink,color_group_1012,train
-Tiffany Blue,#0ABAB5,"10,186,181",Blue,color_group_1013,train
-Tiger's eye,#E08D3C,"224,141,60",Orange,color_group_1014,train
-Timberwolf,#DBD7D2,"219,215,210",Gray,color_group_1015,train
-Titanium yellow,#EEE600,"238,230,0",Yellow,color_group_1016,train
-Tomato,#FF6347,"255,99,71",Red,color_group_1017,train
-Toolbox,#746CC0,"116,108,192",Purple,color_group_1018,train
-Topaz,#FFC87C,"255,200,124",Yellow,color_group_1019,train
-Tractor red,#FD0E35,"253,14,53",Red,color_group_0929,test
-Trolley Grey,#808080,"128,128,128",Gray,color_group_0068,validation
-Tropical rain forest,#00755E,"0,117,94",Green,color_group_1020,train
-Tropical violet,#CDA4DE,"205,164,222",Purple,color_group_1021,validation
-True Blue,#0073CF,"0,115,207",Blue,color_group_0130,train
-Tufts Blue,#3E8EDE,"62,142,222",Blue,color_group_1022,train
-Tulip,#FF878D,"255,135,141",Pink,color_group_1023,train
-Tumbleweed,#DEAA88,"222,170,136",Orange,color_group_1024,train
-Turkish rose,#B57281,"181,114,129",Pink,color_group_1025,train
-Turqoise,#34C4B1,"52,196,177",Green,color_group_1026,train
-Turquoise,#40E0D0,"64,224,208",Blue + Green,color_group_1027,test
-Turquoise blue,#00FFEF,"0,255,239",Blue + Green,color_group_1028,train
-Turquoise green,#A0D6B4,"160,214,180",Blue + Green,color_group_1029,validation
-Turquoise Surf,#00C5CD,"0,197,205",Blue + Green,color_group_1030,test
-Turtle green,#8A9A5B,"138,154,91",Green,color_group_0699,test
+Tickle Me Pink,#FC89AC,"252,137,172",Pink,color_group_1014,train
+Tiffany Blue,#0ABAB5,"10,186,181",Blue,color_group_1015,train
+Tiger's eye,#E08D3C,"224,141,60",Orange,color_group_1016,train
+Timberwolf,#DBD7D2,"219,215,210",Gray,color_group_1017,train
+Titanium yellow,#EEE600,"238,230,0",Yellow,color_group_1018,train
+Tomato,#FF6347,"255,99,71",Red,color_group_1019,train
+Toolbox,#746CC0,"116,108,192",Purple,color_group_1020,train
+Topaz,#FFC87C,"255,200,124",Yellow,color_group_1021,train
+Tractor red,#FD0E35,"253,14,53",Red,color_group_0931,test
+Trolley Grey,#808080,"128,128,128",Gray,color_group_0068,test
+Tropical rain forest,#00755E,"0,117,94",Green,color_group_1022,train
+Tropical violet,#CDA4DE,"205,164,222",Purple,color_group_1023,train
+True Blue,#0073CF,"0,115,207",Blue,color_group_0130,validation
+Tufts Blue,#3E8EDE,"62,142,222",Blue,color_group_1024,train
+Tulip,#FF878D,"255,135,141",Pink,color_group_1025,train
+Tumbleweed,#DEAA88,"222,170,136",Orange,color_group_1026,train
+Turkish rose,#B57281,"181,114,129",Pink,color_group_1027,train
+Turqoise,#34C4B1,"52,196,177",Green,color_group_1028,train
+Turquoise,#40E0D0,"64,224,208",Blue + Green,color_group_1029,test
+Turquoise blue,#00FFEF,"0,255,239",Blue + Green,color_group_1030,validation
+Turquoise green,#A0D6B4,"160,214,180",Blue + Green,color_group_1031,train
+Turquoise Surf,#00C5CD,"0,197,205",Blue + Green,color_group_1032,validation
+Turtle green,#8A9A5B,"138,154,91",Green,color_group_0701,test
 Tuscan,#FAD6A5,"250,214,165",Beige,color_group_0331,test
-Tuscan brown,#6F4E37,"111,78,55",Brown,color_group_0232,validation
-Tuscan red,#7C4848,"124,72,72",Red,color_group_1031,train
+Tuscan brown,#6F4E37,"111,78,55",Brown,color_group_0232,test
+Tuscan red,#7C4848,"124,72,72",Red,color_group_1033,train
 Tuscan tan,#A67B5B,"166,123,91",Brown,color_group_0169,validation
-Tuscany,#C09999,"192,153,153",Pink,color_group_1032,train
-Twilight lavender,#8A496B,"138,73,107",Purple,color_group_1033,train
-Tyrian purple,#66023C,"102,2,60",Purple,color_group_0497,test
-UA blue,#0033AA,"0,51,170",Blue,color_group_0507,test
-UA red,#D9004C,"217,0,76",Red,color_group_1034,train
-Ube,#8878C3,"136,120,195",Purple,color_group_1035,train
-UCLA Blue,#536895,"83,104,149",Blue,color_group_1036,train
-UCLA Gold,#FFB300,"255,179,0",Orange,color_group_1037,train
-UFO Green,#3CD070,"60,208,112",Green,color_group_1038,train
-Ugly,#A4965E,"164,150,94",Green,color_group_1039,train
-Ultra pink,#FF6FFF,"255,111,255",Pink,color_group_0950,validation
-Ultra red,#FC6C85,"252,108,133",Red,color_group_1040,test
-Ultramarine,#3F00FF,"63,0,255",Blue,color_group_0381,train
-Ultramarine blue,#4166F5,"65,102,245",Blue,color_group_1041,train
-Umber,#635147,"99,81,71",Brown,color_group_1042,train
-Unbleached silk,#FFDDCA,"255,221,202",Pink,color_group_1043,train
-United Nations blue,#5B92E5,"91,146,229",Blue,color_group_1044,train
-University of Tennessee Orange,#F77F00,"247,127,0",Orange,color_group_1045,train
-Unmellow yellow,#FFFF66,"255,255,102",Yellow,color_group_0545,validation
-UP Forest green,#014421,"1,68,33",Green,color_group_0410,validation
-UP Maroon,#7B1113,"123,17,19",Burgundy,color_group_1046,train
-Upsdell red,#AE2029,"174,32,41",Red,color_group_1047,train
-Urobilin,#E1AD21,"225,173,33",Yellow,color_group_1048,train
-USAFA blue,#004F98,"0,79,152",Blue,color_group_1049,train
+Tuscany,#C09999,"192,153,153",Pink,color_group_1034,train
+Twilight lavender,#8A496B,"138,73,107",Purple,color_group_1035,train
+Tyrian purple,#66023C,"102,2,60",Purple,color_group_0499,validation
+UA blue,#0033AA,"0,51,170",Blue,color_group_0509,validation
+UA red,#D9004C,"217,0,76",Red,color_group_1036,train
+Ube,#8878C3,"136,120,195",Purple,color_group_1037,train
+UCLA Blue,#536895,"83,104,149",Blue,color_group_1038,train
+UCLA Gold,#FFB300,"255,179,0",Orange,color_group_1039,train
+UFO Green,#3CD070,"60,208,112",Green,color_group_1040,test
+Ugly,#A4965E,"164,150,94",Green,color_group_1041,train
+Ultra pink,#FF6FFF,"255,111,255",Pink,color_group_0952,validation
+Ultra red,#FC6C85,"252,108,133",Red,color_group_1042,validation
+Ultramarine,#3F00FF,"63,0,255",Blue,color_group_0383,validation
+Ultramarine blue,#4166F5,"65,102,245",Blue,color_group_1043,train
+Umber,#635147,"99,81,71",Brown,color_group_1044,train
+Unbleached silk,#FFDDCA,"255,221,202",Pink,color_group_1045,train
+United Nations blue,#5B92E5,"91,146,229",Blue,color_group_1046,train
+University of Tennessee Orange,#F77F00,"247,127,0",Orange,color_group_1047,train
+Unmellow yellow,#FFFF66,"255,255,102",Yellow,color_group_0547,train
+UP Forest green,#014421,"1,68,33",Green,color_group_0412,validation
+UP Maroon,#7B1113,"123,17,19",Burgundy,color_group_1048,train
+Upsdell red,#AE2029,"174,32,41",Red,color_group_1049,train
+Urobilin,#E1AD21,"225,173,33",Yellow,color_group_1050,train
+USAFA blue,#004F98,"0,79,152",Blue,color_group_1051,train
 USC Cardinal,#990000,"153,0,0",Red,color_group_0257,test
-USC Gold,#FFCC00,"255,204,0",Yellow,color_group_1002,train
+USC Gold,#FFCC00,"255,204,0",Yellow,color_group_1004,train
 Utah Crimson,#D3003F,"211,0,63",Red,color_group_0184,validation
-Van Dyke Brown,#664228,"102,66,40",Brown,color_group_1050,train
-Vanilla,#F3E5AB,"243,229,171",Yellow,color_group_0652,test
-Vanilla ice,#F38FA9,"243,143,169",Pink,color_group_1051,train
-Vegas gold,#C5B358,"197,179,88",Green,color_group_1052,train
-Venetian red,#C80815,"200,8,21",Red,color_group_0479,validation
-Verdigris,#43B3AE,"67,179,174",Green,color_group_1053,train
-Vermilion,#D9381E,"217,56,30",Red,color_group_1054,train
-Veronica,#A020F0,"160,32,240",Purple,color_group_0849,train
-Very light azure,#74BBFB,"116,187,251",Blue,color_group_1055,train
-Very light blue,#6666FF,"102,102,255",Blue,color_group_1056,train
-Very light malachite green,#64E986,"100,233,134",Green,color_group_1057,train
-Very light tangelo,#FFB077,"255,176,119",Orange,color_group_1058,train
-Very pale orange,#FFDFBF,"255,223,191",Orange,color_group_1059,train
-Very pale yellow,#FFFFBF,"255,255,191",Yellow,color_group_1060,train
-Violet,#8F00FF,"143,0,255",Purple,color_group_0382,test
-Violet-blue,#324AB2,"50,74,178",Blue + Purple,color_group_1061,train
-Violet (color wheel),#7F00FF,"127,0,255",Purple,color_group_1062,train
-Violet-red,#F75394,"247,83,148",Red + Purple,color_group_1063,train
-Violet (RYB),#8601AF,"134,1,175",Purple,color_group_1064,train
-Violet (web),#EE82EE,"238,130,238",Purple,color_group_0554,train
-Viridian,#40826D,"64,130,109",Green,color_group_0325,validation
-Viridian green,#009698,"0,150,152",Green,color_group_1065,train
-Vista blue,#7C9ED9,"124,158,217",Blue,color_group_1066,train
-Vivid auburn,#922724,"146,39,36",Burgundy,color_group_1067,train
-Vivid burgundy,#9F1D35,"159,29,53",Burgundy,color_group_1068,train
-Vivid cerise,#DA1D81,"218,29,129",Pink,color_group_1069,train
-Vivid cerulean,#00AAEE,"0,170,238",Blue,color_group_1070,train
-Vivid crimson,#CC0033,"204,0,51",Red,color_group_1071,train
-Vivid gamboge,#FF9900,"255,153,0",Orange,color_group_0744,test
-Vivid lime green,#A6D608,"166,214,8",Green,color_group_1072,train
-Vivid malachite,#00CC33,"0,204,51",Green,color_group_1073,train
-Vivid mulberry,#B80CE3,"184,12,227",Purple,color_group_1074,train
-Vivid orange,#FF5F00,"255,95,0",Orange,color_group_1075,train
-Vivid orange peel,#FFA000,"255,160,0",Orange,color_group_0742,validation
-Vivid orchid,#CC00FF,"204,0,255",Purple,color_group_1076,train
-Vivid raspberry,#FF006C,"255,0,108",Pink,color_group_1077,train
-Vivid red,#F70D1A,"247,13,26",Red,color_group_1078,train
-Vivid red-tangelo,#DF6124,"223,97,36",Red,color_group_1079,train
-Vivid sky blue,#00CCFF,"0,204,255",Blue,color_group_1080,train
-Vivid tangelo,#F07427,"240,116,39",Orange,color_group_1081,train
-Vivid tangerine,#FFA089,"255,160,137",Orange,color_group_1082,train
-Vivid vermilion,#E56024,"229,96,36",Red,color_group_1083,train
-Vivid violet,#9F00FF,"159,0,255",Purple,color_group_1084,train
-Vivid yellow,#FFE302,"255,227,2",Yellow,color_group_1085,train
-Volt,#CEFF00,"206,255,0",Green,color_group_0039,train
-Wageningen Green,#34B233,"52,178,51",Green,color_group_1086,train
-Warm black,#004242,"0,66,66",Black,color_group_0879,test
-Waterspout,#A4F4F9,"164,244,249",Blue,color_group_1087,train
-Weldon Blue,#7C98AB,"124,152,171",Blue,color_group_1088,train
-Wenge,#645452,"100,84,82",Brown,color_group_1089,train
-Wheat,#F5DEB3,"245,222,179",Beige,color_group_1090,train
-White,#FFFFFF,"255,255,255",White,color_group_1091,train
+Van Dyke Brown,#664228,"102,66,40",Brown,color_group_1052,train
+Vanilla,#F3E5AB,"243,229,171",Yellow,color_group_0654,test
+Vanilla ice,#F38FA9,"243,143,169",Pink,color_group_1053,train
+Vegas gold,#C5B358,"197,179,88",Green,color_group_1054,train
+Venetian red,#C80815,"200,8,21",Red,color_group_0481,validation
+Verdigris,#43B3AE,"67,179,174",Green,color_group_1055,train
+Vermilion,#D9381E,"217,56,30",Red,color_group_1056,train
+Veronica,#A020F0,"160,32,240",Purple,color_group_0851,train
+Very light azure,#74BBFB,"116,187,251",Blue,color_group_1057,train
+Very light blue,#6666FF,"102,102,255",Blue,color_group_1058,train
+Very light malachite green,#64E986,"100,233,134",Green,color_group_1059,train
+Very light tangelo,#FFB077,"255,176,119",Orange,color_group_1060,train
+Very pale orange,#FFDFBF,"255,223,191",Orange,color_group_1061,train
+Very pale yellow,#FFFFBF,"255,255,191",Yellow,color_group_1062,train
+Violet,#8F00FF,"143,0,255",Purple,color_group_0384,validation
+Violet-blue,#324AB2,"50,74,178",Blue + Purple,color_group_1063,validation
+Violet (color wheel),#7F00FF,"127,0,255",Purple,color_group_1064,train
+Violet-red,#F75394,"247,83,148",Red + Purple,color_group_1065,train
+Violet (RYB),#8601AF,"134,1,175",Purple,color_group_1066,train
+Violet (web),#EE82EE,"238,130,238",Purple,color_group_0556,test
+Viridian,#40826D,"64,130,109",Green,color_group_0325,train
+Viridian green,#009698,"0,150,152",Green,color_group_1067,train
+Vista blue,#7C9ED9,"124,158,217",Blue,color_group_1068,train
+Vivid auburn,#922724,"146,39,36",Burgundy,color_group_1069,train
+Vivid burgundy,#9F1D35,"159,29,53",Burgundy,color_group_1070,train
+Vivid cerise,#DA1D81,"218,29,129",Pink,color_group_1071,train
+Vivid cerulean,#00AAEE,"0,170,238",Blue,color_group_1072,train
+Vivid crimson,#CC0033,"204,0,51",Red,color_group_1073,train
+Vivid gamboge,#FF9900,"255,153,0",Orange,color_group_0746,test
+Vivid lime green,#A6D608,"166,214,8",Green,color_group_1074,train
+Vivid malachite,#00CC33,"0,204,51",Green,color_group_1075,train
+Vivid mulberry,#B80CE3,"184,12,227",Purple,color_group_1076,test
+Vivid orange,#FF5F00,"255,95,0",Orange,color_group_1077,train
+Vivid orange peel,#FFA000,"255,160,0",Orange,color_group_0744,test
+Vivid orchid,#CC00FF,"204,0,255",Purple,color_group_1078,train
+Vivid raspberry,#FF006C,"255,0,108",Pink,color_group_1079,train
+Vivid red,#F70D1A,"247,13,26",Red,color_group_1080,train
+Vivid red-tangelo,#DF6124,"223,97,36",Red,color_group_1081,train
+Vivid sky blue,#00CCFF,"0,204,255",Blue,color_group_1082,train
+Vivid tangelo,#F07427,"240,116,39",Orange,color_group_1083,train
+Vivid tangerine,#FFA089,"255,160,137",Orange,color_group_1084,train
+Vivid vermilion,#E56024,"229,96,36",Red,color_group_1085,train
+Vivid violet,#9F00FF,"159,0,255",Purple,color_group_1086,train
+Vivid yellow,#FFE302,"255,227,2",Yellow,color_group_1087,train
+Volt,#CEFF00,"206,255,0",Green,color_group_0039,validation
+Wageningen Green,#34B233,"52,178,51",Green,color_group_1088,test
+Warm black,#004242,"0,66,66",Black,color_group_0881,test
+Waterspout,#A4F4F9,"164,244,249",Blue,color_group_1089,validation
+Weldon Blue,#7C98AB,"124,152,171",Blue,color_group_1090,train
+Wenge,#645452,"100,84,82",Brown,color_group_1091,train
+Wheat,#F5DEB3,"245,222,179",Beige,color_group_1092,train
+White,#FFFFFF,"255,255,255",White,color_group_1093,train
 White smoke,#F5F5F5,"245,245,245",White,color_group_0028,test
-Wild blue yonder,#A2ADD0,"162,173,208",Blue,color_group_1092,train
-Wild orchid,#D470A2,"212,112,162",Pink,color_group_1093,train
-Wild Strawberry,#FF43A4,"255,67,164",Pink,color_group_1094,train
-Wild watermelon,#FC6C85,"252,108,133",Red,color_group_1040,test
-Willpower orange,#FD5800,"253,88,0",Orange,color_group_0741,validation
-Windsor tan,#A75502,"167,85,2",Brown,color_group_1095,train
-Wine,#722F37,"114,47,55",Burgundy,color_group_0836,test
-Wine dregs,#673147,"103,49,71",Burgundy,color_group_0730,validation
+Wild blue yonder,#A2ADD0,"162,173,208",Blue,color_group_1094,train
+Wild orchid,#D470A2,"212,112,162",Pink,color_group_1095,train
+Wild Strawberry,#FF43A4,"255,67,164",Pink,color_group_1096,train
+Wild watermelon,#FC6C85,"252,108,133",Red,color_group_1042,validation
+Willpower orange,#FD5800,"253,88,0",Orange,color_group_0743,validation
+Windsor tan,#A75502,"167,85,2",Brown,color_group_1097,train
+Wine,#722F37,"114,47,55",Burgundy,color_group_0838,validation
+Wine dregs,#673147,"103,49,71",Burgundy,color_group_0732,validation
 Winter Sky,#FF007C,"255,0,124",Pink,color_group_0131,test
-Winter Wizard,#A0E6FF,"160,230,255",Blue,color_group_0425,test
-Wintergreen Dream,#56887D,"86,136,125",Green,color_group_1096,train
-Wisteria,#C9A0DC,"201,160,220",Purple,color_group_1021,validation
+Winter Wizard,#A0E6FF,"160,230,255",Blue,color_group_0427,train
+Wintergreen Dream,#56887D,"86,136,125",Green,color_group_1098,train
+Wisteria,#C9A0DC,"201,160,220",Purple,color_group_1023,train
 Wood brown,#C19A6B,"193,154,107",Brown,color_group_0173,validation
-Xanadu,#738678,"115,134,120",Green,color_group_1097,train
-Yale Blue,#0F4D92,"15,77,146",Blue,color_group_0653,train
-Yankees blue,#1C2841,"28,40,65",Blue,color_group_1098,train
-Yellow,#FFFF00,"255,255,0",Yellow,color_group_0560,test
-Yellow (Crayola),#FCE883,"252,232,131",Yellow,color_group_1099,train
-Yellow-green,#9ACD32,"154,205,50",Green + Yellow,color_group_1100,train
-Yellow (Munsell),#EFCC00,"239,204,0",Yellow,color_group_1101,train
-Yellow (NCS),#FFD300,"255,211,0",Yellow,color_group_0263,validation
-Yellow Orange,#FFAE42,"255,174,66",Yellow + Orange,color_group_1102,train
-Yellow (Pantone),#FEDF00,"254,223,0",Yellow,color_group_0450,validation
+Xanadu,#738678,"115,134,120",Green,color_group_1099,train
+Yale Blue,#0F4D92,"15,77,146",Blue,color_group_0655,train
+Yankees blue,#1C2841,"28,40,65",Blue,color_group_1100,train
+Yellow,#FFFF00,"255,255,0",Yellow,color_group_0562,validation
+Yellow (Crayola),#FCE883,"252,232,131",Yellow,color_group_1101,train
+Yellow-green,#9ACD32,"154,205,50",Green + Yellow,color_group_1102,train
+Yellow (Munsell),#EFCC00,"239,204,0",Yellow,color_group_1103,train
+Yellow (NCS),#FFD300,"255,211,0",Yellow,color_group_0263,test
+Yellow Orange,#FFAE42,"255,174,66",Yellow + Orange,color_group_1104,train
+Yellow (Pantone),#FEDF00,"254,223,0",Yellow,color_group_0452,test
 Yellow (process),#FFEF00,"255,239,0",Yellow,color_group_0048,validation
 Yellow rose,#FFF000,"255,240,0",Yellow + Pink,color_group_0048,validation
-Yellow (RYB),#FEFE33,"254,254,51",Yellow,color_group_0265,validation
-Yellow Sunshine,#FFF700,"255,247,0",Yellow,color_group_0168,test
-Zaffre,#0014A8,"0,20,168",Blue,color_group_1103,train
-Zinnwaldite brown,#2C1608,"44,22,8",Brown,color_group_1104,train
-Zomp,#39A78E,"57,167,142",Green,color_group_1105,train
+Yellow (RYB),#FEFE33,"254,254,51",Yellow,color_group_0265,test
+Yellow Sunshine,#FFF700,"255,247,0",Yellow,color_group_0168,validation
+Zaffre,#0014A8,"0,20,168",Blue,color_group_1105,train
+Zinnwaldite brown,#2C1608,"44,22,8",Brown,color_group_1106,train
+Zomp,#39A78E,"57,167,142",Green,color_group_1107,train
+טי שירט חומה חלקה זארה.png,#3C2923,"60,41,35",Brown,photo_train_0001,train
+טי שירט כחולה עם עיטור תחרה.jpg,#323E4C,"50,62,76",Blue,photo_train_0002,train
+טופ ג'ינס סטרפלס.png,#313B4F,"49,59,79",Blue,photo_train_0003,train
+ג'ינס כחול כהה אולד נייבי.png,#425B70,"66,91,112",Blue,photo_train_0004,train
+אוברול לבן עם שרוולים ארוכים.png,#E4E2DD,"228,226,221",White,photo_train_0005,train
+גופיה גדולה גזורה בז' ניקרגואה.png,#CABDA6,"202,189,166",Beige,photo_train_0006,train
+גופיית סבא בז' פול אנד בר.png,#BBB6AF,"187,182,175",Beige,photo_train_0007,train
+גופיית סבא לבנה הודיס.png,#D8D8DF,"216,216,223",White,photo_train_0008,train
+גופיית סבא לבנה קרופ זארה.png,#DDDBD7,"221,219,215",White,photo_train_0009,train
+מכנס פשתן לבן ארוך.png,#E8E8E9,"232,232,233",White,photo_train_0010,train

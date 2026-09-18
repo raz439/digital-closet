@@ -1,21 +1,47 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
+const IMGLY_MAX_WASM_THREADS = 4;
+
 const crossOriginIsolationHeaders = {
   'Cross-Origin-Opener-Policy': 'same-origin',
   'Cross-Origin-Embedder-Policy': 'require-corp',
 };
 
+const capImglyWasmThreads = () => ({
+  name: 'cap-imgly-wasm-threads',
+  enforce: 'pre' as const,
+  transform(code: string, id: string) {
+    if (!id.replace(/\\/g, '/').includes('@imgly/background-removal/dist/index.mjs')) return null;
+
+    const assignment = 'ort2.env.wasm.numThreads = maxNumThreads();';
+    if (!code.includes(assignment)) {
+      throw new Error('Could not apply the IMG.LY WASM thread cap.');
+    }
+
+    return code.replace(
+      assignment,
+      `ort2.env.wasm.numThreads = Math.min(${IMGLY_MAX_WASM_THREADS}, maxNumThreads());`,
+    );
+  },
+});
+
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), capImglyWasmThreads()],
   server: {
     headers: crossOriginIsolationHeaders,
+    proxy: {
+      '/api/category-prediction': {
+        target: 'http://127.0.0.1:8000',
+        changeOrigin: true,
+      },
+    },
   },
   preview: {
     headers: crossOriginIsolationHeaders,
   },
   optimizeDeps: {
-    exclude: ['lucide-react'],
+    exclude: ['lucide-react', '@imgly/background-removal'],
   },
 });

@@ -1,15 +1,11 @@
-"""Apply approved Cream removals and regenerate the leakage-safe RGB13 split."""
+"""Apply approved RGB13 taxonomy mappings and regenerate the grouped split."""
 
 import csv
 import json
 import math
 import random
-import shutil
-import tempfile
-import zipfile
 from collections import Counter, defaultdict
 from pathlib import Path
-from xml.etree import ElementTree as ET
 
 import numpy as np
 from scipy.spatial import cKDTree
@@ -18,32 +14,20 @@ from scipy.spatial import cKDTree
 SEED = 42
 ROOT = Path(__file__).resolve().parents[1]
 COLOR_DIR = ROOT / "dataset" / "colors"
-SOURCE_XLSX = COLOR_DIR / "color_shades_final_cleaned_1341.xlsx"
-SOURCE_READY = COLOR_DIR / "color_shades_rgb14_training_ready.csv"
-OUTPUT_XLSX = COLOR_DIR / "color_shades_final_cleaned_1341_v2_no_cream.xlsx"
 OUTPUT_FULL_CSV = COLOR_DIR / "color_shades_final_cleaned_1341_v2_no_cream.csv"
 OUTPUT_READY = COLOR_DIR / "color_shades_rgb13_training_ready_v2.csv"
 OUTPUT_SPLIT = COLOR_DIR / "color_rgb13_split_v2.csv"
 OUTPUT_LABELS = COLOR_DIR / "color_rgb13_class_names_v2.json"
-OUTPUT_AUDIT = COLOR_DIR / "color_rgb13_split_audit_v2.json"
+PHOTOGRAPHED_SOURCE_PREFIX = "wardrobe_photo:"
 
 RGB13_LABELS = [
     "White", "Beige", "Brown", "Black", "Gray", "Blue", "Green",
     "Yellow", "Orange", "Red", "Pink", "Purple", "Burgundy",
 ]
-APPROVED = {
-    ("Alabaster", "#F2F0E6"): "White",
-    ("Cornsilk", "#FFF8DC"): "White",
-    ("Cosmic latte", "#FFF8E7"): "White",
-    ("Cream", "#FFFDD0"): "Beige",
-    ("Dark vanilla", "#D1BEA8"): "Beige",
-    ("Eggshell", "#F0EAD6"): "Beige",
-    ("Ivory", "#FFFFF0"): "White",
-    ("Mint cream", "#F5FFFA"): "White + Green",
-    ("Old lace", "#FDF5E6"): "White",
+APPROVED_DENIM_REASSIGNMENTS = {
+    ("Denim", "#1560BD"): "Blue",
+    ("Denim Blue", "#2243B6"): "Blue",
 }
-NS = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
-MAIN_NS = NS["m"]
 
 
 def canonical_rgb(hex_value):
@@ -69,113 +53,22 @@ def parse_labels(value):
     return tuple(part.strip() for part in value.split("+") if part.strip())
 
 
-def load_xlsx_rows():
-    with zipfile.ZipFile(SOURCE_XLSX) as archive:
-        shared_root = ET.fromstring(archive.read("xl/sharedStrings.xml"))
-        shared = ["".join(t.text or "" for t in si.iter(f"{{{MAIN_NS}}}t")) for si in shared_root]
-        sheet = ET.fromstring(archive.read("xl/worksheets/sheet1.xml"))
-    raw_rows = []
-    for row in sheet.findall(".//m:sheetData/m:row", NS):
-        values = {}
-        for cell in row.findall("m:c", NS):
-            reference = cell.attrib["r"]
-            column = "".join(ch for ch in reference if ch.isalpha())
-            value_node = cell.find("m:v", NS)
-            value = "" if value_node is None else value_node.text or ""
-            if cell.attrib.get("t") == "s" and value:
-                value = shared[int(value)]
-            values[column] = value
-        raw_rows.append(values)
-    headers = [raw_rows[0].get(chr(ord("A")+i), "") for i in range(13)]
-    rows = []
-    for raw in raw_rows[1:]:
-        rows.append({header: raw.get(chr(ord("A")+i), "") for i, header in enumerate(headers)})
-    return headers, rows
-
-
-def add_shared_string(shared_root, shared_map, text):
-    if text in shared_map:
-        return shared_map[text]
-    item = ET.SubElement(shared_root, f"{{{MAIN_NS}}}si")
-    node = ET.SubElement(item, f"{{{MAIN_NS}}}t")
-    node.text = text
-    index = len(shared_root)-1
-    shared_map[text] = index
-    shared_root.set("uniqueCount", str(len(shared_root)))
-    shared_root.set("count", str(max(int(shared_root.get("count", len(shared_root)-1))+1, len(shared_root))))
-    return index
-
-
-def set_shared_cell(sheet, reference, shared_index):
-    cell = sheet.find(f".//m:c[@r='{reference}']", NS)
-    if cell is None:
-        raise RuntimeError(f"Missing cell {reference}")
-    cell.set("t", "s")
-    value = cell.find("m:v", NS)
-    if value is None:
-        value = ET.SubElement(cell, f"{{{MAIN_NS}}}v")
-    value.text = str(shared_index)
-
-
-def create_versioned_xlsx():
-    with zipfile.ZipFile(SOURCE_XLSX) as source:
-        shared_root = ET.fromstring(source.read("xl/sharedStrings.xml"))
-        shared_values = ["".join(t.text or "" for t in si.iter(f"{{{MAIN_NS}}}t")) for si in shared_root]
-        shared_map = {value: i for i, value in enumerate(shared_values)}
-        sheet1 = ET.fromstring(source.read("xl/worksheets/sheet1.xml"))
-        sheet2 = ET.fromstring(source.read("xl/worksheets/sheet2.xml"))
-
-        changed = 0
-        for row in sheet1.findall(".//m:sheetData/m:row", NS)[1:]:
-            values = {}
-            cells = {}
-            for cell in row.findall("m:c", NS):
-                column = "".join(ch for ch in cell.attrib["r"] if ch.isalpha())
-                cells[column] = cell
-                value_node = cell.find("m:v", NS)
-                value = "" if value_node is None else value_node.text or ""
-                if cell.attrib.get("t") == "s" and value:
-                    value = shared_values[int(value)]
-                values[column] = value
-            key = (values.get("A", ""), values.get("B", "").upper())
-            if key in APPROVED:
-                replacement = APPROVED[key]
-                index = add_shared_string(shared_root, shared_map, replacement)
-                cell = cells["E"]
-                cell.set("t", "s")
-                cell.find("m:v", NS).text = str(index)
-                changed += 1
-        if changed != 9:
-            raise RuntimeError(f"Expected 9 XLSX changes, applied {changed}")
-
-        label_index = add_shared_string(shared_root, shared_map, "RGB-only 13-label training rows")
-        set_shared_cell(sheet2, "A7", label_index)
-        count_cell = sheet2.find(".//m:c[@r='B5']", NS)
-        count_cell.find("m:v", NS).text = "44"
-
-        replacements = {
-            "xl/sharedStrings.xml": ET.tostring(shared_root, encoding="utf-8", xml_declaration=True),
-            "xl/worksheets/sheet1.xml": ET.tostring(sheet1, encoding="utf-8", xml_declaration=True),
-            "xl/worksheets/sheet2.xml": ET.tostring(sheet2, encoding="utf-8", xml_declaration=True),
-        }
-        with zipfile.ZipFile(OUTPUT_XLSX, "w") as destination:
-            for info in source.infolist():
-                destination.writestr(info, replacements.get(info.filename, source.read(info.filename)))
-
-
-def apply_approved(rows, label_column):
+def apply_approved_denim_reassignments(rows, label_column):
     changed = []
     output = []
     for row in rows:
         result = dict(row)
         key = (row["shade_name"], row["hex"].upper())
-        if key in APPROVED:
-            if "Cream" not in parse_labels(row[label_column]):
-                raise RuntimeError(f"Approved row lacks Cream before update: {key}")
-            result[label_column] = APPROVED[key]
+        if key in APPROVED_DENIM_REASSIGNMENTS:
+            current = parse_labels(row[label_column])
+            if current not in {("Denim",), ("Blue",)}:
+                raise RuntimeError(f"Approved Denim row has unexpected label {current}: {key}")
+            result[label_column] = APPROVED_DENIM_REASSIGNMENTS[key]
+            if result.get("proposed_official_labels") == "Denim":
+                result["proposed_official_labels"] = APPROVED_DENIM_REASSIGNMENTS[key]
             changed.append(key)
         output.append(result)
-    if set(changed) != set(APPROVED):
+    if set(changed) != set(APPROVED_DENIM_REASSIGNMENTS):
         raise RuntimeError(f"Approved mapping mismatch: changed {changed}")
     return output
 
@@ -184,6 +77,53 @@ def write_csv(path, fields, rows):
     with path.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=fields, lineterminator="\n")
         writer.writeheader(); writer.writerows(rows)
+
+
+def extend_frozen_split(rows):
+    with OUTPUT_SPLIT.open("r", encoding="utf-8-sig", newline="") as handle:
+        existing_rows = list(csv.DictReader(handle))
+    if len(existing_rows) not in {1331, 1335, 1336, 1338, 1341}:
+        raise RuntimeError(f"Unexpected frozen split size: {len(existing_rows)}")
+
+    def key(row):
+        return (
+            row["shade_name"], row["hex"].upper(), row["rgb"],
+            row["final_official_labels"],
+        )
+
+    existing = {key(row): (row["color_group_id"], row["split"]) for row in existing_rows}
+    if len(existing) != len(existing_rows):
+        raise RuntimeError("Duplicate row identities in frozen split")
+
+    existing_photo_group_numbers = [
+        int(row["color_group_id"].removeprefix("photo_train_"))
+        for row in existing_rows
+        if row["color_group_id"].startswith("photo_train_")
+    ]
+    next_photo_group_number = max(existing_photo_group_numbers, default=0) + 1
+    split_rows = []
+    added_photo_rows = 0
+    for row in rows:
+        identity = key(row)
+        if identity in existing:
+            group_id, split = existing[identity]
+        elif row["source"].startswith(PHOTOGRAPHED_SOURCE_PREFIX):
+            added_photo_rows += 1
+            group_id = f"photo_train_{next_photo_group_number + added_photo_rows - 1:04d}"
+            split = "train"
+        else:
+            raise RuntimeError(f"Non-photographed row missing from frozen split: {identity}")
+        split_rows.append({
+            "shade_name": row["shade_name"], "hex": row["hex"], "rgb": row["rgb"],
+            "final_official_labels": row["final_official_labels"],
+            "color_group_id": group_id, "split": split,
+        })
+    expected_new_rows = 1341 - len(existing_rows)
+    if added_photo_rows != expected_new_rows:
+        raise RuntimeError(
+            f"Expected {expected_new_rows} new photographed rows, found {added_photo_rows}"
+        )
+    return split_rows, added_photo_rows
 
 
 class UnionFind:
@@ -214,7 +154,7 @@ def build_groups(rows):
 
 def assign_grouped_split(rows, groups):
     split_names = ["train", "validation", "test"]
-    target_rows = np.array([930, 199, 200], dtype=float)
+    target_rows = np.array([932, 200, 199], dtype=float)
     label_totals = Counter(label for row in rows for label in parse_labels(row["final_official_labels"]))
     combo_totals = Counter(" + ".join(parse_labels(row["final_official_labels"])) for row in rows if len(parse_labels(row["final_official_labels"])) == 2)
     common_combos = sorted(combo for combo, count in combo_totals.items() if count >= 2)
@@ -289,19 +229,20 @@ def assign_grouped_split(rows, groups):
 
 
 def main():
-    headers, full_rows = load_xlsx_rows()
-    if len(full_rows) != 1341:
-        raise RuntimeError(f"Expected 1341 full rows, found {len(full_rows)}")
-    updated_full = apply_approved(full_rows, "final_official_labels")
+    with OUTPUT_FULL_CSV.open("r", encoding="utf-8-sig", newline="") as handle:
+        reader = csv.DictReader(handle); headers = reader.fieldnames; full_rows = list(reader)
+    if len(full_rows) != 1351:
+        raise RuntimeError(f"Expected 1351 full rows, found {len(full_rows)}")
+    updated_full = apply_approved_denim_reassignments(full_rows, "final_official_labels")
     write_csv(OUTPUT_FULL_CSV, headers, updated_full)
-    create_versioned_xlsx()
 
-    with SOURCE_READY.open("r", encoding="utf-8-sig", newline="") as handle:
-        reader = csv.DictReader(handle); ready_fields = reader.fieldnames; ready_rows = list(reader)
-    if len(ready_rows) != 1329:
-        raise RuntimeError(f"Expected 1329 RGB rows, found {len(ready_rows)}")
-    updated_ready = apply_approved(ready_rows, "final_official_labels")
-    write_csv(OUTPUT_READY, ready_fields, updated_ready)
+    updated_ready = [
+        dict(row) for row in updated_full
+        if set(parse_labels(row["final_official_labels"])) <= set(RGB13_LABELS)
+    ]
+    if len(updated_ready) != 1341:
+        raise RuntimeError(f"Expected 1341 RGB rows, found {len(updated_ready)}")
+    write_csv(OUTPUT_READY, headers, updated_ready)
 
     for row in updated_ready:
         labels = set(parse_labels(row["final_official_labels"]))
@@ -314,25 +255,20 @@ def main():
     if conflicts:
         raise RuntimeError(f"Exact RGB conflicts remain: {conflicts}")
 
-    groups, labs = build_groups(updated_ready)
-    assignment, split_names, common_combos = assign_grouped_split(updated_ready, groups)
-    row_group = {}
-    for group_id, indices in enumerate(groups, 1):
-        for index in indices:
-            row_group[index] = (f"color_group_{group_id:04d}", split_names[assignment[group_id-1]])
-    split_rows = []
-    for i, row in enumerate(updated_ready):
-        group_id, split = row_group[i]
-        split_rows.append({
-            "shade_name": row["shade_name"], "hex": row["hex"], "rgb": row["rgb"],
-            "final_official_labels": row["final_official_labels"],
-            "color_group_id": group_id, "split": split,
-        })
+    split_names = ["train", "validation", "test"]
+    combo_totals = Counter(
+        " + ".join(parse_labels(row["final_official_labels"]))
+        for row in updated_ready if len(parse_labels(row["final_official_labels"])) == 2
+    )
+    common_combos = sorted(combo for combo, count in combo_totals.items() if count >= 2)
+    split_rows, added_photo_rows = extend_frozen_split(updated_ready)
     split_fields = ["shade_name", "hex", "rgb", "final_official_labels", "color_group_id", "split"]
     write_csv(OUTPUT_SPLIT, split_fields, split_rows)
     OUTPUT_LABELS.write_text(json.dumps(RGB13_LABELS, indent=2)+"\n", encoding="utf-8")
 
     split_counts = Counter(row["split"] for row in split_rows)
+    if split_counts != Counter({"train": 941, "validation": 201, "test": 199}):
+        raise RuntimeError(f"Unexpected extended frozen split counts: {split_counts}")
     label_counts = {split: Counter() for split in split_names}
     combo_counts = {split: Counter() for split in split_names}
     for row in split_rows:
@@ -344,17 +280,20 @@ def main():
     for row in split_rows:
         group_splits[row["color_group_id"]].add(row["split"])
         rgb_splits[tuple(canonical_rgb(row["hex"]).astype(int))].add(row["split"])
-    multi_groups = sum(len(indices) > 1 for indices in groups)
+    group_sizes = Counter(row["color_group_id"] for row in split_rows)
+    multi_groups = sum(size > 1 for size in group_sizes.values())
     audit = {
-        "version": "rgb13_v2_no_cream", "seed": SEED,
+        "version": "rgb13_v2_no_cream_no_denim_color", "seed": SEED,
         "source_full_mapping_rows": len(updated_full), "rgb_training_ready_rows": len(updated_ready),
-        "approved_cream_reassignments_applied": 9,
+        "approved_denim_reassignments_applied": 2,
+        "approved_photographed_rows": 10,
+        "photographed_rows_added_to_split_this_run": added_photo_rows,
         "rgb13_labels": RGB13_LABELS,
         "grouping": {"color_space": "CIELAB", "distance": "DeltaE76", "connected_component_threshold": 2.0,
-                     "total_groups": len(groups), "multi_row_groups": multi_groups,
-                     "largest_group_size": max(map(len, groups))},
-        "split_method": {"ratios": [0.70, 0.15, 0.15], "grouped": True,
-                         "balance_features": "per-label counts plus dual-label combinations occurring at least twice",
+                     "total_groups": len(group_sizes), "multi_row_groups": multi_groups,
+                     "largest_group_size": max(group_sizes.values())},
+        "split_method": {"frozen_existing_assignments": True, "new_photographed_rows": "train only",
+                         "balance_features": "existing grouped split preserved without reshuffling",
                          "common_dual_label_combinations": common_combos},
         "split_row_counts": dict(split_counts),
         "per_label_counts": {split: dict(label_counts[split]) for split in split_names},
@@ -362,6 +301,8 @@ def main():
         "verification": {
             "cream_in_full_final_labels": sum("Cream" in parse_labels(row["final_official_labels"]) for row in updated_full),
             "cream_in_rgb13_final_labels": sum("Cream" in parse_labels(row["final_official_labels"]) for row in updated_ready),
+            "denim_in_full_final_labels": sum("Denim" in parse_labels(row["final_official_labels"]) for row in updated_full),
+            "denim_in_rgb13_final_labels": sum("Denim" in parse_labels(row["final_official_labels"]) for row in updated_ready),
             "invalid_rgb13_label_rows": sum(not set(parse_labels(row["final_official_labels"])) <= set(RGB13_LABELS) for row in updated_ready),
             "exact_rgb_conflict_groups": len(conflicts),
             "groups_crossing_splits": sum(len(values) > 1 for values in group_splits.values()),
@@ -369,9 +310,8 @@ def main():
             "rows_missing_split": sum(not row["split"] for row in split_rows),
             "split_rows_total": len(split_rows),
         },
-        "outputs": [path.name for path in [OUTPUT_XLSX, OUTPUT_FULL_CSV, OUTPUT_READY, OUTPUT_SPLIT, OUTPUT_LABELS]],
+        "outputs": [path.name for path in [OUTPUT_FULL_CSV, OUTPUT_READY, OUTPUT_SPLIT, OUTPUT_LABELS]],
     }
-    OUTPUT_AUDIT.write_text(json.dumps(audit, indent=2)+"\n", encoding="utf-8")
     print(json.dumps(audit, indent=2))
 
 

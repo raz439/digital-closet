@@ -1,0 +1,31 @@
+filename,expected_primary,expected_additional,expected_material_color,manual_review,notes
+אולסטאר לבנות עם פלטפורמה.jpg,White,,,FALSE,"Black piping, logo, and hardware are negligible"
+ג'ינס די98 לבן.webp,White,,,FALSE,
+גופיית סאטן שנהב עם תחרה פרחונית.png,White,,,FALSE,"Warm ivory is treated as White under the current taxonomy"
+מכנס סאטן בז'.png,Beige,,,FALSE,
+סריג שמנת רחב.webp,Beige,,,FALSE,"Cream has been removed; the visibly warm cream maps to Beige"
+ברמודה מחוייטת אפורה.png,Gray,,,FALSE,
+טי שירט אפורה בהירה עם כיווצים.png,Gray,,,FALSE,
+סריג אפור.avif,Gray,,,FALSE,
+גופיית סבא חומה הודיס.png,Brown,,,FALSE,
+טופ מחשוף נמוך חומה.jpeg,Brown,,,FALSE,
+גופיית בטן בורדו עם כפתורים.png,Burgundy,,,FALSE,"Buttons are negligible"
+סריג בורדו.webp,Burgundy,,,FALSE,
+גופיית פסים צבעונית שיין.png,Blue,Black|Brown|White,,FALSE,"Light blue, black, and brick-red stripes are all meaningful"
+צעיף משבצות עבה בצבעי סגול ירוק לבן.png,Purple,Green|White,,FALSE,"Dark blocks are deep purple rather than a separate black design color"
+שמלה כתומה עם פרחים וכפתורים.png,Orange,White|Gray,,FALSE,"Leaves are visibly gray; buttons are negligible"
+שמלה צהובה ירוקה פרחונית.jpg,White,Green|Yellow,,FALSE,
+גופיית מחוך פרחונית בכחול ולבן.png,White,Blue,,FALSE,
+שמלה כחולה עם פרחים לבנים.jpg,Blue,,,FALSE,"Tiny stems are negligible"
+שמלת סאטן לבנה עם פרחים כחולים.jpg,White,Blue,,FALSE,"Tiny leaf accents are negligible"
+טי שירט אוברסייז פסים שחור לבן.png,Black,White,,FALSE,
+תיק זברה.webp,Black,White,,FALSE,"Hardware is negligible"
+סריג עבה בז' עם פסים שחורים וצווארון.png,Beige,Black,,FALSE,
+ג'ינס פסים כחול לבן.webp,Blue,,,FALSE,"Hardware is negligible"
+מכנס ירוק זית עם פס מותן לבן.png,Green,White,,FALSE,
+ג'קט פרווה לבן עם קווים שחורים.png,White,Black,,FALSE,"Black trim is a meaningful design color; metal hardware is negligible"
+גופיית נצנצים כסופים.jpg,Silver,,Silver,FALSE,
+סנדלים זהובות שיין.png,Gold,,Gold,FALSE,"Black outsole is negligible"
+תיק צד זהב קטן.png,Gold,,Gold,FALSE,"Hardware is part of the same gold material appearance"
+ג'ינס נמוך פלייר כחול כהה.avif,Blue,,,FALSE,"Denim is fabric terminology, not a color"
+ג'קט עור שחור מבריק.jpg,Black,,,FALSE,"Specular highlights and hardware are excluded"

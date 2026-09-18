@@ -182,13 +182,9 @@ def outputs_at_threshold(areas, representatives, threshold):
     primary = ranked[0]
     output = [primary]
     for candidate in ranked[1:]:
-        if areas[candidate] < threshold:
-            continue
-        delta_e = float(np.linalg.norm(representatives[primary] - representatives[candidate]))
-        candidate_chroma = float(np.linalg.norm(representatives[candidate][1:]))
-        chromatic_vs_gray = primary == "Gray" and candidate != "Gray" and candidate_chroma >= 5
-        if candidate != primary and (delta_e >= 8 or chromatic_vs_gray):
+        if areas[candidate] >= threshold:
             output.append(candidate)
+        if len(output) == 4:
             break
     return output
 

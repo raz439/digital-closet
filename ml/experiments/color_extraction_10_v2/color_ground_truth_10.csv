@@ -8,4 +8,4 @@ filename,predicted_primary,predicted_secondary,expected_primary,expected_seconda
 גופיית משבצות תכלת לבן.jpg,Blue,Purple,Blue,White,FALSE,,
 טופ עם הדפס כחול ירוק.webp,Gray,Green,Blue,Green,FALSE,,
 טי שירט אוברסייז פסים שחור לבן.png,Black,White,Black,White,FALSE,,
-ג'ינס די98 בהיר.png,Blue,Gray,Denim,,TRUE,,
+ג'ינס די98 בהיר.png,Blue,Gray,Blue,,FALSE,,

@@ -67,14 +67,17 @@ PREDICTION_LOCK = threading.Lock()
 
 def image_data_url_to_batch(image_data_url: str) -> np.ndarray:
     if not isinstance(image_data_url, str):
-        raise ValueError("'image' must be a JPEG data URL")
+        raise ValueError("'image' must be a JPEG or PNG data URL")
 
     header, separator, encoded = image_data_url.partition(",")
-    if not separator or header.lower() not in {
-        "data:image/jpeg;base64",
-        "data:image/jpg;base64",
-    }:
-        raise ValueError("'image' must be a base64-encoded JPEG data URL")
+    accepted_formats = {
+        "data:image/jpeg;base64": "JPEG",
+        "data:image/jpg;base64": "JPEG",
+        "data:image/png;base64": "PNG",
+    }
+    expected_format = accepted_formats.get(header.lower())
+    if not separator or expected_format is None:
+        raise ValueError("'image' must be a base64-encoded JPEG or PNG data URL")
 
     try:
         image_bytes = base64.b64decode(encoded, validate=True)
@@ -86,8 +89,8 @@ def image_data_url_to_batch(image_data_url: str) -> np.ndarray:
 
     try:
         with Image.open(io.BytesIO(image_bytes)) as image:
-            if image.format != "JPEG":
-                raise ValueError("Decoded image is not a valid JPEG")
+            if image.format != expected_format:
+                raise ValueError(f"Decoded image is not a valid {expected_format}")
             image.load()
             rgb_image = image.convert("RGB").resize(IMAGE_SIZE)
             image_array = np.asarray(rgb_image, dtype=np.float32)

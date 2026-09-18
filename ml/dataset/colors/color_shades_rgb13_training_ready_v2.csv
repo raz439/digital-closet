@@ -77,7 +77,7 @@ Beige,#F5F5DC,"245,245,220",color_names.csv + XKCDcolors_balanced.csv,Beige,Appr
 Big dip o’ruby,#9C2542,"156,37,66",color_names.csv,Burgundy,Approved/proposed mapping,Final,,,,Burgundy,0.77,Proposed
 Big Foot Feet,#E88E5A,"232,142,90",color_names.csv,Orange,Approved/proposed mapping,Final,,,,Orange,0.78,Proposed
 Bisque,#FFE4C4,"255,228,196",color_names.csv,Beige,User reviewed,Final,Cream vs Beige,בז',,Beige + Cream,0.40,Needs Review
-Bistre,#3D2B1F,"61,43,31",color_names.csv,Black,Approved/proposed mapping,Final,,,,Black,0.75,Proposed
+Bistre,#3D2B1F,"61,43,31",color_names.csv,Brown,Approved/proposed mapping,Final,,,,Black,0.75,Proposed
 Bistre brown,#967117,"150,113,23",color_names.csv,Brown,Approved/proposed mapping,Final,,,,Brown,0.88,Proposed
 Bitter lemon,#CAE00D,"202,224,13",color_names.csv,Yellow,Approved/proposed mapping,Final,,,,Yellow,0.88,Proposed
 Bitter lime,#BFFF00,"191,255,0",color_names.csv,Green,User reviewed,Final,Green vs Yellow,ירוק,,Green,0.50,Needs Review
@@ -118,7 +118,7 @@ Bluebonnet,#1C1CF0,"28,28,240",color_names.csv,Blue,User reviewed,Final,Blue vs 
 Blush,#DE5D83,"222,93,131",color_names.csv,Pink,User reviewed,Final,Red vs Pink,ורוד,,Red + Pink,0.58,Needs Review
 Bole,#79443B,"121,68,59",color_names.csv,Brown,User conflict review,Final,,חום,Exact-RGB conflict resolved by user.,Brown,0.72,Proposed
 Bondi blue,#0095B6,"0,149,182",color_names.csv,Blue,Approved/proposed mapping,Final,,,,Blue,0.88,Proposed
-Bone,#E3DAC9,"227,218,201",color_names.csv,Gray,User reviewed,Final,Cream vs Beige,אפור,,Cream + Beige,0.40,Needs Review
+Bone,#E3DAC9,"227,218,201",color_names.csv,Beige,User reviewed,Final,Cream vs Beige,אפור,,Cream + Beige,0.40,Needs Review
 Booger Buster,#DDE26A,"221,226,106",color_names.csv,Yellow,Approved/proposed mapping,Final,,,,Yellow,0.74,Proposed
 Boston University Red,#CC0000,"204,0,0",color_names.csv,Red,Approved/proposed mapping,Final,,,,Red,0.88,Proposed
 Bottle green,#006A4E,"0,106,78",color_names.csv,Green,Approved/proposed mapping,Final,,,,Green,0.88,Proposed
@@ -227,7 +227,7 @@ Cherry blossom pink,#FFB7C5,"255,183,197",color_names.csv,Pink,Approved/proposed
 Chestnut,#954535,"149,69,53",color_names.csv,Brown,User reviewed,Final,Red vs Burgundy,חום,,Red + Burgundy,0.40,Needs Review
 China pink,#DE6FA1,"222,111,161",color_names.csv,Pink,User conflict review,Final,,ורוד,Exact-RGB conflict resolved by user.,Pink,0.88,Proposed
 China rose,#A8516E,"168,81,110",color_names.csv,Pink,Approved/proposed mapping,Final,,,,Pink,0.88,Proposed
-Chinese red,#AA381E,"170,56,30",color_names.csv,Red,Approved/proposed mapping,Final,,,,Red,0.88,Proposed
+Chinese red,#AA381E,"170,56,30",color_names.csv,Orange,Approved/proposed mapping,Final,,,,Red,0.88,Proposed
 Chinese violet,#856088,"133,96,136",color_names.csv,Purple,Approved/proposed mapping,Final,,,,Purple,0.88,Proposed
 Chlorophyll green,#4AFF00,"74,255,0",color_names.csv,Green,Approved/proposed mapping,Final,,,,Green,0.88,Proposed
 Chocolate (traditional),#7B3F00,"123,63,0",color_names.csv,Brown,Approved/proposed mapping,Final,,,,Brown,0.88,Proposed
@@ -317,7 +317,7 @@ Dark orchid,#9932CC,"153,50,204",color_names.csv,Purple,User reviewed,Final,Blue
 Dark pastel blue,#779ECB,"119,158,203",color_names.csv,Blue,Approved/proposed mapping,Final,,,,Blue,0.88,Proposed
 Dark pastel green,#03C03C,"3,192,60",color_names.csv,Green,Approved/proposed mapping,Final,,,,Green,0.88,Proposed
 Dark pastel purple,#966FD6,"150,111,214",color_names.csv,Purple,Approved/proposed mapping,Final,,,,Purple,0.88,Proposed
-Dark pastel red,#C23B22,"194,59,34",color_names.csv,Red,Approved/proposed mapping,Final,,,,Red,0.88,Proposed
+Dark pastel red,#C23B22,"194,59,34",color_names.csv,Orange,Approved/proposed mapping,Final,,,,Red,0.88,Proposed
 Dark pink,#E75480,"231,84,128",color_names.csv + XKCDcolors_balanced.csv,Pink,Approved/proposed mapping,Final,,,,Pink,0.88,Proposed
 Dark powder blue,#003399,"0,51,153",color_names.csv,Blue,Approved/proposed mapping,Final,,,,Blue,0.88,Proposed
 Dark puce,#4F3A3C,"79,58,60",color_names.csv,Brown,Approved/proposed mapping,Final,,,,Brown,1.00,Approved
@@ -378,6 +378,8 @@ Deep Taupe,#7E5E60,"126,94,96",color_names.csv,Brown,Approved/proposed mapping,F
 Deep Tuscan red,#66424D,"102,66,77",color_names.csv,Burgundy,User reviewed,Final,Black vs Red,בורדו,,Red,0.50,Needs Review
 Deep violet,#330066,"51,0,102",color_names.csv,Purple,Approved/proposed mapping,Final,,,,Purple,0.88,Proposed
 Deer,#BA8759,"186,135,89",color_names.csv,Brown,Approved/proposed mapping,Final,,,,Brown,0.75,Proposed
+Denim,#1560BD,"21,96,189",color_names.csv,Blue,Approved/proposed mapping,Final,,,,Blue,0.95,Proposed
+Denim Blue,#2243B6,"34,67,182",color_names.csv,Blue,Approved/proposed mapping,Final,,,,Blue,0.95,Proposed
 Desaturated cyan,#669999,"102,153,153",color_names.csv,Blue,Approved/proposed mapping,Final,,,,Blue,0.88,Proposed
 Desert,#C19A6B,"193,154,107",color_names.csv,Brown,User reviewed,Final,Beige vs Brown,חום,,Brown + Beige,0.58,Needs Review
 Desert sand,#EDC9AF,"237,201,175",color_names.csv,Pink,User reviewed,Final,Beige vs Brown,ורוד,,Brown,0.50,Needs Review
@@ -436,7 +438,7 @@ Field drab,#6C541E,"108,84,30",color_names.csv,Brown,Approved/proposed mapping,F
 Fiery Rose,#FF5470,"255,84,112",color_names.csv,Pink,User reviewed,Final,Red vs Pink,ורוד,,Pink,0.50,Needs Review
 Fire engine red,#CE2029,"206,32,41",color_names.csv,Red,Approved/proposed mapping,Final,,,,Red,0.88,Proposed
 Firebrick,#B22222,"178,34,34",color_names.csv,Red,Approved/proposed mapping,Final,,,,Red,0.78,Proposed
-Flame,#E25822,"226,88,34",color_names.csv,Red,User reviewed,Final,Orange vs Red,אדום,,Red + Orange,0.40,Needs Review
+Flame,#E25822,"226,88,34",color_names.csv,Orange,User reviewed,Final,Orange vs Red,אדום,,Red + Orange,0.40,Needs Review
 Flamingo pink,#FC8EAC,"252,142,172",color_names.csv,Pink,Approved/proposed mapping,Final,,,,Pink,0.88,Proposed
 Flattery,#6B4423,"107,68,35",color_names.csv,Brown,Approved/proposed mapping,Final,,,,Brown,0.75,Proposed
 Flavescent,#F7E98E,"247,233,142",color_names.csv,Yellow,Approved/proposed mapping,Final,,,,Yellow,0.77,Proposed
@@ -521,7 +523,7 @@ Grey,#919490,"145,148,144",XKCDcolors_balanced.csv,Gray,Approved/proposed mappin
 Grey Blue,#6C8DA3,"108,141,163",XKCDcolors_balanced.csv,Blue + Gray,Approved/proposed mapping,Final,,,,Blue + Gray,1.00,Approved
 Grey Green,#7A9C75,"122,156,117",XKCDcolors_balanced.csv,Gray + Green,Approved/proposed mapping,Final,,,,Gray + Green,0.82,Proposed
 Grizzly,#885818,"136,88,24",color_names.csv,Brown,User reviewed,Final,Brown vs Orange,חום,,Brown + Orange,0.58,Needs Review
-Grullo,#A99A86,"169,154,134",color_names.csv,Gray,User reviewed,Final,Beige vs Gray,אפור,,Gray + Beige,0.58,Needs Review
+Grullo,#A99A86,"169,154,134",color_names.csv,Beige,User reviewed,Final,Beige vs Gray,אפור,,Gray + Beige,0.58,Needs Review
 Gunmetal,#2A3439,"42,52,57",color_names.csv,Black,Approved/proposed mapping,Final,,,,Black,0.77,Proposed
 Guppie green,#00FF7F,"0,255,127",color_names.csv,Green,Approved/proposed mapping,Final,,,,Green,0.88,Proposed
 Halayà úbe,#663854,"102,56,84",color_names.csv,Purple,User reviewed,Final,Black vs Purple,סגול,,Purple + Black,0.58,Needs Review
@@ -554,7 +556,7 @@ Imperial blue,#002395,"0,35,149",color_names.csv,Blue,Approved/proposed mapping,
 Imperial purple,#66023C,"102,2,60",color_names.csv,Purple,Approved/proposed mapping,Final,,,,Purple,0.88,Proposed
 Imperial red,#ED2939,"237,41,57",color_names.csv,Red,Approved/proposed mapping,Final,,,,Red,0.88,Proposed
 Inchworm,#B2EC5D,"178,236,93",color_names.csv,Green,User reviewed,Final,Green vs Yellow,ירוק,,Yellow,0.40,Needs Review
-Independence,#4C516D,"76,81,109",color_names.csv,Gray,User reviewed,Final,Blue vs Purple,אפור,,Blue + Purple,0.40,Needs Review
+Independence,#4C516D,"76,81,109",color_names.csv,Blue,User reviewed,Final,Blue vs Purple,אפור,,Blue + Purple,0.40,Needs Review
 India green,#138808,"19,136,8",color_names.csv,Green,Approved/proposed mapping,Final,,,,Green,0.88,Proposed
 Indian red,#CD5C5C,"205,92,92",color_names.csv,Red,Approved/proposed mapping,Final,,,,Red,0.88,Proposed
 Indian yellow,#E3A857,"227,168,87",color_names.csv,Yellow,Approved/proposed mapping,Final,,,,Yellow,0.88,Proposed
@@ -565,11 +567,11 @@ Infra Red,#FF496C,"255,73,108",color_names.csv,Red,Approved/proposed mapping,Fin
 Interdimensional Blue,#360CCC,"54,12,204",color_names.csv,Blue,Approved/proposed mapping,Final,,,,Blue,0.88,Proposed
 International Klein Blue,#002FA7,"0,47,167",color_names.csv,Blue,Approved/proposed mapping,Final,,,,Blue,0.88,Proposed
 International orange (aerospace),#FF4F00,"255,79,0",color_names.csv,Orange,Approved/proposed mapping,Final,,,,Orange,0.88,Proposed
-International orange (engineering),#BA160C,"186,22,12",color_names.csv,Red,User reviewed,Final,Orange vs Red,אדום,,Orange,0.50,Needs Review
-International orange (Golden Gate Bridge),#C0362C,"192,54,44",color_names.csv,Red,User reviewed,Final,Orange vs Red,אדום,,Orange,0.50,Needs Review
+International orange (engineering),#BA160C,"186,22,12",color_names.csv,Orange,User reviewed,Final,Orange vs Red,אדום,,Orange,0.50,Needs Review
+International orange (Golden Gate Bridge),#C0362C,"192,54,44",color_names.csv,Orange,User reviewed,Final,Orange vs Red,אדום,,Orange,0.50,Needs Review
 Iris,#5A4FCF,"90,79,207",color_names.csv,Purple,User reviewed,Final,Blue vs Purple,סגול,,Purple,0.40,Needs Review
 Irresistible,#B3446C,"179,68,108",color_names.csv,Pink,User conflict review,Final,Red vs Burgundy,ורוד,Exact-RGB conflict resolved by user.,Burgundy + Red,0.58,Needs Review
-Isabelline,#F4F0EC,"244,240,236",color_names.csv,Gray,User reviewed,Final,White vs Cream,אפור,,White + Cream,0.40,Needs Review
+Isabelline,#F4F0EC,"244,240,236",color_names.csv,White,User reviewed,Final,White vs Cream,אפור,,White + Cream,0.40,Needs Review
 Islamic green,#009000,"0,144,0",color_names.csv,Green,Approved/proposed mapping,Final,,,,Green,0.88,Proposed
 Italian sky blue,#B2FFFF,"178,255,255",color_names.csv,Blue,User reviewed,Final,White vs Blue,כחול,,Blue,0.50,Needs Review
 Ivory,#FFFFF0,"255,255,240",color_names.csv,White,Approved/proposed mapping,Final,,,,Cream,0.88,Proposed
@@ -1063,7 +1065,7 @@ Rufous,#A81C07,"168,28,7",color_names.csv,Red,Approved/proposed mapping,Final,,,
 Russet,#80461B,"128,70,27",color_names.csv,Brown,Approved/proposed mapping,Final,,,,Brown,0.73,Proposed
 Russian green,#679267,"103,146,103",color_names.csv,Green,Approved/proposed mapping,Final,,,,Green,0.88,Proposed
 Russian violet,#32174D,"50,23,77",color_names.csv,Purple,Approved/proposed mapping,Final,,,,Purple,0.88,Proposed
-Rust,#B7410E,"183,65,14",color_names.csv + XKCDcolors_balanced.csv,Red,Approved/proposed mapping,Final,,,,Red,1.00,Approved
+Rust,#B7410E,"183,65,14",color_names.csv + XKCDcolors_balanced.csv,Orange,Approved/proposed mapping,Final,,,,Red,1.00,Approved
 Rusty red,#DA2C43,"218,44,67",color_names.csv,Red,Approved/proposed mapping,Final,,,,Red,0.88,Proposed
 Sacramento State green,#00563F,"0,86,63",color_names.csv,Green,Approved/proposed mapping,Final,,,,Green,0.88,Proposed
 Saddle brown,#8B4513,"139,69,19",color_names.csv,Brown,Approved/proposed mapping,Final,,,,Brown,0.88,Proposed
@@ -1113,7 +1115,7 @@ Silver chalice,#ACACAC,"172,172,172",color_names.csv,Gray,User reviewed,Final,Gr
 Silver Lake blue,#5D89BA,"93,137,186",color_names.csv,Blue,User reviewed,Final,Blue vs Silver,כחול,,Blue + Silver,0.50,Needs Review
 Silver pink,#C4AEAD,"196,174,173",color_names.csv,Gray,User reviewed,Final,Pink vs Silver,אפור,,Pink + Silver,0.50,Needs Review
 Silver sand,#BFC1C2,"191,193,194",color_names.csv,Gray,User reviewed,Final,Brown vs Silver,אפור,,Brown + Silver,0.50,Needs Review
-Sinopia,#CB410B,"203,65,11",color_names.csv,Red,User reviewed,Final,Orange vs Red,אדום,,Red + Orange,0.58,Needs Review
+Sinopia,#CB410B,"203,65,11",color_names.csv,Orange,User reviewed,Final,Orange vs Red,אדום,,Red + Orange,0.58,Needs Review
 Sizzling Red,#FF3855,"255,56,85",color_names.csv,Red,Approved/proposed mapping,Final,,,,Red,0.88,Proposed
 Sizzling Sunrise,#FFDB00,"255,219,0",color_names.csv,Yellow,Approved/proposed mapping,Final,,,,Yellow,0.63,Proposed
 Skobeloff,#007474,"0,116,116",color_names.csv,Green,Approved/proposed mapping,Final,,,,Green,0.70,Proposed
@@ -1134,7 +1136,7 @@ Snow,#FFFAFA,"255,250,250",color_names.csv,White,Approved/proposed mapping,Final
 Soap,#CEC8EF,"206,200,239",color_names.csv,Purple,User reviewed,Final,White vs Gray,סגול,,White + Gray,0.40,Needs Review
 Solid pink,#893843,"137,56,67",color_names.csv,Burgundy,User reviewed,Final,Pink vs Burgundy,בורדו,,Pink,0.50,Needs Review
 Sonic silver,#757575,"117,117,117",color_names.csv,Gray,User reviewed,Final,Gray vs Silver,אפור,,Silver,0.50,Needs Review
-Space cadet,#1D2951,"29,41,81",color_names.csv,Black,Approved/proposed mapping,Final,,,,Black,0.68,Proposed
+Space cadet,#1D2951,"29,41,81",color_names.csv,Blue,Approved/proposed mapping,Final,,,,Black,0.68,Proposed
 Spanish bistre,#807532,"128,117,50",color_names.csv,Brown,Approved/proposed mapping,Final,,,,Brown,0.74,Proposed
 Spanish blue,#0070B8,"0,112,184",color_names.csv,Blue,Approved/proposed mapping,Final,,,,Blue,0.88,Proposed
 Spanish carmine,#D10047,"209,0,71",color_names.csv,Pink,User reviewed,Final,Red vs Burgundy,ורוד,,Red + Burgundy,0.58,Needs Review
@@ -1173,7 +1175,7 @@ Sunset orange,#FD5E53,"253,94,83",color_names.csv,Orange,Approved/proposed mappi
 Super pink,#CF6BA9,"207,107,169",color_names.csv,Pink,Approved/proposed mapping,Final,,,,Pink,0.88,Proposed
 Sweet Brown,#A83731,"168,55,49",color_names.csv,Red,User reviewed,Final,Brown vs Red,אדום,,Brown,0.50,Needs Review
 Tan,#D2B48C,"210,180,140",color_names.csv + XKCDcolors_balanced.csv,Brown,Approved/proposed mapping,Final,,,,Brown,1.00,Approved
-Tangelo,#F94D00,"249,77,0",color_names.csv,Red,User reviewed,Final,Orange vs Red,אדום,,Orange + Red,0.40,Needs Review
+Tangelo,#F94D00,"249,77,0",color_names.csv,Orange,User reviewed,Final,Orange vs Red,אדום,,Orange + Red,0.40,Needs Review
 Tangerine,#F28500,"242,133,0",color_names.csv,Orange,Approved/proposed mapping,Final,,,,Orange,0.88,Proposed
 Tangerine yellow,#FFCC00,"255,204,0",color_names.csv,Yellow,User conflict review,Final,,צהוב,Exact-RGB conflict resolved by user.,Yellow + Orange,0.82,Proposed
 Tango pink,#E4717A,"228,113,122",color_names.csv,Pink,Approved/proposed mapping,Final,,,,Pink,0.88,Proposed
@@ -1328,3 +1330,13 @@ Yellow Sunshine,#FFF700,"255,247,0",color_names.csv,Yellow,Approved/proposed map
 Zaffre,#0014A8,"0,20,168",color_names.csv,Blue,User reviewed,Final,Blue vs Purple,כחול,,Purple,0.40,Needs Review
 Zinnwaldite brown,#2C1608,"44,22,8",color_names.csv,Brown,User reviewed,Final,Brown vs Black,חום,,Brown,0.50,Needs Review
 Zomp,#39A78E,"57,167,142",color_names.csv,Green,Approved/proposed mapping,Final,,,,Green,0.72,Proposed
+טי שירט חומה חלקה זארה.png,#3C2923,"60,41,35",wardrobe_photo:טי שירט חומה חלקה זארה.png,Brown,User-approved photographed cluster,Final,Brown vs Black,חום,"Real wardrobe-photo cluster; LAB=(18.64, 8.47, 7.21); cluster_area=52.88%; source_ground_truth=wardrobe_item_colors_267.xlsx; benchmark_member=false",Brown,1.00,Approved
+טי שירט כחולה עם עיטור תחרה.jpg,#323E4C,"50,62,76",wardrobe_photo:טי שירט כחולה עם עיטור תחרה.jpg,Blue,User-approved photographed cluster,Final,Blue vs Black,כחול,"Real wardrobe-photo cluster; LAB=(25.70, -0.99, -10.10); cluster_area=33.33%; source_ground_truth=wardrobe_item_colors_267.xlsx; benchmark_member=false",Blue,1.00,Approved
+טופ ג'ינס סטרפלס.png,#313B4F,"49,59,79",wardrobe_photo:טופ ג'ינס סטרפלס.png,Blue,User-approved photographed cluster,Final,Blue vs Black,כחול,"Real wardrobe-photo cluster; LAB=(24.77, 1.49, -13.78); cluster_area=30.25%; source_ground_truth=wardrobe_item_colors_267.xlsx; benchmark_member=false",Blue,1.00,Approved
+ג'ינס כחול כהה אולד נייבי.png,#425B70,"66,91,112",wardrobe_photo:ג'ינס כחול כהה אולד נייבי.png,Blue,User-approved photographed cluster,Final,Blue vs Black,כחול,"Real wardrobe-photo cluster; LAB=(37.44, -3.22, -15.28); cluster_area=61.58%; source_ground_truth=wardrobe_item_colors_267.xlsx; benchmark_member=false",Blue,1.00,Approved
+אוברול לבן עם שרוולים ארוכים.png,#E4E2DD,"228,226,221",wardrobe_photo:אוברול לבן עם שרוולים ארוכים.png,White,User-approved photographed cluster,Final,White vs Gray,לבן,"Real wardrobe-photo cluster; LAB=(89.84, -0.04, 2.67); cluster_area=44.62%; source_ground_truth=wardrobe_item_colors_267.xlsx; benchmark_member=false",White,1.00,Approved
+גופיה גדולה גזורה בז' ניקרגואה.png,#CABDA6,"202,189,166",wardrobe_photo:גופיה גדולה גזורה בז' ניקרגואה.png,Beige,User-approved photographed cluster,Final,Beige vs Gray,בז',"Real wardrobe-photo cluster; LAB=(77.02, 0.96, 13.27); cluster_area=50.40%; source_ground_truth=wardrobe_item_colors_267.xlsx; benchmark_member=false",Beige,1.00,Approved
+גופיית סבא בז' פול אנד בר.png,#BBB6AF,"187,182,175",wardrobe_photo:גופיית סבא בז' פול אנד בר.png,Beige,User-approved photographed cluster,Final,Beige vs Gray,בז',"Real wardrobe-photo cluster; LAB=(74.20, 0.87, 4.02); cluster_area=27.84%; source_ground_truth=wardrobe_item_colors_267.xlsx; benchmark_member=false",Beige,1.00,Approved
+גופיית סבא לבנה הודיס.png,#D8D8DF,"216,216,223",wardrobe_photo:גופיית סבא לבנה הודיס.png,White,User-approved photographed cluster,Final,White vs Gray,לבן,"Real wardrobe-photo cluster; LAB=(86.55, 1.28, -3.44); cluster_area=41.35%; source_ground_truth=wardrobe_item_colors_267.xlsx; benchmark_member=false",White,1.00,Approved
+גופיית סבא לבנה קרופ זארה.png,#DDDBD7,"221,219,215",wardrobe_photo:גופיית סבא לבנה קרופ זארה.png,White,User-approved photographed cluster,Final,White vs Gray,לבן,"Real wardrobe-photo cluster; LAB=(87.46, -0.37, 2.44); cluster_area=32.10%; source_ground_truth=wardrobe_item_colors_267.xlsx; benchmark_member=false",White,1.00,Approved
+מכנס פשתן לבן ארוך.png,#E8E8E9,"232,232,233",wardrobe_photo:מכנס פשתן לבן ארוך.png,White,User-approved photographed cluster,Final,White vs Gray,לבן,"Real wardrobe-photo cluster; LAB=(92.10, 0.18, -0.37); cluster_area=36.48%; source_ground_truth=wardrobe_item_colors_267.xlsx; benchmark_member=false",White,1.00,Approved
