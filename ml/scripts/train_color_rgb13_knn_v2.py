@@ -58,7 +58,7 @@ def load_train_validation(labels):
             rgb = hex_rgb(row["hex"])
             data[split][0].append(srgb_to_lab(rgb))
             data[split][1].append(target_vector(row["final_official_labels"], labels))
-    if split_counts != {"train": 941, "validation": 201, "test": 199}:
+    if split_counts != {"train": 942, "validation": 201, "test": 199}:
         raise RuntimeError(f"Unexpected split counts: {split_counts}")
     return {
         split: (np.asarray(values[0]), np.asarray(values[1]))

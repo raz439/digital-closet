@@ -3,26 +3,26 @@
   "manual_review_images": [],
   "metrics": {
     "exact_match": {
-      "correct": 16,
+      "correct": 18,
       "total": 30,
-      "accuracy": 0.5333333333333333
+      "accuracy": 0.6
     },
     "expected_color_recall": {
-      "correct": 35,
+      "correct": 38,
       "total": 46,
-      "recall": 0.7608695652173914
+      "recall": 0.8260869565217391
     },
     "primary_color_accuracy": {
-      "correct": 26,
+      "correct": 30,
       "total": 30,
-      "accuracy": 0.8666666666666667
+      "accuracy": 1.0
     },
     "secondary_additional_color_recall": {
       "correct": 8,
       "total": 16,
       "recall": 0.5
     },
-    "unwanted_extra_colors": 12,
+    "unwanted_extra_colors": 7,
     "material_routing": {
       "correct": 3,
       "total": 3,
@@ -30,13 +30,13 @@
     }
   },
   "failure_category_counts": {
-    "White -> Gray": 5,
-    "other": 6,
+    "other": 5,
     "unwanted shadow/highlight color": 2,
-    "missing secondary color": 1
+    "missing secondary color": 1,
+    "White -> Gray": 4
   },
   "likely_subsystem_counts": {
-    "RGB13 mapper": 9,
+    "RGB13 mapper": 7,
     "RGB13 mapper / aggregation": 2,
     "clustering / aggregation threshold": 1,
     "RGB13 mapper / aggregation threshold": 2
@@ -48,22 +48,18 @@
         "White"
       ],
       "predicted_colors": [
-        "Gray"
-      ],
-      "exact_match": false,
-      "missing_expected_colors": [
         "White"
       ],
-      "unwanted_extra_colors": [
-        "Gray"
-      ],
+      "exact_match": true,
+      "missing_expected_colors": [],
+      "unwanted_extra_colors": [],
       "aggregated_color_percentages": {
-        "Gray": 97.4785808751653,
+        "White": 97.4785808751653,
         "Black": 2.5214191248346847
       },
-      "failure_category": "White -> Gray",
-      "likely_responsible_subsystem": "RGB13 mapper",
-      "diagnostic": "Clean foreground mask; near-white shoe clusters mapped to Gray."
+      "failure_category": null,
+      "likely_responsible_subsystem": null,
+      "diagnostic": null
     },
     {
       "filename": "ג'ינס די98 לבן.webp",
@@ -107,22 +103,19 @@
         "Beige"
       ],
       "predicted_colors": [
-        "Gray"
-      ],
-      "exact_match": false,
-      "missing_expected_colors": [
         "Beige"
       ],
-      "unwanted_extra_colors": [
-        "Gray"
-      ],
+      "exact_match": true,
+      "missing_expected_colors": [],
+      "unwanted_extra_colors": [],
       "aggregated_color_percentages": {
-        "Gray": 99.14488880836996,
+        "Beige": 84.58625843561757,
+        "White": 14.55863037275239,
         "Brown": 0.8551111916300557
       },
-      "failure_category": "other",
-      "likely_responsible_subsystem": "RGB13 mapper",
-      "diagnostic": "Clean foreground mask; the warm beige satin clusters mapped to Gray."
+      "failure_category": null,
+      "likely_responsible_subsystem": null,
+      "diagnostic": null
     },
     {
       "filename": "סריג שמנת רחב.webp",
@@ -192,7 +185,7 @@
       "missing_expected_colors": [],
       "unwanted_extra_colors": [],
       "aggregated_color_percentages": {
-        "Gray": 96.1387562659041,
+        "Gray": 82.53887200959991,
         "Black": 3.86124373409588
       },
       "failure_category": null,
@@ -405,9 +398,8 @@
       ],
       "unwanted_extra_colors": [],
       "aggregated_color_percentages": {
-        "White": 84.69841014612184,
-        "Blue": 10.044821417803952,
-        "Gray": 5.256768436074206
+        "White": 89.95517858219606,
+        "Blue": 10.044821417803952
       },
       "failure_category": "missing secondary color",
       "likely_responsible_subsystem": "clustering / aggregation threshold",
@@ -438,19 +430,15 @@
         "Blue"
       ],
       "predicted_colors": [
-        "White",
-        "Gray"
+        "White"
       ],
       "exact_match": false,
       "missing_expected_colors": [
         "Blue"
       ],
-      "unwanted_extra_colors": [
-        "Gray"
-      ],
+      "unwanted_extra_colors": [],
       "aggregated_color_percentages": {
-        "White": 62.98343375768284,
-        "Gray": 31.507573355079355,
+        "White": 94.49100711276219,
         "Blue": 5.508992887237802
       },
       "failure_category": "White -> Gray",
@@ -472,8 +460,7 @@
       "unwanted_extra_colors": [],
       "aggregated_color_percentages": {
         "Black": 68.05746667860836,
-        "White": 26.761331715776876,
-        "Gray": 5.181201605614767
+        "White": 31.942533321391643
       },
       "failure_category": null,
       "likely_responsible_subsystem": null,
@@ -560,19 +547,17 @@
         "White"
       ],
       "predicted_colors": [
-        "Black"
+        "Green"
       ],
       "exact_match": false,
       "missing_expected_colors": [
-        "Green",
         "White"
       ],
-      "unwanted_extra_colors": [
-        "Black"
-      ],
+      "unwanted_extra_colors": [],
       "aggregated_color_percentages": {
-        "Black": 48.59992087767882,
+        "Green": 92.84328955874832,
         "White": 4.263921186448855,
+        "Black": 2.675685324739234,
         "Gray": 0.21710393006358736
       },
       "failure_category": "other",
@@ -586,19 +571,15 @@
         "Black"
       ],
       "predicted_colors": [
-        "Gray",
         "White"
       ],
       "exact_match": false,
       "missing_expected_colors": [
         "Black"
       ],
-      "unwanted_extra_colors": [
-        "Gray"
-      ],
+      "unwanted_extra_colors": [],
       "aggregated_color_percentages": {
-        "Gray": 49.815705749980594,
-        "White": 42.63249786606658,
+        "White": 92.44820361604718,
         "Black": 7.55179638395282
       },
       "failure_category": "White -> Gray",

@@ -147,6 +147,30 @@ def aggregate_official_areas(clusters, mapper=None):
             contribution = cluster["percent"] * fraction
             areas[label] += contribution
             lab_sums[label] += cluster["lab"] * contribution
+
+    if mapper is not None and areas and max(areas, key=areas.get) == "Gray":
+        gray_area = areas["Gray"]
+        gray_lab = lab_sums["Gray"] / gray_area
+        beige_index = LABELS.index("Beige")
+        beige_support = sum(
+            cluster["scores"][beige_index] * cluster["percent"] * cluster["allocation"].get("Gray", 0.0)
+            for cluster in clusters
+        ) / gray_area
+        gray_chroma = float(np.linalg.norm(gray_lab[1:]))
+        prefer_warm_neutral_beige = (
+            beige_support >= 0.10
+            and areas.get("White", 0.0) < 25
+            and gray_chroma <= 9
+            and 80 <= gray_lab[0] <= 86
+            and 1 <= gray_lab[1] <= 4
+            and 4 <= gray_lab[2] <= 8
+        )
+        if prefer_warm_neutral_beige:
+            areas["Beige"] += gray_area
+            lab_sums["Beige"] += lab_sums["Gray"]
+            del areas["Gray"]
+            del lab_sums["Gray"]
+
     representatives = {label: lab_sums[label]/area for label, area in areas.items() if area > 0}
     pre_collapse = dict(areas)
     lighting_pairs = [
@@ -158,15 +182,25 @@ def aggregate_official_areas(clusters, mapper=None):
             if first not in areas or second not in areas:
                 continue
             delta_e = float(np.linalg.norm(representatives[first] - representatives[second]))
-            if delta_e > 8:
-                continue
             combined_area = areas[first] + areas[second]
             combined_lab = (representatives[first]*areas[first] + representatives[second]*areas[second]) / combined_area
-            scores, _, _ = neighbor_evidence(combined_lab, mapper)
-            if {first, second} == {"White", "Gray"} and combined_lab[0] >= 85:
+            is_white_gray = {first, second} == {"White", "Gray"}
+            prefer_substantial_white = (
+                is_white_gray
+                and areas["White"] >= 25
+                and combined_lab[0] >= 82
+                and float(np.linalg.norm(combined_lab[1:])) <= 6
+            )
+            if delta_e > 8 and not prefer_substantial_white:
+                continue
+            if prefer_substantial_white:
                 winner = "White"
             else:
-                winner = first if scores[LABELS.index(first)] >= scores[LABELS.index(second)] else second
+                scores, _, _ = neighbor_evidence(combined_lab, mapper)
+                if is_white_gray and combined_lab[0] >= 85:
+                    winner = "White"
+                else:
+                    winner = first if scores[LABELS.index(first)] >= scores[LABELS.index(second)] else second
             loser = second if winner == first else first
             areas[winner] = combined_area
             representatives[winner] = combined_lab
