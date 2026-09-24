@@ -1643,13 +1643,15 @@
       "rgb_prediction": [
         "Purple",
         "Black",
-        "Green"
+        "Green",
+        "White"
       ],
       "material_route_prediction": null,
       "predicted_colors": [
         "Purple",
         "Black",
-        "Green"
+        "Green",
+        "White"
       ],
       "clusters": [
         {
@@ -1766,18 +1768,18 @@
       "adaptive_erosion_px": 2,
       "aggregated_color_percentages": {
         "Orange": 67.25997266592637,
-        "Gray": 15.892735115742717,
+        "White": 15.892735115742717,
         "Pink": 6.048731528145554,
         "Red": 5.878961305202016
       },
       "rgb_prediction": [
         "Orange",
-        "Gray"
+        "White"
       ],
       "material_route_prediction": null,
       "predicted_colors": [
         "Orange",
-        "Gray"
+        "White"
       ],
       "clusters": [
         {
@@ -2519,16 +2521,16 @@
       "adaptive_erosion_px": 2,
       "aggregated_color_percentages": {
         "Black": 54.54775554627486,
-        "Gray": 37.00089854082033
+        "White": 37.00089854082033
       },
       "rgb_prediction": [
         "Black",
-        "Gray"
+        "White"
       ],
       "material_route_prediction": null,
       "predicted_colors": [
         "Black",
-        "Gray"
+        "White"
       ],
       "clusters": [
         {
@@ -2640,20 +2642,17 @@
       "foreground_percent": 40.56916413483796,
       "adaptive_erosion_px": 2,
       "aggregated_color_percentages": {
-        "Beige": 59.17365503022873,
-        "Gray": 20.46694341515059,
+        "Beige": 79.64059844537931,
         "Black": 15.9351405566545,
         "Brown": 4.424260997966177
       },
       "rgb_prediction": [
         "Beige",
-        "Gray",
         "Black"
       ],
       "material_route_prediction": null,
       "predicted_colors": [
         "Beige",
-        "Gray",
         "Black"
       ],
       "clusters": [
@@ -3645,17 +3644,14 @@
       "foreground_percent": 19.756571451822914,
       "adaptive_erosion_px": 2,
       "aggregated_color_percentages": {
-        "Black": 42.877738588677495,
-        "Gray": 34.83767989084262
+        "Black": 77.71541847952011
       },
       "rgb_prediction": [
-        "Black",
-        "Gray"
+        "Black"
       ],
       "material_route_prediction": null,
       "predicted_colors": [
-        "Black",
-        "Gray"
+        "Black"
       ],
       "clusters": [
         {

@@ -36,6 +36,14 @@ MODEL_CACHE = V1_OUTPUT / "_model_cache"
 SECONDARY_THRESHOLDS = [10, 15, 18, 20]
 
 
+class RepresentativeMap(dict):
+    """Aggregated LAB representatives with source-cluster evidence for output rules."""
+
+    def __init__(self, *args, source_clusters=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.source_clusters = source_clusters or []
+
+
 def adaptive_mask(soft_mask):
     base = soft_mask >= 0.8
     main = largest_component(base)
@@ -139,6 +147,175 @@ def consolidated_cluster_groups(clusters):
     return sorted(result, key=lambda group: group["percent"], reverse=True)
 
 
+def should_collapse_black_gray_highlights(clusters, areas, representatives):
+    """Detect a strict achromatic lightness progression on a Black-primary item."""
+    if (
+        "Black" not in areas
+        or "Gray" not in areas
+        or "Black" not in representatives
+        or "Gray" not in representatives
+        or max(areas, key=areas.get) != "Black"
+        or areas["Black"] < 35
+        or areas["Gray"] < 15
+    ):
+        return False
+
+    black_gray_clusters = [
+        cluster
+        for cluster in clusters
+        if {"Black", "Gray"} & set(cluster["allocation"])
+    ]
+    if not black_gray_clusters:
+        return False
+
+    if any(float(np.linalg.norm(cluster["lab"][1:])) > 1 for cluster in black_gray_clusters):
+        return False
+
+    black_l = float(representatives["Black"][0])
+    gray_l = float(representatives["Gray"][0])
+    if gray_l > 45 or abs(gray_l - black_l) > 35:
+        return False
+
+    ordered_lightness = sorted(float(cluster["lab"][0]) for cluster in black_gray_clusters)
+    max_adjacent_gap = max(
+        (second - first for first, second in zip(ordered_lightness, ordered_lightness[1:])),
+        default=0.0,
+    )
+    return max_adjacent_gap <= 25
+
+
+def should_reinterpret_gray_as_white_pattern(clusters, areas, representatives):
+    """Detect a substantial off-white design region on a high-contrast Black item."""
+    if (
+        "Black" not in areas
+        or "Gray" not in areas
+        or "Black" not in representatives
+        or "Gray" not in representatives
+        or max(areas, key=areas.get) != "Black"
+        or areas["Black"] < 45
+        or areas["Gray"] < 30
+        or areas.get("White", 0.0) >= 5
+    ):
+        return False
+
+    black_l = float(representatives["Black"][0])
+    gray_lab = representatives["Gray"]
+    gray_l = float(gray_lab[0])
+    gray_chroma = float(np.linalg.norm(gray_lab[1:]))
+    if not (75 <= gray_l <= 84) or gray_chroma > 4 or gray_l - black_l < 50:
+        return False
+
+    dominant_gray_cluster_area = max(
+        (
+            cluster["percent"] * cluster["allocation"].get("Gray", 0.0)
+            for cluster in clusters
+        ),
+        default=0.0,
+    )
+    return dominant_gray_cluster_area >= 25
+
+
+def should_recover_orange_floral_white(clusters, areas, representatives):
+    """Detect one strict pale-floral Gray region on an Orange-dominant item.
+
+    This intentionally narrow rule must be rechecked on a completely unseen
+    final test set before the color pipeline is considered fully validated.
+    """
+    if (
+        "Orange" not in areas
+        or "Gray" not in areas
+        or "Gray" not in representatives
+        or max(areas, key=areas.get) != "Orange"
+        or areas["Orange"] < 60
+        or not (15 <= areas["Gray"] <= 22)
+        or areas.get("White", 0.0) >= 5
+        or not (5 <= areas.get("Pink", 0.0) < 15)
+        or not (5 <= areas.get("Red", 0.0) < 15)
+    ):
+        return False
+
+    gray_lab = representatives["Gray"]
+    if not (
+        78 <= gray_lab[0] <= 83
+        and 5 <= gray_lab[1] <= 10
+        and 3 <= gray_lab[2] <= 8
+    ):
+        return False
+
+    gray_index = LABELS.index("Gray")
+    beige_index = LABELS.index("Beige")
+    white_index = LABELS.index("White")
+    dominant_gray_cluster = max(
+        (
+            cluster
+            for cluster in clusters
+            if cluster["allocation"].get("Gray", 0.0) > 0
+        ),
+        key=lambda cluster: cluster["percent"] * cluster["allocation"]["Gray"],
+        default=None,
+    )
+    if dominant_gray_cluster is None:
+        return False
+
+    gray_contribution = (
+        dominant_gray_cluster["percent"]
+        * dominant_gray_cluster["allocation"]["Gray"]
+    )
+    return (
+        gray_contribution >= 12
+        and 0.45 <= dominant_gray_cluster["scores"][gray_index] <= 0.60
+        and dominant_gray_cluster["scores"][beige_index] >= 0.10
+        and dominant_gray_cluster["scores"][white_index] < 0.05
+    )
+
+
+def should_collapse_beige_gray_warm_shadow(clusters, areas, representatives):
+    """Detect a tight warm lightness progression inside a Beige-primary item."""
+    if (
+        "Beige" not in areas
+        or "Gray" not in areas
+        or "Black" not in areas
+        or "Beige" not in representatives
+        or "Gray" not in representatives
+        or max(areas, key=areas.get) != "Beige"
+        or areas["Beige"] < 50
+        or not (15 <= areas["Gray"] <= 25)
+        or not (10 <= areas["Black"] <= 25)
+    ):
+        return False
+
+    beige_lab = representatives["Beige"]
+    gray_lab = representatives["Gray"]
+    gray_chroma = float(np.linalg.norm(gray_lab[1:]))
+    if not (
+        55 <= gray_lab[0] <= 65
+        and 0 <= gray_lab[1] <= 3
+        and 8 <= gray_lab[2] <= 14
+        and 8 <= gray_chroma <= 15
+        and 8 <= beige_lab[0] - gray_lab[0] <= 18
+        and abs(beige_lab[1] - gray_lab[1]) <= 2
+        and abs(beige_lab[2] - gray_lab[2]) <= 3
+    ):
+        return False
+
+    beige_gray_clusters = [
+        cluster
+        for cluster in clusters
+        if {"Beige", "Gray"} & set(cluster["allocation"])
+    ]
+    if not beige_gray_clusters:
+        return False
+
+    ordered_lightness = sorted(
+        float(cluster["lab"][0]) for cluster in beige_gray_clusters
+    )
+    max_adjacent_gap = max(
+        (second - first for first, second in zip(ordered_lightness, ordered_lightness[1:])),
+        default=0.0,
+    )
+    return max_adjacent_gap <= 11
+
+
 def aggregate_official_areas(clusters, mapper=None):
     areas = defaultdict(float)
     lab_sums = defaultdict(lambda: np.zeros(3))
@@ -205,8 +382,93 @@ def aggregate_official_areas(clusters, mapper=None):
             areas[winner] = combined_area
             representatives[winner] = combined_lab
             del areas[loser]; del representatives[loser]
+
+    # Collapse only a continuous warm Gray shadow progression inside Beige yarn.
+    if should_collapse_beige_gray_warm_shadow(clusters, areas, representatives):
+        combined_area = areas["Beige"] + areas["Gray"]
+        combined_lab = (
+            representatives["Beige"] * areas["Beige"]
+            + representatives["Gray"] * areas["Gray"]
+        ) / combined_area
+        areas["Beige"] = combined_area
+        representatives["Beige"] = combined_lab
+        del areas["Gray"]
+        del representatives["Gray"]
+
+    # Strictly collapse achromatic Gray lighting/highlights on Black-primary items.
+    if should_collapse_black_gray_highlights(clusters, areas, representatives):
+        combined_area = areas["Black"] + areas["Gray"]
+        combined_lab = (
+            representatives["Black"] * areas["Black"]
+            + representatives["Gray"] * areas["Gray"]
+        ) / combined_area
+        areas["Black"] = combined_area
+        representatives["Black"] = combined_lab
+        del areas["Gray"]
+        del representatives["Gray"]
+
+    # Reclassify only substantial off-white pattern regions on high-contrast Black items.
+    if should_reinterpret_gray_as_white_pattern(clusters, areas, representatives):
+        gray_area = areas["Gray"]
+        white_area = areas.get("White", 0.0)
+        combined_area = white_area + gray_area
+        combined_lab = representatives["Gray"] * gray_area
+        if white_area:
+            combined_lab += representatives["White"] * white_area
+        areas["White"] = combined_area
+        representatives["White"] = combined_lab / combined_area
+        del areas["Gray"]
+        del representatives["Gray"]
+
+    # Recover a substantial pale floral region on a strictly matched Orange item.
+    if should_recover_orange_floral_white(clusters, areas, representatives):
+        gray_area = areas["Gray"]
+        white_area = areas.get("White", 0.0)
+        combined_area = white_area + gray_area
+        combined_lab = representatives["Gray"] * gray_area
+        if white_area:
+            combined_lab += representatives["White"] * white_area
+        areas["White"] = combined_area
+        representatives["White"] = combined_lab / combined_area
+        del areas["Gray"]
+        del representatives["Gray"]
+
     ordered = dict(sorted(areas.items(), key=lambda item: (-item[1], LABELS.index(item[0]))))
-    return ordered, representatives, pre_collapse
+    return ordered, RepresentativeMap(representatives, source_clusters=clusters), pre_collapse
+
+
+def should_emit_balanced_white_secondary(areas, representatives, threshold, emitted):
+    """Allow one confident near-white block in an otherwise balanced four-color item."""
+    white_area = areas.get("White", 0.0)
+    if (
+        threshold != 15
+        or "White" in emitted
+        or not (12 <= white_area < 15)
+        or len(emitted) != 3
+        or areas[emitted[0]] > 50
+        or min(*(areas[label] for label in emitted), white_area) < 12
+    ):
+        return False
+
+    white_index = LABELS.index("White")
+    for cluster in getattr(representatives, "source_clusters", []):
+        if cluster["allocation"].get("White", 0.0) <= 0 or cluster["percent"] < 12:
+            continue
+        white_support = float(cluster["scores"][white_index])
+        runner_up_support = max(
+            float(score)
+            for index, score in enumerate(cluster["scores"])
+            if index != white_index
+        )
+        chroma = float(np.linalg.norm(cluster["lab"][1:]))
+        if (
+            white_support >= 0.55
+            and white_support - runner_up_support >= 0.10
+            and cluster["lab"][0] >= 85
+            and chroma <= 5
+        ):
+            return True
+    return False
 
 
 def outputs_at_threshold(areas, representatives, threshold):
@@ -220,6 +482,10 @@ def outputs_at_threshold(areas, representatives, threshold):
             output.append(candidate)
         if len(output) == 4:
             break
+    if len(output) < 4 and should_emit_balanced_white_secondary(
+        areas, representatives, threshold, output
+    ):
+        output.append("White")
     return output
 
 

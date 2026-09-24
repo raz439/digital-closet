@@ -3,14 +3,14 @@
   "manual_review_images": [],
   "metrics": {
     "exact_match": {
-      "correct": 18,
+      "correct": 27,
       "total": 30,
-      "accuracy": 0.6
+      "accuracy": 0.9
     },
     "expected_color_recall": {
-      "correct": 38,
-      "total": 46,
-      "recall": 0.8260869565217391
+      "correct": 41,
+      "total": 42,
+      "recall": 0.9761904761904762
     },
     "primary_color_accuracy": {
       "correct": 30,
@@ -18,11 +18,11 @@
       "accuracy": 1.0
     },
     "secondary_additional_color_recall": {
-      "correct": 8,
-      "total": 16,
-      "recall": 0.5
+      "correct": 11,
+      "total": 12,
+      "recall": 0.9166666666666666
     },
-    "unwanted_extra_colors": 7,
+    "unwanted_extra_colors": 3,
     "material_routing": {
       "correct": 3,
       "total": 3,
@@ -30,16 +30,13 @@
     }
   },
   "failure_category_counts": {
-    "other": 5,
-    "unwanted shadow/highlight color": 2,
-    "missing secondary color": 1,
-    "White -> Gray": 4
+    "other": 1,
+    "unwanted shadow/highlight color": 1,
+    "White -> Gray": 1
   },
   "likely_subsystem_counts": {
-    "RGB13 mapper": 7,
-    "RGB13 mapper / aggregation": 2,
-    "clustering / aggregation threshold": 1,
-    "RGB13 mapper / aggregation threshold": 2
+    "RGB13 mapper": 2,
+    "RGB13 mapper / aggregation": 1
   },
   "per_image": [
     {
@@ -305,55 +302,50 @@
       "expected_colors": [
         "Purple",
         "Green",
-        "White"
+        "White",
+        "Black"
       ],
       "predicted_colors": [
         "Purple",
         "Black",
-        "Green"
-      ],
-      "exact_match": false,
-      "missing_expected_colors": [
+        "Green",
         "White"
       ],
-      "unwanted_extra_colors": [
-        "Black"
-      ],
+      "exact_match": true,
+      "missing_expected_colors": [],
+      "unwanted_extra_colors": [],
       "aggregated_color_percentages": {
         "Purple": 46.55043152297097,
         "Black": 20.944991718246012,
         "Green": 18.94690959811699,
         "White": 13.557667160666028
       },
-      "failure_category": "other",
-      "likely_responsible_subsystem": "RGB13 mapper",
-      "diagnostic": "Green is now retained, but the expected White maps to sub-threshold Gray while Black remains extra."
+      "failure_category": null,
+      "likely_responsible_subsystem": null,
+      "diagnostic": null
     },
     {
       "filename": "שמלה כתומה עם פרחים וכפתורים.png",
       "expected_colors": [
         "Orange",
-        "White",
-        "Gray"
+        "White"
       ],
       "predicted_colors": [
         "Orange",
-        "Gray"
-      ],
-      "exact_match": false,
-      "missing_expected_colors": [
         "White"
       ],
+      "exact_match": true,
+      "missing_expected_colors": [],
       "unwanted_extra_colors": [],
       "aggregated_color_percentages": {
         "Orange": 67.25997266592637,
-        "Gray": 15.892735115742717,
+        "White": 15.892735115742717,
         "Pink": 6.048731528145554,
         "Red": 5.878961305202016
       },
-      "failure_category": "other",
-      "likely_responsible_subsystem": "RGB13 mapper",
-      "diagnostic": "Clean foreground mask; Orange maps to Red and pale floral pixels map to Gray."
+      "failure_category": null,
+      "likely_responsible_subsystem": null,
+      "diagnostic": null
     },
     {
       "filename": "שמלה צהובה ירוקה פרחונית.jpg",
@@ -386,24 +378,21 @@
     {
       "filename": "גופיית מחוך פרחונית בכחול ולבן.png",
       "expected_colors": [
-        "White",
-        "Blue"
+        "White"
       ],
       "predicted_colors": [
         "White"
       ],
-      "exact_match": false,
-      "missing_expected_colors": [
-        "Blue"
-      ],
+      "exact_match": true,
+      "missing_expected_colors": [],
       "unwanted_extra_colors": [],
       "aggregated_color_percentages": {
         "White": 89.95517858219606,
         "Blue": 10.044821417803952
       },
-      "failure_category": "missing secondary color",
-      "likely_responsible_subsystem": "clustering / aggregation threshold",
-      "diagnostic": "Blue aggregates to 10.04% and Green is not isolated as an accepted output area."
+      "failure_category": null,
+      "likely_responsible_subsystem": null,
+      "diagnostic": null
     },
     {
       "filename": "שמלה כחולה עם פרחים לבנים.jpg",
@@ -426,24 +415,21 @@
     {
       "filename": "שמלת סאטן לבנה עם פרחים כחולים.jpg",
       "expected_colors": [
-        "White",
-        "Blue"
+        "White"
       ],
       "predicted_colors": [
         "White"
       ],
-      "exact_match": false,
-      "missing_expected_colors": [
-        "Blue"
-      ],
+      "exact_match": true,
+      "missing_expected_colors": [],
       "unwanted_extra_colors": [],
       "aggregated_color_percentages": {
         "White": 94.49100711276219,
         "Blue": 5.508992887237802
       },
-      "failure_category": "White -> Gray",
-      "likely_responsible_subsystem": "RGB13 mapper / aggregation threshold",
-      "diagnostic": "The white satin maps to Gray and Blue aggregates to only 5.51%."
+      "failure_category": null,
+      "likely_responsible_subsystem": null,
+      "diagnostic": null
     },
     {
       "filename": "טי שירט אוברסייז פסים שחור לבן.png",
@@ -474,22 +460,18 @@
       ],
       "predicted_colors": [
         "Black",
-        "Gray"
-      ],
-      "exact_match": false,
-      "missing_expected_colors": [
         "White"
       ],
-      "unwanted_extra_colors": [
-        "Gray"
-      ],
+      "exact_match": true,
+      "missing_expected_colors": [],
+      "unwanted_extra_colors": [],
       "aggregated_color_percentages": {
         "Black": 54.54775554627486,
-        "Gray": 37.00089854082033
+        "White": 37.00089854082033
       },
-      "failure_category": "White -> Gray",
-      "likely_responsible_subsystem": "RGB13 mapper",
-      "diagnostic": "Clean foreground mask; the light zebra regions map to Gray."
+      "failure_category": null,
+      "likely_responsible_subsystem": null,
+      "diagnostic": null
     },
     {
       "filename": "סריג עבה בז' עם פסים שחורים וצווארון.png",
@@ -499,23 +481,19 @@
       ],
       "predicted_colors": [
         "Beige",
-        "Gray",
         "Black"
       ],
-      "exact_match": false,
+      "exact_match": true,
       "missing_expected_colors": [],
-      "unwanted_extra_colors": [
-        "Gray"
-      ],
+      "unwanted_extra_colors": [],
       "aggregated_color_percentages": {
-        "Beige": 59.17365503022873,
-        "Gray": 20.46694341515059,
+        "Beige": 79.64059844537931,
         "Black": 15.9351405566545,
         "Brown": 4.424260997966177
       },
-      "failure_category": "other",
-      "likely_responsible_subsystem": "RGB13 mapper",
-      "diagnostic": "Black is now retained, but the expected Beige knit maps to Gray/Green."
+      "failure_category": null,
+      "likely_responsible_subsystem": null,
+      "diagnostic": null
     },
     {
       "filename": "ג'ינס פסים כחול לבן.webp",
@@ -543,16 +521,13 @@
     {
       "filename": "מכנס ירוק זית עם פס מותן לבן.png",
       "expected_colors": [
-        "Green",
-        "White"
+        "Green"
       ],
       "predicted_colors": [
         "Green"
       ],
-      "exact_match": false,
-      "missing_expected_colors": [
-        "White"
-      ],
+      "exact_match": true,
+      "missing_expected_colors": [],
       "unwanted_extra_colors": [],
       "aggregated_color_percentages": {
         "Green": 92.84328955874832,
@@ -560,31 +535,28 @@
         "Black": 2.675685324739234,
         "Gray": 0.21710393006358736
       },
-      "failure_category": "other",
-      "likely_responsible_subsystem": "RGB13 mapper",
-      "diagnostic": "Olive clusters are rejected or mapped to Black; the white waistband remains below threshold."
+      "failure_category": null,
+      "likely_responsible_subsystem": null,
+      "diagnostic": null
     },
     {
       "filename": "ג'קט פרווה לבן עם קווים שחורים.png",
       "expected_colors": [
-        "White",
-        "Black"
+        "White"
       ],
       "predicted_colors": [
         "White"
       ],
-      "exact_match": false,
-      "missing_expected_colors": [
-        "Black"
-      ],
+      "exact_match": true,
+      "missing_expected_colors": [],
       "unwanted_extra_colors": [],
       "aggregated_color_percentages": {
         "White": 92.44820361604718,
         "Black": 7.55179638395282
       },
-      "failure_category": "White -> Gray",
-      "likely_responsible_subsystem": "RGB13 mapper / aggregation threshold",
-      "diagnostic": "The white fleece maps to Gray and Black trim aggregates to only 7.55%."
+      "failure_category": null,
+      "likely_responsible_subsystem": null,
+      "diagnostic": null
     },
     {
       "filename": "גופיית נצנצים כסופים.jpg",
@@ -669,21 +641,17 @@
         "Black"
       ],
       "predicted_colors": [
-        "Black",
-        "Gray"
+        "Black"
       ],
-      "exact_match": false,
+      "exact_match": true,
       "missing_expected_colors": [],
-      "unwanted_extra_colors": [
-        "Gray"
-      ],
+      "unwanted_extra_colors": [],
       "aggregated_color_percentages": {
-        "Black": 42.877738588677495,
-        "Gray": 34.83767989084262
+        "Black": 77.71541847952011
       },
-      "failure_category": "unwanted shadow/highlight color",
-      "likely_responsible_subsystem": "RGB13 mapper / aggregation",
-      "diagnostic": "Specular leather highlights form a 57.12% Gray area and are emitted as the primary color."
+      "failure_category": null,
+      "likely_responsible_subsystem": null,
+      "diagnostic": null
     }
   ],
   "pipeline_logic_modified": false

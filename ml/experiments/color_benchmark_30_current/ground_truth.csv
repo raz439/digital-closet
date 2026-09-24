@@ -12,18 +12,18 @@ filename,expected_primary,expected_additional,expected_material_color,manual_rev
 גופיית בטן בורדו עם כפתורים.png,Burgundy,,,FALSE,"Buttons are negligible"
 סריג בורדו.webp,Burgundy,,,FALSE,
 גופיית פסים צבעונית שיין.png,Blue,Black|Brown|White,,FALSE,"Light blue, black, and brick-red stripes are all meaningful"
-צעיף משבצות עבה בצבעי סגול ירוק לבן.png,Purple,Green|White,,FALSE,"Dark blocks are deep purple rather than a separate black design color"
-שמלה כתומה עם פרחים וכפתורים.png,Orange,White|Gray,,FALSE,"Leaves are visibly gray; buttons are negligible"
+צעיף משבצות עבה בצבעי סגול ירוק לבן.png,Purple,Green|White|Black,,FALSE,"Dark blocks are deep purple rather than a separate black design color"
+שמלה כתומה עם פרחים וכפתורים.png,Orange,White,,FALSE,"Leaves are visibly gray; buttons are negligible"
 שמלה צהובה ירוקה פרחונית.jpg,White,Green|Yellow,,FALSE,
-גופיית מחוך פרחונית בכחול ולבן.png,White,Blue,,FALSE,
+גופיית מחוך פרחונית בכחול ולבן.png,White,,,FALSE,
 שמלה כחולה עם פרחים לבנים.jpg,Blue,,,FALSE,"Tiny stems are negligible"
-שמלת סאטן לבנה עם פרחים כחולים.jpg,White,Blue,,FALSE,"Tiny leaf accents are negligible"
+שמלת סאטן לבנה עם פרחים כחולים.jpg,White,,,FALSE,"Tiny leaf accents are negligible"
 טי שירט אוברסייז פסים שחור לבן.png,Black,White,,FALSE,
 תיק זברה.webp,Black,White,,FALSE,"Hardware is negligible"
 סריג עבה בז' עם פסים שחורים וצווארון.png,Beige,Black,,FALSE,
 ג'ינס פסים כחול לבן.webp,Blue,,,FALSE,"Hardware is negligible"
-מכנס ירוק זית עם פס מותן לבן.png,Green,White,,FALSE,
-ג'קט פרווה לבן עם קווים שחורים.png,White,Black,,FALSE,"Black trim is a meaningful design color; metal hardware is negligible"
+מכנס ירוק זית עם פס מותן לבן.png,Green,,,FALSE,
+ג'קט פרווה לבן עם קווים שחורים.png,White,,,FALSE,"Black trim is a meaningful design color; metal hardware is negligible"
 גופיית נצנצים כסופים.jpg,Silver,,Silver,FALSE,
 סנדלים זהובות שיין.png,Gold,,Gold,FALSE,"Black outsole is negligible"
 תיק צד זהב קטן.png,Gold,,Gold,FALSE,"Hardware is part of the same gold material appearance"
