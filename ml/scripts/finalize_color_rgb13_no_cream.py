@@ -82,7 +82,7 @@ def write_csv(path, fields, rows):
 def extend_frozen_split(rows):
     with OUTPUT_SPLIT.open("r", encoding="utf-8-sig", newline="") as handle:
         existing_rows = list(csv.DictReader(handle))
-    if len(existing_rows) not in {1331, 1335, 1336, 1338, 1341, 1342}:
+    if len(existing_rows) not in {1331, 1335, 1336, 1338, 1341, 1342, 1343}:
         raise RuntimeError(f"Unexpected frozen split size: {len(existing_rows)}")
 
     def key(row):
@@ -231,8 +231,8 @@ def assign_grouped_split(rows, groups):
 def main():
     with OUTPUT_FULL_CSV.open("r", encoding="utf-8-sig", newline="") as handle:
         reader = csv.DictReader(handle); headers = reader.fieldnames; full_rows = list(reader)
-    if len(full_rows) != 1352:
-        raise RuntimeError(f"Expected 1352 full rows, found {len(full_rows)}")
+    if len(full_rows) != 1353:
+        raise RuntimeError(f"Expected 1353 full rows, found {len(full_rows)}")
     updated_full = apply_approved_denim_reassignments(full_rows, "final_official_labels")
     write_csv(OUTPUT_FULL_CSV, headers, updated_full)
 
@@ -240,8 +240,8 @@ def main():
         dict(row) for row in updated_full
         if set(parse_labels(row["final_official_labels"])) <= set(RGB13_LABELS)
     ]
-    if len(updated_ready) != 1342:
-        raise RuntimeError(f"Expected 1342 RGB rows, found {len(updated_ready)}")
+    if len(updated_ready) != 1343:
+        raise RuntimeError(f"Expected 1343 RGB rows, found {len(updated_ready)}")
     write_csv(OUTPUT_READY, headers, updated_ready)
 
     for row in updated_ready:
@@ -267,7 +267,7 @@ def main():
     OUTPUT_LABELS.write_text(json.dumps(RGB13_LABELS, indent=2)+"\n", encoding="utf-8")
 
     split_counts = Counter(row["split"] for row in split_rows)
-    if split_counts != Counter({"train": 942, "validation": 201, "test": 199}):
+    if split_counts != Counter({"train": 943, "validation": 201, "test": 199}):
         raise RuntimeError(f"Unexpected extended frozen split counts: {split_counts}")
     label_counts = {split: Counter() for split in split_names}
     combo_counts = {split: Counter() for split in split_names}
@@ -286,7 +286,7 @@ def main():
         "version": "rgb13_v2_no_cream_no_denim_color", "seed": SEED,
         "source_full_mapping_rows": len(updated_full), "rgb_training_ready_rows": len(updated_ready),
         "approved_denim_reassignments_applied": 2,
-        "approved_photographed_rows": 11,
+        "approved_photographed_rows": 12,
         "photographed_rows_added_to_split_this_run": added_photo_rows,
         "rgb13_labels": RGB13_LABELS,
         "grouping": {"color_space": "CIELAB", "distance": "DeltaE76", "connected_component_threshold": 2.0,

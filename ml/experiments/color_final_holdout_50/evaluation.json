@@ -1,0 +1,1159 @@
+{
+  "frozen_holdout": true,
+  "ground_truth_sha256_after_inference": "0daeb1e70d7747c91a2644c5d2a7c512a3c50124638e79a5df2b368aa40f75af",
+  "metrics": {
+    "exact_match": {
+      "correct": 29,
+      "total": 50,
+      "accuracy": 0.58
+    },
+    "expected_color_recall": {
+      "correct": 46,
+      "total": 64,
+      "recall": 0.71875
+    },
+    "primary_color_accuracy": {
+      "correct": 36,
+      "total": 50,
+      "accuracy": 0.72
+    },
+    "secondary_additional_color_recall": {
+      "correct": 6,
+      "total": 14,
+      "recall": 0.42857142857142855
+    },
+    "unwanted_extra_colors": 21,
+    "material_routing": {
+      "correct": 3,
+      "total": 3,
+      "accuracy": 1.0
+    }
+  },
+  "incorrect_items": [
+    {
+      "filename": "אדידס גאזל אדומות.jpeg",
+      "expected_colors": [
+        "Red"
+      ],
+      "predicted_colors": [
+        "Red",
+        "Brown"
+      ],
+      "exact_match": false,
+      "primary_correct": true,
+      "missing_colors": [],
+      "unwanted_extra_colors": [
+        "Brown"
+      ]
+    },
+    {
+      "filename": "אדידס ספציאל ירוק ורוד.webp",
+      "expected_colors": [
+        "Green",
+        "Pink"
+      ],
+      "predicted_colors": [
+        "Green",
+        "Brown",
+        "Gray"
+      ],
+      "exact_match": false,
+      "primary_correct": true,
+      "missing_colors": [
+        "Pink"
+      ],
+      "unwanted_extra_colors": [
+        "Brown",
+        "Gray"
+      ]
+    },
+    {
+      "filename": "בגד גוף עם קאפים סגול חציל זארה.png",
+      "expected_colors": [
+        "Purple"
+      ],
+      "predicted_colors": [
+        "Burgundy"
+      ],
+      "exact_match": false,
+      "primary_correct": false,
+      "missing_colors": [
+        "Purple"
+      ],
+      "unwanted_extra_colors": [
+        "Burgundy"
+      ]
+    },
+    {
+      "filename": "ג'ינס בצבע חול בלוברי.png",
+      "expected_colors": [
+        "Yellow"
+      ],
+      "predicted_colors": [
+        "Brown"
+      ],
+      "exact_match": false,
+      "primary_correct": false,
+      "missing_colors": [
+        "Yellow"
+      ],
+      "unwanted_extra_colors": [
+        "Brown"
+      ]
+    },
+    {
+      "filename": "ג'קט ג'ינס בהיר אוברסייז.jpg",
+      "expected_colors": [
+        "Blue"
+      ],
+      "predicted_colors": [
+        "Gray"
+      ],
+      "exact_match": false,
+      "primary_correct": false,
+      "missing_colors": [
+        "Blue"
+      ],
+      "unwanted_extra_colors": [
+        "Gray"
+      ]
+    },
+    {
+      "filename": "ג'קט שכמייה אדום.avif",
+      "expected_colors": [
+        "Red"
+      ],
+      "predicted_colors": [
+        "Burgundy",
+        "Red"
+      ],
+      "exact_match": false,
+      "primary_correct": false,
+      "missing_colors": [],
+      "unwanted_extra_colors": [
+        "Burgundy"
+      ]
+    },
+    {
+      "filename": "גופיית חרדל ריב.png",
+      "expected_colors": [
+        "Yellow"
+      ],
+      "predicted_colors": [
+        "Orange"
+      ],
+      "exact_match": false,
+      "primary_correct": false,
+      "missing_colors": [
+        "Yellow"
+      ],
+      "unwanted_extra_colors": [
+        "Orange"
+      ]
+    },
+    {
+      "filename": "חגורה חומה עם אבזם כפול.png",
+      "expected_colors": [
+        "Brown"
+      ],
+      "predicted_colors": [
+        "Black"
+      ],
+      "exact_match": false,
+      "primary_correct": false,
+      "missing_colors": [
+        "Brown"
+      ],
+      "unwanted_extra_colors": [
+        "Black"
+      ]
+    },
+    {
+      "filename": "חולצה לבנה עם עיטורי שחור.png",
+      "expected_colors": [
+        "Black",
+        "White"
+      ],
+      "predicted_colors": [
+        "White"
+      ],
+      "exact_match": false,
+      "primary_correct": false,
+      "missing_colors": [
+        "Black"
+      ],
+      "unwanted_extra_colors": []
+    },
+    {
+      "filename": "חולצת פרחים צבעונית עם טוויסט.png",
+      "expected_colors": [
+        "White",
+        "Orange",
+        "Green",
+        "Yellow"
+      ],
+      "predicted_colors": [
+        "Beige"
+      ],
+      "exact_match": false,
+      "primary_correct": false,
+      "missing_colors": [
+        "Green",
+        "Orange",
+        "White",
+        "Yellow"
+      ],
+      "unwanted_extra_colors": [
+        "Beige"
+      ]
+    },
+    {
+      "filename": "טופ כחול צמוד פוראבר 21.png",
+      "expected_colors": [
+        "Blue"
+      ],
+      "predicted_colors": [
+        "Blue",
+        "Gray"
+      ],
+      "exact_match": false,
+      "primary_correct": true,
+      "missing_colors": [],
+      "unwanted_extra_colors": [
+        "Gray"
+      ]
+    },
+    {
+      "filename": "טופ קולר אסימטרי עם נקודות.png",
+      "expected_colors": [
+        "Black",
+        "White"
+      ],
+      "predicted_colors": [
+        "Black"
+      ],
+      "exact_match": false,
+      "primary_correct": true,
+      "missing_colors": [
+        "White"
+      ],
+      "unwanted_extra_colors": []
+    },
+    {
+      "filename": "טופ קולר אסימטרי צהוב.png",
+      "expected_colors": [
+        "Yellow"
+      ],
+      "predicted_colors": [
+        "Beige"
+      ],
+      "exact_match": false,
+      "primary_correct": false,
+      "missing_colors": [
+        "Yellow"
+      ],
+      "unwanted_extra_colors": [
+        "Beige"
+      ]
+    },
+    {
+      "filename": "סטרפלס כיווצים פיסטוק.png",
+      "expected_colors": [
+        "Green"
+      ],
+      "predicted_colors": [
+        "Gray"
+      ],
+      "exact_match": false,
+      "primary_correct": false,
+      "missing_colors": [
+        "Green"
+      ],
+      "unwanted_extra_colors": [
+        "Gray"
+      ]
+    },
+    {
+      "filename": "סריג ירוק זית צווארון וי.webp",
+      "expected_colors": [
+        "Green"
+      ],
+      "predicted_colors": [
+        "Brown",
+        "Green"
+      ],
+      "exact_match": false,
+      "primary_correct": false,
+      "missing_colors": [],
+      "unwanted_extra_colors": [
+        "Brown"
+      ]
+    },
+    {
+      "filename": "צעיף צמר עבה ורוד.png",
+      "expected_colors": [
+        "Pink"
+      ],
+      "predicted_colors": [
+        "Pink",
+        "Burgundy"
+      ],
+      "exact_match": false,
+      "primary_correct": true,
+      "missing_colors": [],
+      "unwanted_extra_colors": [
+        "Burgundy"
+      ]
+    },
+    {
+      "filename": "קליפס מנומר לשיער.png",
+      "expected_colors": [
+        "Brown",
+        "Black"
+      ],
+      "predicted_colors": [
+        "Brown",
+        "Black",
+        "Orange"
+      ],
+      "exact_match": false,
+      "primary_correct": true,
+      "missing_colors": [],
+      "unwanted_extra_colors": [
+        "Orange"
+      ]
+    },
+    {
+      "filename": "שמלה אדומה פרחונית.png",
+      "expected_colors": [
+        "Red"
+      ],
+      "predicted_colors": [
+        "Burgundy",
+        "Brown"
+      ],
+      "exact_match": false,
+      "primary_correct": false,
+      "missing_colors": [
+        "Red"
+      ],
+      "unwanted_extra_colors": [
+        "Brown",
+        "Burgundy"
+      ]
+    },
+    {
+      "filename": "שמלה פרחונית צבעונית עם פפיון.png",
+      "expected_colors": [
+        "Gray",
+        "Pink",
+        "Green",
+        "Blue"
+      ],
+      "predicted_colors": [
+        "Gray",
+        "Blue",
+        "Black"
+      ],
+      "exact_match": false,
+      "primary_correct": true,
+      "missing_colors": [
+        "Green",
+        "Pink"
+      ],
+      "unwanted_extra_colors": [
+        "Black"
+      ]
+    },
+    {
+      "filename": "שמלת מיני ורודה מבריקה.png",
+      "expected_colors": [
+        "Pink"
+      ],
+      "predicted_colors": [
+        "Pink",
+        "Burgundy"
+      ],
+      "exact_match": false,
+      "primary_correct": true,
+      "missing_colors": [],
+      "unwanted_extra_colors": [
+        "Burgundy"
+      ]
+    },
+    {
+      "filename": "שמלת מיני שחורה עם ורדים.jpg",
+      "expected_colors": [
+        "Black",
+        "Red"
+      ],
+      "predicted_colors": [
+        "Black",
+        "Burgundy"
+      ],
+      "exact_match": false,
+      "primary_correct": true,
+      "missing_colors": [
+        "Red"
+      ],
+      "unwanted_extra_colors": [
+        "Burgundy"
+      ]
+    }
+  ],
+  "per_image": [
+    {
+      "filename": "אדידס גאזל אדומות.jpeg",
+      "expected_colors": [
+        "Red"
+      ],
+      "predicted_colors": [
+        "Red",
+        "Brown"
+      ],
+      "exact_match": false,
+      "primary_correct": true,
+      "missing_colors": [],
+      "unwanted_extra_colors": [
+        "Brown"
+      ]
+    },
+    {
+      "filename": "אדידס ספציאל חומות.avif",
+      "expected_colors": [
+        "Brown"
+      ],
+      "predicted_colors": [
+        "Brown"
+      ],
+      "exact_match": true,
+      "primary_correct": true,
+      "missing_colors": [],
+      "unwanted_extra_colors": []
+    },
+    {
+      "filename": "אדידס ספציאל ירוק ורוד.webp",
+      "expected_colors": [
+        "Green",
+        "Pink"
+      ],
+      "predicted_colors": [
+        "Green",
+        "Brown",
+        "Gray"
+      ],
+      "exact_match": false,
+      "primary_correct": true,
+      "missing_colors": [
+        "Pink"
+      ],
+      "unwanted_extra_colors": [
+        "Brown",
+        "Gray"
+      ]
+    },
+    {
+      "filename": "אוברול ירוק מפוספס.png",
+      "expected_colors": [
+        "Green"
+      ],
+      "predicted_colors": [
+        "Green"
+      ],
+      "exact_match": true,
+      "primary_correct": true,
+      "missing_colors": [],
+      "unwanted_extra_colors": []
+    },
+    {
+      "filename": "בגד גוף עם קאפים סגול חציל זארה.png",
+      "expected_colors": [
+        "Purple"
+      ],
+      "predicted_colors": [
+        "Burgundy"
+      ],
+      "exact_match": false,
+      "primary_correct": false,
+      "missing_colors": [
+        "Purple"
+      ],
+      "unwanted_extra_colors": [
+        "Burgundy"
+      ]
+    },
+    {
+      "filename": "בגד גוץ חולצה בורדו.avif",
+      "expected_colors": [
+        "Burgundy"
+      ],
+      "predicted_colors": [
+        "Burgundy"
+      ],
+      "exact_match": true,
+      "primary_correct": true,
+      "missing_colors": [],
+      "unwanted_extra_colors": []
+    },
+    {
+      "filename": "ג'ינס בצבע חול בלוברי.png",
+      "expected_colors": [
+        "Yellow"
+      ],
+      "predicted_colors": [
+        "Brown"
+      ],
+      "exact_match": false,
+      "primary_correct": false,
+      "missing_colors": [
+        "Yellow"
+      ],
+      "unwanted_extra_colors": [
+        "Brown"
+      ]
+    },
+    {
+      "filename": "ג'ינס שחור קצר.png",
+      "expected_colors": [
+        "Black"
+      ],
+      "predicted_colors": [
+        "Black"
+      ],
+      "exact_match": true,
+      "primary_correct": true,
+      "missing_colors": [],
+      "unwanted_extra_colors": []
+    },
+    {
+      "filename": "ג'קט ג'ינס בהיר אוברסייז.jpg",
+      "expected_colors": [
+        "Blue"
+      ],
+      "predicted_colors": [
+        "Gray"
+      ],
+      "exact_match": false,
+      "primary_correct": false,
+      "missing_colors": [
+        "Blue"
+      ],
+      "unwanted_extra_colors": [
+        "Gray"
+      ]
+    },
+    {
+      "filename": "ג'קט שכמייה אדום.avif",
+      "expected_colors": [
+        "Red"
+      ],
+      "predicted_colors": [
+        "Burgundy",
+        "Red"
+      ],
+      "exact_match": false,
+      "primary_correct": false,
+      "missing_colors": [],
+      "unwanted_extra_colors": [
+        "Burgundy"
+      ]
+    },
+    {
+      "filename": "גופיית בטן לבנה מבריקה.png",
+      "expected_colors": [
+        "White"
+      ],
+      "predicted_colors": [
+        "White"
+      ],
+      "exact_match": true,
+      "primary_correct": true,
+      "missing_colors": [],
+      "unwanted_extra_colors": []
+    },
+    {
+      "filename": "גופיית האלטר בורדו עם ברזל זהב.jpg",
+      "expected_colors": [
+        "Burgundy"
+      ],
+      "predicted_colors": [
+        "Burgundy"
+      ],
+      "exact_match": true,
+      "primary_correct": true,
+      "missing_colors": [],
+      "unwanted_extra_colors": []
+    },
+    {
+      "filename": "גופיית חרדל ריב.png",
+      "expected_colors": [
+        "Yellow"
+      ],
+      "predicted_colors": [
+        "Orange"
+      ],
+      "exact_match": false,
+      "primary_correct": false,
+      "missing_colors": [
+        "Yellow"
+      ],
+      "unwanted_extra_colors": [
+        "Orange"
+      ]
+    },
+    {
+      "filename": "גופיית משבצות תכלת לבן.jpg",
+      "expected_colors": [
+        "Blue",
+        "White"
+      ],
+      "predicted_colors": [
+        "White",
+        "Blue"
+      ],
+      "exact_match": true,
+      "primary_correct": false,
+      "missing_colors": [],
+      "unwanted_extra_colors": []
+    },
+    {
+      "filename": "גופיית סבא לבנה קרופ בלוברי.png",
+      "expected_colors": [
+        "White"
+      ],
+      "predicted_colors": [
+        "White"
+      ],
+      "exact_match": true,
+      "primary_correct": true,
+      "missing_colors": [],
+      "unwanted_extra_colors": []
+    },
+    {
+      "filename": "גופיית סבא תכלת הודיס.png",
+      "expected_colors": [
+        "Blue"
+      ],
+      "predicted_colors": [
+        "Blue"
+      ],
+      "exact_match": true,
+      "primary_correct": true,
+      "missing_colors": [],
+      "unwanted_extra_colors": []
+    },
+    {
+      "filename": "גופיית סריג שחורה עם קשירה בצוואר.png",
+      "expected_colors": [
+        "Black"
+      ],
+      "predicted_colors": [
+        "Black"
+      ],
+      "exact_match": true,
+      "primary_correct": true,
+      "missing_colors": [],
+      "unwanted_extra_colors": []
+    },
+    {
+      "filename": "ג'ינס שחור די98.png",
+      "expected_colors": [
+        "Black"
+      ],
+      "predicted_colors": [
+        "Black"
+      ],
+      "exact_match": true,
+      "primary_correct": true,
+      "missing_colors": [],
+      "unwanted_extra_colors": []
+    },
+    {
+      "filename": "חגורה בורדו עם אבזם זהב.png",
+      "expected_colors": [
+        "Burgundy"
+      ],
+      "predicted_colors": [
+        "Burgundy"
+      ],
+      "exact_match": true,
+      "primary_correct": true,
+      "missing_colors": [],
+      "unwanted_extra_colors": []
+    },
+    {
+      "filename": "חגורה חומה עם אבזם כפול.png",
+      "expected_colors": [
+        "Brown"
+      ],
+      "predicted_colors": [
+        "Black"
+      ],
+      "exact_match": false,
+      "primary_correct": false,
+      "missing_colors": [
+        "Brown"
+      ],
+      "unwanted_extra_colors": [
+        "Black"
+      ]
+    },
+    {
+      "filename": "חגורה חומה עם מסגרת לבנה ואבזם כסף.png",
+      "expected_colors": [
+        "Brown"
+      ],
+      "predicted_colors": [
+        "Brown"
+      ],
+      "exact_match": true,
+      "primary_correct": true,
+      "missing_colors": [],
+      "unwanted_extra_colors": []
+    },
+    {
+      "filename": "חולצה לבנה עם עיטורי שחור.png",
+      "expected_colors": [
+        "Black",
+        "White"
+      ],
+      "predicted_colors": [
+        "White"
+      ],
+      "exact_match": false,
+      "primary_correct": false,
+      "missing_colors": [
+        "Black"
+      ],
+      "unwanted_extra_colors": []
+    },
+    {
+      "filename": "חולצה מכופתרת כחולה.avif",
+      "expected_colors": [
+        "Blue"
+      ],
+      "predicted_colors": [
+        "Blue"
+      ],
+      "exact_match": true,
+      "primary_correct": true,
+      "missing_colors": [],
+      "unwanted_extra_colors": []
+    },
+    {
+      "filename": "חולצת גולף אפורה עם כפתורים.png",
+      "expected_colors": [
+        "Gray"
+      ],
+      "predicted_colors": [
+        "Gray"
+      ],
+      "exact_match": true,
+      "primary_correct": true,
+      "missing_colors": [],
+      "unwanted_extra_colors": []
+    },
+    {
+      "filename": "חולצת פרחים צבעונית עם טוויסט.png",
+      "expected_colors": [
+        "White",
+        "Orange",
+        "Green",
+        "Yellow"
+      ],
+      "predicted_colors": [
+        "Beige"
+      ],
+      "exact_match": false,
+      "primary_correct": false,
+      "missing_colors": [
+        "Green",
+        "Orange",
+        "White",
+        "Yellow"
+      ],
+      "unwanted_extra_colors": [
+        "Beige"
+      ]
+    },
+    {
+      "filename": "טופ כחול צמוד פוראבר 21.png",
+      "expected_colors": [
+        "Blue"
+      ],
+      "predicted_colors": [
+        "Blue",
+        "Gray"
+      ],
+      "exact_match": false,
+      "primary_correct": true,
+      "missing_colors": [],
+      "unwanted_extra_colors": [
+        "Gray"
+      ]
+    },
+    {
+      "filename": "טופ לבן עם תחרה ופפיון.png",
+      "expected_colors": [
+        "White"
+      ],
+      "predicted_colors": [
+        "White"
+      ],
+      "exact_match": true,
+      "primary_correct": true,
+      "missing_colors": [],
+      "unwanted_extra_colors": []
+    },
+    {
+      "filename": "טופ ספורט אפור.png",
+      "expected_colors": [
+        "Gray"
+      ],
+      "predicted_colors": [
+        "Gray"
+      ],
+      "exact_match": true,
+      "primary_correct": true,
+      "missing_colors": [],
+      "unwanted_extra_colors": []
+    },
+    {
+      "filename": "טופ ספורט כחול.png",
+      "expected_colors": [
+        "Blue"
+      ],
+      "predicted_colors": [
+        "Blue"
+      ],
+      "exact_match": true,
+      "primary_correct": true,
+      "missing_colors": [],
+      "unwanted_extra_colors": []
+    },
+    {
+      "filename": "טופ קולר אסימטרי עם נקודות.png",
+      "expected_colors": [
+        "Black",
+        "White"
+      ],
+      "predicted_colors": [
+        "Black"
+      ],
+      "exact_match": false,
+      "primary_correct": true,
+      "missing_colors": [
+        "White"
+      ],
+      "unwanted_extra_colors": []
+    },
+    {
+      "filename": "טופ קולר אסימטרי צהוב.png",
+      "expected_colors": [
+        "Yellow"
+      ],
+      "predicted_colors": [
+        "Beige"
+      ],
+      "exact_match": false,
+      "primary_correct": false,
+      "missing_colors": [
+        "Yellow"
+      ],
+      "unwanted_extra_colors": [
+        "Beige"
+      ]
+    },
+    {
+      "filename": "כפכפי פלטפורמה שחור לבן.jpg",
+      "expected_colors": [
+        "Black",
+        "White"
+      ],
+      "predicted_colors": [
+        "White",
+        "Black"
+      ],
+      "exact_match": true,
+      "primary_correct": false,
+      "missing_colors": [],
+      "unwanted_extra_colors": []
+    },
+    {
+      "filename": "מכנס טרנינג סגול.png",
+      "expected_colors": [
+        "Purple"
+      ],
+      "predicted_colors": [
+        "Purple"
+      ],
+      "exact_match": true,
+      "primary_correct": true,
+      "missing_colors": [],
+      "unwanted_extra_colors": []
+    },
+    {
+      "filename": "מכנסיים קצרים פסים אנכיים כחול לבן.png",
+      "expected_colors": [
+        "Blue",
+        "White"
+      ],
+      "predicted_colors": [
+        "Blue",
+        "White"
+      ],
+      "exact_match": true,
+      "primary_correct": true,
+      "missing_colors": [],
+      "unwanted_extra_colors": []
+    },
+    {
+      "filename": "סטרפלס כיווצים פיסטוק.png",
+      "expected_colors": [
+        "Green"
+      ],
+      "predicted_colors": [
+        "Gray"
+      ],
+      "exact_match": false,
+      "primary_correct": false,
+      "missing_colors": [
+        "Green"
+      ],
+      "unwanted_extra_colors": [
+        "Gray"
+      ]
+    },
+    {
+      "filename": "סטרפלס מבד טול ורודה עם פרחים.png",
+      "expected_colors": [
+        "Pink"
+      ],
+      "predicted_colors": [
+        "Pink"
+      ],
+      "exact_match": true,
+      "primary_correct": true,
+      "missing_colors": [],
+      "unwanted_extra_colors": []
+    },
+    {
+      "filename": "סריג ירוק זית צווארון וי.webp",
+      "expected_colors": [
+        "Green"
+      ],
+      "predicted_colors": [
+        "Brown",
+        "Green"
+      ],
+      "exact_match": false,
+      "primary_correct": false,
+      "missing_colors": [],
+      "unwanted_extra_colors": [
+        "Brown"
+      ]
+    },
+    {
+      "filename": "צמיד זהב לרגל.png",
+      "expected_colors": [
+        "Gold"
+      ],
+      "predicted_colors": [
+        "Gold"
+      ],
+      "exact_match": true,
+      "primary_correct": true,
+      "missing_colors": [],
+      "unwanted_extra_colors": []
+    },
+    {
+      "filename": "צעיף צמר עבה ורוד.png",
+      "expected_colors": [
+        "Pink"
+      ],
+      "predicted_colors": [
+        "Pink",
+        "Burgundy"
+      ],
+      "exact_match": false,
+      "primary_correct": true,
+      "missing_colors": [],
+      "unwanted_extra_colors": [
+        "Burgundy"
+      ]
+    },
+    {
+      "filename": "קליפס מנומר לשיער.png",
+      "expected_colors": [
+        "Brown",
+        "Black"
+      ],
+      "predicted_colors": [
+        "Brown",
+        "Black",
+        "Orange"
+      ],
+      "exact_match": false,
+      "primary_correct": true,
+      "missing_colors": [],
+      "unwanted_extra_colors": [
+        "Orange"
+      ]
+    },
+    {
+      "filename": "קרדיגן אדום.avif",
+      "expected_colors": [
+        "Red"
+      ],
+      "predicted_colors": [
+        "Red"
+      ],
+      "exact_match": true,
+      "primary_correct": true,
+      "missing_colors": [],
+      "unwanted_extra_colors": []
+    },
+    {
+      "filename": "שמלה אדומה פרחונית.png",
+      "expected_colors": [
+        "Red"
+      ],
+      "predicted_colors": [
+        "Burgundy",
+        "Brown"
+      ],
+      "exact_match": false,
+      "primary_correct": false,
+      "missing_colors": [
+        "Red"
+      ],
+      "unwanted_extra_colors": [
+        "Brown",
+        "Burgundy"
+      ]
+    },
+    {
+      "filename": "שמלה לבנה עם עיטורי תחרה זארה.png",
+      "expected_colors": [
+        "White"
+      ],
+      "predicted_colors": [
+        "White"
+      ],
+      "exact_match": true,
+      "primary_correct": true,
+      "missing_colors": [],
+      "unwanted_extra_colors": []
+    },
+    {
+      "filename": "שמלה פרחונית צבעונית עם פפיון.png",
+      "expected_colors": [
+        "Gray",
+        "Pink",
+        "Green",
+        "Blue"
+      ],
+      "predicted_colors": [
+        "Gray",
+        "Blue",
+        "Black"
+      ],
+      "exact_match": false,
+      "primary_correct": true,
+      "missing_colors": [
+        "Green",
+        "Pink"
+      ],
+      "unwanted_extra_colors": [
+        "Black"
+      ]
+    },
+    {
+      "filename": "שמלת מיני ורודה מבריקה.png",
+      "expected_colors": [
+        "Pink"
+      ],
+      "predicted_colors": [
+        "Pink",
+        "Burgundy"
+      ],
+      "exact_match": false,
+      "primary_correct": true,
+      "missing_colors": [],
+      "unwanted_extra_colors": [
+        "Burgundy"
+      ]
+    },
+    {
+      "filename": "שמלת מיני שחורה עם ורדים.jpg",
+      "expected_colors": [
+        "Black",
+        "Red"
+      ],
+      "predicted_colors": [
+        "Black",
+        "Burgundy"
+      ],
+      "exact_match": false,
+      "primary_correct": true,
+      "missing_colors": [
+        "Red"
+      ],
+      "unwanted_extra_colors": [
+        "Burgundy"
+      ]
+    },
+    {
+      "filename": "שמלת מעטפת כחולה עם פרחים.png",
+      "expected_colors": [
+        "Blue"
+      ],
+      "predicted_colors": [
+        "Blue"
+      ],
+      "exact_match": true,
+      "primary_correct": true,
+      "missing_colors": [],
+      "unwanted_extra_colors": []
+    },
+    {
+      "filename": "שמלת קומות קצרה ורודה.png",
+      "expected_colors": [
+        "Pink"
+      ],
+      "predicted_colors": [
+        "Pink"
+      ],
+      "exact_match": true,
+      "primary_correct": true,
+      "missing_colors": [],
+      "unwanted_extra_colors": []
+    },
+    {
+      "filename": "שעון יד צמיד זהב.webp",
+      "expected_colors": [
+        "Gold"
+      ],
+      "predicted_colors": [
+        "Gold"
+      ],
+      "exact_match": true,
+      "primary_correct": true,
+      "missing_colors": [],
+      "unwanted_extra_colors": []
+    },
+    {
+      "filename": "שרשרת זהב עם יהלום.webp",
+      "expected_colors": [
+        "Gold"
+      ],
+      "predicted_colors": [
+        "Gold"
+      ],
+      "exact_match": true,
+      "primary_correct": true,
+      "missing_colors": [],
+      "unwanted_extra_colors": []
+    }
+  ]
+}

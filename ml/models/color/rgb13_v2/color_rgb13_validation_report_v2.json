@@ -2,7 +2,7 @@
   "seed": 42,
   "source": "dataset\\colors\\color_rgb13_split_v2.csv",
   "split_counts_only": {
-    "train": 942,
+    "train": 943,
     "validation": 201,
     "test": 199
   },
