@@ -7,6 +7,7 @@ interface ItemDetailsModalProps {
   item: ClothingItem;
   onClose: () => void;
   onEdit: (item: ClothingItem) => void;
+  onStyleWithAI: (item: ClothingItem) => void;
   onStyle: (item: ClothingItem) => void;
 }
 
@@ -27,7 +28,7 @@ function Detail({ label, value }: DetailProps) {
   );
 }
 
-export function ItemDetailsModal({ item, onClose, onEdit, onStyle }: ItemDetailsModalProps) {
+export function ItemDetailsModal({ item, onClose, onEdit, onStyleWithAI, onStyle }: ItemDetailsModalProps) {
   const colors = item.colors?.length ? item.colors : item.color ? [item.color] : [];
   const resolvedHighQualityCutoutUrl = useResolvedImageUrl(item.high_quality_cutout_url || '');
   const resolvedCatalogImageUrl = useResolvedImageUrl(item.image_url || '');
@@ -111,20 +112,27 @@ export function ItemDetailsModal({ item, onClose, onEdit, onStyle }: ItemDetails
             </div>
           )}
 
-          <div className="mt-auto flex flex-wrap gap-3 pt-12">
+          <div className="mt-auto grid grid-cols-[0.8fr_1.1fr_1.1fr] items-stretch gap-1.5 pt-12">
             <button
               type="button"
               onClick={() => onEdit(item)}
-              className="bg-stone-800 px-6 py-2.5 text-[10px] tracking-[0.16em] text-white transition-colors hover:bg-stone-700"
+              className="whitespace-nowrap border border-stone-800 bg-stone-800 px-2 py-2.5 text-[8px] tracking-[0.1em] text-white transition-colors hover:bg-stone-700"
             >
               EDIT ITEM
             </button>
             <button
               type="button"
               onClick={() => onStyle(item)}
-              className="bg-stone-800 px-6 py-2.5 text-[10px] tracking-[0.16em] text-white transition-colors hover:bg-stone-700"
+              className="whitespace-nowrap border border-stone-800 bg-stone-800 px-2 py-2.5 text-[8px] tracking-[0.1em] text-white transition-colors hover:bg-stone-700"
             >
               STYLE THIS ITEM
+            </button>
+            <button
+              type="button"
+              onClick={() => onStyleWithAI(item)}
+              className="whitespace-nowrap border border-stone-800 bg-stone-800 px-2 py-2.5 text-[8px] tracking-[0.1em] text-white transition-colors hover:bg-stone-700"
+            >
+              STYLE WITH AI
             </button>
           </div>
         </div>

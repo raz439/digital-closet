@@ -6,6 +6,7 @@ export interface RecommendationContext {
   occasion?: string;
   desiredStyles?: string[];
   weatherIntent?: 'rainy' | 'hot' | 'warm' | 'cold';
+  mandatoryItemId?: string;
 }
 
 export interface RecommendationScoreBreakdown {
@@ -229,12 +230,13 @@ const validateCore = (core: CoreOutfit, context: RecommendationContext): string[
   const reasons: string[] = [];
   const temperature = context.temperatureC;
   const occasion = context.occasion?.toLowerCase();
+  const isMandatory = (item?: ClothingItem) => Boolean(item && item.id === context.mandatoryItemId);
   if (core.dress && core.bottom) reasons.push('Dress or jumpsuit cannot be combined with a bottom');
-  if (context.weatherIntent === 'rainy' && subtype(core.shoes) === 'flip flops') reasons.push('Flip flops are unsuitable for rain');
-  if (context.weatherIntent === 'rainy' && isShorts(core.bottom) && (temperature === undefined || temperature <= 22)) reasons.push('Shorts are unsuitable for cool rain');
-  if (temperature !== undefined && temperature <= 15 && isShorts(core.bottom) && occasion !== 'beach') reasons.push('Shorts are too exposed for the temperature');
-  if (temperature !== undefined && temperature >= 30 && core.top && isHeavy(core.top)) reasons.push('Heavy knitwear is unsuitable for very hot weather');
-  if (occasion === 'beach' && core.top && isHeavy(core.top)) reasons.push('Heavy knitwear is unsuitable for the beach');
+  if (context.weatherIntent === 'rainy' && subtype(core.shoes) === 'flip flops' && !isMandatory(core.shoes)) reasons.push('Flip flops are unsuitable for rain');
+  if (context.weatherIntent === 'rainy' && isShorts(core.bottom) && !isMandatory(core.bottom) && (temperature === undefined || temperature <= 22)) reasons.push('Shorts are unsuitable for cool rain');
+  if (temperature !== undefined && temperature <= 15 && isShorts(core.bottom) && !isMandatory(core.bottom) && occasion !== 'beach') reasons.push('Shorts are too exposed for the temperature');
+  if (temperature !== undefined && temperature >= 30 && core.top && isHeavy(core.top) && !isMandatory(core.top)) reasons.push('Heavy knitwear is unsuitable for very hot weather');
+  if (occasion === 'beach' && core.top && isHeavy(core.top) && !isMandatory(core.top)) reasons.push('Heavy knitwear is unsuitable for the beach');
   return reasons;
 };
 

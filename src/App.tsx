@@ -23,6 +23,8 @@ import { ClosetGrid } from './components/ClosetGrid';
 import { UploadModal } from './components/UploadModal';
 import { EditItemModal } from './components/EditItemModal';
 import { ItemDetailsModal } from './components/ItemDetailsModal';
+import { StyleWithAIModal } from './components/StyleWithAIModal';
+import { WeatherCard } from './components/WeatherCard';
 import { OutfitBuilder } from './components/OutfitBuilder';
 import { OutfitsPage } from './components/OutfitsPage';
 import { createImageReference, createLookSnapshotReference, deleteImage, getImage, getImageId, getLookSnapshotImageId, hasMigratableLegacyImages, migrateLegacyBase64Images, resolveImageDataForSnapshot, saveImage, saveImages } from './lib/imageStorage';
@@ -57,9 +59,10 @@ export default function App() {
   const [editingOutfit, setEditingOutfit] = useState<Outfit | null>(null);
   const [editingItem, setEditingItem] = useState<ClothingItem | null>(null);
   const [detailsItem, setDetailsItem] = useState<ClothingItem | null>(null);
+  const [styleWithAIItem, setStyleWithAIItem] = useState<ClothingItem | null>(null);
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const pageContentRef = useRef<HTMLDivElement>(null);
-  const foregroundModalOpen = showUpload || Boolean(editingItem) || Boolean(detailsItem) || Boolean(pendingDeleteId) || showBuilder;
+  const foregroundModalOpen = showUpload || Boolean(editingItem) || Boolean(detailsItem) || Boolean(styleWithAIItem) || Boolean(pendingDeleteId) || showBuilder;
 
   useEffect(() => {
     const pageContent = pageContentRef.current;
@@ -612,13 +615,16 @@ export default function App() {
               </div>
             </div>
           ) : (
-            <div>
-              <h1 className="text-2xl font-light text-stone-800 tracking-wide mb-1">My Looks</h1>
-              <p className="text-[10px] text-stone-400 tracking-[0.14em] uppercase">
-                {loadingOutfits
-                  ? 'Loading...'
-                  : `${outfits.length} look${outfits.length !== 1 ? 's' : ''} saved`}
-              </p>
+            <div className="flex flex-col items-start justify-between gap-5 sm:flex-row sm:gap-8">
+              <div className="pt-1">
+                <h1 className="text-2xl font-light text-stone-800 tracking-wide mb-1">My Looks</h1>
+                <p className="text-[10px] text-stone-400 tracking-[0.14em] uppercase">
+                  {loadingOutfits
+                    ? 'Loading...'
+                    : `${outfits.length} look${outfits.length !== 1 ? 's' : ''} saved`}
+                </p>
+              </div>
+              <WeatherCard />
             </div>
           )}
         </div>
@@ -702,6 +708,10 @@ export default function App() {
             setDetailsItem(null);
             handleEditItem(item);
           }}
+          onStyleWithAI={(item) => {
+            setDetailsItem(null);
+            setStyleWithAIItem(item);
+          }}
           onStyle={(item) => {
             setDetailsItem(null);
             setEditingOutfit(null);
@@ -710,6 +720,33 @@ export default function App() {
             setBuilderInitialLayouts({});
             setView('outfits');
             setShowBuilder(true);
+          }}
+        />
+      )}
+
+      {styleWithAIItem && (
+        <StyleWithAIModal
+          anchorItem={styleWithAIItem}
+          allItems={items}
+          onClose={() => setStyleWithAIItem(null)}
+          onEditLook={(outfitItems, layouts) => {
+            setStyleWithAIItem(null);
+            setEditingOutfit(null);
+            setBuilderInitialItemId(null);
+            setBuilderInitialItemIds(outfitItems.map((item) => item.id));
+            setBuilderInitialLayouts(layouts);
+            setView('outfits');
+            setShowBuilder(true);
+          }}
+          onSaveLook={async (outfitItems, name, layouts) => {
+            const seasons = outfitItems.map((item) => {
+              if (Array.isArray(item.season)) return item.season[0] || 'all year';
+              return item.season || 'all year';
+            });
+            const season: Season = seasons.includes('all year')
+              ? 'all year'
+              : (seasons[0] as Season) || 'all year';
+            await handleSaveOutfit(name, 'casual', season, outfitItems.map((item) => item.id), layouts);
           }}
         />
       )}

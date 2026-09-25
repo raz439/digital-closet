@@ -19,7 +19,7 @@ interface OutfitRecommendationsProps {
 
 let generalIdeasRotation = 0;
 
-const getRecommendationLayoutItems = (outfit: RecommendedOutfit): RecommendationLayoutItem[] => {
+export const getRecommendationLayoutItems = (outfit: RecommendedOutfit): RecommendationLayoutItem[] => {
   const entries: RecommendationLayoutItem[] = [];
   if (outfit.top) entries.push({ item: outfit.top, role: 'core-top' });
   if (outfit.bottom) entries.push({ item: outfit.bottom, role: 'core-bottom' });
@@ -32,21 +32,35 @@ const getRecommendationLayoutItems = (outfit: RecommendedOutfit): Recommendation
   return entries;
 };
 
-const getItems = (outfit: RecommendedOutfit): ClothingItem[] =>
+export const getItemsFromRecommendation = (outfit: RecommendedOutfit): ClothingItem[] =>
   getRecommendationLayoutItems(outfit).map(({ item }) => item);
 
-const getRecommendationPieces = async (outfit: RecommendedOutfit): Promise<LookbookCompositionPiece[]> => {
+export const getRecommendationPieces = async (outfit: RecommendedOutfit): Promise<LookbookCompositionPiece[]> => {
   const layoutItems = getRecommendationLayoutItems(outfit);
   const items = layoutItems.map(({ item }) => item);
-  const bounds = Object.fromEntries(await Promise.all(items.map(async (item) => [item.id, await getVisibleImageBounds(item.image_url)] as const)));
+  const bounds = Object.fromEntries(await Promise.all(items.map(async (item) => [
+    item.id,
+    await getVisibleImageBounds(
+      item.high_quality_cutout_url || item.image_url,
+      item.high_quality_cutout_url ? item.image_url : ''
+    ),
+  ] as const)));
   const templateLayouts = createRecommendationTemplateLayouts(items, bounds);
   const coreLayouts = createRecommendationCoreLayouts(layoutItems, bounds);
   const layouts = { ...templateLayouts, ...coreLayouts };
-  return items.map((item) => ({ id: item.id, imageRef: item.image_url, category: normalizeCategory(item.category), alt: item.name, isWhite: hasWhiteColor(item.colors, item.color), layout: layouts[item.id] }));
+  return items.map((item) => ({
+    id: item.id,
+    imageRef: item.high_quality_cutout_url || item.image_url,
+    fallbackImageRef: item.high_quality_cutout_url ? item.image_url : undefined,
+    category: normalizeCategory(item.category),
+    alt: item.name,
+    isWhite: hasWhiteColor(item.colors, item.color),
+    layout: layouts[item.id],
+  }));
 };
-const layoutsFromPieces = (pieces: LookbookCompositionPiece[]) => Object.fromEntries(pieces.map((piece) => [piece.id, piece.layout as OutfitCanvasLayout]));
+export const layoutsFromPieces = (pieces: LookbookCompositionPiece[]) => Object.fromEntries(pieces.map((piece) => [piece.id, piece.layout as OutfitCanvasLayout]));
 
-function getLookLabel(outfit: RecommendedOutfit, context?: RecommendationContext): string {
+export function getLookLabel(outfit: RecommendedOutfit, context?: RecommendationContext): string {
   const contextOccasion = context?.occasion?.trim();
   const contextSeason = context?.season && context.season !== 'all year' ? context.season : '';
   if (contextOccasion || contextSeason || context?.weatherIntent) {
@@ -244,7 +258,7 @@ export function OutfitRecommendations({ onSaveOutfit, onEditOutfit }: OutfitReco
     setSavingKey(key);
     setSaveError('');
     try {
-      await onSaveOutfit(getItems(outfit), getLookLabel(outfit, context) || `Look ${index + 1}`, layoutsFromPieces(pieces));
+      await onSaveOutfit(getItemsFromRecommendation(outfit), getLookLabel(outfit, context) || `Look ${index + 1}`, layoutsFromPieces(pieces));
       setSavedKeys((current) => new Set(current).add(key));
     } catch (error) {
       console.error('Error saving recommended look:', error);
@@ -269,7 +283,7 @@ export function OutfitRecommendations({ onSaveOutfit, onEditOutfit }: OutfitReco
     return (
       <div className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
         {ideas.map((outfit, index) => {
-          const key = `${prefix}-${getItems(outfit).map((item) => item.id).join('-')}`;
+          const key = `${prefix}-${getItemsFromRecommendation(outfit).map((item) => item.id).join('-')}`;
           return (
             <RecommendationCardWithLayout
               key={key}
@@ -280,7 +294,7 @@ export function OutfitRecommendations({ onSaveOutfit, onEditOutfit }: OutfitReco
               saved={savedKeys.has(key)}
               onPreview={(pieces) => setPreview({ outfit, pieces, context, key, index })}
               onSave={(pieces) => void saveLook(outfit, key, index, pieces, context)}
-              onEdit={(pieces) => onEditOutfit?.(getItems(outfit), layoutsFromPieces(pieces))}
+              onEdit={(pieces) => onEditOutfit?.(getItemsFromRecommendation(outfit), layoutsFromPieces(pieces))}
             />
           );
         })}
@@ -356,7 +370,7 @@ export function OutfitRecommendations({ onSaveOutfit, onEditOutfit }: OutfitReco
                   {savingKey === preview.key ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : savedKeys.has(preview.key) ? <Check className="h-3.5 w-3.5" /> : <Save className="h-3.5 w-3.5" />}
                   {savingKey === preview.key ? 'Saving' : savedKeys.has(preview.key) ? 'Saved' : 'Save Look'}
                 </button>
-                <button type="button" onClick={() => { setPreview(null); onEditOutfit?.(getItems(preview.outfit), layoutsFromPieces(preview.pieces)); }} className="flex items-center justify-center gap-2 border border-stone-200 px-5 py-3 text-[10px] uppercase tracking-[0.16em] text-stone-600">
+                <button type="button" onClick={() => { setPreview(null); onEditOutfit?.(getItemsFromRecommendation(preview.outfit), layoutsFromPieces(preview.pieces)); }} className="flex items-center justify-center gap-2 border border-stone-200 px-5 py-3 text-[10px] uppercase tracking-[0.16em] text-stone-600">
                   <Pencil className="h-3.5 w-3.5" /> Edit
                 </button>
               </div>
