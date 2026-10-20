@@ -106,6 +106,78 @@ export function deleteImage(imageId: string): Promise<void> {
   return runRequest('readwrite', (store) => store.delete(imageId)).then(() => undefined);
 }
 
+function getItemImageReferences(item: ClothingItem): string[] {
+  return [
+    item.image_url,
+    item.original_image_url ?? '',
+    item.high_quality_cutout_url ?? '',
+  ];
+}
+
+export function getReferencedImageIds(
+  items: ClothingItem[],
+  additionalReferences: string[] = []
+): Set<string> {
+  return new Set(
+    [...items.flatMap(getItemImageReferences), ...additionalReferences]
+      .map((reference) => getImageId(reference))
+      .filter((imageId): imageId is string => Boolean(imageId))
+  );
+}
+
+/**
+ * Removes stored images that are no longer referenced by wardrobe metadata.
+ * Callers may provide saved-look snapshot references because snapshots share
+ * the same IndexedDB object store and must survive wardrobe-item deletion.
+ */
+export async function cleanupOrphanedImages(
+  items: ClothingItem[],
+  additionalReferences: string[] = []
+): Promise<{ deletedCount: number; keptCount: number }> {
+  const referencedImageIds = getReferencedImageIds(items, additionalReferences);
+
+  return openDatabase().then(
+    (database) =>
+      new Promise<{ deletedCount: number; keptCount: number }>((resolve, reject) => {
+        const transaction = database.transaction(IMAGE_STORE, 'readwrite');
+        const store = transaction.objectStore(IMAGE_STORE);
+        const keysRequest = store.getAllKeys();
+        let deletedCount = 0;
+        let keptCount = 0;
+
+        keysRequest.onsuccess = () => {
+          for (const key of keysRequest.result) {
+            if (typeof key === 'string' && referencedImageIds.has(key)) {
+              keptCount += 1;
+              continue;
+            }
+            store.delete(key);
+            deletedCount += 1;
+          }
+        };
+        keysRequest.onerror = () => {
+          transaction.abort();
+        };
+        transaction.oncomplete = () => {
+          database.close();
+          resolve({ deletedCount, keptCount });
+        };
+        transaction.onerror = () => {
+          database.close();
+          reject(transaction.error ?? new Error('Could not clean up orphaned wardrobe images.'));
+        };
+        transaction.onabort = () => {
+          database.close();
+          reject(
+            transaction.error ??
+              keysRequest.error ??
+              new Error('Wardrobe image cleanup was cancelled.')
+          );
+        };
+      })
+  );
+}
+
 export function createImageReference(imageId: string): string {
   return `${REFERENCE_PREFIX}${imageId}`;
 }

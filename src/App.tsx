@@ -27,7 +27,7 @@ import { StyleWithAIModal } from './components/StyleWithAIModal';
 import { WeatherCard } from './components/WeatherCard';
 import { OutfitBuilder } from './components/OutfitBuilder';
 import { OutfitsPage } from './components/OutfitsPage';
-import { createImageReference, createLookSnapshotReference, deleteImage, getImage, getImageId, getLookSnapshotImageId, hasMigratableLegacyImages, migrateLegacyBase64Images, resolveImageDataForSnapshot, saveImage, saveImages } from './lib/imageStorage';
+import { cleanupOrphanedImages, createImageReference, createLookSnapshotReference, deleteImage, getImage, getImageId, getLookSnapshotImageId, hasMigratableLegacyImages, migrateLegacyBase64Images, resolveImageDataForSnapshot, saveImage, saveImages } from './lib/imageStorage';
 import type { OutfitCanvasLayout } from './lib/outfitLayout';
 
 type View = 'closet' | 'outfits';
@@ -42,6 +42,34 @@ const DEFAULT_FILTERS: Filters = {
 };
 
 const IMAGE_MIGRATION_MARKER = 'wardrobe_image_migration_v1';
+const IMAGE_CLEANUP_MARKER = 'wardrobe_image_cleanup_v1';
+
+function getSavedLookImageReferences(outfits: Outfit[]): string[] {
+  return outfits.flatMap((outfit) =>
+    (outfit.outfit_items ?? []).flatMap((outfitItem) =>
+      outfitItem.snapshot_image_ref ? [outfitItem.snapshot_image_ref] : []
+    )
+  );
+}
+
+function verifyLoadedItemsForImageCleanup(items: ClothingItem[]): void {
+  const storedValue = localStorage.getItem('wardrobe_items');
+  if (!storedValue) return;
+  const parsed: unknown = JSON.parse(storedValue);
+  if (!Array.isArray(parsed) || parsed.length !== items.length) {
+    throw new Error('Wardrobe metadata could not be verified for safe image cleanup.');
+  }
+}
+
+function getStoredOutfitsForImageCleanup(): Outfit[] {
+  const storedValue = localStorage.getItem('wardrobe_outfits');
+  if (!storedValue) return [];
+  const parsed: unknown = JSON.parse(storedValue);
+  if (!Array.isArray(parsed)) {
+    throw new Error('Saved-look metadata could not be verified for safe image cleanup.');
+  }
+  return parsed as Outfit[];
+}
 
 export default function App() {
   const [view, setView] = useState<View>('closet');
@@ -79,10 +107,12 @@ export default function App() {
       try {
         const storedItems = getLocalItems();
         const migrationComplete = localStorage.getItem(IMAGE_MIGRATION_MARKER) === 'complete';
+        let loadedItems = storedItems;
 
         if (!migrationComplete || hasMigratableLegacyImages(storedItems)) {
           const result = await migrateLegacyBase64Images(storedItems);
           if (result.migratedCount > 0) saveLocalItems(result.items);
+          loadedItems = result.items;
 
           if (result.failedCount === 0 && !hasMigratableLegacyImages(result.items)) {
             localStorage.setItem(IMAGE_MIGRATION_MARKER, 'complete');
@@ -90,10 +120,29 @@ export default function App() {
             localStorage.removeItem(IMAGE_MIGRATION_MARKER);
           }
 
-          if (active) setItems(result.items);
-        } else if (active) {
-          setItems(storedItems);
         }
+
+        if (localStorage.getItem(IMAGE_CLEANUP_MARKER) !== 'complete') {
+          try {
+            verifyLoadedItemsForImageCleanup(loadedItems);
+            const storedOutfits = getStoredOutfitsForImageCleanup();
+            const result = await cleanupOrphanedImages(
+              loadedItems,
+              getSavedLookImageReferences(storedOutfits)
+            );
+            localStorage.setItem(IMAGE_CLEANUP_MARKER, 'complete');
+            if (import.meta.env.DEV) {
+              console.info(
+                `[image storage] One-time cleanup deleted ${result.deletedCount} orphaned image(s); kept ${result.keptCount}.`
+              );
+            }
+          } catch (cleanupError) {
+            localStorage.removeItem(IMAGE_CLEANUP_MARKER);
+            console.error('Could not complete one-time wardrobe image cleanup:', cleanupError);
+          }
+        }
+
+        if (active) setItems(loadedItems);
       } catch (error) {
         console.error('Error loading or migrating items:', error);
         if (active) setItems([]);
@@ -123,7 +172,11 @@ export default function App() {
 
   useEffect(() => {
     if (!loadingItems) {
-      saveLocalItems(items);
+      try {
+        saveLocalItems(items);
+      } catch (error) {
+        console.error('Error persisting wardrobe item state:', error);
+      }
     }
   }, [items, loadingItems]);
 
@@ -195,6 +248,7 @@ export default function App() {
       if (imageId) await deleteImage(imageId).catch(() => undefined);
       if (originalImageId) await deleteImage(originalImageId).catch(() => undefined);
       if (highQualityCutoutId) await deleteImage(highQualityCutoutId).catch(() => undefined);
+      await cleanupOrphanedImages(items, getSavedLookImageReferences(outfits)).catch(() => undefined);
       console.error('Error adding item:', error);
       throw error;
     }
@@ -240,16 +294,15 @@ export default function App() {
         }
       }
 
-      const imageIds = [...new Set([
-        getImageId(item.image_url),
-        getImageId(item.original_image_url ?? ''),
-        getImageId(item.high_quality_cutout_url ?? ''),
-      ].filter((imageId): imageId is string => Boolean(imageId)))];
-      await Promise.all(imageIds.map((imageId) =>
-        deleteImage(imageId).catch((error) => console.error('Error deleting wardrobe image:', error))
-      ));
-      deleteLocalItem(id);
-      setItems((prev) => prev.filter((i) => i.id !== id));
+      if (!deleteLocalItem(id)) {
+        throw new Error('The wardrobe item metadata could not be deleted.');
+      }
+      const remainingItems = items.filter((candidate) => candidate.id !== id);
+      setItems(remainingItems);
+      await cleanupOrphanedImages(
+        remainingItems,
+        getSavedLookImageReferences(outfits)
+      ).catch((error) => console.error('Error cleaning up images after item deletion:', error));
     } catch (error) {
       console.error('Error deleting item:', error);
     }
@@ -260,10 +313,6 @@ export default function App() {
   };
 
   const handleSaveEditedItem = async (updatedItem: ClothingItem) => {
-    const previousItem = items.find((item) => item.id === updatedItem.id);
-    const previousImageId = getImageId(previousItem?.image_url ?? '');
-    const previousOriginalImageId = getImageId(previousItem?.original_image_url ?? '');
-    const previousHighQualityCutoutId = getImageId(previousItem?.high_quality_cutout_url ?? '');
     let replacementImageId: string | null = null;
     let replacementOriginalImageId: string | null = null;
     let replacementHighQualityCutoutId: string | null = null;
@@ -292,25 +341,21 @@ export default function App() {
         }
       }
 
-      updateLocalItem(itemToSave.id, itemToSave);
-      setItems((prev) => prev.map((i) => (i.id === itemToSave.id ? itemToSave : i)));
+      const persistedItem = updateLocalItem(itemToSave.id, itemToSave);
+      if (!persistedItem) throw new Error('The wardrobe item metadata could not be updated.');
+      setItems((prev) => prev.map((i) => (i.id === persistedItem.id ? persistedItem : i)));
       setEditingItem(null);
 
-      const activeImageIds = new Set([
-        getImageId(itemToSave.image_url),
-        getImageId(itemToSave.original_image_url ?? ''),
-        getImageId(itemToSave.high_quality_cutout_url ?? ''),
-      ].filter((imageId): imageId is string => Boolean(imageId)));
-      const replacedImageIds = [...new Set([previousImageId, previousOriginalImageId, previousHighQualityCutoutId]
-        .filter((imageId): imageId is string => imageId !== null)
-        .filter((imageId) => !activeImageIds.has(imageId)))];
-      await Promise.all(replacedImageIds.map((imageId) =>
-        deleteImage(imageId).catch((error) => console.error('Error deleting replaced wardrobe image:', error))
-      ));
+      const persistedItems = items.map((item) => (item.id === persistedItem.id ? persistedItem : item));
+      await cleanupOrphanedImages(
+        persistedItems,
+        getSavedLookImageReferences(outfits)
+      ).catch((error) => console.error('Error cleaning up images after item replacement:', error));
     } catch (error) {
       if (replacementImageId) await deleteImage(replacementImageId).catch(() => undefined);
       if (replacementOriginalImageId) await deleteImage(replacementOriginalImageId).catch(() => undefined);
       if (replacementHighQualityCutoutId) await deleteImage(replacementHighQualityCutoutId).catch(() => undefined);
+      await cleanupOrphanedImages(items, getSavedLookImageReferences(outfits)).catch(() => undefined);
       console.error('Error updating item:', error);
       throw error;
     }
@@ -339,6 +384,9 @@ export default function App() {
       const newOutfit = addLocalOutfit(name, occasion, season, itemIds, layouts, snapshots);
       setOutfits((prev) => [newOutfit, ...prev]);
     } catch (error) {
+      await cleanupOrphanedImages(items, getSavedLookImageReferences(outfits)).catch((cleanupError) =>
+        console.error('Error cleaning up images after failed look save:', cleanupError)
+      );
       console.error('Error saving outfit:', error);
       throw error;
     }
@@ -352,57 +400,70 @@ export default function App() {
     itemIds: string[],
     layouts: Record<string, OutfitCanvasLayout> = {}
   ) => {
-    const existingOutfit = outfits.find((outfit) => outfit.id === outfitId);
-    if (!existingOutfit) throw new Error('This saved look is no longer available.');
+    try {
+      const existingOutfit = outfits.find((outfit) => outfit.id === outfitId);
+      if (!existingOutfit) throw new Error('This saved look is no longer available.');
 
-    const existingItems = new Map(
-      (existingOutfit.outfit_items ?? []).map((outfitItem) => [outfitItem.clothing_item_id, outfitItem])
-    );
-    const snapshots: Record<string, Awaited<ReturnType<typeof saveAndVerifyLookSnapshot>>> = {};
+      const existingItems = new Map(
+        (existingOutfit.outfit_items ?? []).map((outfitItem) => [outfitItem.clothing_item_id, outfitItem])
+      );
+      const snapshots: Record<string, Awaited<ReturnType<typeof saveAndVerifyLookSnapshot>>> = {};
 
-    for (const itemId of itemIds) {
-      const liveItem = items.find((candidate) => candidate.id === itemId);
-      if (liveItem) {
-        try {
-          snapshots[itemId] = await saveAndVerifyLookSnapshot(liveItem);
-        } catch (error) {
-          console.error(`Error protecting image for ${liveItem.name}:`, error);
-          throw new Error(`Could not save changes because ${liveItem.name}'s image could not be preserved.`);
+      for (const itemId of itemIds) {
+        const liveItem = items.find((candidate) => candidate.id === itemId);
+        if (liveItem) {
+          try {
+            snapshots[itemId] = await saveAndVerifyLookSnapshot(liveItem);
+          } catch (error) {
+            console.error(`Error protecting image for ${liveItem.name}:`, error);
+            throw new Error(`Could not save changes because ${liveItem.name}'s image could not be preserved.`);
+          }
+          continue;
         }
-        continue;
+
+        const previous = existingItems.get(itemId);
+        if (!previous?.snapshot_image_ref || !previous.snapshot_category) {
+          throw new Error('A deleted piece no longer has a usable saved image. Remove it before saving changes.');
+        }
+        const snapshotImageId = getImageId(previous.snapshot_image_ref);
+        if (!snapshotImageId || !(await getImage(snapshotImageId))) {
+          throw new Error('A deleted piece\'s saved image is unavailable. Remove it before saving changes.');
+        }
+        snapshots[itemId] = {
+          imageRef: previous.snapshot_image_ref,
+          category: normalizeCategory(previous.snapshot_category),
+        };
       }
 
-      const previous = existingItems.get(itemId);
-      if (!previous?.snapshot_image_ref || !previous.snapshot_category) {
-        throw new Error('A deleted piece no longer has a usable saved image. Remove it before saving changes.');
-      }
-      const snapshotImageId = getImageId(previous.snapshot_image_ref);
-      if (!snapshotImageId || !(await getImage(snapshotImageId))) {
-        throw new Error('A deleted piece\'s saved image is unavailable. Remove it before saving changes.');
-      }
-      snapshots[itemId] = {
-        imageRef: previous.snapshot_image_ref,
-        category: normalizeCategory(previous.snapshot_category),
-      };
+      const updatedOutfit = updateLocalOutfit(
+        outfitId,
+        name,
+        occasion,
+        season,
+        itemIds,
+        layouts,
+        snapshots
+      );
+      if (!updatedOutfit) throw new Error('This saved look could not be updated.');
+      const updatedOutfits = outfits.map((outfit) => (outfit.id === outfitId ? updatedOutfit : outfit));
+      setOutfits(updatedOutfits);
+      await cleanupOrphanedImages(items, getSavedLookImageReferences(updatedOutfits)).catch((error) =>
+        console.error('Error cleaning up images after updating look:', error)
+      );
+    } catch (error) {
+      await cleanupOrphanedImages(items, getSavedLookImageReferences(outfits)).catch((cleanupError) =>
+        console.error('Error cleaning up images after failed look update:', cleanupError)
+      );
+      throw error;
     }
-
-    const updatedOutfit = updateLocalOutfit(
-      outfitId,
-      name,
-      occasion,
-      season,
-      itemIds,
-      layouts,
-      snapshots
-    );
-    if (!updatedOutfit) throw new Error('This saved look could not be updated.');
-    setOutfits((current) => current.map((outfit) => (outfit.id === outfitId ? updatedOutfit : outfit)));
   };
 
-  const handleDeleteOutfit = (id: string) => {
+  const handleDeleteOutfit = async (id: string) => {
     try {
-      deleteLocalOutfit(id);
-      setOutfits((prev) => prev.filter((o) => o.id !== id));
+      if (!deleteLocalOutfit(id)) throw new Error('The saved look metadata could not be deleted.');
+      const remainingOutfits = outfits.filter((outfit) => outfit.id !== id);
+      setOutfits(remainingOutfits);
+      await cleanupOrphanedImages(items, getSavedLookImageReferences(remainingOutfits));
     } catch (error) {
       console.error('Error deleting outfit:', error);
     }
@@ -457,6 +518,7 @@ export default function App() {
   };
 
   const handleImportWardrobe = async (file: File) => {
+    let restoredImagesDuringImport = false;
     try {
       if (!file.name.toLowerCase().endsWith('.json')) {
         throw new Error('The selected file is not a JSON file.');
@@ -549,10 +611,32 @@ export default function App() {
         fit: normalizeFit(item.fit),
       }));
       await saveImages(imagesToRestore);
+      restoredImagesDuringImport = Object.keys(imagesToRestore).length > 0;
       saveLocalItems(normalizedItems);
       setItems(normalizedItems);
+      try {
+        const cleanupResult = await cleanupOrphanedImages(
+          normalizedItems,
+          getSavedLookImageReferences(outfits)
+        );
+        if (import.meta.env.DEV) {
+          console.info(
+            `[image storage] Post-import cleanup deleted ${cleanupResult.deletedCount} orphaned image(s); kept ${cleanupResult.keptCount}.`
+          );
+        }
+      } catch (cleanupError) {
+        console.error('Wardrobe imported, but orphaned image cleanup could not finish:', cleanupError);
+      }
       window.alert('Wardrobe imported successfully.');
     } catch (error) {
+      if (restoredImagesDuringImport) {
+        await cleanupOrphanedImages(
+          getLocalItems(),
+          getSavedLookImageReferences(getStoredOutfitsForImageCleanup())
+        ).catch((cleanupError) =>
+          console.error('Error cleaning up images after failed import:', cleanupError)
+        );
+      }
       console.error('Error importing wardrobe:', error);
       const message = error instanceof Error ? error.message : 'Unknown import error.';
       window.alert(`Could not import this wardrobe backup: ${message}`);

@@ -318,6 +318,7 @@ export function saveLocalItems(items: ClothingItem[]): void {
     localStorage.setItem(ITEMS_KEY, JSON.stringify(items));
   } catch (error) {
     console.error('Error saving items to localStorage:', error);
+    throw error;
   }
 }
 
@@ -379,6 +380,7 @@ export function saveLocalOutfits(outfits: Outfit[]): void {
     localStorage.setItem(OUTFITS_KEY, JSON.stringify(outfits));
   } catch (error) {
     console.error('Error saving outfits to localStorage:', error);
+    throw error;
   }
 }
 
