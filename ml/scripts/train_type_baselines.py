@@ -16,7 +16,7 @@ from sklearn.model_selection import train_test_split
 
 
 ROOT = Path(__file__).resolve().parents[1]
-LABELS_PATH = ROOT / "dataset" / "raw" / "digital_closet_master_category_type.xlsx"
+LABELS_PATH = ROOT / "dataset" / "raw" / "digital_closet_master_category_type_FINAL.xlsx"
 RAW_IMAGES_DIR = ROOT / "dataset" / "raw" / "images"
 TEST_LABELS_PATH = ROOT / "dataset" / "test" / "TEST_113_labels.xlsx"
 TEST_IMAGES_DIR = ROOT / "dataset" / "test" / "images"
@@ -61,13 +61,15 @@ def load_retail_labels() -> pd.DataFrame:
     return labels
 
 
-def index_images(directory: Path) -> dict[str, Path]:
+def index_images(directory: Path, ignore_root_unresolved: bool = False) -> dict[str, Path]:
     if not directory.is_dir():
         raise FileNotFoundError(f"Image directory not found: {directory}")
     indexed: dict[str, Path] = {}
     duplicates: list[str] = []
     for path in directory.rglob("*"):
         if not path.is_file():
+            continue
+        if ignore_root_unresolved and path.parent == directory:
             continue
         key = path.name.casefold()
         if key in indexed:
@@ -77,6 +79,21 @@ def index_images(directory: Path) -> dict[str, Path]:
     if duplicates:
         raise ValueError("Duplicate source image filenames: " + ", ".join(sorted(duplicates)))
     return indexed
+
+
+def validate_image_layout(rows: pd.DataFrame, image_index: dict[str, Path], root: Path):
+    mismatches: list[str] = []
+    for row in rows.itertuples(index=False):
+        actual = image_index.get(row.filename.casefold())
+        expected = root / row.category / row.type / row.filename
+        if actual is None:
+            mismatches.append(f"{row.filename}: missing (expected {expected})")
+        elif actual.resolve() != expected.resolve():
+            mismatches.append(f"{row.filename}: found {actual}, expected {expected}")
+    if mismatches:
+        preview = "\n  ".join(mismatches[:20])
+        suffix = f"\n  ... and {len(mismatches) - 20} more" if len(mismatches) > 20 else ""
+        raise ValueError(f"Raw image folder layout does not match the workbook:\n  {preview}{suffix}")
 
 
 def load_image(path: Path) -> np.ndarray:
@@ -440,7 +457,8 @@ def main():
 
     labels = load_retail_labels()
     verify_no_test_overlap(labels)
-    image_index = index_images(RAW_IMAGES_DIR)
+    image_index = index_images(RAW_IMAGES_DIR, ignore_root_unresolved=True)
+    validate_image_layout(labels, image_index, RAW_IMAGES_DIR)
     relevant_rows = labels[labels["category"].isin(CATEGORY_CONFIG)]
     missing = sorted(
         filename

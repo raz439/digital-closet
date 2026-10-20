@@ -77,15 +77,32 @@ def load_test_labels() -> pd.DataFrame:
     return rows
 
 
-def index_images(directory: Path) -> dict[str, Path]:
+def index_images(directory: Path, ignore_root_unresolved: bool = False) -> dict[str, Path]:
     indexed: dict[str, Path] = {}
     for path in directory.rglob("*"):
         if path.is_file():
+            if ignore_root_unresolved and path.parent == directory:
+                continue
             key = path.name.casefold()
             if key in indexed:
                 raise ValueError(f"Duplicate image filename in {directory}: {path.name}")
             indexed[key] = path
     return indexed
+
+
+def validate_image_layout(rows: pd.DataFrame, image_index: dict[str, Path], root: Path):
+    mismatches: list[str] = []
+    for row in rows.itertuples(index=False):
+        actual = image_index.get(row.filename.casefold())
+        expected = root / row.category / row.type / row.filename
+        if actual is None:
+            mismatches.append(f"{row.filename}: missing (expected {expected})")
+        elif actual.resolve() != expected.resolve():
+            mismatches.append(f"{row.filename}: found {actual}, expected {expected}")
+    if mismatches:
+        preview = "\n  ".join(mismatches[:20])
+        suffix = f"\n  ... and {len(mismatches) - 20} more" if len(mismatches) > 20 else ""
+        raise ValueError(f"Raw image folder layout does not match the workbook:\n  {preview}{suffix}")
 
 
 def load_image(path: Path) -> np.ndarray:
@@ -201,7 +218,8 @@ def main():
     train_counts = {name: int(train_rows["category"].eq(name).sum()) for name in CLASS_NAMES}
     validation_counts = {name: int(validation_rows["category"].eq(name).sum()) for name in CLASS_NAMES}
 
-    raw_index = index_images(RAW_IMAGES_DIR)
+    raw_index = index_images(RAW_IMAGES_DIR, ignore_root_unresolved=True)
+    validate_image_layout(labels, raw_index, RAW_IMAGES_DIR)
     test_index = index_images(TEST_IMAGES_DIR)
     missing_raw = [name for name in labels["filename"] if name.casefold() not in raw_index]
     missing_test = [name for name in test_rows["filename"] if name.casefold() not in test_index]

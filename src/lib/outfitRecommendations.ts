@@ -88,6 +88,15 @@ const average = (values: number[], fallback = 0.5) => values.length ? values.red
 const unique = <T,>(values: T[]) => [...new Set(values)];
 const subtype = (item?: ClothingItem) => item?.sub_category?.trim().toLowerCase() || '';
 const category = (item?: ClothingItem) => item ? normalizeCategory(item.category) : '';
+const SINGLE_USE_ACCESSORY_SUBTYPES = new Set(['belt', 'scarf', 'hat', 'sunglasses', 'watch']);
+
+/** Accessories may coexist, but physically single-use types cannot be repeated. */
+export const canAddAccessory = (existing: ClothingItem[], candidate: ClothingItem): boolean => {
+  if (existing.some((item) => item.id === candidate.id)) return false;
+  const candidateSubtype = subtype(candidate);
+  return !SINGLE_USE_ACCESSORY_SUBTYPES.has(candidateSubtype)
+    || !existing.some((item) => subtype(item) === candidateSubtype);
+};
 
 const getColors = (item: ClothingItem) => {
   const values = item.colors?.length ? item.colors : item.color ? [item.color] : [];
@@ -254,6 +263,11 @@ const validateCandidate = (outfit: RecommendedOutfit, context: RecommendationCon
   if (temperature !== undefined && temperature >= 30 && layers.length > 0) reasons.push('Layers are unnecessary in very hot weather');
   if (occasion === 'beach' && layers.some((item) => isCoat(item) || isHeavy(item))) reasons.push('Heavy outerwear is unsuitable for the beach');
   if (temperature !== undefined && temperature <= 15 && isExposedTop(outfit.top) && layers.length === 0) reasons.push('Exposed top needs a layer in cold weather');
+  for (const accessorySubtype of SINGLE_USE_ACCESSORY_SUBTYPES) {
+    if (outfit.accessories.filter((item) => subtype(item) === accessorySubtype).length > 1) {
+      reasons.push(`More than one ${accessorySubtype}`);
+    }
+  }
   reasons.push(...evaluateOccasionProfile(outfit, context).rejectedReasons);
   return unique(reasons);
 };
@@ -615,7 +629,10 @@ export const generateOutfits = (items: ClothingItem[], limit = 10, context: Reco
 
     for (const accessory of cacheOptions('accessory', accessories).slice(0, 3)) {
       if (best.accessories.length >= 2) break;
-      if (optionalAffinity(anchor, accessory, context, colorCache, styleCache) >= 0.74) tryOptional({ accessories: [...best.accessories, accessory] });
+      if (!canAddAccessory(best.accessories, accessory)) continue;
+      if (optionalAffinity(anchor, accessory, context, colorCache, styleCache) >= 0.74) {
+        tryOptional({ accessories: [...best.accessories, accessory] });
+      }
     }
     candidates.push(best);
   }

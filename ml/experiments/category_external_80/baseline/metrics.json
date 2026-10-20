@@ -1,0 +1,174 @@
+{
+  "model_path": "ml/models/category_model.keras",
+  "class_names_path": "ml/models/class_names.json",
+  "model_class_order": [
+    "Accessories",
+    "Bags",
+    "Bottoms",
+    "Dresses & Jumpsuits",
+    "Jackets & Coats",
+    "Knitwear & Sweatshirts",
+    "Shoes",
+    "Tops"
+  ],
+  "evaluation_class_order": [
+    "Tops",
+    "Bottoms",
+    "Dresses & Jumpsuits",
+    "Knitwear & Sweatshirts",
+    "Jackets & Coats",
+    "Shoes",
+    "Bags",
+    "Accessories"
+  ],
+  "total": 80,
+  "correct": 67,
+  "accuracy": 0.8375,
+  "macro_precision": 0.865953144078144,
+  "macro_recall": 0.8375,
+  "macro_f1": 0.8433670226290363,
+  "weighted_f1": 0.8433670226290364,
+  "per_class": {
+    "Tops": {
+      "precision": 0.5714285714285714,
+      "recall": 0.8,
+      "f1": 0.6666666666666666,
+      "support": 10
+    },
+    "Bottoms": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 10
+    },
+    "Dresses & Jumpsuits": {
+      "precision": 1.0,
+      "recall": 0.8,
+      "f1": 0.8888888888888888,
+      "support": 10
+    },
+    "Knitwear & Sweatshirts": {
+      "precision": 0.6923076923076923,
+      "recall": 0.9,
+      "f1": 0.782608695652174,
+      "support": 10
+    },
+    "Jackets & Coats": {
+      "precision": 0.8888888888888888,
+      "recall": 0.8,
+      "f1": 0.8421052631578947,
+      "support": 10
+    },
+    "Shoes": {
+      "precision": 1.0,
+      "recall": 0.8,
+      "f1": 0.8888888888888888,
+      "support": 10
+    },
+    "Bags": {
+      "precision": 0.9,
+      "recall": 0.9,
+      "f1": 0.9,
+      "support": 10
+    },
+    "Accessories": {
+      "precision": 0.875,
+      "recall": 0.7,
+      "f1": 0.7777777777777778,
+      "support": 10
+    }
+  },
+  "confusion_matrix_labels": [
+    "Tops",
+    "Bottoms",
+    "Dresses & Jumpsuits",
+    "Knitwear & Sweatshirts",
+    "Jackets & Coats",
+    "Shoes",
+    "Bags",
+    "Accessories"
+  ],
+  "confusion_matrix": [
+    [
+      8,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      10,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      2,
+      0,
+      8,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      1,
+      0,
+      0,
+      9,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      2,
+      8,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      8,
+      1,
+      1
+    ],
+    [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      9,
+      0
+    ],
+    [
+      2,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      7
+    ]
+  ],
+  "ground_truth_sha256": "09ffc5e1e91a5314d3bc1c36e84cf04209ec11241f856f7b44045c3b65d2e659"
+}

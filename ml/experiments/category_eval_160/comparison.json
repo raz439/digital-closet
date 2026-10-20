@@ -1,0 +1,16 @@
+{
+  "ground_truth_sha256": "dd4c1dcd5d6e90c8688c871b92d2d2777561109f93e470d5dd36929735bdadc1",
+  "baseline": {
+    "correct": 137,
+    "total": 160,
+    "accuracy": 0.85625,
+    "macro_f1": 0.8591265441875198
+  },
+  "v2": {
+    "correct": 148,
+    "total": 160,
+    "accuracy": 0.925,
+    "macro_f1": 0.9247328570017914
+  },
+  "accuracy_delta_v2_minus_baseline": 0.06875000000000009
+}

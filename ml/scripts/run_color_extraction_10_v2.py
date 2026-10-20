@@ -215,60 +215,6 @@ def should_reinterpret_gray_as_white_pattern(clusters, areas, representatives):
     return dominant_gray_cluster_area >= 25
 
 
-def should_recover_orange_floral_white(clusters, areas, representatives):
-    """Detect one strict pale-floral Gray region on an Orange-dominant item.
-
-    This intentionally narrow rule must be rechecked on a completely unseen
-    final test set before the color pipeline is considered fully validated.
-    """
-    if (
-        "Orange" not in areas
-        or "Gray" not in areas
-        or "Gray" not in representatives
-        or max(areas, key=areas.get) != "Orange"
-        or areas["Orange"] < 60
-        or not (15 <= areas["Gray"] <= 22)
-        or areas.get("White", 0.0) >= 5
-        or not (5 <= areas.get("Pink", 0.0) < 15)
-        or not (5 <= areas.get("Red", 0.0) < 15)
-    ):
-        return False
-
-    gray_lab = representatives["Gray"]
-    if not (
-        78 <= gray_lab[0] <= 83
-        and 5 <= gray_lab[1] <= 10
-        and 3 <= gray_lab[2] <= 8
-    ):
-        return False
-
-    gray_index = LABELS.index("Gray")
-    beige_index = LABELS.index("Beige")
-    white_index = LABELS.index("White")
-    dominant_gray_cluster = max(
-        (
-            cluster
-            for cluster in clusters
-            if cluster["allocation"].get("Gray", 0.0) > 0
-        ),
-        key=lambda cluster: cluster["percent"] * cluster["allocation"]["Gray"],
-        default=None,
-    )
-    if dominant_gray_cluster is None:
-        return False
-
-    gray_contribution = (
-        dominant_gray_cluster["percent"]
-        * dominant_gray_cluster["allocation"]["Gray"]
-    )
-    return (
-        gray_contribution >= 12
-        and 0.45 <= dominant_gray_cluster["scores"][gray_index] <= 0.60
-        and dominant_gray_cluster["scores"][beige_index] >= 0.10
-        and dominant_gray_cluster["scores"][white_index] < 0.05
-    )
-
-
 def should_collapse_beige_gray_warm_shadow(clusters, areas, representatives):
     """Detect a tight warm lightness progression inside a Beige-primary item."""
     if (
@@ -409,19 +355,6 @@ def aggregate_official_areas(clusters, mapper=None):
 
     # Reclassify only substantial off-white pattern regions on high-contrast Black items.
     if should_reinterpret_gray_as_white_pattern(clusters, areas, representatives):
-        gray_area = areas["Gray"]
-        white_area = areas.get("White", 0.0)
-        combined_area = white_area + gray_area
-        combined_lab = representatives["Gray"] * gray_area
-        if white_area:
-            combined_lab += representatives["White"] * white_area
-        areas["White"] = combined_area
-        representatives["White"] = combined_lab / combined_area
-        del areas["Gray"]
-        del representatives["Gray"]
-
-    # Recover a substantial pale floral region on a strictly matched Orange item.
-    if should_recover_orange_floral_white(clusters, areas, representatives):
         gray_area = areas["Gray"]
         white_area = areas.get("White", 0.0)
         combined_area = white_area + gray_area

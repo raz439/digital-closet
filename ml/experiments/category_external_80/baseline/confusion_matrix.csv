@@ -1,0 +1,9 @@
+﻿Actual\Predicted,Tops,Bottoms,Dresses & Jumpsuits,Knitwear & Sweatshirts,Jackets & Coats,Shoes,Bags,Accessories
+Tops,8,0,0,1,1,0,0,0
+Bottoms,0,10,0,0,0,0,0,0
+Dresses & Jumpsuits,2,0,8,0,0,0,0,0
+Knitwear & Sweatshirts,1,0,0,9,0,0,0,0
+Jackets & Coats,0,0,0,2,8,0,0,0
+Shoes,0,0,0,0,0,8,1,1
+Bags,1,0,0,0,0,0,9,0
+Accessories,2,0,0,1,0,0,0,7

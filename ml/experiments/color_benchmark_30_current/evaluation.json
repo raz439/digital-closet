@@ -3,40 +3,31 @@
   "manual_review_images": [],
   "metrics": {
     "exact_match": {
-      "correct": 27,
+      "correct": 24,
       "total": 30,
-      "accuracy": 0.9
+      "accuracy": 0.8
     },
     "expected_color_recall": {
-      "correct": 41,
+      "correct": 39,
       "total": 42,
-      "recall": 0.9761904761904762
+      "recall": 0.9285714285714286
     },
     "primary_color_accuracy": {
-      "correct": 30,
+      "correct": 29,
       "total": 30,
-      "accuracy": 1.0
+      "accuracy": 0.9666666666666667
     },
     "secondary_additional_color_recall": {
-      "correct": 11,
+      "correct": 10,
       "total": 12,
-      "recall": 0.9166666666666666
+      "recall": 0.8333333333333334
     },
-    "unwanted_extra_colors": 3,
+    "unwanted_extra_colors": 5,
     "material_routing": {
       "correct": 3,
       "total": 3,
       "accuracy": 1.0
     }
-  },
-  "failure_category_counts": {
-    "other": 1,
-    "unwanted shadow/highlight color": 1,
-    "White -> Gray": 1
-  },
-  "likely_subsystem_counts": {
-    "RGB13 mapper": 2,
-    "RGB13 mapper / aggregation": 1
   },
   "per_image": [
     {
@@ -53,10 +44,7 @@
       "aggregated_color_percentages": {
         "White": 97.4785808751653,
         "Black": 2.5214191248346847
-      },
-      "failure_category": null,
-      "likely_responsible_subsystem": null,
-      "diagnostic": null
+      }
     },
     {
       "filename": "ג'ינס די98 לבן.webp",
@@ -70,11 +58,8 @@
       "missing_expected_colors": [],
       "unwanted_extra_colors": [],
       "aggregated_color_percentages": {
-        "White": 100.0
-      },
-      "failure_category": null,
-      "likely_responsible_subsystem": null,
-      "diagnostic": null
+        "White": 99.99999999999999
+      }
     },
     {
       "filename": "גופיית סאטן שנהב עם תחרה פרחונית.png",
@@ -89,10 +74,7 @@
       "unwanted_extra_colors": [],
       "aggregated_color_percentages": {
         "White": 100.0
-      },
-      "failure_category": null,
-      "likely_responsible_subsystem": null,
-      "diagnostic": null
+      }
     },
     {
       "filename": "מכנס סאטן בז'.png",
@@ -100,19 +82,19 @@
         "Beige"
       ],
       "predicted_colors": [
+        "White"
+      ],
+      "exact_match": false,
+      "missing_expected_colors": [
         "Beige"
       ],
-      "exact_match": true,
-      "missing_expected_colors": [],
-      "unwanted_extra_colors": [],
+      "unwanted_extra_colors": [
+        "White"
+      ],
       "aggregated_color_percentages": {
-        "Beige": 84.58625843561757,
-        "White": 14.55863037275239,
+        "White": 99.14488880836996,
         "Brown": 0.8551111916300557
-      },
-      "failure_category": null,
-      "likely_responsible_subsystem": null,
-      "diagnostic": null
+      }
     },
     {
       "filename": "סריג שמנת רחב.webp",
@@ -128,10 +110,7 @@
       "aggregated_color_percentages": {
         "Beige": 99.1348633737064,
         "Brown": 0.8651366262936241
-      },
-      "failure_category": null,
-      "likely_responsible_subsystem": null,
-      "diagnostic": null
+      }
     },
     {
       "filename": "ברמודה מחוייטת אפורה.png",
@@ -147,10 +126,7 @@
       "aggregated_color_percentages": {
         "Gray": 28.77570219056578,
         "Black": 1.4310672528653983
-      },
-      "failure_category": null,
-      "likely_responsible_subsystem": null,
-      "diagnostic": null
+      }
     },
     {
       "filename": "טי שירט אפורה בהירה עם כיווצים.png",
@@ -165,10 +141,7 @@
       "unwanted_extra_colors": [],
       "aggregated_color_percentages": {
         "Gray": 100.0
-      },
-      "failure_category": null,
-      "likely_responsible_subsystem": null,
-      "diagnostic": null
+      }
     },
     {
       "filename": "סריג אפור.avif",
@@ -184,10 +157,7 @@
       "aggregated_color_percentages": {
         "Gray": 82.53887200959991,
         "Black": 3.86124373409588
-      },
-      "failure_category": null,
-      "likely_responsible_subsystem": null,
-      "diagnostic": null
+      }
     },
     {
       "filename": "גופיית סבא חומה הודיס.png",
@@ -204,10 +174,7 @@
         "Brown": 97.20906575520834,
         "Black": 2.6985677083333335,
         "Gray": 0.09236653645833333
-      },
-      "failure_category": null,
-      "likely_responsible_subsystem": null,
-      "diagnostic": null
+      }
     },
     {
       "filename": "טופ מחשוף נמוך חומה.jpeg",
@@ -223,10 +190,7 @@
       "aggregated_color_percentages": {
         "Brown": 96.72914725492805,
         "Black": 3.2708527450719393
-      },
-      "failure_category": null,
-      "likely_responsible_subsystem": null,
-      "diagnostic": null
+      }
     },
     {
       "filename": "גופיית בטן בורדו עם כפתורים.png",
@@ -242,10 +206,7 @@
       "aggregated_color_percentages": {
         "Burgundy": 99.13583156571607,
         "Brown": 0.8641684342839187
-      },
-      "failure_category": null,
-      "likely_responsible_subsystem": null,
-      "diagnostic": null
+      }
     },
     {
       "filename": "סריג בורדו.webp",
@@ -261,10 +222,7 @@
       "aggregated_color_percentages": {
         "Burgundy": 99.77133590107441,
         "Black": 0.22866409892560308
-      },
-      "failure_category": null,
-      "likely_responsible_subsystem": null,
-      "diagnostic": null
+      }
     },
     {
       "filename": "גופיית פסים צבעונית שיין.png",
@@ -292,10 +250,7 @@
         "Burgundy": 24.2664559492755,
         "Black": 23.577657609626993,
         "White": 22.120089872236715
-      },
-      "failure_category": "other",
-      "likely_responsible_subsystem": "RGB13 mapper",
-      "diagnostic": "Clusters isolate the stripes and Black is now retained, but Red maps to Burgundy and Gray remains extra."
+      }
     },
     {
       "filename": "צעיף משבצות עבה בצבעי סגול ירוק לבן.png",
@@ -319,33 +274,28 @@
         "Black": 20.944991718246012,
         "Green": 18.94690959811699,
         "White": 13.557667160666028
-      },
-      "failure_category": null,
-      "likely_responsible_subsystem": null,
-      "diagnostic": null
+      }
     },
     {
       "filename": "שמלה כתומה עם פרחים וכפתורים.png",
       "expected_colors": [
-        "Orange",
-        "White"
+        "Orange"
       ],
       "predicted_colors": [
         "Orange",
-        "White"
+        "Gray"
       ],
-      "exact_match": true,
+      "exact_match": false,
       "missing_expected_colors": [],
-      "unwanted_extra_colors": [],
+      "unwanted_extra_colors": [
+        "Gray"
+      ],
       "aggregated_color_percentages": {
         "Orange": 67.25997266592637,
-        "White": 15.892735115742717,
+        "Gray": 15.892735115742717,
         "Pink": 6.048731528145554,
         "Red": 5.878961305202016
-      },
-      "failure_category": null,
-      "likely_responsible_subsystem": null,
-      "diagnostic": null
+      }
     },
     {
       "filename": "שמלה צהובה ירוקה פרחונית.jpg",
@@ -370,29 +320,26 @@
         "Yellow": 26.452609843149588,
         "Beige": 23.321071560435954,
         "Green": 15.468978626225608
-      },
-      "failure_category": "unwanted shadow/highlight color",
-      "likely_responsible_subsystem": "RGB13 mapper / aggregation",
-      "diagnostic": "Green is now retained, but a 23.32% Beige area remains as an unwanted extra."
+      }
     },
     {
       "filename": "גופיית מחוך פרחונית בכחול ולבן.png",
       "expected_colors": [
-        "White"
+        "White",
+        "Blue"
       ],
       "predicted_colors": [
         "White"
       ],
-      "exact_match": true,
-      "missing_expected_colors": [],
+      "exact_match": false,
+      "missing_expected_colors": [
+        "Blue"
+      ],
       "unwanted_extra_colors": [],
       "aggregated_color_percentages": {
         "White": 89.95517858219606,
         "Blue": 10.044821417803952
-      },
-      "failure_category": null,
-      "likely_responsible_subsystem": null,
-      "diagnostic": null
+      }
     },
     {
       "filename": "שמלה כחולה עם פרחים לבנים.jpg",
@@ -407,10 +354,7 @@
       "unwanted_extra_colors": [],
       "aggregated_color_percentages": {
         "Blue": 100.0
-      },
-      "failure_category": null,
-      "likely_responsible_subsystem": null,
-      "diagnostic": null
+      }
     },
     {
       "filename": "שמלת סאטן לבנה עם פרחים כחולים.jpg",
@@ -426,10 +370,7 @@
       "aggregated_color_percentages": {
         "White": 94.49100711276219,
         "Blue": 5.508992887237802
-      },
-      "failure_category": null,
-      "likely_responsible_subsystem": null,
-      "diagnostic": null
+      }
     },
     {
       "filename": "טי שירט אוברסייז פסים שחור לבן.png",
@@ -447,10 +388,7 @@
       "aggregated_color_percentages": {
         "Black": 68.05746667860836,
         "White": 31.942533321391643
-      },
-      "failure_category": null,
-      "likely_responsible_subsystem": null,
-      "diagnostic": null
+      }
     },
     {
       "filename": "תיק זברה.webp",
@@ -468,10 +406,7 @@
       "aggregated_color_percentages": {
         "Black": 54.54775554627486,
         "White": 37.00089854082033
-      },
-      "failure_category": null,
-      "likely_responsible_subsystem": null,
-      "diagnostic": null
+      }
     },
     {
       "filename": "סריג עבה בז' עם פסים שחורים וצווארון.png",
@@ -490,10 +425,7 @@
         "Beige": 79.64059844537931,
         "Black": 15.9351405566545,
         "Brown": 4.424260997966177
-      },
-      "failure_category": null,
-      "likely_responsible_subsystem": null,
-      "diagnostic": null
+      }
     },
     {
       "filename": "ג'ינס פסים כחול לבן.webp",
@@ -513,10 +445,7 @@
         "Blue": 62.94526756921431,
         "Gray": 25.368920063604342,
         "Black": 11.685812367181345
-      },
-      "failure_category": "White -> Gray",
-      "likely_responsible_subsystem": "RGB13 mapper",
-      "diagnostic": "Clean foreground mask; white pinstripes map to Gray."
+      }
     },
     {
       "filename": "מכנס ירוק זית עם פס מותן לבן.png",
@@ -534,10 +463,7 @@
         "White": 4.263921186448855,
         "Black": 2.675685324739234,
         "Gray": 0.21710393006358736
-      },
-      "failure_category": null,
-      "likely_responsible_subsystem": null,
-      "diagnostic": null
+      }
     },
     {
       "filename": "ג'קט פרווה לבן עם קווים שחורים.png",
@@ -553,10 +479,7 @@
       "aggregated_color_percentages": {
         "White": 92.44820361604718,
         "Black": 7.55179638395282
-      },
-      "failure_category": null,
-      "likely_responsible_subsystem": null,
-      "diagnostic": null
+      }
     },
     {
       "filename": "גופיית נצנצים כסופים.jpg",
@@ -570,11 +493,9 @@
       "missing_expected_colors": [],
       "unwanted_extra_colors": [],
       "aggregated_color_percentages": {
-        "Gray": 100.00000000000001
-      },
-      "failure_category": null,
-      "likely_responsible_subsystem": null,
-      "diagnostic": null
+        "Gray": 75.6109471538674,
+        "White": 24.389052846132614
+      }
     },
     {
       "filename": "סנדלים זהובות שיין.png",
@@ -591,10 +512,7 @@
         "Beige": 88.04177742586204,
         "Brown": 9.509266067153064,
         "Black": 2.448956506984899
-      },
-      "failure_category": null,
-      "likely_responsible_subsystem": null,
-      "diagnostic": null
+      }
     },
     {
       "filename": "תיק צד זהב קטן.png",
@@ -610,10 +528,7 @@
       "aggregated_color_percentages": {
         "Beige": 60.131693981487906,
         "Brown": 39.868306018512094
-      },
-      "failure_category": null,
-      "likely_responsible_subsystem": null,
-      "diagnostic": null
+      }
     },
     {
       "filename": "ג'ינס נמוך פלייר כחול כהה.avif",
@@ -630,10 +545,7 @@
         "Blue": 83.38236744354228,
         "Black": 14.240163045264783,
         "Gray": 2.377469511192926
-      },
-      "failure_category": null,
-      "likely_responsible_subsystem": null,
-      "diagnostic": null
+      }
     },
     {
       "filename": "ג'קט עור שחור מבריק.jpg",
@@ -648,10 +560,7 @@
       "unwanted_extra_colors": [],
       "aggregated_color_percentages": {
         "Black": 77.71541847952011
-      },
-      "failure_category": null,
-      "likely_responsible_subsystem": null,
-      "diagnostic": null
+      }
     }
   ],
   "pipeline_logic_modified": false

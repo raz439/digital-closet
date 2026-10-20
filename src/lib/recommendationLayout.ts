@@ -44,6 +44,15 @@ const CORE_VERTICAL_GAP = 0.012;
 const CORE_MIN_Y = 0.07;
 const CORE_MAX_Y = 0.91;
 const CANVAS_ASPECT_RATIO = 3 / 4;
+const NARROW_TOP_ASPECT_TARGET = 0.72;
+const MAX_NARROW_TOP_BOOST = 1.12;
+const MAX_COMBINED_TOP_BOOST = 1.24;
+const BOOSTED_TOP_MAX_SCALE_HEADROOM = 0.2;
+const CORE_TOP_Z_INDEX = 25;
+const CORE_BOTTOM_Z_INDEX = 30;
+const WAISTBAND_OVERLAP_TOP_Z_INDEX = 35;
+const BODYSUIT_Y_OFFSET = 0.08;
+const LONG_TOP_Y_OFFSET = 0.05;
 
 const tankProfile: RecommendationVisualProfile = {
   primary: 'height', target: 0.24, secondaryMax: 0.34, minScale: 0.75, maxScale: 1.5, fallbackScale: 1,
@@ -132,6 +141,80 @@ const GENERIC_PROFILE: RecommendationVisualProfile = {
 
 const normalizeSubtype = (value?: string) => value?.trim().toLowerCase().replace(/\s+/g, ' ') ?? '';
 
+interface CoreTopSizingAdjustment {
+  multiplier: number;
+  allowNarrowBoost: boolean;
+  minVisibleWidth?: number;
+  maxVisibleHeight?: number;
+}
+
+interface CoreTopPlacementAdjustment {
+  yOffset: number;
+  zIndex: number;
+}
+
+function isBodysuit(entry: RecommendationLayoutItem): boolean {
+  return entry.role === 'core-top' && normalizeSubtype(entry.item.sub_category) === 'bodysuit';
+}
+
+function isTrulyLongOrAsymmetricalTop(entry: RecommendationLayoutItem): boolean {
+  if (entry.role !== 'core-top' || isBodysuit(entry)) return false;
+  const subtype = normalizeSubtype(entry.item.sub_category);
+  const category = normalizeCategory(entry.item.category);
+  const isOuterLayer = category === 'jackets-coats'
+    || ['cardigan', 'jacket', 'blazer', 'coat', 'trench coat'].some((type) => subtype.includes(type));
+  if (isOuterLayer) return false;
+  if (normalizeSubtype(entry.item.item_length) === 'long') return true;
+
+  const silhouetteMetadata = [entry.item.sub_category, entry.item.name, entry.item.notes]
+    .map(normalizeSubtype)
+    .join(' ');
+  return ['asymmetrical', 'asymmetric', 'asymmetry'].some((marker) => silhouetteMetadata.includes(marker));
+}
+
+function coreTopPlacementAdjustment(entry: RecommendationLayoutItem): CoreTopPlacementAdjustment {
+  if (entry.role !== 'core-top') return { yOffset: 0, zIndex: CORE_TOP_Z_INDEX };
+
+  // Bodysuits sit behind the bottom so their lower section reads as tucked in.
+  if (isBodysuit(entry)) {
+    return { yOffset: BODYSUIT_Y_OFFSET, zIndex: CORE_TOP_Z_INDEX };
+  }
+
+  if (isTrulyLongOrAsymmetricalTop(entry)) {
+    return { yOffset: LONG_TOP_Y_OFFSET, zIndex: WAISTBAND_OVERLAP_TOP_Z_INDEX };
+  }
+
+  return { yOffset: 0, zIndex: CORE_TOP_Z_INDEX };
+}
+
+function coreTopSizingAdjustment(entry: RecommendationLayoutItem): CoreTopSizingAdjustment {
+  if (entry.role !== 'core-top') return { multiplier: 1, allowNarrowBoost: false };
+
+  if (isBodysuit(entry)) {
+    return { multiplier: 1.18, allowNarrowBoost: true, minVisibleWidth: 0.18, maxVisibleHeight: 0.38 };
+  }
+
+  if (isTrulyLongOrAsymmetricalTop(entry)) {
+    return { multiplier: 1.2, allowNarrowBoost: false };
+  }
+
+  return { multiplier: 1, allowNarrowBoost: false };
+}
+
+function coreTopVisualBoost(
+  entry: RecommendationLayoutItem,
+  baseVisibleWidth?: number,
+  baseVisibleHeight?: number
+): number {
+  const adjustment = coreTopSizingAdjustment(entry);
+  if (!adjustment.allowNarrowBoost || !baseVisibleWidth || !baseVisibleHeight) return adjustment.multiplier;
+  const occupiedAspect = baseVisibleWidth * CANVAS_ASPECT_RATIO / baseVisibleHeight;
+  const narrowBoost = occupiedAspect < NARROW_TOP_ASPECT_TARGET
+    ? clamp(1 + (NARROW_TOP_ASPECT_TARGET - occupiedAspect) * 0.5, 1, MAX_NARROW_TOP_BOOST)
+    : 1;
+  return clamp(adjustment.multiplier * narrowBoost, 1, MAX_COMBINED_TOP_BOOST);
+}
+
 function subtypeProfileKey(entry: RecommendationLayoutItem): string {
   const { item, role } = entry;
   const subtype = normalizeSubtype(item.sub_category);
@@ -164,10 +247,11 @@ export function getRecommendationVisualMetrics(
   const bounds = visibleBounds[item.id];
 
   if (!bounds?.sourceWidth || !bounds.sourceHeight || bounds.width <= 0 || bounds.height <= 0) {
+    const boost = coreTopVisualBoost(entry);
     return {
-      scale: profile.fallbackScale,
-      visibleWidth: wrapperWidth * profile.fallbackScale,
-      visibleHeight: wrapperHeight * profile.fallbackScale,
+      scale: profile.fallbackScale * boost,
+      visibleWidth: wrapperWidth * profile.fallbackScale * boost,
+      visibleHeight: wrapperHeight * profile.fallbackScale * boost,
       visibleCenterOffsetX: 0,
       visibleCenterOffsetY: 0,
     };
@@ -181,10 +265,20 @@ export function getRecommendationVisualMetrics(
   const baseVisibleHeight = wrapperHeight * fittedHeight * bounds.height;
   const primarySize = profile.primary === 'width' ? baseVisibleWidth : baseVisibleHeight;
   const secondarySize = profile.primary === 'width' ? baseVisibleHeight : baseVisibleWidth;
+  const visualBoost = coreTopVisualBoost(entry, baseVisibleWidth, baseVisibleHeight);
+  const maxScale = profile.maxScale + (visualBoost > 1 ? BOOSTED_TOP_MAX_SCALE_HEADROOM : 0);
+  const topAdjustment = coreTopSizingAdjustment(entry);
+  let desiredScale = Math.min(profile.target / primarySize, profile.secondaryMax / secondarySize) * visualBoost;
+  if (entry.role === 'core-top' && topAdjustment.minVisibleWidth) {
+    desiredScale = Math.max(desiredScale, topAdjustment.minVisibleWidth / baseVisibleWidth);
+  }
+  if (entry.role === 'core-top' && topAdjustment.maxVisibleHeight) {
+    desiredScale = Math.min(desiredScale, topAdjustment.maxVisibleHeight / baseVisibleHeight);
+  }
   const scale = clamp(
-    Math.min(profile.target / primarySize, profile.secondaryMax / secondarySize),
+    desiredScale,
     profile.minScale,
-    profile.maxScale
+    maxScale
   );
 
   const visibleCenterInWrapperX = (1 - fittedWidth) / 2 + fittedWidth * (bounds.x + bounds.width / 2);
@@ -239,6 +333,7 @@ export function createRecommendationCoreLayouts(
 
   const topMetrics = getRecommendationVisualMetrics(top, visibleBounds);
   const bottomMetrics = getRecommendationVisualMetrics(bottom, visibleBounds);
+  const topPlacement = coreTopPlacementAdjustment(top);
   let topCenterY = CORE_TOP_CENTER_Y;
   let bottomCenterY = topCenterY + topMetrics.visibleHeight / 2 + CORE_VERTICAL_GAP + bottomMetrics.visibleHeight / 2;
   const coreTop = topCenterY - topMetrics.visibleHeight / 2;
@@ -255,7 +350,22 @@ export function createRecommendationCoreLayouts(
     bottomCenterY -= shift;
   }
 
-  layouts[top.item.id] = layoutAtVisibleCenter(CORE_CENTER_X, topCenterY, topMetrics, 25);
-  layouts[bottom.item.id] = layoutAtVisibleCenter(CORE_CENTER_X, bottomCenterY, bottomMetrics, 30);
+  const placedTopCenterY = clamp(
+    topCenterY + topPlacement.yOffset,
+    CORE_MIN_Y + topMetrics.visibleHeight / 2,
+    CORE_MAX_Y - topMetrics.visibleHeight / 2
+  );
+  layouts[top.item.id] = layoutAtVisibleCenter(
+    CORE_CENTER_X,
+    placedTopCenterY,
+    topMetrics,
+    topPlacement.zIndex
+  );
+  layouts[bottom.item.id] = layoutAtVisibleCenter(
+    CORE_CENTER_X,
+    bottomCenterY,
+    bottomMetrics,
+    CORE_BOTTOM_Z_INDEX
+  );
   return layouts;
 }

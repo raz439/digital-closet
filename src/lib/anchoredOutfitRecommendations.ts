@@ -1,5 +1,5 @@
 import { ClothingItem, normalizeCategory } from './supabase';
-import { generateOutfits } from './outfitRecommendations';
+import { canAddAccessory, generateOutfits } from './outfitRecommendations';
 import type { RecommendedOutfit, RecommendationContext } from './outfitRecommendations';
 
 function recommendationItems(outfit: RecommendedOutfit): ClothingItem[] {
@@ -36,12 +36,17 @@ function lockOptionalAnchor(outfit: RecommendedOutfit, anchor: ClothingItem): Re
   if (category === 'bags') return { ...outfit, bag: anchor };
   if (category === 'jackets-coats') return { ...outfit, jacket: anchor };
   if (category === 'accessories') {
+    const companions = outfit.accessories.filter((item) => item.id !== anchor.id);
     return {
       ...outfit,
-      accessories: [anchor, ...outfit.accessories.filter((item) => item.id !== anchor.id)].slice(0, 2),
+      accessories: [anchor, ...companions.filter((item) => canAddAccessory([anchor], item))].slice(0, 2),
     };
   }
   return outfit;
+}
+
+export function anchoredOutfitCombinationKey(outfit: RecommendedOutfit): string {
+  return recommendationItems(outfit).map((item) => item.id).sort().join('|');
 }
 
 /**
@@ -53,26 +58,29 @@ export function generateAnchoredOutfits(
   items: ClothingItem[],
   anchor: ClothingItem,
   limit = 4,
-  context: RecommendationContext = {}
+  context: RecommendationContext = {},
+  excludedCombinationKeys: ReadonlySet<string> = new Set(),
 ): RecommendedOutfit[] {
   const availableAnchor = items.find((item) => item.id === anchor.id);
   if (!availableAnchor) return [];
 
   const pool = constrainClosetToAnchor(items, availableAnchor);
-  const generated = generateOutfits(pool, Math.max(limit * 4, 12), {
+  const generated = generateOutfits(pool, Math.max(limit * 8, 24), {
     ...context,
     mandatoryItemId: availableAnchor.id,
   });
   const unique = new Set<string>();
 
-  return generated
+  const candidates = generated
     .map((outfit) => lockOptionalAnchor(outfit, availableAnchor))
     .filter((outfit) => recommendationItems(outfit).some((item) => item.id === availableAnchor.id))
     .filter((outfit) => {
-      const key = recommendationItems(outfit).map((item) => item.id).sort().join('|');
+      const key = anchoredOutfitCombinationKey(outfit);
       if (unique.has(key)) return false;
       unique.add(key);
       return true;
-    })
-    .slice(0, limit);
+    });
+  const fresh = candidates.filter((outfit) => !excludedCombinationKeys.has(anchoredOutfitCombinationKey(outfit)));
+  const repeats = candidates.filter((outfit) => excludedCombinationKeys.has(anchoredOutfitCombinationKey(outfit)));
+  return [...fresh, ...repeats].slice(0, limit);
 }

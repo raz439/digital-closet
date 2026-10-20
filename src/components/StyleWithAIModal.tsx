@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Check, Loader2, Pencil, Save, X } from 'lucide-react';
+import { Check, Loader2, Pencil, RefreshCw, Save, X } from 'lucide-react';
 import { ClothingItem, getCategoryLabel, normalizeCategory } from '../lib/supabase';
 import type { OutfitCanvasLayout } from '../lib/outfitLayout';
-import { generateAnchoredOutfits } from '../lib/anchoredOutfitRecommendations';
+import { anchoredOutfitCombinationKey, generateAnchoredOutfits } from '../lib/anchoredOutfitRecommendations';
 import { fetchCurrentWeather, loadWeatherLocation } from '../lib/weather';
 import type { WeatherData } from '../lib/weather';
 import { getWeatherOutfitContext, getWeatherSuggestionNote } from '../lib/weatherOutfitContext';
@@ -147,10 +147,7 @@ export function StyleWithAIModal({ anchorItem, allItems, onClose, onEditLook, on
     () => weather ? getWeatherOutfitContext(weather) : undefined,
     [weather]
   );
-  const suggestions = useMemo(
-    () => generateAnchoredOutfits(allItems, anchorItem, 4, weatherContext?.recommendationContext),
-    [allItems, anchorItem, weatherContext]
-  );
+  const [suggestions, setSuggestions] = useState<RecommendedOutfit[]>([]);
   const [savingKey, setSavingKey] = useState<string | null>(null);
   const [savedKeys, setSavedKeys] = useState<Set<string>>(new Set());
   const [saveError, setSaveError] = useState('');
@@ -171,6 +168,21 @@ export function StyleWithAIModal({ anchorItem, allItems, onClose, onEditLook, on
       });
     return () => controller.abort();
   }, []);
+
+  useEffect(() => {
+    setSuggestions(generateAnchoredOutfits(allItems, anchorItem, 4, weatherContext?.recommendationContext));
+  }, [allItems, anchorItem, weatherContext]);
+
+  const refreshIdeas = () => {
+    const previousCombinations = new Set(suggestions.map(anchoredOutfitCombinationKey));
+    setSuggestions(generateAnchoredOutfits(
+      allItems,
+      anchorItem,
+      4,
+      weatherContext?.recommendationContext,
+      previousCombinations,
+    ));
+  };
 
   const saveSuggestion = async (outfit: RecommendedOutfit, pieces: LookbookCompositionPiece[]) => {
     const items = getItemsFromRecommendation(outfit);
@@ -244,7 +256,18 @@ export function StyleWithAIModal({ anchorItem, allItems, onClose, onEditLook, on
                 <h3 className="text-[11px] uppercase tracking-[0.2em] text-stone-700">Suggested Looks</h3>
                 <p className="mt-2 text-[10px] text-stone-400">Edit the composition or save it directly to My Looks.</p>
               </div>
-              {suggestions.length > 0 && <span className="text-[9px] uppercase tracking-[0.14em] text-stone-300">{suggestions.length} ideas</span>}
+              <div className="flex items-center gap-4">
+                {suggestions.length > 0 && <span className="text-[9px] uppercase tracking-[0.14em] text-stone-300">{suggestions.length} ideas</span>}
+                <button
+                  type="button"
+                  onClick={refreshIdeas}
+                  disabled={suggestions.length === 0}
+                  className="flex items-center gap-1.5 text-[9px] uppercase tracking-[0.14em] text-stone-400 transition-colors hover:text-stone-700 disabled:cursor-not-allowed disabled:opacity-30"
+                >
+                  <RefreshCw className="h-3 w-3" strokeWidth={1.5} />
+                  Refresh Ideas
+                </button>
+              </div>
             </div>
 
             {suggestions.length > 0 ? (

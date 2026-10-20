@@ -1,4 +1,4 @@
-"""Serve the baseline wardrobe category model on localhost."""
+"""Serve the local wardrobe category and canonical color models on localhost."""
 
 from __future__ import annotations
 
@@ -19,7 +19,8 @@ HOST = "127.0.0.1"
 PORT = 8000
 IMAGE_SIZE = (224, 224)
 MAX_REQUEST_BYTES = 10 * 1024 * 1024
-PREDICTION_PATH = "/api/category-prediction"
+CATEGORY_PREDICTION_PATH = "/api/category-prediction"
+COLOR_PREDICTION_PATH = "/api/color-prediction"
 
 
 def is_port_in_use() -> bool:
@@ -63,6 +64,18 @@ def load_model_assets() -> tuple[Any, list[str]]:
 MODEL: Any = None
 CLASS_NAMES: list[str] = []
 PREDICTION_LOCK = threading.Lock()
+COLOR_PREDICTOR: Any = None
+COLOR_PREDICTION_LOCK = threading.RLock()
+
+
+def get_color_predictor() -> Any:
+    global COLOR_PREDICTOR
+
+    if COLOR_PREDICTOR is None:
+        from color_prediction_service import CanonicalColorPredictor
+
+        COLOR_PREDICTOR = CanonicalColorPredictor()
+    return COLOR_PREDICTOR
 
 
 def image_data_url_to_batch(image_data_url: str) -> np.ndarray:
@@ -101,10 +114,10 @@ def image_data_url_to_batch(image_data_url: str) -> np.ndarray:
 
 
 class CategoryPredictionHandler(BaseHTTPRequestHandler):
-    server_version = "DigitalClosetCategoryServer/1.0"
+    server_version = "DigitalClosetInferenceServer/1.1"
 
     def do_POST(self) -> None:
-        if self.path != PREDICTION_PATH:
+        if self.path not in {CATEGORY_PREDICTION_PATH, COLOR_PREDICTION_PATH}:
             self.send_json(404, {"error": "Endpoint not found"})
             return
 
@@ -137,22 +150,37 @@ class CategoryPredictionHandler(BaseHTTPRequestHandler):
             self.send_json(400, {"error": "Request body must be a JSON object"})
             return
 
+        if self.path == CATEGORY_PREDICTION_PATH:
+            self.predict_category(payload)
+        else:
+            self.predict_colors(payload)
+
+    def predict_category(self, payload: dict[str, Any]) -> None:
         try:
             batch = image_data_url_to_batch(payload.get("image"))
             with PREDICTION_LOCK:
                 predictions = np.asarray(MODEL.predict(batch, verbose=0))[0]
             best_index = int(np.argmax(predictions))
-            self.send_json(
-                200,
-                {
-                    "category": CLASS_NAMES[best_index],
-                    "confidence": float(predictions[best_index]),
-                },
-            )
+            self.send_json(200, {
+                "category": CLASS_NAMES[best_index],
+                "confidence": float(predictions[best_index]),
+            })
         except ValueError as error:
             self.send_json(400, {"error": str(error)})
-        except Exception:
+        except Exception as error:
+            print(f"Category prediction failed: {error}")
             self.send_json(500, {"error": "Category prediction failed"})
+
+    def predict_colors(self, payload: dict[str, Any]) -> None:
+        try:
+            with COLOR_PREDICTION_LOCK:
+                colors = get_color_predictor().predict(payload.get("image"))
+            self.send_json(200, {"colors": colors})
+        except ValueError as error:
+            self.send_json(400, {"error": str(error)})
+        except Exception as error:
+            print(f"Color prediction failed: {error}")
+            self.send_json(500, {"error": "Color prediction failed"})
 
     def send_json(self, status: int, payload: dict[str, Any]) -> None:
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
@@ -178,7 +206,8 @@ def main() -> None:
     server = ThreadingHTTPServer((HOST, PORT), CategoryPredictionHandler)
     print(f"Loaded baseline model: {MODEL_PATH}")
     print(f"Loaded class order: {CLASS_NAMES}")
-    print(f"Category inference listening on http://{HOST}:{PORT}{PREDICTION_PATH}")
+    print(f"Category inference: http://{HOST}:{PORT}{CATEGORY_PREDICTION_PATH}")
+    print(f"Color inference: http://{HOST}:{PORT}{COLOR_PREDICTION_PATH}")
     try:
         server.serve_forever()
     except KeyboardInterrupt:

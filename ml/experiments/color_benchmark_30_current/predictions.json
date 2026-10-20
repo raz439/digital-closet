@@ -4,7 +4,7 @@
     "working_image_max_side": 768,
     "mask": "adaptive >=0.8 foreground, 1-2px erosion, >=0.97 thin-detail preservation",
     "clustering": "5-cluster KMeans in CIELAB; seed 42; unchanged",
-    "mapper": "frozen RGB13 CIELAB kNN; k=9; inverse-DeltaE weighting",
+    "mapper": "canonical RGB13 CIELAB kNN; k=9; inverse-DeltaE weighting; train rows=943",
     "near_white_override": "existing White/Gray lighting collapse at L* >= 85",
     "additional_color_threshold_percent": 15,
     "actual_max_output_colors": 4,
@@ -13,7 +13,8 @@
       "Gold",
       "Silver"
     ],
-    "model_retrained": false
+    "model_retrained": false,
+    "ground_truth_sha256_before_inference": "d7d076e441443112aba2eeda2b44523c75964978fa7b41076eae26b3ca2b5726"
   },
   "images": [
     {
@@ -55,6 +56,39 @@
           ],
           "area_allocation": {
             "Gray": 1.0
+          },
+          "raw_label_set": [
+            "Gray"
+          ],
+          "knn_scores": {
+            "White": 0.33317187604012877,
+            "Beige": 0.0,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.6668281239598712,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 3,
+            "Beige": 0,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 6,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -75,6 +109,40 @@
           ],
           "area_allocation": {
             "White": 1.0
+          },
+          "raw_label_set": [
+            "White",
+            "Gray"
+          ],
+          "knn_scores": {
+            "White": 0.6584293884204657,
+            "Beige": 0.0,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.3415706115795341,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 6,
+            "Beige": 0,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 3,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -95,6 +163,39 @@
           ],
           "area_allocation": {
             "Gray": 1.0
+          },
+          "raw_label_set": [
+            "Gray"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.12156482615168823,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.8784351738483119,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 1,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 8,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -115,6 +216,37 @@
           ],
           "area_allocation": {
             "Black": 1.0
+          },
+          "raw_label_set": [],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.0,
+            "Black": 0.7189810735490214,
+            "Gray": 0.20122717038410085,
+            "Blue": 0.07979175606687759,
+            "Green": 0.08828353361135453,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 0,
+            "Black": 6,
+            "Gray": 2,
+            "Blue": 1,
+            "Green": 1,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -135,10 +267,48 @@
           ],
           "area_allocation": {
             "Gray": 1.0
+          },
+          "raw_label_set": [
+            "Gray"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.1515419079219615,
+            "Black": 0.0,
+            "Gray": 0.9229530183755945,
+            "Blue": 0.0,
+            "Green": 0.07704698162440538,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 1,
+            "Black": 0,
+            "Gray": 8,
+            "Blue": 0,
+            "Green": 1,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         }
       ],
-      "debug_path": "experiments\\color_benchmark_30_current\\debug\\01_אולסטאר לבנות עם פלטפורמה.png"
+      "debug_path": "experiments\\color_benchmark_30_current\\debug\\01_אולסטאר לבנות עם פלטפורמה.png",
+      "pre_collapse_color_percentages": {
+        "Gray": 66.42803749065608,
+        "White": 31.050543384509226,
+        "Black": 2.5214191248346847
+      }
     },
     {
       "filename": "ג'ינס די98 לבן.webp",
@@ -150,7 +320,7 @@
       "foreground_percent": 19.08457667606516,
       "adaptive_erosion_px": 2,
       "aggregated_color_percentages": {
-        "White": 100.0
+        "White": 99.99999999999999
       },
       "rgb_prediction": [
         "White"
@@ -174,10 +344,44 @@
           ],
           "area_percent": 31.553703109971142,
           "mapped_labels": [
-            "Gray"
+            "White"
           ],
           "area_allocation": {
-            "Gray": 1.0
+            "White": 1.0
+          },
+          "raw_label_set": [
+            "White",
+            "Gray"
+          ],
+          "knn_scores": {
+            "White": 0.5726607072436778,
+            "Beige": 0.0,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.42733929275632226,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 5,
+            "Beige": 0,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 4,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -198,6 +402,40 @@
           ],
           "area_allocation": {
             "White": 1.0
+          },
+          "raw_label_set": [
+            "White",
+            "Gray"
+          ],
+          "knn_scores": {
+            "White": 0.6244662242341983,
+            "Beige": 0.0,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.3755337757658015,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 6,
+            "Beige": 0,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 3,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -218,6 +456,40 @@
           ],
           "area_allocation": {
             "White": 1.0
+          },
+          "raw_label_set": [
+            "White",
+            "Gray"
+          ],
+          "knn_scores": {
+            "White": 0.6039367635658189,
+            "Beige": 0.0,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.39606323643418095,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 6,
+            "Beige": 0,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 3,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -234,12 +506,44 @@
           ],
           "area_percent": 11.73453029817249,
           "mapped_labels": [
+            "White"
+          ],
+          "area_allocation": {
+            "White": 1.0
+          },
+          "raw_label_set": [
             "White",
             "Gray"
           ],
-          "area_allocation": {
-            "White": 0.5239691539084695,
-            "Gray": 0.4760308460915304
+          "knn_scores": {
+            "White": 0.5455591443917802,
+            "Beige": 0.0,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.4544408556082199,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 4,
+            "Beige": 0,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 5,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -260,10 +564,47 @@
           ],
           "area_allocation": {
             "Gray": 1.0
+          },
+          "raw_label_set": [
+            "Gray"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.12871315478033465,
+            "Black": 0.10506024028051458,
+            "Gray": 0.4572554478818376,
+            "Blue": 0.10216191440640929,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.10180387474275,
+            "Red": 0.0,
+            "Pink": 0.10180387474275,
+            "Purple": 0.10500536790815383,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 1,
+            "Black": 1,
+            "Gray": 4,
+            "Blue": 1,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 1,
+            "Red": 0,
+            "Pink": 1,
+            "Purple": 1,
+            "Burgundy": 0
           }
         }
       ],
-      "debug_path": "experiments\\color_benchmark_30_current\\debug\\02_ג'ינס די98 לבן.png"
+      "debug_path": "experiments\\color_benchmark_30_current\\debug\\02_ג'ינס די98 לבן.png",
+      "pre_collapse_color_percentages": {
+        "White": 99.91535748637382,
+        "Gray": 0.08464251362616224
+      }
     },
     {
       "filename": "גופיית סאטן שנהב עם תחרה פרחונית.png",
@@ -303,6 +644,39 @@
           ],
           "area_allocation": {
             "White": 1.0
+          },
+          "raw_label_set": [
+            "White"
+          ],
+          "knn_scores": {
+            "White": 0.6152492048305266,
+            "Beige": 0.16318544208364624,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.22156535308582728,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 5,
+            "Beige": 2,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 2,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -323,6 +697,39 @@
           ],
           "area_allocation": {
             "White": 1.0
+          },
+          "raw_label_set": [
+            "White"
+          ],
+          "knn_scores": {
+            "White": 0.7475774270503408,
+            "Beige": 0.1708914076260407,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.08153116532361843,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 6,
+            "Beige": 2,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 1,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -343,6 +750,39 @@
           ],
           "area_allocation": {
             "White": 1.0
+          },
+          "raw_label_set": [
+            "White"
+          ],
+          "knn_scores": {
+            "White": 0.6228743487073413,
+            "Beige": 0.04420371537456668,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.3329219359180919,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 5,
+            "Beige": 1,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 3,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -359,10 +799,46 @@
           ],
           "area_percent": 6.675838173851013,
           "mapped_labels": [
+            "White",
             "Gray"
           ],
           "area_allocation": {
-            "Gray": 1.0
+            "White": 0.5398605631048955,
+            "Gray": 0.46013943689510445
+          },
+          "raw_label_set": [
+            "White",
+            "Gray"
+          ],
+          "knn_scores": {
+            "White": 0.5047921298796472,
+            "Beige": 0.06495831631701281,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.4302495538033402,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 4,
+            "Beige": 1,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 4,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -383,10 +859,47 @@
           ],
           "area_allocation": {
             "Gray": 1.0
+          },
+          "raw_label_set": [
+            "Gray"
+          ],
+          "knn_scores": {
+            "White": 0.18971096021422268,
+            "Beige": 0.09851201598119452,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.6330232980126937,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0787537257918891,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 2,
+            "Beige": 1,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 5,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 1,
+            "Burgundy": 0
           }
         }
       ],
-      "debug_path": "experiments\\color_benchmark_30_current\\debug\\03_גופיית סאטן שנהב עם תחרה פרחונית.png"
+      "debug_path": "experiments\\color_benchmark_30_current\\debug\\03_גופיית סאטן שנהב עם תחרה פרחונית.png",
+      "pre_collapse_color_percentages": {
+        "White": 94.97159538255393,
+        "Gray": 5.02840461744607
+      }
     },
     {
       "filename": "מכנס סאטן בז'.png",
@@ -398,16 +911,15 @@
       "foreground_percent": 46.74585027100271,
       "adaptive_erosion_px": 2,
       "aggregated_color_percentages": {
-        "Beige": 84.58625843561757,
-        "White": 14.55863037275239,
+        "White": 99.14488880836996,
         "Brown": 0.8551111916300557
       },
       "rgb_prediction": [
-        "Beige"
+        "White"
       ],
       "material_route_prediction": null,
       "predicted_colors": [
-        "Beige"
+        "White"
       ],
       "clusters": [
         {
@@ -424,10 +936,43 @@
           ],
           "area_percent": 44.55863037275239,
           "mapped_labels": [
-            "Gray"
+            "White"
           ],
           "area_allocation": {
-            "Gray": 1.0
+            "White": 1.0
+          },
+          "raw_label_set": [
+            "Gray"
+          ],
+          "knn_scores": {
+            "White": 0.33569284345005956,
+            "Beige": 0.103600693590747,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.4814962676548472,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.07921019530434614,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 3,
+            "Beige": 1,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 4,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 1,
+            "Burgundy": 0
           }
         },
         {
@@ -448,6 +993,39 @@
           ],
           "area_allocation": {
             "Gray": 1.0
+          },
+          "raw_label_set": [
+            "Gray"
+          ],
+          "knn_scores": {
+            "White": 0.1844588824226169,
+            "Beige": 0.09534873649458206,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.6224416551099918,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.09775072597280932,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 2,
+            "Beige": 1,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 5,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 1,
+            "Burgundy": 0
           }
         },
         {
@@ -468,6 +1046,39 @@
           ],
           "area_allocation": {
             "White": 1.0
+          },
+          "raw_label_set": [
+            "White"
+          ],
+          "knn_scores": {
+            "White": 0.615982478751532,
+            "Beige": 0.06452616624977837,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.3194913549986896,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 5,
+            "Beige": 1,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 3,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -488,6 +1099,40 @@
           ],
           "area_allocation": {
             "Gray": 1.0
+          },
+          "raw_label_set": [
+            "Beige",
+            "Gray"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.40127168707992644,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.5987283129200737,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 3,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 6,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -508,10 +1153,49 @@
           ],
           "area_allocation": {
             "Brown": 1.0
+          },
+          "raw_label_set": [
+            "Brown",
+            "Gray"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.10523707601772883,
+            "Brown": 0.5563186415009208,
+            "Black": 0.0,
+            "Gray": 0.41422410687030337,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 1,
+            "Brown": 5,
+            "Black": 0,
+            "Gray": 4,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         }
       ],
-      "debug_path": "experiments\\color_benchmark_30_current\\debug\\04_מכנס סאטן בז'.png"
+      "debug_path": "experiments\\color_benchmark_30_current\\debug\\04_מכנס סאטן בז'.png",
+      "pre_collapse_color_percentages": {
+        "White": 59.11726074550478,
+        "Gray": 40.02762806286517,
+        "Brown": 0.8551111916300557
+      }
     },
     {
       "filename": "סריג שמנת רחב.webp",
@@ -552,6 +1236,39 @@
           ],
           "area_allocation": {
             "Beige": 1.0
+          },
+          "raw_label_set": [
+            "Beige"
+          ],
+          "knn_scores": {
+            "White": 0.059864202923829254,
+            "Beige": 0.8567674416769543,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.0,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.08336835539921651,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 1,
+            "Beige": 7,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 0,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 1,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -572,6 +1289,39 @@
           ],
           "area_allocation": {
             "Beige": 1.0
+          },
+          "raw_label_set": [
+            "Beige"
+          ],
+          "knn_scores": {
+            "White": 0.07781243133454467,
+            "Beige": 0.8344924014982438,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.0,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0876951671672116,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 1,
+            "Beige": 7,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 0,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 1,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -592,6 +1342,39 @@
           ],
           "area_allocation": {
             "Beige": 1.0
+          },
+          "raw_label_set": [
+            "Beige"
+          ],
+          "knn_scores": {
+            "White": 0.10413749502501575,
+            "Beige": 0.6184348095229049,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.0,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.27742769545207946,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 1,
+            "Beige": 5,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 0,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 3,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -612,6 +1395,39 @@
           ],
           "area_allocation": {
             "Beige": 1.0
+          },
+          "raw_label_set": [
+            "Beige"
+          ],
+          "knn_scores": {
+            "White": 0.060991781350539585,
+            "Beige": 0.632146413028083,
+            "Brown": 0.16042904071782366,
+            "Black": 0.0,
+            "Gray": 0.05993508862698277,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.08649767627657076,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 1,
+            "Beige": 4,
+            "Brown": 2,
+            "Black": 0,
+            "Gray": 1,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 1,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -632,10 +1448,48 @@
           ],
           "area_allocation": {
             "Brown": 1.0
+          },
+          "raw_label_set": [
+            "Beige",
+            "Brown"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.38618134744744814,
+            "Brown": 0.5410761237061003,
+            "Black": 0.0,
+            "Gray": 0.0,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.07274252884645142,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 4,
+            "Brown": 4,
+            "Black": 0,
+            "Gray": 0,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 1,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         }
       ],
-      "debug_path": "experiments\\color_benchmark_30_current\\debug\\05_סריג שמנת רחב.png"
+      "debug_path": "experiments\\color_benchmark_30_current\\debug\\05_סריג שמנת רחב.png",
+      "pre_collapse_color_percentages": {
+        "Beige": 99.1348633737064,
+        "Brown": 0.8651366262936241
+      }
     },
     {
       "filename": "ברמודה מחוייטת אפורה.png",
@@ -672,7 +1526,38 @@
           ],
           "area_percent": 36.0101368863632,
           "mapped_labels": [],
-          "area_allocation": {}
+          "area_allocation": {},
+          "raw_label_set": [],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.11127731781515085,
+            "Black": 0.18029803425586566,
+            "Gray": 0.32205921857427877,
+            "Blue": 0.2701354257061856,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.11623000364851911,
+            "Red": 0.0,
+            "Pink": 0.11623000364851911,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 1,
+            "Black": 2,
+            "Gray": 2,
+            "Blue": 3,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 1,
+            "Red": 0,
+            "Pink": 1,
+            "Purple": 0,
+            "Burgundy": 0
+          }
         },
         {
           "cluster_number": 2,
@@ -688,7 +1573,38 @@
           ],
           "area_percent": 33.783093670205616,
           "mapped_labels": [],
-          "area_allocation": {}
+          "area_allocation": {},
+          "raw_label_set": [],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.1083241518633058,
+            "Black": 0.08368736884572776,
+            "Gray": 0.2405412120288004,
+            "Blue": 0.3293990372208347,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.1374226346027544,
+            "Red": 0.0,
+            "Pink": 0.1374226346027544,
+            "Purple": 0.10062559543857696,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 1,
+            "Black": 1,
+            "Gray": 2,
+            "Blue": 3,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 1,
+            "Red": 0,
+            "Pink": 1,
+            "Purple": 1,
+            "Burgundy": 0
+          }
         },
         {
           "cluster_number": 3,
@@ -708,6 +1624,39 @@
           ],
           "area_allocation": {
             "Gray": 1.0
+          },
+          "raw_label_set": [
+            "Gray"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.17519681661844863,
+            "Black": 0.23419942835100965,
+            "Gray": 0.4376593616876054,
+            "Blue": 0.06915336761255976,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.08379102573037642,
+            "Red": 0.0,
+            "Pink": 0.08379102573037642,
+            "Purple": 0.07965912240045972,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 2,
+            "Black": 2,
+            "Gray": 3,
+            "Blue": 1,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 1,
+            "Red": 0,
+            "Pink": 1,
+            "Purple": 1,
+            "Burgundy": 0
           }
         },
         {
@@ -728,6 +1677,39 @@
           ],
           "area_allocation": {
             "Gray": 1.0
+          },
+          "raw_label_set": [
+            "Gray"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.10203499338494235,
+            "Black": 0.0,
+            "Gray": 0.5516979821681279,
+            "Blue": 0.2192020128994869,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.11740412556600581,
+            "Red": 0.0,
+            "Pink": 0.11740412556600581,
+            "Purple": 0.11169587936637926,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 1,
+            "Black": 0,
+            "Gray": 5,
+            "Blue": 2,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 1,
+            "Red": 0,
+            "Pink": 1,
+            "Purple": 1,
+            "Burgundy": 0
           }
         },
         {
@@ -748,10 +1730,47 @@
           ],
           "area_allocation": {
             "Black": 1.0
+          },
+          "raw_label_set": [
+            "Black"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.0,
+            "Black": 0.7718139957526233,
+            "Gray": 0.07519505258284359,
+            "Blue": 0.06934590446430988,
+            "Green": 0.16571665253995438,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 0,
+            "Black": 6,
+            "Gray": 1,
+            "Blue": 1,
+            "Green": 2,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         }
       ],
-      "debug_path": "experiments\\color_benchmark_30_current\\debug\\06_ברמודה מחוייטת אפורה.png"
+      "debug_path": "experiments\\color_benchmark_30_current\\debug\\06_ברמודה מחוייטת אפורה.png",
+      "pre_collapse_color_percentages": {
+        "Gray": 28.77570219056578,
+        "Black": 1.4310672528653983
+      }
     },
     {
       "filename": "טי שירט אפורה בהירה עם כיווצים.png",
@@ -791,6 +1810,39 @@
           ],
           "area_allocation": {
             "Gray": 1.0
+          },
+          "raw_label_set": [
+            "Gray"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.1950603631782176,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.8049396368217824,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 1,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 8,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -811,6 +1863,40 @@
           ],
           "area_allocation": {
             "Gray": 1.0
+          },
+          "raw_label_set": [
+            "Beige",
+            "Gray"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.25232468089474014,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.74767531910526,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 1,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 8,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -831,6 +1917,39 @@
           ],
           "area_allocation": {
             "Gray": 1.0
+          },
+          "raw_label_set": [
+            "Gray"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.18811478469823056,
+            "Brown": 0.0844356329567899,
+            "Black": 0.0,
+            "Gray": 0.8118852153017696,
+            "Blue": 0.0,
+            "Green": 0.0790734980559177,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 2,
+            "Brown": 1,
+            "Black": 0,
+            "Gray": 7,
+            "Blue": 0,
+            "Green": 1,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -851,6 +1970,39 @@
           ],
           "area_allocation": {
             "Gray": 1.0
+          },
+          "raw_label_set": [
+            "Gray"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.06491618576030131,
+            "Brown": 0.11933801773184582,
+            "Black": 0.0,
+            "Gray": 0.9350838142396988,
+            "Blue": 0.0,
+            "Green": 0.16830341165110976,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 1,
+            "Brown": 1,
+            "Black": 0,
+            "Gray": 8,
+            "Blue": 0,
+            "Green": 2,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -871,10 +2023,46 @@
           ],
           "area_allocation": {
             "Gray": 1.0
+          },
+          "raw_label_set": [
+            "Gray"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.139142797878972,
+            "Black": 0.0,
+            "Gray": 0.9041764201605251,
+            "Blue": 0.0,
+            "Green": 0.2737962590835209,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 1,
+            "Black": 0,
+            "Gray": 8,
+            "Blue": 0,
+            "Green": 3,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         }
       ],
-      "debug_path": "experiments\\color_benchmark_30_current\\debug\\07_טי שירט אפורה בהירה עם כיווצים.png"
+      "debug_path": "experiments\\color_benchmark_30_current\\debug\\07_טי שירט אפורה בהירה עם כיווצים.png",
+      "pre_collapse_color_percentages": {
+        "Gray": 100.0
+      }
     },
     {
       "filename": "סריג אפור.avif",
@@ -915,6 +2103,39 @@
           ],
           "area_allocation": {
             "Gray": 1.0
+          },
+          "raw_label_set": [
+            "Gray"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.14684506775284017,
+            "Black": 0.0,
+            "Gray": 0.9116427555174175,
+            "Blue": 0.0,
+            "Green": 0.31324430315381496,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 1,
+            "Black": 0,
+            "Gray": 8,
+            "Blue": 0,
+            "Green": 3,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -935,6 +2156,39 @@
           ],
           "area_allocation": {
             "Gray": 1.0
+          },
+          "raw_label_set": [
+            "Gray"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.20709936590504474,
+            "Black": 0.1139842070117674,
+            "Gray": 0.5669970271491649,
+            "Blue": 0.10316465355006955,
+            "Green": 0.11134943756984214,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 2,
+            "Black": 1,
+            "Gray": 5,
+            "Blue": 1,
+            "Green": 1,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -955,6 +2209,39 @@
           ],
           "area_allocation": {
             "Gray": 1.0
+          },
+          "raw_label_set": [
+            "Gray"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.13498017072302518,
+            "Brown": 0.07731453291595897,
+            "Black": 0.0,
+            "Gray": 0.8650198292769748,
+            "Blue": 0.0,
+            "Green": 0.16370158428511838,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 2,
+            "Brown": 1,
+            "Black": 0,
+            "Gray": 7,
+            "Blue": 0,
+            "Green": 2,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -971,7 +2258,38 @@
           ],
           "area_percent": 13.5998842563042,
           "mapped_labels": [],
-          "area_allocation": {}
+          "area_allocation": {},
+          "raw_label_set": [],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.19357914826954878,
+            "Black": 0.27650814484290503,
+            "Gray": 0.3360885274871574,
+            "Blue": 0.0,
+            "Green": 0.2715311006935321,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 2,
+            "Black": 3,
+            "Gray": 2,
+            "Blue": 0,
+            "Green": 3,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
+          }
         },
         {
           "cluster_number": 5,
@@ -991,10 +2309,45 @@
           ],
           "area_allocation": {
             "Black": 1.0
+          },
+          "raw_label_set": [],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.0732885367796729,
+            "Black": 0.6828294470993628,
+            "Gray": 0.0,
+            "Blue": 0.0,
+            "Green": 0.24388201612096433,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 1,
+            "Black": 6,
+            "Gray": 0,
+            "Blue": 0,
+            "Green": 2,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         }
       ],
-      "debug_path": "experiments\\color_benchmark_30_current\\debug\\08_סריג אפור.png"
+      "debug_path": "experiments\\color_benchmark_30_current\\debug\\08_סריג אפור.png",
+      "pre_collapse_color_percentages": {
+        "Gray": 82.53887200959991,
+        "Black": 3.86124373409588
+      }
     },
     {
       "filename": "גופיית סבא חומה הודיס.png",
@@ -1036,6 +2389,39 @@
           ],
           "area_allocation": {
             "Brown": 1.0
+          },
+          "raw_label_set": [
+            "Brown"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.7194484476557206,
+            "Black": 0.2805515523442794,
+            "Gray": 0.0,
+            "Blue": 0.0,
+            "Green": 0.07158256387602481,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 5,
+            "Black": 4,
+            "Gray": 0,
+            "Blue": 0,
+            "Green": 1,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -1056,6 +2442,39 @@
           ],
           "area_allocation": {
             "Brown": 1.0
+          },
+          "raw_label_set": [
+            "Brown"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.5851845370376657,
+            "Black": 0.3404966062992698,
+            "Gray": 0.0,
+            "Blue": 0.0,
+            "Green": 0.07431885666306476,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 4,
+            "Black": 4,
+            "Gray": 0,
+            "Blue": 0,
+            "Green": 1,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -1076,6 +2495,39 @@
           ],
           "area_allocation": {
             "Brown": 1.0
+          },
+          "raw_label_set": [
+            "Brown"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.7711819053899387,
+            "Black": 0.22881809461006133,
+            "Gray": 0.0,
+            "Blue": 0.0,
+            "Green": 0.08233195197112286,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 6,
+            "Black": 3,
+            "Gray": 0,
+            "Blue": 0,
+            "Green": 1,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -1096,6 +2548,37 @@
           ],
           "area_allocation": {
             "Black": 1.0
+          },
+          "raw_label_set": [],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.3138673667188409,
+            "Black": 0.5143115518346469,
+            "Gray": 0.0,
+            "Blue": 0.0,
+            "Green": 0.17182108144651204,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 3,
+            "Black": 4,
+            "Gray": 0,
+            "Blue": 0,
+            "Green": 2,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -1116,10 +2599,48 @@
           ],
           "area_allocation": {
             "Gray": 1.0
+          },
+          "raw_label_set": [
+            "Gray"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.12824743912588554,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.8717525608741145,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 1,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 8,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         }
       ],
-      "debug_path": "experiments\\color_benchmark_30_current\\debug\\09_גופיית סבא חומה הודיס.png"
+      "debug_path": "experiments\\color_benchmark_30_current\\debug\\09_גופיית סבא חומה הודיס.png",
+      "pre_collapse_color_percentages": {
+        "Brown": 97.20906575520834,
+        "Black": 2.6985677083333335,
+        "Gray": 0.09236653645833333
+      }
     },
     {
       "filename": "טופ מחשוף נמוך חומה.jpeg",
@@ -1160,6 +2681,39 @@
           ],
           "area_allocation": {
             "Brown": 1.0
+          },
+          "raw_label_set": [
+            "Brown"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.5712407716155576,
+            "Black": 0.42875922838444247,
+            "Gray": 0.0,
+            "Blue": 0.0,
+            "Green": 0.10323173773268735,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 5,
+            "Black": 4,
+            "Gray": 0,
+            "Blue": 0,
+            "Green": 1,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -1180,6 +2734,37 @@
           ],
           "area_allocation": {
             "Brown": 1.0
+          },
+          "raw_label_set": [],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.5001650843428893,
+            "Black": 0.4179152950283251,
+            "Gray": 0.0,
+            "Blue": 0.0,
+            "Green": 0.17567449734862825,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 4,
+            "Black": 4,
+            "Gray": 0,
+            "Blue": 0,
+            "Green": 2,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -1200,6 +2785,39 @@
           ],
           "area_allocation": {
             "Brown": 1.0
+          },
+          "raw_label_set": [
+            "Brown"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.5704389236007986,
+            "Black": 0.3514705448500504,
+            "Gray": 0.07809053154915097,
+            "Blue": 0.0,
+            "Green": 0.11141413734765482,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 5,
+            "Black": 3,
+            "Gray": 1,
+            "Blue": 0,
+            "Green": 1,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -1220,6 +2838,39 @@
           ],
           "area_allocation": {
             "Brown": 1.0
+          },
+          "raw_label_set": [
+            "Brown"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.5757879486551282,
+            "Black": 0.33151761419640235,
+            "Gray": 0.09269443714846952,
+            "Blue": 0.0,
+            "Green": 0.12516410381775633,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 5,
+            "Black": 3,
+            "Gray": 1,
+            "Blue": 0,
+            "Green": 1,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -1240,10 +2891,45 @@
           ],
           "area_allocation": {
             "Black": 1.0
+          },
+          "raw_label_set": [],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.35213376194462354,
+            "Black": 0.4681251371757872,
+            "Gray": 0.0,
+            "Blue": 0.0,
+            "Green": 0.17974110087958942,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 3,
+            "Black": 4,
+            "Gray": 0,
+            "Blue": 0,
+            "Green": 2,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         }
       ],
-      "debug_path": "experiments\\color_benchmark_30_current\\debug\\10_טופ מחשוף נמוך חומה.png"
+      "debug_path": "experiments\\color_benchmark_30_current\\debug\\10_טופ מחשוף נמוך חומה.png",
+      "pre_collapse_color_percentages": {
+        "Brown": 96.72914725492805,
+        "Black": 3.2708527450719393
+      }
     },
     {
       "filename": "גופיית בטן בורדו עם כפתורים.png",
@@ -1284,6 +2970,39 @@
           ],
           "area_allocation": {
             "Burgundy": 1.0
+          },
+          "raw_label_set": [
+            "Burgundy"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.0,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.20940639514661397,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.7905936048533859
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 0,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 2,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 7
           }
         },
         {
@@ -1304,6 +3023,39 @@
           ],
           "area_allocation": {
             "Burgundy": 1.0
+          },
+          "raw_label_set": [
+            "Burgundy"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.0,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.10664550151294061,
+            "Pink": 0.0,
+            "Purple": 0.0828578747659718,
+            "Burgundy": 0.8104966237210876
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 0,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 1,
+            "Pink": 0,
+            "Purple": 1,
+            "Burgundy": 7
           }
         },
         {
@@ -1324,6 +3076,39 @@
           ],
           "area_allocation": {
             "Burgundy": 1.0
+          },
+          "raw_label_set": [
+            "Burgundy"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.0,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.19439818288654495,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.8056018171134549
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 0,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 2,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 7
           }
         },
         {
@@ -1344,6 +3129,39 @@
           ],
           "area_allocation": {
             "Burgundy": 1.0
+          },
+          "raw_label_set": [
+            "Burgundy"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.11366920108144075,
+            "Black": 0.12825613842246814,
+            "Gray": 0.0,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.10797294025237683,
+            "Purple": 0.13562332551174086,
+            "Burgundy": 0.5144783947319734
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 2,
+            "Black": 1,
+            "Gray": 0,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 1,
+            "Purple": 1,
+            "Burgundy": 4
           }
         },
         {
@@ -1364,10 +3182,47 @@
           ],
           "area_allocation": {
             "Brown": 1.0
+          },
+          "raw_label_set": [
+            "Brown"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.9999999999999999,
+            "Black": 0.0,
+            "Gray": 0.0,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 9,
+            "Black": 0,
+            "Gray": 0,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         }
       ],
-      "debug_path": "experiments\\color_benchmark_30_current\\debug\\11_גופיית בטן בורדו עם כפתורים.png"
+      "debug_path": "experiments\\color_benchmark_30_current\\debug\\11_גופיית בטן בורדו עם כפתורים.png",
+      "pre_collapse_color_percentages": {
+        "Burgundy": 99.13583156571607,
+        "Brown": 0.8641684342839187
+      }
     },
     {
       "filename": "סריג בורדו.webp",
@@ -1408,6 +3263,39 @@
           ],
           "area_allocation": {
             "Burgundy": 1.0
+          },
+          "raw_label_set": [
+            "Burgundy"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.0,
+            "Black": 0.09926367554889197,
+            "Gray": 0.0,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.3252611977658924,
+            "Burgundy": 0.5754751266852157
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 0,
+            "Black": 1,
+            "Gray": 0,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 3,
+            "Burgundy": 5
           }
         },
         {
@@ -1428,6 +3316,39 @@
           ],
           "area_allocation": {
             "Burgundy": 1.0
+          },
+          "raw_label_set": [
+            "Burgundy"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.0,
+            "Black": 0.10624774912452731,
+            "Gray": 0.0,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.41489812630689155,
+            "Burgundy": 0.478854124568581
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 0,
+            "Black": 1,
+            "Gray": 0,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 4,
+            "Burgundy": 4
           }
         },
         {
@@ -1448,6 +3369,39 @@
           ],
           "area_allocation": {
             "Burgundy": 1.0
+          },
+          "raw_label_set": [
+            "Burgundy"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.09225934036300654,
+            "Black": 0.0,
+            "Gray": 0.0,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.42207053028332225,
+            "Burgundy": 0.48567012935367115
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 1,
+            "Black": 0,
+            "Gray": 0,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 4,
+            "Burgundy": 4
           }
         },
         {
@@ -1468,6 +3422,39 @@
           ],
           "area_allocation": {
             "Burgundy": 1.0
+          },
+          "raw_label_set": [
+            "Burgundy"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.3141021228279178,
+            "Black": 0.4057838277892459,
+            "Gray": 0.0,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.132474962085477,
+            "Burgundy": 0.1476390872973593
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 3,
+            "Black": 4,
+            "Gray": 0,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 1,
+            "Burgundy": 1
           }
         },
         {
@@ -1488,10 +3475,47 @@
           ],
           "area_allocation": {
             "Black": 1.0
+          },
+          "raw_label_set": [
+            "Gray"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.11081141083264628,
+            "Black": 0.2620559897190801,
+            "Gray": 0.3416119222204397,
+            "Blue": 0.19519938103823936,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.09032129618959461,
+            "Red": 0.0,
+            "Pink": 0.09032129618959461,
+            "Purple": 0.11081141083264628,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 1,
+            "Black": 2,
+            "Gray": 3,
+            "Blue": 2,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 1,
+            "Red": 0,
+            "Pink": 1,
+            "Purple": 1,
+            "Burgundy": 0
           }
         }
       ],
-      "debug_path": "experiments\\color_benchmark_30_current\\debug\\12_סריג בורדו.png"
+      "debug_path": "experiments\\color_benchmark_30_current\\debug\\12_סריג בורדו.png",
+      "pre_collapse_color_percentages": {
+        "Burgundy": 99.77133590107441,
+        "Black": 0.22866409892560308
+      }
     },
     {
       "filename": "גופיית פסים צבעונית שיין.png",
@@ -1540,6 +3564,39 @@
           ],
           "area_allocation": {
             "Burgundy": 1.0
+          },
+          "raw_label_set": [
+            "Burgundy"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.37403443930779295,
+            "Black": 0.0,
+            "Gray": 0.0,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.22759898752778782,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.503781345413415
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 3,
+            "Black": 0,
+            "Gray": 0,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 2,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 5
           }
         },
         {
@@ -1560,6 +3617,39 @@
           ],
           "area_allocation": {
             "Black": 1.0
+          },
+          "raw_label_set": [
+            "Black"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.0,
+            "Black": 0.8245054554527871,
+            "Gray": 0.0,
+            "Blue": 0.0,
+            "Green": 0.17549454454721292,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 0,
+            "Black": 7,
+            "Gray": 0,
+            "Blue": 0,
+            "Green": 2,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -1580,6 +3670,40 @@
           ],
           "area_allocation": {
             "Blue": 1.0
+          },
+          "raw_label_set": [
+            "Gray",
+            "Blue"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.4123123281589723,
+            "Blue": 0.5876876718410277,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 4,
+            "Blue": 5,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -1600,6 +3724,39 @@
           ],
           "area_allocation": {
             "White": 1.0
+          },
+          "raw_label_set": [
+            "White"
+          ],
+          "knn_scores": {
+            "White": 0.5536902339437693,
+            "Beige": 0.0,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.3131778565010783,
+            "Blue": 0.1331319095551523,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 5,
+            "Beige": 0,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 3,
+            "Blue": 1,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -1620,10 +3777,49 @@
           ],
           "area_allocation": {
             "Blue": 1.0
+          },
+          "raw_label_set": [
+            "Gray"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.6298364715388038,
+            "Blue": 0.37016352846119616,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 6,
+            "Blue": 3,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         }
       ],
-      "debug_path": "experiments\\color_benchmark_30_current\\debug\\13_גופיית פסים צבעונית שיין.png"
+      "debug_path": "experiments\\color_benchmark_30_current\\debug\\13_גופיית פסים צבעונית שיין.png",
+      "pre_collapse_color_percentages": {
+        "Burgundy": 24.2664559492755,
+        "Black": 23.577657609626993,
+        "Blue": 30.03579656886079,
+        "White": 22.120089872236715
+      }
     },
     {
       "filename": "צעיף משבצות עבה בצבעי סגול ירוק לבן.png",
@@ -1672,6 +3868,37 @@
           ],
           "area_allocation": {
             "Purple": 1.0
+          },
+          "raw_label_set": [],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.09435555067900431,
+            "Black": 0.0,
+            "Gray": 0.0,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.24623940728501328,
+            "Purple": 0.6594050420359825,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 1,
+            "Black": 0,
+            "Gray": 0,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 2,
+            "Purple": 6,
+            "Burgundy": 0
           }
         },
         {
@@ -1692,6 +3919,39 @@
           ],
           "area_allocation": {
             "Purple": 1.0
+          },
+          "raw_label_set": [
+            "Purple"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.1597017822677595,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.07838398435010903,
+            "Purple": 0.7619142333821314,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 2,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 1,
+            "Purple": 6,
+            "Burgundy": 0
           }
         },
         {
@@ -1712,6 +3972,37 @@
           ],
           "area_allocation": {
             "Black": 1.0
+          },
+          "raw_label_set": [],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.3483942849237466,
+            "Black": 0.40089706713092255,
+            "Gray": 0.2507086479453307,
+            "Blue": 0.0,
+            "Green": 0.09561370292471948,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.12211760000895325,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 3,
+            "Black": 4,
+            "Gray": 2,
+            "Blue": 0,
+            "Green": 1,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 1,
+            "Burgundy": 0
           }
         },
         {
@@ -1732,6 +4023,39 @@
           ],
           "area_allocation": {
             "Green": 1.0
+          },
+          "raw_label_set": [
+            "Green"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.0,
+            "Blue": 0.18824660144484726,
+            "Green": 0.8117533985551526,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 0,
+            "Blue": 2,
+            "Green": 7,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -1752,10 +4076,49 @@
           ],
           "area_allocation": {
             "White": 1.0
+          },
+          "raw_label_set": [
+            "White"
+          ],
+          "knn_scores": {
+            "White": 0.6756686515351261,
+            "Beige": 0.0,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.3243313484648738,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 6,
+            "Beige": 0,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 3,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         }
       ],
-      "debug_path": "experiments\\color_benchmark_30_current\\debug\\14_צעיף משבצות עבה בצבעי סגול ירוק לבן.png"
+      "debug_path": "experiments\\color_benchmark_30_current\\debug\\14_צעיף משבצות עבה בצבעי סגול ירוק לבן.png",
+      "pre_collapse_color_percentages": {
+        "Purple": 46.55043152297097,
+        "Black": 20.944991718246012,
+        "Green": 18.94690959811699,
+        "White": 13.557667160666028
+      }
     },
     {
       "filename": "שמלה כתומה עם פרחים וכפתורים.png",
@@ -1768,18 +4131,18 @@
       "adaptive_erosion_px": 2,
       "aggregated_color_percentages": {
         "Orange": 67.25997266592637,
-        "White": 15.892735115742717,
+        "Gray": 15.892735115742717,
         "Pink": 6.048731528145554,
         "Red": 5.878961305202016
       },
       "rgb_prediction": [
         "Orange",
-        "White"
+        "Gray"
       ],
       "material_route_prediction": null,
       "predicted_colors": [
         "Orange",
-        "White"
+        "Gray"
       ],
       "clusters": [
         {
@@ -1800,6 +4163,40 @@
           ],
           "area_allocation": {
             "Orange": 1.0
+          },
+          "raw_label_set": [
+            "Orange",
+            "Burgundy"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.0,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.32495116579545813,
+            "Red": 0.48756943997318475,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.187479394231357
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 0,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 3,
+            "Red": 4,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 2
           }
         },
         {
@@ -1820,6 +4217,39 @@
           ],
           "area_allocation": {
             "Gray": 1.0
+          },
+          "raw_label_set": [
+            "Gray"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.17725426594846347,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.5246761514470676,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.09021656239718591,
+            "Purple": 0.20785302020728302,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 2,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 5,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 1,
+            "Purple": 1,
+            "Burgundy": 0
           }
         },
         {
@@ -1840,6 +4270,39 @@
           ],
           "area_allocation": {
             "Pink": 1.0
+          },
+          "raw_label_set": [
+            "Pink"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.3477049103162889,
+            "Black": 0.0,
+            "Gray": 0.0,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.09424592298128091,
+            "Red": 0.0,
+            "Pink": 0.5580491667024302,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 3,
+            "Black": 0,
+            "Gray": 0,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 1,
+            "Red": 0,
+            "Pink": 5,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -1860,6 +4323,37 @@
           ],
           "area_allocation": {
             "Red": 1.0
+          },
+          "raw_label_set": [],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.3962070196511178,
+            "Black": 0.0,
+            "Gray": 0.0,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.6037929803488822,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 3,
+            "Black": 0,
+            "Gray": 0,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 6,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -1876,10 +4370,47 @@
           ],
           "area_percent": 4.919599384983344,
           "mapped_labels": [],
-          "area_allocation": {}
+          "area_allocation": {},
+          "raw_label_set": [],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.23151897893788606,
+            "Black": 0.13304429095745865,
+            "Gray": 0.33302393465823715,
+            "Blue": 0.0970604194152323,
+            "Green": 0.20535237603118575,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 2,
+            "Black": 1,
+            "Gray": 3,
+            "Blue": 1,
+            "Green": 2,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
+          }
         }
       ],
-      "debug_path": "experiments\\color_benchmark_30_current\\debug\\15_שמלה כתומה עם פרחים וכפתורים.png"
+      "debug_path": "experiments\\color_benchmark_30_current\\debug\\15_שמלה כתומה עם פרחים וכפתורים.png",
+      "pre_collapse_color_percentages": {
+        "Orange": 67.25997266592637,
+        "Gray": 15.892735115742717,
+        "Pink": 6.048731528145554,
+        "Red": 5.878961305202016
+      }
     },
     {
       "filename": "שמלה צהובה ירוקה פרחונית.jpg",
@@ -1928,6 +4459,40 @@
           ],
           "area_allocation": {
             "White": 1.0
+          },
+          "raw_label_set": [
+            "White",
+            "Beige"
+          ],
+          "knn_scores": {
+            "White": 0.6125808014210816,
+            "Beige": 0.38741919857891843,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.0,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 6,
+            "Beige": 3,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 0,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -1948,6 +4513,39 @@
           ],
           "area_allocation": {
             "Beige": 1.0
+          },
+          "raw_label_set": [
+            "Beige"
+          ],
+          "knn_scores": {
+            "White": 0.21671302378522933,
+            "Beige": 0.5813903989020367,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.0,
+            "Blue": 0.0,
+            "Green": 0.10091631479103932,
+            "Yellow": 0.10098026252169462,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 2,
+            "Beige": 5,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 0,
+            "Blue": 0,
+            "Green": 1,
+            "Yellow": 1,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -1968,6 +4566,39 @@
           ],
           "area_allocation": {
             "Green": 1.0
+          },
+          "raw_label_set": [
+            "Green"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.13272787597802813,
+            "Black": 0.0,
+            "Gray": 0.0,
+            "Blue": 0.0,
+            "Green": 0.7829772888488804,
+            "Yellow": 0.4834781247632279,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 2,
+            "Black": 0,
+            "Gray": 0,
+            "Blue": 0,
+            "Green": 6,
+            "Yellow": 2,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -1988,6 +4619,39 @@
           ],
           "area_allocation": {
             "Yellow": 1.0
+          },
+          "raw_label_set": [
+            "Yellow"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.1591300809778478,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.0,
+            "Blue": 0.0,
+            "Green": 0.10373104295558414,
+            "Yellow": 0.8198177006265116,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 2,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 0,
+            "Blue": 0,
+            "Green": 1,
+            "Yellow": 7,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -2008,10 +4672,49 @@
           ],
           "area_allocation": {
             "Yellow": 1.0
+          },
+          "raw_label_set": [
+            "Yellow"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.0,
+            "Blue": 0.0,
+            "Green": 0.058313853474218816,
+            "Yellow": 1.0,
+            "Orange": 0.1075679115697388,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 0,
+            "Blue": 0,
+            "Green": 1,
+            "Yellow": 9,
+            "Orange": 1,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         }
       ],
-      "debug_path": "experiments\\color_benchmark_30_current\\debug\\16_שמלה צהובה ירוקה פרחונית.png"
+      "debug_path": "experiments\\color_benchmark_30_current\\debug\\16_שמלה צהובה ירוקה פרחונית.png",
+      "pre_collapse_color_percentages": {
+        "White": 34.75733997018885,
+        "Beige": 23.321071560435954,
+        "Green": 15.468978626225608,
+        "Yellow": 26.452609843149588
+      }
     },
     {
       "filename": "גופיית מחוך פרחונית בכחול ולבן.png",
@@ -2052,6 +4755,39 @@
           ],
           "area_allocation": {
             "White": 1.0
+          },
+          "raw_label_set": [
+            "White"
+          ],
+          "knn_scores": {
+            "White": 0.8210663180031315,
+            "Beige": 0.0844065455714911,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.0,
+            "Blue": 0.0945271364253773,
+            "Green": 0.08239202622352894,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 7,
+            "Beige": 1,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 0,
+            "Blue": 1,
+            "Green": 1,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -2072,6 +4808,39 @@
           ],
           "area_allocation": {
             "White": 1.0
+          },
+          "raw_label_set": [
+            "White"
+          ],
+          "knn_scores": {
+            "White": 0.5729986796073226,
+            "Beige": 0.0,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.3249719040935101,
+            "Blue": 0.10202941629916726,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 5,
+            "Beige": 0,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 3,
+            "Blue": 1,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -2092,6 +4861,39 @@
           ],
           "area_allocation": {
             "Blue": 1.0
+          },
+          "raw_label_set": [
+            "Blue"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.08783691202115164,
+            "Blue": 0.9121630879788483,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 1,
+            "Blue": 8,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -2112,6 +4914,39 @@
           ],
           "area_allocation": {
             "Gray": 1.0
+          },
+          "raw_label_set": [
+            "Gray"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.1270943019493365,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.8729056980506634,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 1,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 8,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -2132,10 +4967,48 @@
           ],
           "area_allocation": {
             "Blue": 1.0
+          },
+          "raw_label_set": [
+            "Gray"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.7586119604169893,
+            "Blue": 0.35624947775373006,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 6,
+            "Blue": 5,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         }
       ],
-      "debug_path": "experiments\\color_benchmark_30_current\\debug\\17_גופיית מחוך פרחונית בכחול ולבן.png"
+      "debug_path": "experiments\\color_benchmark_30_current\\debug\\17_גופיית מחוך פרחונית בכחול ולבן.png",
+      "pre_collapse_color_percentages": {
+        "White": 84.69841014612184,
+        "Blue": 10.044821417803952,
+        "Gray": 5.256768436074206
+      }
     },
     {
       "filename": "שמלה כחולה עם פרחים לבנים.jpg",
@@ -2175,6 +5048,39 @@
           ],
           "area_allocation": {
             "Blue": 1.0
+          },
+          "raw_label_set": [
+            "Blue"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.0,
+            "Blue": 1.0000000000000002,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 0,
+            "Blue": 9,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -2195,6 +5101,39 @@
           ],
           "area_allocation": {
             "Blue": 1.0
+          },
+          "raw_label_set": [
+            "Blue"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.0,
+            "Blue": 1.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 0,
+            "Blue": 9,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -2215,6 +5154,39 @@
           ],
           "area_allocation": {
             "Blue": 1.0
+          },
+          "raw_label_set": [
+            "Blue"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.0,
+            "Blue": 0.9185145147139011,
+            "Green": 0.23294962963714816,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.08148548528609897,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 0,
+            "Blue": 8,
+            "Green": 1,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 1,
+            "Burgundy": 0
           }
         },
         {
@@ -2235,6 +5207,39 @@
           ],
           "area_allocation": {
             "Blue": 1.0
+          },
+          "raw_label_set": [
+            "Blue"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.0,
+            "Blue": 1.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 0,
+            "Blue": 9,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -2255,10 +5260,46 @@
           ],
           "area_allocation": {
             "Blue": 1.0
+          },
+          "raw_label_set": [
+            "Blue"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.0,
+            "Blue": 0.9303796101357801,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.06962038986422,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 0,
+            "Blue": 8,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 1,
+            "Burgundy": 0
           }
         }
       ],
-      "debug_path": "experiments\\color_benchmark_30_current\\debug\\18_שמלה כחולה עם פרחים לבנים.png"
+      "debug_path": "experiments\\color_benchmark_30_current\\debug\\18_שמלה כחולה עם פרחים לבנים.png",
+      "pre_collapse_color_percentages": {
+        "Blue": 100.0
+      }
     },
     {
       "filename": "שמלת סאטן לבנה עם פרחים כחולים.jpg",
@@ -2299,6 +5340,39 @@
           ],
           "area_allocation": {
             "White": 1.0
+          },
+          "raw_label_set": [
+            "White"
+          ],
+          "knn_scores": {
+            "White": 0.6828627575107046,
+            "Beige": 0.042394002786439025,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.27474323970285636,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 5,
+            "Beige": 1,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 3,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -2319,6 +5393,39 @@
           ],
           "area_allocation": {
             "Gray": 1.0
+          },
+          "raw_label_set": [
+            "Gray"
+          ],
+          "knn_scores": {
+            "White": 0.307525664972658,
+            "Beige": 0.06837562266467603,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.6240987123626658,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 3,
+            "Beige": 1,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 5,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -2339,6 +5446,40 @@
           ],
           "area_allocation": {
             "Gray": 1.0
+          },
+          "raw_label_set": [
+            "Beige",
+            "Gray"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.4431010937914799,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.5568989062085202,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 3,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 6,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -2359,6 +5500,39 @@
           ],
           "area_allocation": {
             "Blue": 1.0
+          },
+          "raw_label_set": [
+            "Gray"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.7043119742826212,
+            "Blue": 0.4854743112645566,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 6,
+            "Blue": 5,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -2379,10 +5553,48 @@
           ],
           "area_allocation": {
             "Blue": 1.0
+          },
+          "raw_label_set": [
+            "Blue"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.1223013951209648,
+            "Blue": 0.7604542672364999,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.23954573276350022,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 1,
+            "Blue": 7,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 2,
+            "Burgundy": 0
           }
         }
       ],
-      "debug_path": "experiments\\color_benchmark_30_current\\debug\\19_שמלת סאטן לבנה עם פרחים כחולים.png"
+      "debug_path": "experiments\\color_benchmark_30_current\\debug\\19_שמלת סאטן לבנה עם פרחים כחולים.png",
+      "pre_collapse_color_percentages": {
+        "White": 62.98343375768284,
+        "Gray": 31.507573355079355,
+        "Blue": 5.508992887237802
+      }
     },
     {
       "filename": "טי שירט אוברסייז פסים שחור לבן.png",
@@ -2425,6 +5637,37 @@
           ],
           "area_allocation": {
             "Black": 1.0
+          },
+          "raw_label_set": [],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.0,
+            "Black": 0.5459003256853674,
+            "Gray": 0.0,
+            "Blue": 0.3519157232690101,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.1021839510456223,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 0,
+            "Black": 5,
+            "Gray": 0,
+            "Blue": 3,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 1,
+            "Burgundy": 0
           }
         },
         {
@@ -2445,6 +5688,39 @@
           ],
           "area_allocation": {
             "White": 1.0
+          },
+          "raw_label_set": [
+            "White"
+          ],
+          "knn_scores": {
+            "White": 0.8331160638127726,
+            "Beige": 0.07843286310620992,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.0,
+            "Blue": 0.08845107308101754,
+            "Green": 0.08321965947125254,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 7,
+            "Beige": 1,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 0,
+            "Blue": 1,
+            "Green": 1,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -2465,6 +5741,37 @@
           ],
           "area_allocation": {
             "Black": 1.0
+          },
+          "raw_label_set": [],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.0,
+            "Black": 0.6511990765114838,
+            "Gray": 0.0,
+            "Blue": 0.18157460627234057,
+            "Green": 0.1672263172161756,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 0,
+            "Black": 5,
+            "Gray": 0,
+            "Blue": 2,
+            "Green": 2,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -2485,6 +5792,39 @@
           ],
           "area_allocation": {
             "Gray": 1.0
+          },
+          "raw_label_set": [
+            "Gray"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.12127351649381067,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.8787264835061894,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 1,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 8,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -2505,10 +5845,48 @@
           ],
           "area_allocation": {
             "Gray": 1.0
+          },
+          "raw_label_set": [
+            "Gray"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.1861249716525809,
+            "Black": 0.22810707899852636,
+            "Gray": 0.36930699825936014,
+            "Blue": 0.09066305803371247,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.12579789305582,
+            "Red": 0.0,
+            "Pink": 0.12579789305582,
+            "Purple": 0.09230355036915514,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 2,
+            "Black": 2,
+            "Gray": 3,
+            "Blue": 1,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 1,
+            "Red": 0,
+            "Pink": 1,
+            "Purple": 1,
+            "Burgundy": 0
           }
         }
       ],
-      "debug_path": "experiments\\color_benchmark_30_current\\debug\\20_טי שירט אוברסייז פסים שחור לבן.png"
+      "debug_path": "experiments\\color_benchmark_30_current\\debug\\20_טי שירט אוברסייז פסים שחור לבן.png",
+      "pre_collapse_color_percentages": {
+        "Black": 68.05746667860836,
+        "White": 26.761331715776876,
+        "Gray": 5.181201605614767
+      }
     },
     {
       "filename": "תיק זברה.webp",
@@ -2551,6 +5929,39 @@
           ],
           "area_allocation": {
             "Gray": 1.0
+          },
+          "raw_label_set": [
+            "Gray"
+          ],
+          "knn_scores": {
+            "White": 0.17135569864490638,
+            "Beige": 0.0,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.8286443013550935,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 2,
+            "Beige": 0,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 7,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -2571,6 +5982,37 @@
           ],
           "area_allocation": {
             "Black": 1.0
+          },
+          "raw_label_set": [],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.07091681448581036,
+            "Black": 0.6962384974841596,
+            "Gray": 0.0,
+            "Blue": 0.0,
+            "Green": 0.3173545108059042,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 1,
+            "Black": 6,
+            "Gray": 0,
+            "Blue": 0,
+            "Green": 3,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -2591,6 +6033,39 @@
           ],
           "area_allocation": {
             "Black": 1.0
+          },
+          "raw_label_set": [
+            "Black"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.060577026566094073,
+            "Black": 0.7715225257145354,
+            "Gray": 0.10559460976768764,
+            "Blue": 0.0,
+            "Green": 0.1991122332553366,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 1,
+            "Black": 6,
+            "Gray": 1,
+            "Blue": 0,
+            "Green": 2,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -2607,7 +6082,38 @@
           ],
           "area_percent": 8.451345912904817,
           "mapped_labels": [],
-          "area_allocation": {}
+          "area_allocation": {},
+          "raw_label_set": [],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.2214018153787155,
+            "Black": 0.11334500970311603,
+            "Gray": 0.1816807713749174,
+            "Blue": 0.2838720084973476,
+            "Green": 0.10170977122843596,
+            "Yellow": 0.0,
+            "Orange": 0.09799062381746734,
+            "Red": 0.0,
+            "Pink": 0.09799062381746734,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 2,
+            "Black": 1,
+            "Gray": 1,
+            "Blue": 3,
+            "Green": 1,
+            "Yellow": 0,
+            "Orange": 1,
+            "Red": 0,
+            "Pink": 1,
+            "Purple": 0,
+            "Burgundy": 0
+          }
         },
         {
           "cluster_number": 5,
@@ -2627,10 +6133,47 @@
           ],
           "area_allocation": {
             "Gray": 1.0
+          },
+          "raw_label_set": [
+            "Gray"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.055282542835991905,
+            "Brown": 0.0820637048450514,
+            "Black": 0.0,
+            "Gray": 0.944717457164008,
+            "Blue": 0.0,
+            "Green": 0.1516149420346876,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 1,
+            "Brown": 1,
+            "Black": 0,
+            "Gray": 8,
+            "Blue": 0,
+            "Green": 2,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         }
       ],
-      "debug_path": "experiments\\color_benchmark_30_current\\debug\\21_תיק זברה.png"
+      "debug_path": "experiments\\color_benchmark_30_current\\debug\\21_תיק זברה.png",
+      "pre_collapse_color_percentages": {
+        "Gray": 37.00089854082033,
+        "Black": 54.54775554627486
+      }
     },
     {
       "filename": "סריג עבה בז' עם פסים שחורים וצווארון.png",
@@ -2674,6 +6217,40 @@
           ],
           "area_allocation": {
             "Beige": 1.0
+          },
+          "raw_label_set": [
+            "Beige",
+            "Gray"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.5284219717763723,
+            "Brown": 0.11950280017696799,
+            "Black": 0.0,
+            "Gray": 0.35207522804665975,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 4,
+            "Brown": 1,
+            "Black": 0,
+            "Gray": 4,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -2694,6 +6271,40 @@
           ],
           "area_allocation": {
             "Beige": 1.0
+          },
+          "raw_label_set": [
+            "Beige",
+            "Gray"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.5410467887590669,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.4589532112409331,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 4,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 5,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -2714,6 +6325,40 @@
           ],
           "area_allocation": {
             "Gray": 1.0
+          },
+          "raw_label_set": [
+            "Beige",
+            "Gray"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.24139100037372027,
+            "Brown": 0.20481623856805567,
+            "Black": 0.0,
+            "Gray": 0.45995826955645885,
+            "Blue": 0.0,
+            "Green": 0.2678594430447807,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 1,
+            "Brown": 2,
+            "Black": 0,
+            "Gray": 5,
+            "Blue": 0,
+            "Green": 3,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -2734,6 +6379,39 @@
           ],
           "area_allocation": {
             "Black": 1.0
+          },
+          "raw_label_set": [
+            "Black"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.04207588307583315,
+            "Black": 0.8461153912618645,
+            "Gray": 0.0,
+            "Blue": 0.0,
+            "Green": 0.11180872566230231,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 1,
+            "Black": 6,
+            "Gray": 0,
+            "Blue": 0,
+            "Green": 2,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -2754,10 +6432,49 @@
           ],
           "area_allocation": {
             "Brown": 1.0
+          },
+          "raw_label_set": [
+            "Brown"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.7133868481164273,
+            "Black": 0.10062722402900681,
+            "Gray": 0.09341617861639773,
+            "Blue": 0.0,
+            "Green": 0.09256974923816806,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 6,
+            "Black": 1,
+            "Gray": 1,
+            "Blue": 0,
+            "Green": 1,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         }
       ],
-      "debug_path": "experiments\\color_benchmark_30_current\\debug\\22_סריג עבה בז' עם פסים שחורים וצווארון.png"
+      "debug_path": "experiments\\color_benchmark_30_current\\debug\\22_סריג עבה בז' עם פסים שחורים וצווארון.png",
+      "pre_collapse_color_percentages": {
+        "Beige": 59.17365503022873,
+        "Gray": 20.46694341515059,
+        "Black": 15.9351405566545,
+        "Brown": 4.424260997966177
+      }
     },
     {
       "filename": "ג'ינס פסים כחול לבן.webp",
@@ -2801,6 +6518,39 @@
           ],
           "area_allocation": {
             "Blue": 1.0
+          },
+          "raw_label_set": [
+            "Blue"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.0,
+            "Black": 0.058458147066941586,
+            "Gray": 0.0,
+            "Blue": 0.8747943800910718,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.06674747284198668,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 0,
+            "Black": 1,
+            "Gray": 0,
+            "Blue": 7,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 1,
+            "Burgundy": 0
           }
         },
         {
@@ -2821,6 +6571,39 @@
           ],
           "area_allocation": {
             "Blue": 1.0
+          },
+          "raw_label_set": [
+            "Blue"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.0,
+            "Black": 0.07883800607239523,
+            "Gray": 0.07352499907639759,
+            "Blue": 0.8476369948512071,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 0,
+            "Black": 1,
+            "Gray": 1,
+            "Blue": 7,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -2841,6 +6624,39 @@
           ],
           "area_allocation": {
             "Gray": 1.0
+          },
+          "raw_label_set": [
+            "Gray"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.05134812193021335,
+            "Brown": 0.07194731615849304,
+            "Black": 0.0,
+            "Gray": 0.9486518780697866,
+            "Blue": 0.0,
+            "Green": 0.14973359639903328,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 1,
+            "Brown": 1,
+            "Black": 0,
+            "Gray": 8,
+            "Blue": 0,
+            "Green": 2,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -2861,6 +6677,39 @@
           ],
           "area_allocation": {
             "Gray": 1.0
+          },
+          "raw_label_set": [
+            "Gray"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.1162237397987837,
+            "Black": 0.0,
+            "Gray": 0.7202566192806161,
+            "Blue": 0.18863170228646506,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.09111167843291869,
+            "Red": 0.0,
+            "Pink": 0.09111167843291869,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 1,
+            "Black": 0,
+            "Gray": 6,
+            "Blue": 2,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 1,
+            "Red": 0,
+            "Pink": 1,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -2881,10 +6730,48 @@
           ],
           "area_allocation": {
             "Black": 1.0
+          },
+          "raw_label_set": [
+            "Gray"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.08585279645726278,
+            "Black": 0.2648705516167723,
+            "Gray": 0.3426992616874681,
+            "Blue": 0.2015800068772945,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.1049973833612025,
+            "Red": 0.0,
+            "Pink": 0.1049973833612025,
+            "Purple": 0.08585279645726278,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 1,
+            "Black": 2,
+            "Gray": 3,
+            "Blue": 2,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 1,
+            "Red": 0,
+            "Pink": 1,
+            "Purple": 1,
+            "Burgundy": 0
           }
         }
       ],
-      "debug_path": "experiments\\color_benchmark_30_current\\debug\\23_ג'ינס פסים כחול לבן.png"
+      "debug_path": "experiments\\color_benchmark_30_current\\debug\\23_ג'ינס פסים כחול לבן.png",
+      "pre_collapse_color_percentages": {
+        "Blue": 62.94526756921431,
+        "Gray": 25.368920063604342,
+        "Black": 11.685812367181345
+      }
     },
     {
       "filename": "מכנס ירוק זית עם פס מותן לבן.png",
@@ -2927,6 +6814,39 @@
           ],
           "area_allocation": {
             "Green": 1.0
+          },
+          "raw_label_set": [
+            "Green"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.23552020535661436,
+            "Black": 0.18925529957523762,
+            "Gray": 0.15671694664137753,
+            "Blue": 0.0,
+            "Green": 0.52563555158864,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 3,
+            "Black": 2,
+            "Gray": 2,
+            "Blue": 0,
+            "Green": 3,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -2947,6 +6867,37 @@
           ],
           "area_allocation": {
             "Green": 1.0
+          },
+          "raw_label_set": [],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.262271865879606,
+            "Black": 0.30857739724897576,
+            "Gray": 0.08657989753631466,
+            "Blue": 0.0,
+            "Green": 0.4768010971593288,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 3,
+            "Black": 3,
+            "Gray": 1,
+            "Blue": 0,
+            "Green": 3,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -2967,6 +6918,39 @@
           ],
           "area_allocation": {
             "White": 1.0
+          },
+          "raw_label_set": [
+            "White"
+          ],
+          "knn_scores": {
+            "White": 0.723372414899597,
+            "Beige": 0.07880047788311174,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.1229809666852742,
+            "Blue": 0.07484614053201682,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 6,
+            "Beige": 1,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 1,
+            "Blue": 1,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -2987,6 +6971,37 @@
           ],
           "area_allocation": {
             "Black": 1.0
+          },
+          "raw_label_set": [],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.3305217189876227,
+            "Black": 0.46420770687320884,
+            "Gray": 0.0,
+            "Blue": 0.0,
+            "Green": 0.333268147062233,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 3,
+            "Black": 4,
+            "Gray": 0,
+            "Blue": 0,
+            "Green": 3,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -3007,10 +7022,49 @@
           ],
           "area_allocation": {
             "Gray": 1.0
+          },
+          "raw_label_set": [
+            "Gray"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.13653260996491273,
+            "Brown": 0.07715358759384976,
+            "Black": 0.0,
+            "Gray": 0.8634673900350872,
+            "Blue": 0.0,
+            "Green": 0.16261710954957856,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 2,
+            "Brown": 1,
+            "Black": 0,
+            "Gray": 7,
+            "Blue": 0,
+            "Green": 2,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         }
       ],
-      "debug_path": "experiments\\color_benchmark_30_current\\debug\\24_מכנס ירוק זית עם פס מותן לבן.png"
+      "debug_path": "experiments\\color_benchmark_30_current\\debug\\24_מכנס ירוק זית עם פס מותן לבן.png",
+      "pre_collapse_color_percentages": {
+        "Green": 92.84328955874832,
+        "White": 4.263921186448855,
+        "Black": 2.675685324739234,
+        "Gray": 0.21710393006358736
+      }
     },
     {
       "filename": "ג'קט פרווה לבן עם קווים שחורים.png",
@@ -3051,6 +7105,39 @@
           ],
           "area_allocation": {
             "White": 1.0
+          },
+          "raw_label_set": [
+            "White"
+          ],
+          "knn_scores": {
+            "White": 0.5927155615692148,
+            "Beige": 0.14455298383932913,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.262731454591456,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 5,
+            "Beige": 2,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 2,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -3071,6 +7158,39 @@
           ],
           "area_allocation": {
             "Gray": 1.0
+          },
+          "raw_label_set": [
+            "Gray"
+          ],
+          "knn_scores": {
+            "White": 0.3360998938994298,
+            "Beige": 0.06793755322996829,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.595962552870602,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 3,
+            "Beige": 1,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 5,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -3091,6 +7211,40 @@
           ],
           "area_allocation": {
             "Gray": 1.0
+          },
+          "raw_label_set": [
+            "Beige",
+            "Gray"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.39771928251092475,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.6022807174890752,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 2,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 7,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -3111,6 +7265,39 @@
           ],
           "area_allocation": {
             "Black": 1.0
+          },
+          "raw_label_set": [
+            "Black"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.0,
+            "Black": 0.9451826561915463,
+            "Gray": 0.0,
+            "Blue": 0.0,
+            "Green": 0.054817343808453746,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 0,
+            "Black": 7,
+            "Gray": 0,
+            "Blue": 0,
+            "Green": 2,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -3131,10 +7318,48 @@
           ],
           "area_allocation": {
             "Gray": 1.0
+          },
+          "raw_label_set": [
+            "Gray"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.1217329701419333,
+            "Black": 0.0,
+            "Gray": 0.7969985381693596,
+            "Blue": 0.0,
+            "Green": 0.4004027798940865,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 1,
+            "Black": 0,
+            "Gray": 7,
+            "Blue": 0,
+            "Green": 4,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         }
       ],
-      "debug_path": "experiments\\color_benchmark_30_current\\debug\\25_ג'קט פרווה לבן עם קווים שחורים.png"
+      "debug_path": "experiments\\color_benchmark_30_current\\debug\\25_ג'קט פרווה לבן עם קווים שחורים.png",
+      "pre_collapse_color_percentages": {
+        "White": 42.63249786606658,
+        "Gray": 49.815705749980594,
+        "Black": 7.55179638395282
+      }
     },
     {
       "filename": "גופיית נצנצים כסופים.jpg",
@@ -3146,10 +7371,12 @@
       "foreground_percent": 11.977895100911457,
       "adaptive_erosion_px": 1,
       "aggregated_color_percentages": {
-        "Gray": 100.00000000000001
+        "Gray": 75.6109471538674,
+        "White": 24.389052846132614
       },
       "rgb_prediction": [
-        "Gray"
+        "Gray",
+        "White"
       ],
       "material_route_prediction": "Silver",
       "predicted_colors": [
@@ -3174,6 +7401,39 @@
           ],
           "area_allocation": {
             "Gray": 1.0
+          },
+          "raw_label_set": [
+            "Gray"
+          ],
+          "knn_scores": {
+            "White": 0.14512513281260428,
+            "Beige": 0.0,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.8548748671873957,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 2,
+            "Beige": 0,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 7,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -3190,10 +7450,44 @@
           ],
           "area_percent": 24.389052846132614,
           "mapped_labels": [
-            "Gray"
+            "White"
           ],
           "area_allocation": {
-            "Gray": 1.0
+            "White": 1.0
+          },
+          "raw_label_set": [
+            "White",
+            "Gray"
+          ],
+          "knn_scores": {
+            "White": 0.5865684872702807,
+            "Beige": 0.0,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.41343151272971923,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 5,
+            "Beige": 0,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 4,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -3214,6 +7508,39 @@
           ],
           "area_allocation": {
             "Gray": 1.0
+          },
+          "raw_label_set": [
+            "Gray"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.17009570308766978,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.8299042969123299,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 1,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 8,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -3234,6 +7561,39 @@
           ],
           "area_allocation": {
             "Gray": 1.0
+          },
+          "raw_label_set": [
+            "Gray"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.06125982189520156,
+            "Brown": 0.07071557751878849,
+            "Black": 0.0,
+            "Gray": 0.9387401781047986,
+            "Blue": 0.0,
+            "Green": 0.14692635418557262,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 1,
+            "Brown": 1,
+            "Black": 0,
+            "Gray": 8,
+            "Blue": 0,
+            "Green": 2,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -3254,10 +7614,47 @@
           ],
           "area_allocation": {
             "Gray": 1.0
+          },
+          "raw_label_set": [
+            "Gray"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.1335254303861631,
+            "Black": 0.0,
+            "Gray": 0.8945970069880428,
+            "Blue": 0.0,
+            "Green": 0.30030857018676743,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 1,
+            "Black": 0,
+            "Gray": 8,
+            "Blue": 0,
+            "Green": 3,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         }
       ],
-      "debug_path": "experiments\\color_benchmark_30_current\\debug\\26_גופיית נצנצים כסופים.png"
+      "debug_path": "experiments\\color_benchmark_30_current\\debug\\26_גופיית נצנצים כסופים.png",
+      "pre_collapse_color_percentages": {
+        "Gray": 75.6109471538674,
+        "White": 24.389052846132614
+      }
     },
     {
       "filename": "סנדלים זהובות שיין.png",
@@ -3299,6 +7696,39 @@
           ],
           "area_allocation": {
             "Beige": 1.0
+          },
+          "raw_label_set": [
+            "Beige"
+          ],
+          "knn_scores": {
+            "White": 0.18339037930028182,
+            "Beige": 0.617705448832731,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.0,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.10155558254008,
+            "Red": 0.0,
+            "Pink": 0.09734858932690722,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 1,
+            "Beige": 6,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 0,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 1,
+            "Red": 0,
+            "Pink": 1,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -3319,6 +7749,39 @@
           ],
           "area_allocation": {
             "Beige": 1.0
+          },
+          "raw_label_set": [
+            "Beige"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.47022964140858403,
+            "Brown": 0.46598965039297924,
+            "Black": 0.0,
+            "Gray": 0.0,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.06378070819843697,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 5,
+            "Brown": 3,
+            "Black": 0,
+            "Gray": 0,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 1,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -3339,6 +7802,39 @@
           ],
           "area_allocation": {
             "Brown": 1.0
+          },
+          "raw_label_set": [
+            "Brown"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.09930498187641043,
+            "Brown": 0.6612542699020798,
+            "Black": 0.0,
+            "Gray": 0.0,
+            "Blue": 0.0,
+            "Green": 0.23944074822150987,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 1,
+            "Brown": 6,
+            "Black": 0,
+            "Gray": 0,
+            "Blue": 0,
+            "Green": 2,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -3359,6 +7855,39 @@
           ],
           "area_allocation": {
             "Beige": 1.0
+          },
+          "raw_label_set": [
+            "Beige"
+          ],
+          "knn_scores": {
+            "White": 0.3149117521482331,
+            "Beige": 0.6850882478517668,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.0,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 3,
+            "Beige": 6,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 0,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -3379,10 +7908,46 @@
           ],
           "area_allocation": {
             "Black": 1.0
+          },
+          "raw_label_set": [],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.14557613846253825,
+            "Black": 0.7419885213056373,
+            "Gray": 0.11243534023182442,
+            "Blue": 0.0,
+            "Green": 0.12285535475212635,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 2,
+            "Black": 6,
+            "Gray": 1,
+            "Blue": 0,
+            "Green": 1,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         }
       ],
-      "debug_path": "experiments\\color_benchmark_30_current\\debug\\27_סנדלים זהובות שיין.png"
+      "debug_path": "experiments\\color_benchmark_30_current\\debug\\27_סנדלים זהובות שיין.png",
+      "pre_collapse_color_percentages": {
+        "Beige": 88.04177742586204,
+        "Brown": 9.509266067153064,
+        "Black": 2.448956506984899
+      }
     },
     {
       "filename": "תיק צד זהב קטן.png",
@@ -3424,6 +7989,39 @@
           ],
           "area_allocation": {
             "Beige": 1.0
+          },
+          "raw_label_set": [
+            "Beige"
+          ],
+          "knn_scores": {
+            "White": 0.10945473013624471,
+            "Beige": 0.34076090761344036,
+            "Brown": 0.21850163236603243,
+            "Black": 0.0,
+            "Gray": 0.0,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.18921795400258845,
+            "Red": 0.0,
+            "Pink": 0.14206477588169408,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 1,
+            "Beige": 3,
+            "Brown": 2,
+            "Black": 0,
+            "Gray": 0,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 2,
+            "Red": 0,
+            "Pink": 1,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -3444,6 +8042,39 @@
           ],
           "area_allocation": {
             "Beige": 1.0
+          },
+          "raw_label_set": [
+            "Beige"
+          ],
+          "knn_scores": {
+            "White": 0.06329725392468616,
+            "Beige": 0.8582874190242912,
+            "Brown": 0.0,
+            "Black": 0.0,
+            "Gray": 0.0,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.07841532705102273,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 1,
+            "Beige": 7,
+            "Brown": 0,
+            "Black": 0,
+            "Gray": 0,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 1,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -3464,6 +8095,40 @@
           ],
           "area_allocation": {
             "Brown": 1.0
+          },
+          "raw_label_set": [
+            "Beige",
+            "Brown"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.2671674014929194,
+            "Brown": 0.6331068781794648,
+            "Black": 0.0,
+            "Gray": 0.0,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.12415533279430169,
+            "Orange": 0.09972572032761573,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 2,
+            "Brown": 6,
+            "Black": 0,
+            "Gray": 0,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 1,
+            "Orange": 1,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -3484,6 +8149,39 @@
           ],
           "area_allocation": {
             "Brown": 1.0
+          },
+          "raw_label_set": [
+            "Brown"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 1.0000000000000002,
+            "Black": 0.0,
+            "Gray": 0.0,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 9,
+            "Black": 0,
+            "Gray": 0,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -3504,10 +8202,47 @@
           ],
           "area_allocation": {
             "Brown": 1.0
+          },
+          "raw_label_set": [
+            "Brown"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.9301935041587255,
+            "Black": 0.0,
+            "Gray": 0.0,
+            "Blue": 0.0,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.06980649584127455
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 8,
+            "Black": 0,
+            "Gray": 0,
+            "Blue": 0,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 1
           }
         }
       ],
-      "debug_path": "experiments\\color_benchmark_30_current\\debug\\28_תיק צד זהב קטן.png"
+      "debug_path": "experiments\\color_benchmark_30_current\\debug\\28_תיק צד זהב קטן.png",
+      "pre_collapse_color_percentages": {
+        "Beige": 60.131693981487906,
+        "Brown": 39.868306018512094
+      }
     },
     {
       "filename": "ג'ינס נמוך פלייר כחול כהה.avif",
@@ -3549,6 +8284,37 @@
           ],
           "area_allocation": {
             "Blue": 1.0
+          },
+          "raw_label_set": [],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.0,
+            "Black": 0.3460834117561316,
+            "Gray": 0.10120573655041648,
+            "Blue": 0.47940398595684847,
+            "Green": 0.07330686573660342,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 0,
+            "Black": 4,
+            "Gray": 1,
+            "Blue": 3,
+            "Green": 1,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -3569,6 +8335,37 @@
           ],
           "area_allocation": {
             "Blue": 1.0
+          },
+          "raw_label_set": [],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.0,
+            "Black": 0.2644142779446742,
+            "Gray": 0.1599345853910744,
+            "Blue": 0.42647052654290646,
+            "Green": 0.07844540207702154,
+            "Yellow": 0.0,
+            "Orange": 0.0707352080443234,
+            "Red": 0.0,
+            "Pink": 0.0707352080443234,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 0,
+            "Black": 3,
+            "Gray": 1,
+            "Blue": 3,
+            "Green": 1,
+            "Yellow": 0,
+            "Orange": 1,
+            "Red": 0,
+            "Pink": 1,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -3589,6 +8386,39 @@
           ],
           "area_allocation": {
             "Blue": 1.0
+          },
+          "raw_label_set": [
+            "Blue"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.0,
+            "Black": 0.12977792214103087,
+            "Gray": 0.13609085793223724,
+            "Blue": 0.5478390876922317,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.18629213223450009,
+            "Red": 0.0,
+            "Pink": 0.18629213223450009,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 0,
+            "Black": 2,
+            "Gray": 2,
+            "Blue": 4,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 1,
+            "Red": 0,
+            "Pink": 1,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -3609,6 +8439,37 @@
           ],
           "area_allocation": {
             "Black": 1.0
+          },
+          "raw_label_set": [],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.0,
+            "Black": 0.4616813776169543,
+            "Gray": 0.0,
+            "Blue": 0.3193767748611214,
+            "Green": 0.21894184752192417,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 0,
+            "Black": 4,
+            "Gray": 0,
+            "Blue": 3,
+            "Green": 2,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -3629,10 +8490,48 @@
           ],
           "area_allocation": {
             "Gray": 1.0
+          },
+          "raw_label_set": [
+            "Gray"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.0615119974703699,
+            "Black": 0.0,
+            "Gray": 0.8204778771693172,
+            "Blue": 0.17952212283068286,
+            "Green": 0.0,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 1,
+            "Black": 0,
+            "Gray": 6,
+            "Blue": 3,
+            "Green": 0,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         }
       ],
-      "debug_path": "experiments\\color_benchmark_30_current\\debug\\29_ג'ינס נמוך פלייר כחול כהה.png"
+      "debug_path": "experiments\\color_benchmark_30_current\\debug\\29_ג'ינס נמוך פלייר כחול כהה.png",
+      "pre_collapse_color_percentages": {
+        "Blue": 83.38236744354228,
+        "Black": 14.240163045264783,
+        "Gray": 2.377469511192926
+      }
     },
     {
       "filename": "ג'קט עור שחור מבריק.jpg",
@@ -3672,6 +8571,39 @@
           ],
           "area_allocation": {
             "Gray": 1.0
+          },
+          "raw_label_set": [
+            "Gray"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.07156425664382368,
+            "Black": 0.40424878108724793,
+            "Gray": 0.45161249829215794,
+            "Blue": 0.0,
+            "Green": 0.1535874928328213,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 1,
+            "Black": 4,
+            "Gray": 3,
+            "Blue": 0,
+            "Green": 2,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -3692,6 +8624,39 @@
           ],
           "area_allocation": {
             "Black": 1.0
+          },
+          "raw_label_set": [
+            "Black"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.042855849245486355,
+            "Black": 0.8402028154406147,
+            "Gray": 0.0,
+            "Blue": 0.0,
+            "Green": 0.11694133531389898,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 1,
+            "Black": 6,
+            "Gray": 0,
+            "Blue": 0,
+            "Green": 2,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -3708,7 +8673,38 @@
           ],
           "area_percent": 22.28458152047988,
           "mapped_labels": [],
-          "area_allocation": {}
+          "area_allocation": {},
+          "raw_label_set": [],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.11358235880890083,
+            "Black": 0.1072477658995024,
+            "Gray": 0.24836849800156463,
+            "Blue": 0.3206637575204504,
+            "Green": 0.10018855030294377,
+            "Yellow": 0.0,
+            "Orange": 0.10994906946663802,
+            "Red": 0.0,
+            "Pink": 0.10994906946663802,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 1,
+            "Black": 1,
+            "Gray": 2,
+            "Blue": 3,
+            "Green": 1,
+            "Yellow": 0,
+            "Orange": 1,
+            "Red": 0,
+            "Pink": 1,
+            "Purple": 0,
+            "Burgundy": 0
+          }
         },
         {
           "cluster_number": 4,
@@ -3728,6 +8724,37 @@
           ],
           "area_allocation": {
             "Black": 1.0
+          },
+          "raw_label_set": [],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.05951495261229814,
+            "Black": 0.7389554110481594,
+            "Gray": 0.0,
+            "Blue": 0.0,
+            "Green": 0.28700180390702873,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 1,
+            "Black": 6,
+            "Gray": 0,
+            "Blue": 0,
+            "Green": 3,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         },
         {
@@ -3748,10 +8775,47 @@
           ],
           "area_allocation": {
             "Gray": 1.0
+          },
+          "raw_label_set": [
+            "Gray"
+          ],
+          "knn_scores": {
+            "White": 0.0,
+            "Beige": 0.0,
+            "Brown": 0.20530591332296474,
+            "Black": 0.0,
+            "Gray": 1.0000000000000002,
+            "Blue": 0.0,
+            "Green": 0.17908846474965048,
+            "Yellow": 0.0,
+            "Orange": 0.0,
+            "Red": 0.0,
+            "Pink": 0.0,
+            "Purple": 0.0,
+            "Burgundy": 0.0
+          },
+          "neighbor_label_counts": {
+            "White": 0,
+            "Beige": 0,
+            "Brown": 1,
+            "Black": 0,
+            "Gray": 9,
+            "Blue": 0,
+            "Green": 2,
+            "Yellow": 0,
+            "Orange": 0,
+            "Red": 0,
+            "Pink": 0,
+            "Purple": 0,
+            "Burgundy": 0
           }
         }
       ],
-      "debug_path": "experiments\\color_benchmark_30_current\\debug\\30_ג'קט עור שחור מבריק.png"
+      "debug_path": "experiments\\color_benchmark_30_current\\debug\\30_ג'קט עור שחור מבריק.png",
+      "pre_collapse_color_percentages": {
+        "Gray": 34.83767989084262,
+        "Black": 42.877738588677495
+      }
     }
   ]
 }

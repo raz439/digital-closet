@@ -1,7 +1,9 @@
 import { CATEGORY_OPTIONS, normalizeCategory, type Category } from './supabase';
 
 const CATEGORY_PREDICTION_ENDPOINT = '/api/category-prediction';
-const CATEGORY_PREDICTION_TIMEOUT_MS = 7_000;
+// The TensorFlow model can need a noticeably longer first inference on a
+// CPU-only local machine even though it is already loaded by the backend.
+const CATEGORY_PREDICTION_TIMEOUT_MS = 90_000;
 const VALID_CATEGORIES: ReadonlySet<Category> = new Set(CATEGORY_OPTIONS);
 
 interface CategoryPredictionApiResponse {
@@ -28,21 +30,59 @@ export async function predictCategory(imageDataUrl: string): Promise<CategoryPre
     });
 
     const payload = await response.json() as CategoryPredictionApiResponse;
+    if (import.meta.env.DEV) {
+      console.debug('[Category Prediction] HTTP response received', {
+        status: response.status,
+        payload,
+      });
+    }
 
-    if (!response.ok || typeof payload.category !== 'string') return null;
+    if (!response.ok || typeof payload.category !== 'string') {
+      if (import.meta.env.DEV) {
+        console.warn('[Category Prediction] response rejected before mapping', {
+          responseOk: response.ok,
+          rawCategory: payload.category,
+        });
+      }
+      return null;
+    }
 
     const category = normalizeCategory(payload.category);
-    if (!VALID_CATEGORIES.has(category)) return null;
+    if (!VALID_CATEGORIES.has(category)) {
+      if (import.meta.env.DEV) {
+        console.warn('[Category Prediction] mapped category is not supported', {
+          rawCategory: payload.category,
+          normalizedCategory: category,
+        });
+      }
+      return null;
+    }
 
     if (
       typeof payload.confidence !== 'number' ||
       !Number.isFinite(payload.confidence) ||
       payload.confidence < 0 ||
       payload.confidence > 1
-    ) return null;
+    ) {
+      if (import.meta.env.DEV) {
+        console.warn('[Category Prediction] confidence is invalid', payload.confidence);
+      }
+      return null;
+    }
+
+    if (import.meta.env.DEV) {
+      console.debug('[Category Prediction] category accepted', {
+        rawCategory: payload.category,
+        normalizedCategory: category,
+        confidence: payload.confidence,
+      });
+    }
 
     return { category, confidence: payload.confidence };
-  } catch {
+  } catch (error) {
+    if (import.meta.env.DEV) {
+      console.warn('[Category Prediction] request failed; continuing without a category suggestion.', error);
+    }
     return null;
   } finally {
     window.clearTimeout(timeoutId);

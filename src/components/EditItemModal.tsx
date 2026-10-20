@@ -1,11 +1,12 @@
 import { useState, useRef } from 'react';
 import { X, Upload, Check, Loader2, ImagePlus } from 'lucide-react';
-import { ClothingItem, Category, Style, Season, getCategoryLabel, normalizeCategory, normalizeFit, normalizeHeelHeight, getTypeOptions, getValidSubCategory, STYLE_OPTIONS, FIT_OPTIONS, HEEL_HEIGHT_OPTIONS, COLOR_VALUES, getPatternOptions, getValidPattern, getItemLengthOptions, getValidItemLength, categoryHasFit, categoryHasSleeves, getSleeveOptions, getValidSleeveLength } from '../lib/supabase';
+import { ClothingItem, Category, Style, Season, getCategoryLabel, normalizeCategory, normalizeFit, normalizeHeelHeight, getTypeOptions, getValidSubCategory, STYLE_OPTIONS, FIT_OPTIONS, HEEL_HEIGHT_OPTIONS, COLOR_VALUES, getPatternOptions, getValidPattern, getItemLengthOptions, getValidItemLength, categoryHasFit, itemTypeHasSleeveLength, getSleeveOptions, getValidSleeveLength } from '../lib/supabase';
 import { BrandAutocomplete } from './BrandAutocomplete';
 import { useResolvedImageUrl } from '../lib/imageStorage';
 import { compressUploadedImage, processToCatalogImage, resizeImageToMaxDimension } from '../lib/imageProcessing';
 import { BackgroundRemovalMode, removeImageBackgroundByMode } from '../lib/whiteBackgroundRemoval';
 import { SelectDropdown } from './SelectDropdown';
+import { predictColors } from '../lib/colorPrediction';
 
 interface EditItemModalProps {
   item: ClothingItem;
@@ -55,21 +56,54 @@ export function EditItemModal({ item, onClose, onSave }: EditItemModalProps) {
   const [processingImage, setProcessingImage] = useState(false);
   const [error, setError] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const colorPredictionIdRef = useRef(0);
+  const colorSelectionRevisionRef = useRef(0);
+  const [suggestedColorLabels, setSuggestedColorLabels] = useState<string[]>([]);
+  const [predictingColors, setPredictingColors] = useState(false);
   const patternOptions = getPatternOptions(form.category, form.sub_category);
   const patternValue = getValidPattern(form.category, form.sub_category, form.pattern);
   const itemLengthOptions = getItemLengthOptions(form.category, form.sub_category);
   const itemLengthValue = getValidItemLength(form.category, form.sub_category, form.item_length);
+  const hasSleeveLength = itemTypeHasSleeveLength(form.category, form.sub_category);
   const sleeveOptions = getSleeveOptions(form.category);
-  const sleeveValue = getValidSleeveLength(form.category, form.sleeve_length);
+  const sleeveValue = hasSleeveLength ? getValidSleeveLength(form.category, form.sleeve_length) : '';
   const resolvedImageUrl = useResolvedImageUrl(form.image_url);
 
   const handleColorToggle = (color: string) => {
+    colorSelectionRevisionRef.current += 1;
     setForm((f) => {
       const newColors = f.colors.includes(color)
         ? f.colors.filter((c) => c !== color)
         : [...f.colors, color];
       return { ...f, colors: newColors };
     });
+  };
+
+  const applyReplacementColorPrediction = async (imageUrl: string) => {
+    const predictionId = colorPredictionIdRef.current + 1;
+    colorPredictionIdRef.current = predictionId;
+    const selectionRevision = colorSelectionRevisionRef.current;
+    setPredictingColors(true);
+    if (import.meta.env.DEV) console.debug('[Edit Item AI] color request started');
+
+    try {
+      const prediction = await predictColors(imageUrl);
+      if (predictionId !== colorPredictionIdRef.current) return;
+      if (import.meta.env.DEV) console.debug('[Edit Item AI] color response received', prediction.labels);
+      setSuggestedColorLabels(prediction.labels);
+      if (selectionRevision !== colorSelectionRevisionRef.current) return;
+      setForm((current) => current.image_url === imageUrl ? {
+        ...current,
+        colors: prediction.colors,
+      } : current);
+    } catch (predictionError) {
+      console.warn('[Edit Item AI] color error/fallback; manual colors were preserved.', predictionError);
+    } finally {
+      if (predictionId === colorPredictionIdRef.current) {
+        setPredictingColors(false);
+        if (import.meta.env.DEV) console.debug('[Edit Item AI] color analysis finished');
+      }
+    }
   };
 
   const handleStyleToggle = (style: Style) => {
@@ -96,6 +130,9 @@ export function EditItemModal({ item, onClose, onSave }: EditItemModalProps) {
 
     setProcessingImage(true);
     setError('');
+    colorPredictionIdRef.current += 1;
+    setPredictingColors(false);
+    setSuggestedColorLabels([]);
     try {
       const originalImage = await readUploadedFile(file);
       let replacementImage = originalImage;
@@ -140,6 +177,7 @@ export function EditItemModal({ item, onClose, onSave }: EditItemModalProps) {
         high_quality_cutout_url: highQualityCutout,
         background_removal_mode: replacementBackgroundRemovalMode,
       }));
+      void applyReplacementColorPrediction(replacementImage);
     } catch (imageError) {
       console.error('Error preparing replacement image:', imageError);
       setError('Could not process this image. Please try another file.');
@@ -186,7 +224,7 @@ export function EditItemModal({ item, onClose, onSave }: EditItemModalProps) {
         colors: form.colors,
         pattern: patternValue || undefined,
         fit: categoryHasFit(form.category) ? form.fit || undefined : undefined,
-        sleeve_length: categoryHasSleeves(form.category) ? sleeveValue || undefined : undefined,
+        sleeve_length: hasSleeveLength ? sleeveValue || undefined : undefined,
         item_length: itemLengthOptions.length > 0 ? itemLengthValue || undefined : undefined,
         shoe_type: undefined,
         heel_height: form.category === 'shoes' ? form.heel_height || undefined : undefined,
@@ -323,7 +361,9 @@ export function EditItemModal({ item, onClose, onSave }: EditItemModalProps) {
                     sub_category: getValidSubCategory(category, f.sub_category),
                     pattern: getValidPattern(category, getValidSubCategory(category, f.sub_category), f.pattern),
                     fit: categoryHasFit(category) ? normalizeFit(f.fit) : '',
-                    sleeve_length: categoryHasSleeves(category) ? getValidSleeveLength(category, f.sleeve_length) : '',
+                    sleeve_length: itemTypeHasSleeveLength(category, getValidSubCategory(category, f.sub_category))
+                      ? getValidSleeveLength(category, f.sleeve_length)
+                      : '',
                     item_length: getValidItemLength(category, getValidSubCategory(category, f.sub_category), f.item_length),
                     heel_height: category === 'shoes' ? f.heel_height : '',
                   }));
@@ -342,6 +382,7 @@ export function EditItemModal({ item, onClose, onSave }: EditItemModalProps) {
                     ...f,
                     sub_category: subCategory,
                     pattern: getValidPattern(f.category, subCategory, f.pattern),
+                    sleeve_length: itemTypeHasSleeveLength(f.category, subCategory) ? f.sleeve_length : '',
                     item_length: getValidItemLength(f.category, subCategory, f.item_length),
                   }));
                 }}
@@ -369,6 +410,14 @@ export function EditItemModal({ item, onClose, onSave }: EditItemModalProps) {
           {/* Colors */}
           <div>
             <label className="block text-[9px] tracking-[0.16em] uppercase text-stone-400 mb-2">Colors</label>
+            {predictingColors && (
+              <p className="mb-2 text-[9px] text-stone-400">AI is checking the replacement image colors…</p>
+            )}
+            {!predictingColors && suggestedColorLabels.length > 0 && (
+              <p className="mb-2 text-[9px] text-stone-400">
+                AI suggested: <span className="text-stone-600">{suggestedColorLabels.join(', ')}</span>
+              </p>
+            )}
             <div className="flex flex-wrap gap-2">
               {COLOR_VALUES.map((color) => {
                 const isSelected = form.colors.includes(color);
@@ -441,7 +490,7 @@ export function EditItemModal({ item, onClose, onSave }: EditItemModalProps) {
 
           {/* Sleeve Length & Item Length - Conditional */}
           <div className="grid grid-cols-2 gap-4">
-            {categoryHasSleeves(form.category) && (
+            {hasSleeveLength && (
               <div>
                 <label className="block text-[9px] tracking-[0.16em] uppercase text-stone-400 mb-1">Sleeve Length</label>
                 <SelectDropdown

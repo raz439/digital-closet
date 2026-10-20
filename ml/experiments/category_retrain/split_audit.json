@@ -1,0 +1,277 @@
+{
+  "seed": "20261012_category_retrain_split_v1",
+  "source_workbook": "ml/dataset/raw/digital_closet_master_category_type_FINAL.xlsx",
+  "source_workbook_sha256": "411149c59eb4e0328c586ecfe3f6eb42fcbb2ae525c29d9e27a5d422fb453830",
+  "source_images": "ml/dataset/raw/images",
+  "source_row_count": 2133,
+  "source_image_file_count": 2164,
+  "split_method": "Prediction-blind deterministic SHA-256 ranking within each broad Category and Type. Each Category receives round(20%) validation rows; Type-proportional quotas preserve every Type in validation where at least two examples exist, while retaining at least one training row.",
+  "validation_fraction_target": 0.2,
+  "train_row_count": 1706,
+  "validation_row_count": 427,
+  "train_fraction": 0.7998124706985467,
+  "validation_fraction": 0.20018752930145337,
+  "category_split_counts": {
+    "Tops": {
+      "total": 340,
+      "train": 272,
+      "validation": 68
+    },
+    "Bottoms": {
+      "total": 592,
+      "train": 474,
+      "validation": 118
+    },
+    "Dresses & Jumpsuits": {
+      "total": 279,
+      "train": 223,
+      "validation": 56
+    },
+    "Knitwear & Sweatshirts": {
+      "total": 270,
+      "train": 216,
+      "validation": 54
+    },
+    "Jackets & Coats": {
+      "total": 249,
+      "train": 199,
+      "validation": 50
+    },
+    "Shoes": {
+      "total": 122,
+      "train": 98,
+      "validation": 24
+    },
+    "Bags": {
+      "total": 118,
+      "train": 94,
+      "validation": 24
+    },
+    "Accessories": {
+      "total": 163,
+      "train": 130,
+      "validation": 33
+    }
+  },
+  "type_counts_full": {
+    "Tops": {
+      "T-Shirt": 119,
+      "Tank Top": 84,
+      "Blouse": 81,
+      "Button-Up Shirt": 17,
+      "Strapless": 17,
+      "Bodysuit": 11,
+      "Other": 11
+    },
+    "Bottoms": {
+      "Shorts": 234,
+      "Jeans": 225,
+      "Skirt": 62,
+      "Pants": 40,
+      "Leggings": 31
+    },
+    "Dresses & Jumpsuits": {
+      "Dress": 219,
+      "Jumpsuit": 60
+    },
+    "Knitwear & Sweatshirts": {
+      "Sweater": 131,
+      "Cardigan": 79,
+      "Sweatshirt": 25,
+      "Knit Vest": 23,
+      "Hoodie": 11,
+      "Other": 1
+    },
+    "Jackets & Coats": {
+      "Jacket": 147,
+      "Blazer": 26,
+      "Leather Jacket": 19,
+      "Coat": 18,
+      "Denim Jacket": 18,
+      "Trench Coat": 14,
+      "Other": 7
+    },
+    "Shoes": {
+      "Loafers": 27,
+      "Heels": 24,
+      "Sneakers": 23,
+      "Ballet Flats": 18,
+      "Boots": 16,
+      "Sandals": 9,
+      "Other": 3,
+      "Flip Flops": 2
+    },
+    "Bags": {
+      "Shoulder Bag": 49,
+      "Tote Bag": 36,
+      "Crossbody Bag": 19,
+      "Clutch": 9,
+      "Other": 3,
+      "Backpack": 2
+    },
+    "Accessories": {
+      "Jewelry": 46,
+      "Belt": 40,
+      "Sunglasses": 32,
+      "Hat": 24,
+      "Scarf": 13,
+      "Watch": 8
+    }
+  },
+  "type_counts_train": {
+    "Tops": {
+      "T-Shirt": 95,
+      "Tank Top": 67,
+      "Blouse": 65,
+      "Strapless": 14,
+      "Button-Up Shirt": 13,
+      "Bodysuit": 9,
+      "Other": 9
+    },
+    "Bottoms": {
+      "Shorts": 187,
+      "Jeans": 180,
+      "Skirt": 50,
+      "Pants": 32,
+      "Leggings": 25
+    },
+    "Dresses & Jumpsuits": {
+      "Dress": 175,
+      "Jumpsuit": 48
+    },
+    "Knitwear & Sweatshirts": {
+      "Sweater": 105,
+      "Cardigan": 63,
+      "Sweatshirt": 20,
+      "Knit Vest": 18,
+      "Hoodie": 9,
+      "Other": 1
+    },
+    "Jackets & Coats": {
+      "Jacket": 118,
+      "Blazer": 21,
+      "Leather Jacket": 15,
+      "Coat": 14,
+      "Denim Jacket": 14,
+      "Trench Coat": 11,
+      "Other": 6
+    },
+    "Shoes": {
+      "Loafers": 22,
+      "Heels": 19,
+      "Sneakers": 19,
+      "Ballet Flats": 15,
+      "Boots": 13,
+      "Sandals": 7,
+      "Other": 2,
+      "Flip Flops": 1
+    },
+    "Bags": {
+      "Shoulder Bag": 39,
+      "Tote Bag": 29,
+      "Crossbody Bag": 15,
+      "Clutch": 8,
+      "Other": 2,
+      "Backpack": 1
+    },
+    "Accessories": {
+      "Jewelry": 37,
+      "Belt": 32,
+      "Sunglasses": 26,
+      "Hat": 19,
+      "Scarf": 10,
+      "Watch": 6
+    }
+  },
+  "type_counts_validation": {
+    "Tops": {
+      "T-Shirt": 24,
+      "Tank Top": 17,
+      "Blouse": 16,
+      "Button-Up Shirt": 4,
+      "Strapless": 3,
+      "Bodysuit": 2,
+      "Other": 2
+    },
+    "Bottoms": {
+      "Shorts": 47,
+      "Jeans": 45,
+      "Skirt": 12,
+      "Pants": 8,
+      "Leggings": 6
+    },
+    "Dresses & Jumpsuits": {
+      "Dress": 44,
+      "Jumpsuit": 12
+    },
+    "Knitwear & Sweatshirts": {
+      "Sweater": 26,
+      "Cardigan": 16,
+      "Knit Vest": 5,
+      "Sweatshirt": 5,
+      "Hoodie": 2
+    },
+    "Jackets & Coats": {
+      "Jacket": 29,
+      "Blazer": 5,
+      "Coat": 4,
+      "Denim Jacket": 4,
+      "Leather Jacket": 4,
+      "Trench Coat": 3,
+      "Other": 1
+    },
+    "Shoes": {
+      "Heels": 5,
+      "Loafers": 5,
+      "Sneakers": 4,
+      "Ballet Flats": 3,
+      "Boots": 3,
+      "Sandals": 2,
+      "Flip Flops": 1,
+      "Other": 1
+    },
+    "Bags": {
+      "Shoulder Bag": 10,
+      "Tote Bag": 7,
+      "Crossbody Bag": 4,
+      "Backpack": 1,
+      "Clutch": 1,
+      "Other": 1
+    },
+    "Accessories": {
+      "Jewelry": 9,
+      "Belt": 8,
+      "Sunglasses": 6,
+      "Hat": 5,
+      "Scarf": 3,
+      "Watch": 2
+    }
+  },
+  "validation_rules": {
+    "blank_rows": 0,
+    "unknown_categories": 0,
+    "invalid_category_type_pairs": 0,
+    "missing_images": 0,
+    "duplicate_filenames": 0,
+    "train_validation_overlap": 0
+  },
+  "external_holdout_protection": {
+    "ground_truth": "ml/experiments/category_external_80/ground_truth.csv",
+    "ground_truth_sha256": "09ffc5e1e91a5314d3bc1c36e84cf04209ec11241f856f7b44045c3b65d2e659",
+    "exclusion_manifest": "ml/experiments/category_retrain/external_holdout_exclusions.csv",
+    "excluded_rows": 80,
+    "exact_filename_overlap_with_training": 0,
+    "prior_training_files_checked": 2164,
+    "prior_final_exact_duplicates": 0,
+    "prior_final_likely_perceptual_duplicates": 0,
+    "prior_final_uncertain_cases": 0,
+    "audit_method": "Reused the frozen category_external_80 selection audit, which compared exact filename, SHA-256, normalized decoded RGB pixels, and guarded pHash+dHash similarities before manifest freeze."
+  },
+  "files": {
+    "train_manifest_sha256": "e409077a34ed5411788a2d559d857c8adf87eaccb5cfe4eb53c42ad71517236f",
+    "validation_manifest_sha256": "51900e9cebd7c6a7c2dd5d2ab0d9cd4e17c1e7a90a11038c045d410697497203",
+    "external_holdout_exclusions_sha256": "7962a79256b606fa00f871163bb4a9f7b96b7074438f79af985dd1e7e63c5953"
+  },
+  "images_copied": false,
+  "models_loaded_or_trained": false
+}

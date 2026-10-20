@@ -28,6 +28,17 @@ const MIN_EDGE_CHANNEL = 240;
 const MAX_EDGE_DISTANCE_P90 = 10;
 const MIN_NEAR_WHITE_EDGE_RATIO = 0.95;
 const FEATHER_ALPHA = 208;
+const INTERIOR_REPAIR_FOREGROUND_ALPHA = 64;
+const INTERIOR_REPAIR_OPAQUE_ALPHA = 240;
+const INTERIOR_REPAIR_CONFIDENT_ALPHA = 224;
+const INTERIOR_REPAIR_ALPHA = 248;
+const INTERIOR_REPAIR_MIN_LUMINANCE = 120;
+const INTERIOR_REPAIR_MAX_LUMINANCE = 245;
+const INTERIOR_REPAIR_MAX_CHROMA = 45;
+const INTERIOR_REPAIR_MIN_WARMTH = 6;
+const INTERIOR_REPAIR_NEIGHBOR_RADIUS = 4;
+const INTERIOR_REPAIR_MIN_CONFIDENT_RATIO = 0.55;
+const INTERIOR_REPAIR_MIN_COMPONENT_RATIO = 0.01;
 
 export interface RoutedBackgroundRemovalResult {
   dataUrl: string;
@@ -128,6 +139,143 @@ function analyzeEdgeBackground(imageData: ImageData): EdgeBackgroundAnalysis {
     nearWhiteRatio >= MIN_NEAR_WHITE_EDGE_RATIO;
 
   return { color, distanceP90, nearWhiteRatio, eligible };
+}
+
+/**
+ * Repairs only soft, warm-neutral texture pixels safely inside IMG.LY's existing
+ * foreground. Fully transparent pixels and the silhouette boundary are never
+ * changed, so this cannot grow the cutout or restore an exterior shadow.
+ */
+async function repairLightKnitInteriorAlpha(imageSource: string, cutoutDataUrl: string): Promise<string> {
+  const [source, cutout] = await Promise.all([
+    loadImageData(imageSource),
+    loadImageData(cutoutDataUrl),
+  ]);
+  if (source.width !== cutout.width || source.height !== cutout.height) return cutoutDataUrl;
+
+  const { width, height } = cutout;
+  const pixelCount = width * height;
+  const labels = new Int32Array(pixelCount);
+  const queue = new Int32Array(pixelCount);
+  let componentId = 0;
+  let largestComponentId = 0;
+  let largestComponentSize = 0;
+
+  for (let start = 0; start < pixelCount; start += 1) {
+    if (labels[start] || cutout.data[start * 4 + 3] < INTERIOR_REPAIR_FOREGROUND_ALPHA) continue;
+    componentId += 1;
+    let queueStart = 0;
+    let queueEnd = 0;
+    let componentSize = 0;
+    labels[start] = componentId;
+    queue[queueEnd++] = start;
+    while (queueStart < queueEnd) {
+      const pixelIndex = queue[queueStart++];
+      componentSize += 1;
+      const x = pixelIndex % width;
+      const y = Math.floor(pixelIndex / width);
+      const visit = (neighborIndex: number) => {
+        if (labels[neighborIndex] || cutout.data[neighborIndex * 4 + 3] < INTERIOR_REPAIR_FOREGROUND_ALPHA) return;
+        labels[neighborIndex] = componentId;
+        queue[queueEnd++] = neighborIndex;
+      };
+      if (x > 0) visit(pixelIndex - 1);
+      if (x + 1 < width) visit(pixelIndex + 1);
+      if (y > 0) visit(pixelIndex - width);
+      if (y + 1 < height) visit(pixelIndex + width);
+    }
+    if (componentSize > largestComponentSize) {
+      largestComponentSize = componentSize;
+      largestComponentId = componentId;
+    }
+  }
+  if (!largestComponentId) return cutoutDataUrl;
+
+  let safeInterior = new Uint8Array(pixelCount);
+  for (let pixelIndex = 0; pixelIndex < pixelCount; pixelIndex += 1) {
+    if (labels[pixelIndex] === largestComponentId) safeInterior[pixelIndex] = 1;
+  }
+  const boundaryDepth = Math.max(4, Math.min(8, Math.round(Math.min(width, height) * 0.006)));
+  for (let depth = 0; depth < boundaryDepth; depth += 1) {
+    const eroded = new Uint8Array(pixelCount);
+    for (let y = 1; y + 1 < height; y += 1) {
+      for (let x = 1; x + 1 < width; x += 1) {
+        const pixelIndex = y * width + x;
+        if (
+          safeInterior[pixelIndex] &&
+          safeInterior[pixelIndex - 1] &&
+          safeInterior[pixelIndex + 1] &&
+          safeInterior[pixelIndex - width] &&
+          safeInterior[pixelIndex + width]
+        ) {
+          eroded[pixelIndex] = 1;
+        }
+      }
+    }
+    safeInterior = eroded;
+  }
+
+  const integralWidth = width + 1;
+  const confidentIntegral = new Int32Array(integralWidth * (height + 1));
+  for (let y = 0; y < height; y += 1) {
+    let rowTotal = 0;
+    for (let x = 0; x < width; x += 1) {
+      const pixelIndex = y * width + x;
+      rowTotal += cutout.data[pixelIndex * 4 + 3] >= INTERIOR_REPAIR_CONFIDENT_ALPHA ? 1 : 0;
+      confidentIntegral[(y + 1) * integralWidth + x + 1] =
+        confidentIntegral[y * integralWidth + x + 1] + rowTotal;
+    }
+  }
+  const confidentRatioAround = (x: number, y: number) => {
+    const x0 = Math.max(0, x - INTERIOR_REPAIR_NEIGHBOR_RADIUS);
+    const y0 = Math.max(0, y - INTERIOR_REPAIR_NEIGHBOR_RADIUS);
+    const x1 = Math.min(width - 1, x + INTERIOR_REPAIR_NEIGHBOR_RADIUS);
+    const y1 = Math.min(height - 1, y + INTERIOR_REPAIR_NEIGHBOR_RADIUS);
+    const confidentCount =
+      confidentIntegral[(y1 + 1) * integralWidth + x1 + 1] -
+      confidentIntegral[y0 * integralWidth + x1 + 1] -
+      confidentIntegral[(y1 + 1) * integralWidth + x0] +
+      confidentIntegral[y0 * integralWidth + x0];
+    return confidentCount / ((x1 - x0 + 1) * (y1 - y0 + 1));
+  };
+
+  const repairCandidates: number[] = [];
+  for (let pixelIndex = 0; pixelIndex < pixelCount; pixelIndex += 1) {
+    if (!safeInterior[pixelIndex]) continue;
+    const alphaIndex = pixelIndex * 4 + 3;
+    const alpha = cutout.data[alphaIndex];
+    if (alpha < INTERIOR_REPAIR_FOREGROUND_ALPHA || alpha >= INTERIOR_REPAIR_OPAQUE_ALPHA) continue;
+    const red = source.data[alphaIndex - 3];
+    const green = source.data[alphaIndex - 2];
+    const blue = source.data[alphaIndex - 1];
+    const luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+    const chroma = Math.max(red, green, blue) - Math.min(red, green, blue);
+    if (
+      luminance < INTERIOR_REPAIR_MIN_LUMINANCE ||
+      luminance > INTERIOR_REPAIR_MAX_LUMINANCE ||
+      chroma > INTERIOR_REPAIR_MAX_CHROMA ||
+      red < green ||
+      green < blue ||
+      red - blue < INTERIOR_REPAIR_MIN_WARMTH
+    ) continue;
+    const x = pixelIndex % width;
+    const y = Math.floor(pixelIndex / width);
+    if (confidentRatioAround(x, y) < INTERIOR_REPAIR_MIN_CONFIDENT_RATIO) continue;
+    repairCandidates.push(pixelIndex);
+  }
+
+  if (repairCandidates.length < largestComponentSize * INTERIOR_REPAIR_MIN_COMPONENT_RATIO) return cutoutDataUrl;
+  const output = new Uint8ClampedArray(cutout.data);
+  for (const pixelIndex of repairCandidates) {
+    output[pixelIndex * 4 + 3] = Math.max(output[pixelIndex * 4 + 3], INTERIOR_REPAIR_ALPHA);
+  }
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext('2d');
+  if (!context) return cutoutDataUrl;
+  context.putImageData(new ImageData(output, width, height), 0, 0);
+  return canvas.toDataURL('image/png');
 }
 
 async function strictWhiteBackgroundRemoval(
@@ -553,7 +701,17 @@ async function runRoutedRemoval(imageSource: string, _isWhite: boolean): Promise
     console.warn('Strict white-background removal was not usable; falling back to the standard remover.', error);
   }
 
-  return { dataUrl: await removeImageBackground(imageSource), method: 'imgly' };
+  return runImglyRemoval(imageSource);
+}
+
+async function runImglyRemoval(imageSource: string): Promise<RoutedBackgroundRemovalResult> {
+  const dataUrl = await removeImageBackground(imageSource);
+  try {
+    return { dataUrl: await repairLightKnitInteriorAlpha(imageSource, dataUrl), method: 'imgly' };
+  } catch (error) {
+    console.warn('Interior alpha repair was not usable; keeping the original IMG.LY result.', error);
+    return { dataUrl, method: 'imgly' };
+  }
 }
 
 export function removeImageBackgroundForItem(
@@ -578,5 +736,5 @@ export function removeImageBackgroundByMode(
     return removeImageBackgroundForItem(imageSource, false);
   }
 
-  return removeImageBackground(imageSource).then((dataUrl) => ({ dataUrl, method: 'imgly' }));
+  return runImglyRemoval(imageSource);
 }

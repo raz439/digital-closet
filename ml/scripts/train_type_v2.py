@@ -44,7 +44,10 @@ baseline.CATEGORY_CONFIG = {
 def print_preflight() -> None:
     labels = baseline.load_retail_labels()
     baseline.verify_no_test_overlap(labels)
-    image_index = baseline.index_images(baseline.RAW_IMAGES_DIR)
+    image_index = baseline.index_images(
+        baseline.RAW_IMAGES_DIR, ignore_root_unresolved=True
+    )
+    baseline.validate_image_layout(labels, image_index, baseline.RAW_IMAGES_DIR)
 
     print("V2 TYPE TRAINING PREFLIGHT")
     print(f"Raw labels: {baseline.LABELS_PATH}")

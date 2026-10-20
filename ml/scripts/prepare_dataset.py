@@ -16,7 +16,7 @@ DATASET_DIR = ROOT / "dataset"
 RAW_DIR = DATASET_DIR / "raw"
 PROCESSED_DIR = DATASET_DIR / "processed"
 TEST_DIR = (DATASET_DIR / "test").resolve()
-DEFAULT_LABELS = RAW_DIR / "digital_closet_master_category_type.xlsx"
+DEFAULT_LABELS = RAW_DIR / "digital_closet_master_category_type_FINAL.xlsx"
 DEFAULT_IMAGES_DIR = RAW_DIR / "images"
 
 RANDOM_SEED = 42
@@ -55,7 +55,7 @@ def load_labels(labels_path: Path) -> pd.DataFrame:
         raise FileNotFoundError(f"Label workbook not found: {labels_path}")
 
     labels = pd.read_excel(
-        labels_path, sheet_name="Dataset", usecols=["filename", "category"]
+        labels_path, sheet_name="Dataset", usecols=["filename", "category", "type"]
     )
     if labels.empty:
         raise ValueError("The Dataset sheet contains no labeled rows.")
@@ -63,11 +63,14 @@ def load_labels(labels_path: Path) -> pd.DataFrame:
     labels = labels.copy()
     labels["filename"] = labels["filename"].astype("string").str.strip()
     labels["category"] = labels["category"].astype("string").str.strip()
+    labels["type"] = labels["type"].astype("string").str.strip()
 
-    blank_rows = labels[labels[["filename", "category"]].isna().any(axis=1)]
+    blank_rows = labels[labels[["filename", "category", "type"]].isna().any(axis=1)]
     if not blank_rows.empty:
         rows = ", ".join(str(index + 2) for index in blank_rows.index)
-        raise ValueError(f"Blank filename/category values in Dataset sheet row(s): {rows}")
+        raise ValueError(
+            f"Blank filename/category/type values in Dataset sheet row(s): {rows}"
+        )
 
     unknown = sorted(set(labels["category"]) - set(CATEGORIES))
     if unknown:
@@ -79,7 +82,7 @@ def load_labels(labels_path: Path) -> pd.DataFrame:
     if duplicates:
         raise ValueError("Duplicate filenames in label workbook: " + ", ".join(duplicates))
 
-    return labels[["filename", "category"]]
+    return labels[["filename", "category", "type"]]
 
 
 def index_source_images(images_dir: Path) -> tuple[dict[str, Path], set[str]]:
@@ -93,12 +96,32 @@ def index_source_images(images_dir: Path) -> tuple[dict[str, Path], set[str]]:
     for path in images_dir.rglob("*"):
         if not path.is_file() or is_within(path, TEST_DIR):
             continue
+        # Root-level files are unresolved review candidates, not training data.
+        if path.parent == images_dir:
+            continue
         key = path.name.casefold()
         if key in indexed:
             ambiguous.add(key)
         else:
             indexed[key] = path
     return indexed, ambiguous
+
+
+def validate_physical_layout(
+    labels: pd.DataFrame, source_images: dict[str, Path], images_dir: Path
+):
+    mismatches: list[str] = []
+    for row in labels.itertuples(index=False):
+        actual = source_images.get(row.filename.casefold())
+        expected = images_dir / row.category / row.type / row.filename
+        if actual is None:
+            mismatches.append(f"{row.filename}: missing (expected {expected})")
+        elif actual.resolve() != expected.resolve():
+            mismatches.append(f"{row.filename}: found {actual}, expected {expected}")
+    if mismatches:
+        preview = "\n  ".join(mismatches[:20])
+        suffix = f"\n  ... and {len(mismatches) - 20} more" if len(mismatches) > 20 else ""
+        raise ValueError(f"Raw image folder layout does not match the workbook:\n  {preview}{suffix}")
 
 
 def verify_image(image_path: Path):
@@ -185,9 +208,11 @@ def print_summary(train_counts: Counter, val_counts: Counter, skipped):
 def main():
     args = parse_args()
     labels = load_labels(args.labels.expanduser().resolve())
+    images_dir = args.images_dir.expanduser().resolve()
     source_images, ambiguous_names = index_source_images(
-        args.images_dir.expanduser().resolve()
+        images_dir
     )
+    validate_physical_layout(labels, source_images, images_dir)
     train_rows, val_rows = train_test_split(
         labels,
         test_size=0.2,

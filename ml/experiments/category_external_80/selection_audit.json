@@ -1,0 +1,171 @@
+{
+  "seed": "20261012_category_external_80",
+  "source_workbook": "ml/dataset/test/wardrobe_category_type_current.xlsx",
+  "source_workbook_sha256": "5d3d7a0259882b2131c5e5cf1f20a82f5e4a629ee549012df4e9bf13ea64a69e",
+  "source_images": "ml/dataset/test/images",
+  "training_images_checked": "ml/dataset/raw/images",
+  "source_workbook_rows": 437,
+  "source_image_files": 437,
+  "eligible_counts_per_category": {
+    "Tops": 54,
+    "Bottoms": 35,
+    "Dresses & Jumpsuits": 17,
+    "Knitwear & Sweatshirts": 14,
+    "Jackets & Coats": 13,
+    "Shoes": 17,
+    "Bags": 10,
+    "Accessories": 17
+  },
+  "selected_counts_per_category": {
+    "Tops": 10,
+    "Bottoms": 10,
+    "Dresses & Jumpsuits": 10,
+    "Knitwear & Sweatshirts": 10,
+    "Jackets & Coats": 10,
+    "Shoes": 10,
+    "Bags": 10,
+    "Accessories": 10
+  },
+  "selected_row_count": 80,
+  "selection_method": "Prediction-blind deterministic SHA-256 ranking within each category; candidates matching training images by exact filename, file SHA-256, decoded RGB pixels, or strict perceptual similarity were skipped and replaced by the next rank.",
+  "prediction_blind": true,
+  "model_predictions_inspected_during_selection": false,
+  "eligibility": {
+    "allowed_categories": [
+      "Tops",
+      "Bottoms",
+      "Dresses & Jumpsuits",
+      "Knitwear & Sweatshirts",
+      "Jackets & Coats",
+      "Shoes",
+      "Bags",
+      "Accessories"
+    ],
+    "type_ignored": true,
+    "approved_category_only_conflict_exception": {
+      "Item": "תיק שק עם חרוזים.webp",
+      "Category": "Bags",
+      "reason": "User approved authoritative recovered Category for category-only evaluation; Type conflict remains unresolved in the source workbook."
+    }
+  },
+  "exclusions": {
+    "blank_or_unknown_category": 258,
+    "conflict": 2
+  },
+  "externality_audit": {
+    "training_files_indexed": 2164,
+    "exact_duplicate_candidates_excluded": 0,
+    "likely_perceptual_duplicate_candidates_excluded": 1,
+    "uncertain_similarity_candidates_excluded": 5,
+    "rejected_duplicate_candidates": [
+      {
+        "Item": "סריג חום.avif",
+        "Category": "Knitwear & Sweatshirts",
+        "reason": "likely_perceptual_duplicate",
+        "matches": [
+          {
+            "training_item": "67c65b95233364e5c312e4fc7f36eda04251323d.avif",
+            "phash_distance": 4,
+            "dhash_distance": 3,
+            "aspect_ratio_delta": 9.523809523803717e-05
+          }
+        ]
+      }
+    ],
+    "uncertain_cases": [
+      {
+        "Item": "ג'ינס קצר זארה.jpg",
+        "Category": "Bottoms",
+        "matches": [
+          {
+            "training_item": "03152503600-f1.jpg",
+            "phash_distance": 8,
+            "dhash_distance": 8,
+            "aspect_ratio_delta": 0.0
+          },
+          {
+            "training_item": "04676241406-f1.jpg",
+            "phash_distance": 8,
+            "dhash_distance": 10,
+            "aspect_ratio_delta": 0.0
+          }
+        ]
+      },
+      {
+        "Item": "ג'ינס קצר כחול.jpg",
+        "Category": "Bottoms",
+        "matches": [
+          {
+            "training_item": "03607001406-f1.jpg",
+            "phash_distance": 8,
+            "dhash_distance": 5,
+            "aspect_ratio_delta": 0.0
+          },
+          {
+            "training_item": "05762009406-f1.jpg",
+            "phash_distance": 8,
+            "dhash_distance": 9,
+            "aspect_ratio_delta": 0.0
+          }
+        ]
+      },
+      {
+        "Item": "שמלה ירוק בקבוק מידי.jpg",
+        "Category": "Dresses & Jumpsuits",
+        "matches": [
+          {
+            "training_item": "aad04e903823ba086992772cc5012cc8b5e0b40e.avif",
+            "phash_distance": 6,
+            "dhash_distance": 4,
+            "aspect_ratio_delta": 0.0
+          }
+        ]
+      },
+      {
+        "Item": "סריג אפור.avif",
+        "Category": "Knitwear & Sweatshirts",
+        "matches": [
+          {
+            "training_item": "74a7087b2a37ecf21943cd9069df29f13c808314.avif",
+            "phash_distance": 8,
+            "dhash_distance": 9,
+            "aspect_ratio_delta": 9.523809523803717e-05
+          },
+          {
+            "training_item": "fee5dc593b56563fad58d7fe4d8547b7962068ea.avif",
+            "phash_distance": 8,
+            "dhash_distance": 9,
+            "aspect_ratio_delta": 9.523809523803717e-05
+          },
+          {
+            "training_item": "ba7b8a7e539207dbf6602ab2f9152f5736f4896d.avif",
+            "phash_distance": 8,
+            "dhash_distance": 10,
+            "aspect_ratio_delta": 9.523809523803717e-05
+          }
+        ]
+      },
+      {
+        "Item": "קרדיגן אדום.avif",
+        "Category": "Knitwear & Sweatshirts",
+        "matches": [
+          {
+            "training_item": "45692ba2cdd7ab13bd36a52f3141b2d021e0b4e9.avif",
+            "phash_distance": 4,
+            "dhash_distance": 9,
+            "aspect_ratio_delta": 9.523809523803717e-05
+          }
+        ]
+      }
+    ],
+    "final_exact_duplicates": 0,
+    "final_likely_perceptual_duplicates": 0,
+    "final_uncertain_cases": 0,
+    "perceptual_thresholds": {
+      "likely": "aspect ratio within 3%, pHash Hamming <= 4, dHash Hamming <= 6",
+      "uncertain": "aspect ratio within 8%, pHash Hamming <= 8, dHash Hamming <= 10",
+      "policy": "Both likely and uncertain candidates are excluded conservatively."
+    }
+  },
+  "ground_truth_sha256": "09ffc5e1e91a5314d3bc1c36e84cf04209ec11241f856f7b44045c3b65d2e659"
+}

@@ -124,6 +124,10 @@ export function categoryHasSleeves(category: Category | ''): boolean {
   return ['tops', 'dresses', 'knitwear'].includes(category);
 }
 
+export function itemTypeHasSleeveLength(category: Category | '', subCategory: string): boolean {
+  return categoryHasSleeves(category) && normalizeOption(subCategory) !== 'strapless';
+}
+
 export function getSleeveOptions(category: Category | ''): string[] {
   if (category === 'knitwear') return KNITWEAR_SLEEVE_OPTIONS;
   return categoryHasSleeves(category) ? SLEEVE_OPTIONS : [];
@@ -216,7 +220,9 @@ export function normalizeAITags(tags: AITags): AITags {
     colors,
     pattern: category ? getValidPattern(category, subCategory, tags.pattern || '') : '',
     fit: category && categoryHasFit(category) ? getValidOption(FIT_OPTIONS, normalizedFit) : '',
-    sleeveLength: category ? getValidSleeveLength(category, tags.sleeveLength || '') : '',
+    sleeveLength: category && itemTypeHasSleeveLength(category, subCategory)
+      ? getValidSleeveLength(category, tags.sleeveLength || '')
+      : '',
     itemLength: category ? getValidItemLength(category, subCategory, tags.itemLength || '') : '',
     style: getValidOption(STYLE_OPTIONS, tags.style || ''),
     season: getValidOption(SEASON_OPTIONS, tags.season || ''),
