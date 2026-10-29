@@ -3,7 +3,7 @@ import { X, Upload, Check, Loader2, ImagePlus } from 'lucide-react';
 import { ClothingItem, Category, Style, Season, getCategoryLabel, normalizeCategory, normalizeFit, normalizeHeelHeight, getTypeOptions, getValidSubCategory, STYLE_OPTIONS, FIT_OPTIONS, HEEL_HEIGHT_OPTIONS, COLOR_VALUES, getPatternOptions, getValidPattern, getItemLengthOptions, getValidItemLength, categoryHasFit, itemTypeHasSleeveLength, getSleeveOptions, getValidSleeveLength } from '../lib/supabase';
 import { BrandAutocomplete } from './BrandAutocomplete';
 import { useResolvedImageUrl } from '../lib/imageStorage';
-import { compressUploadedImage, processToCatalogImage, resizeImageToMaxDimension } from '../lib/imageProcessing';
+import { compressUploadedImage, resizeImageToMaxDimension } from '../lib/imageProcessing';
 import { BackgroundRemovalMode, removeImageBackgroundByMode } from '../lib/whiteBackgroundRemoval';
 import { SelectDropdown } from './SelectDropdown';
 import { predictColors } from '../lib/colorPrediction';
@@ -136,7 +136,6 @@ export function EditItemModal({ item, onClose, onSave }: EditItemModalProps) {
     try {
       const originalImage = await readUploadedFile(file);
       let replacementImage = originalImage;
-      let highQualityCutout = '';
       try {
         const highQualitySource = await resizeImageToMaxDimension(originalImage);
         const { dataUrl: isolatedHighQualityImage } = await removeImageBackgroundByMode(
@@ -146,14 +145,9 @@ export function EditItemModal({ item, onClose, onSave }: EditItemModalProps) {
         if (!isolatedHighQualityImage.startsWith('data:image/png')) {
           throw new Error('High-quality background removal returned an unusable image.');
         }
-        highQualityCutout = isolatedHighQualityImage;
-        const processedImage = await processToCatalogImage(isolatedHighQualityImage);
-        if (!processedImage.dataUrl.startsWith('data:image/png')) {
-          throw new Error('Transparent image processing returned an unusable image.');
-        }
-        replacementImage = processedImage.dataUrl;
+        replacementImage = isolatedHighQualityImage;
       } catch (sharedProcessingError) {
-        console.warn('Shared high-quality image processing failed; trying the catalog fallback.', sharedProcessingError);
+        console.warn('High-quality cutout processing failed; trying the compressed fallback.', sharedProcessingError);
         const compressedImage = await compressUploadedImage(file);
         replacementImage = compressedImage;
         try {
@@ -161,11 +155,10 @@ export function EditItemModal({ item, onClose, onSave }: EditItemModalProps) {
             compressedImage,
             replacementBackgroundRemovalMode
           );
-          const processedImage = await processToCatalogImage(isolatedImage);
-          if (!processedImage.dataUrl.startsWith('data:image/png')) {
-            throw new Error('Transparent image processing returned an unusable image.');
+          if (!isolatedImage.startsWith('data:image/')) {
+            throw new Error('Fallback background removal returned an unusable image.');
           }
-          replacementImage = processedImage.dataUrl;
+          replacementImage = isolatedImage;
         } catch (fallbackError) {
           console.warn('Automatic background removal fallback failed; using the compressed replacement image.', fallbackError);
         }
@@ -173,8 +166,8 @@ export function EditItemModal({ item, onClose, onSave }: EditItemModalProps) {
       setForm((current) => ({
         ...current,
         image_url: replacementImage,
-        original_image_url: originalImage,
-        high_quality_cutout_url: highQualityCutout,
+        original_image_url: '',
+        high_quality_cutout_url: '',
         background_removal_mode: replacementBackgroundRemovalMode,
       }));
       void applyReplacementColorPrediction(replacementImage);

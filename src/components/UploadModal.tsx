@@ -2,9 +2,8 @@ import { useState, useRef } from 'react';
 import { X, ImagePlus, Loader2, Check, Sparkles, Wand2 } from 'lucide-react';
 import { Category, Style, Season, ClothingItem, AITags, getCategoryLabel, getTypeOptions, getValidSubCategory, normalizeFit, normalizeAITags, CATEGORY_OPTIONS, STYLE_OPTIONS, SEASON_OPTIONS, FIT_OPTIONS, HEEL_HEIGHT_OPTIONS, COLOR_VALUES, getPatternOptions, getValidPattern, getItemLengthOptions, getValidItemLength, categoryHasFit, itemTypeHasSleeveLength, getSleeveOptions, getValidSleeveLength } from '../lib/supabase';
 import { BrandAutocomplete } from './BrandAutocomplete';
-import { ImageEditor } from './ImageEditor';
 import { analyzeClothingImage } from '../lib/imageClassifier';
-import { compressUploadedImage, processToCatalogImage, resizeImageToMaxDimension } from '../lib/imageProcessing';
+import { compressUploadedImage, resizeImageToMaxDimension } from '../lib/imageProcessing';
 import { BackgroundRemovalMode, removeImageBackgroundByMode } from '../lib/whiteBackgroundRemoval';
 import { predictCategory } from '../lib/categoryPrediction';
 import { predictColors, type ColorPrediction } from '../lib/colorPrediction';
@@ -19,7 +18,6 @@ declare global {
   interface Window {
     __DIGITAL_CLOSET_BYPASS_UPLOAD_COMPRESSION__?: boolean;
     __DIGITAL_CLOSET_BYPASS_BACKGROUND_REMOVAL__?: boolean;
-    __DIGITAL_CLOSET_BYPASS_CATALOG_PROCESSING__?: boolean;
   }
 }
 
@@ -33,7 +31,7 @@ const readUploadedFile = (file: File): Promise<string> => new Promise((resolve, 
 });
 
 
-type Step = 'source' | 'choice' | 'edit' | 'tagging' | 'tagging-choice' | 'review';
+type Step = 'source' | 'tagging' | 'tagging-choice' | 'review';
 
 const EMPTY_AI_TAGS: AITags = {
   category: '',
@@ -83,10 +81,6 @@ const settleWithTimeout = <T,>(
 
 export function UploadModal({ onClose, onSave }: UploadModalProps) {
   const [step, setStep] = useState<Step>('source');
-  const [originalImageUrl, setOriginalImageUrl] = useState<string>('');
-  const [originalUploadedImageUrl, setOriginalUploadedImageUrl] = useState<string>('');
-  const [highQualityCutoutUrl, setHighQualityCutoutUrl] = useState<string>('');
-  const [editorCutoutUrl, setEditorCutoutUrl] = useState<string>('');
   const [form, setForm] = useState({
     name: '',
     category: '' as Category | '',
@@ -210,21 +204,14 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
     const backgroundRemovalMode = form.background_removal_mode;
     try {
       const originalUpload = await readUploadedFile(file);
-      setOriginalUploadedImageUrl(originalUpload);
-      setOriginalImageUrl(originalUpload);
       setPreview(originalUpload);
 
       const bypassBackgroundRemoval = import.meta.env.DEV
         && window.__DIGITAL_CLOSET_BYPASS_BACKGROUND_REMOVAL__ === true;
-      const bypassCatalogProcessing = import.meta.env.DEV
-        && window.__DIGITAL_CLOSET_BYPASS_CATALOG_PROCESSING__ === true;
       let finalImageUrl = originalUpload;
-      let nextHighQualityCutoutUrl = '';
-      let nextEditorCutoutUrl = '';
 
       try {
         const highQualitySource = await resizeImageToMaxDimension(originalUpload);
-        setOriginalImageUrl(highQualitySource);
         const removalResult = bypassBackgroundRemoval
           ? { dataUrl: highQualitySource, method: 'debug-bypass' }
           : await removeImageBackgroundByMode(highQualitySource, backgroundRemovalMode);
@@ -235,17 +222,9 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
         if (!bypassBackgroundRemoval && !isolatedImageUrl.startsWith('data:image/png')) {
           throw new Error('High-quality background removal returned an unusable image.');
         }
-        nextHighQualityCutoutUrl = isolatedImageUrl;
-        nextEditorCutoutUrl = isolatedImageUrl;
-        const catalogImageUrl = bypassCatalogProcessing
-          ? isolatedImageUrl
-          : (await processToCatalogImage(isolatedImageUrl)).dataUrl;
-        if (!bypassCatalogProcessing && !catalogImageUrl.startsWith('data:image/png')) {
-          throw new Error('Transparent image processing returned an unusable image.');
-        }
-        finalImageUrl = catalogImageUrl;
+        finalImageUrl = isolatedImageUrl;
       } catch (sharedProcessingError) {
-        console.warn('Shared high-quality image processing failed; trying the catalog fallback.', sharedProcessingError);
+        console.warn('High-quality cutout processing failed; trying the compressed fallback.', sharedProcessingError);
 
         const bypassUploadCompression = import.meta.env.DEV
           && window.__DIGITAL_CLOSET_BYPASS_UPLOAD_COMPRESSION__ === true;
@@ -262,14 +241,7 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
           if (!fallbackCutoutUrl.startsWith('data:image/')) {
             throw new Error('Fallback background removal returned an unusable image.');
           }
-          if (!nextEditorCutoutUrl) nextEditorCutoutUrl = fallbackCutoutUrl;
-          const fallbackCatalogImageUrl = bypassCatalogProcessing
-            ? fallbackCutoutUrl
-            : (await processToCatalogImage(fallbackCutoutUrl)).dataUrl;
-          if (!bypassCatalogProcessing && !fallbackCatalogImageUrl.startsWith('data:image/png')) {
-            throw new Error('Fallback catalog processing returned an unusable image.');
-          }
-          finalImageUrl = fallbackCatalogImageUrl;
+          finalImageUrl = fallbackCutoutUrl;
         } catch (fallbackError) {
           console.warn('Automatic background removal fallback failed; using the compressed image.', fallbackError);
         }
@@ -277,8 +249,6 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
 
       setPreview(finalImageUrl);
       setWorkingImageUrl(finalImageUrl);
-      setHighQualityCutoutUrl(nextHighQualityCutoutUrl);
-      setEditorCutoutUrl(nextEditorCutoutUrl);
       setForm((f) => ({
         ...f,
         image_url: finalImageUrl,
@@ -455,28 +425,8 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
     }));
   };
 
-  const goToChoice = () => {
+  const goToTaggingChoice = () => {
     if (!form.image_url) {
-      setError('Add a photo of the piece.');
-      return;
-    }
-    setError('');
-    setStep('choice');
-  };
-
-  const goToEdit = () => {
-    setError('');
-    setStep('edit');
-  };
-
-  const goToTaggingSkipEdit = () => {
-    setError('');
-    setForm((current) => ({ ...current, image_url: workingImageUrl, has_image: true }));
-    goToTagging();
-  };
-
-  const goToTagging = () => {
-    if (!hasImage) {
       setError('Add a photo of the piece.');
       return;
     }
@@ -513,20 +463,6 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
     setStep('review');
   };
 
-  // Handle processed image from editor
-  const handleProcessedImage = (processedImageUrl: string) => {
-    setWorkingImageUrl(processedImageUrl);
-    setForm((f) => ({ ...f, image_url: processedImageUrl, has_image: true }));
-    setPreview(processedImageUrl);
-    applyDetectedColors(processedImageUrl);
-    goToTagging();
-  };
-
-  // Skip image editing
-  const handleSkipEdit = () => {
-    goToTagging();
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!hasImage) {
@@ -557,8 +493,8 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
         style: form.style,
         season: form.season,
         image_url: workingImageUrl || form.image_url || '',
-        original_image_url: originalUploadedImageUrl || undefined,
-        high_quality_cutout_url: highQualityCutoutUrl || undefined,
+        original_image_url: undefined,
+        high_quality_cutout_url: undefined,
         background_removal_mode: form.background_removal_mode,
         brand: form.brand.trim(),
         notes: form.notes.trim(),
@@ -607,10 +543,6 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
             <p className="text-[10px] text-stone-400 mt-0.5 tracking-wide">
               {step === 'source'
                 ? 'Upload your piece'
-                : step === 'choice'
-                ? 'Choose next step'
-                : step === 'edit'
-                ? 'Style the photo'
                 : step === 'tagging-choice'
                 ? 'Choose tagging method'
                 : step === 'tagging'
@@ -714,7 +646,7 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
             <div className="flex justify-end pt-2">
               <button
                 type="button"
-                onClick={goToChoice}
+                onClick={goToTaggingChoice}
                 disabled={processingUpload || !hasImage}
                 className="flex items-center gap-1.5 text-[10px] tracking-[0.14em] uppercase bg-stone-800 text-white px-5 py-2.5 hover:bg-stone-700 transition-colors disabled:cursor-not-allowed disabled:opacity-50"
               >
@@ -725,58 +657,7 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
           </div>
         )}
 
-        {/* Step 2: Choice Screen */}
-        {step === 'choice' && (
-          <div className="px-7 py-6 space-y-6">
-            <div className="flex justify-center">
-              <div className="w-32 h-40 bg-stone-50/50 border border-stone-100 overflow-hidden">
-                <img src={preview} alt="Preview" className="w-full h-full object-contain object-center" />
-              </div>
-            </div>
-
-            <div className="space-y-3">
-              <p className="text-[11px] text-stone-600 text-center">What would you like to do?</p>
-
-              <button
-                type="button"
-                onClick={goToEdit}
-                className="w-full flex items-center justify-center gap-2 text-[11px] tracking-[0.14em] uppercase bg-stone-100 text-stone-700 px-4 py-3 hover:bg-stone-200 transition-colors border border-stone-200"
-              >
-                <Wand2 className="w-4 h-4" strokeWidth={1.5} />
-                Style Photo
-              </button>
-
-              <button
-                type="button"
-                onClick={goToTaggingSkipEdit}
-                className="w-full flex items-center justify-center gap-2 text-[11px] tracking-[0.14em] uppercase bg-stone-800 text-white px-4 py-3 hover:bg-stone-700 transition-colors"
-              >
-                <Sparkles className="w-4 h-4" strokeWidth={1.5} />
-                Continue to Tags
-              </button>
-            </div>
-
-            <div className="text-[9px] text-stone-400 text-center leading-relaxed">
-              Style Photo: Clean up and adjust the image<br />
-              Continue to Tags: Skip styling and add item details
-            </div>
-          </div>
-        )}
-
-        {/* Step 3: Image Editor */}
-        {step === 'edit' && (
-          <div className="px-7 py-6">
-            <ImageEditor
-              imageSource={originalImageUrl}
-              processedCutoutSource={editorCutoutUrl || undefined}
-              backgroundRemovalMode={form.background_removal_mode}
-              onSave={handleProcessedImage}
-              onSkip={handleSkipEdit}
-            />
-          </div>
-        )}
-
-        {/* Step 3.5: Tagging Choice */}
+        {/* Step 2: Tagging Choice */}
         {step === 'tagging-choice' && (
           <div className="px-7 py-6 space-y-6">
             <div className="flex justify-center">
