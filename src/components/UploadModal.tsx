@@ -862,7 +862,7 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
                       category,
                       sub_category: getValidSubCategory(category, f.sub_category),
                       pattern: getValidPattern(category, getValidSubCategory(category, f.sub_category), f.pattern),
-                      fit: categoryHasFit(category) ? normalizeFit(f.fit) : '',
+                      fit: categoryHasFit(category) ? (normalizeFit(f.fit) ?? '') : '',
                       sleeve_length: itemTypeHasSleeveLength(category, getValidSubCategory(category, f.sub_category))
                         ? getValidSleeveLength(category, f.sleeve_length)
                         : '',

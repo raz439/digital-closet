@@ -1406,7 +1406,7 @@ async function strictWhiteBackgroundRemoval(
   return dataUrl;
 }
 
-async function runRoutedRemoval(imageSource: string, _isWhite: boolean): Promise<RoutedBackgroundRemovalResult> {
+async function runRoutedRemoval(imageSource: string): Promise<RoutedBackgroundRemovalResult> {
   try {
     const imageData = await loadImageData(imageSource);
       const analysis = analyzeEdgeBackground(imageData);
@@ -1442,7 +1442,7 @@ export function removeImageBackgroundForItem(
   if (cachedRemoval && cachedSource === imageSource && cachedWhiteEligibility === isWhite) return cachedRemoval;
   cachedSource = imageSource;
   cachedWhiteEligibility = isWhite;
-  cachedRemoval = runRoutedRemoval(imageSource, isWhite).catch((error) => {
+  cachedRemoval = runRoutedRemoval(imageSource).catch((error) => {
     if (cachedSource === imageSource && cachedWhiteEligibility === isWhite) cachedRemoval = null;
     throw error;
   });

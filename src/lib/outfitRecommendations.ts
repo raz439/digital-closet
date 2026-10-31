@@ -231,7 +231,7 @@ const evaluateOccasionProfile = (outfit: RecommendedOutfit, context: Recommendat
           && !result.penalties.includes('Beachy styling conflicts with work')
         : mainStyles.some((style) => ['romantic', 'elegant', 'going out', 'girly', 'classic'].includes(style))
           || (mainStyles.includes('edgy') && context.desiredStyles?.some((style) => style.toLowerCase() === 'edgy'));
-  result.satisfied = result.rejectedReasons.length === 0 && result.value >= 0.62 && profileSignal;
+  result.satisfied = result.rejectedReasons.length === 0 && result.value >= 0.62 && Boolean(profileSignal);
   return result;
 };
 

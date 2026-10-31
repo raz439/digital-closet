@@ -1,7 +1,13 @@
-pandas
+# Current local category/color inference runtime
 numpy
 pillow
 scikit-learn
 tensorflow
+joblib
+scipy
+rembg[cpu]
+
+# Supported dataset preparation and model-development workflow
+pandas
+openpyxl
 matplotlib
-ultralytics

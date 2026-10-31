@@ -172,155 +172,6 @@ export function resizeImageToMaxDimension(
   });
 }
 
-// Detect rough background color from image corners and edges
-function detectBackgroundColor(ctx: CanvasRenderingContext2D, width: number, height: number): { r: number; g: number; b: number } {
-  const samples: { r: number; g: number; b: number }[] = [];
-  const sampleSize = 15;
-
-  // Sample corners more heavily (background likely there)
-  const cornerPositions = [
-    [0, 0], [width - 1, 0], [0, height - 1], [width - 1, height - 1]
-  ];
-
-  for (const [x, y] of cornerPositions) {
-    for (let i = 0; i < sampleSize; i++) {
-      const dx = (x === 0 ? i : -i);
-      const dy = (y === 0 ? i : -i);
-      samples.push(getPixelColor(ctx, Math.max(0, Math.min(width - 1, x + dx)), Math.max(0, Math.min(height - 1, y + dy))));
-    }
-  }
-
-  // Sample edges
-  for (let i = 0; i < sampleSize * 2; i++) {
-    samples.push(getPixelColor(ctx, Math.floor((i / (sampleSize * 2)) * width), 0));
-    samples.push(getPixelColor(ctx, Math.floor((i / (sampleSize * 2)) * width), height - 1));
-    samples.push(getPixelColor(ctx, 0, Math.floor((i / (sampleSize * 2)) * height)));
-    samples.push(getPixelColor(ctx, width - 1, Math.floor((i / (sampleSize * 2)) * height)));
-  }
-
-  const avgR = samples.reduce((sum, s) => sum + s.r, 0) / samples.length;
-  const avgG = samples.reduce((sum, s) => sum + s.g, 0) / samples.length;
-  const avgB = samples.reduce((sum, s) => sum + s.b, 0) / samples.length;
-
-  return { r: Math.round(avgR), g: Math.round(avgG), b: Math.round(avgB) };
-}
-
-function getPixelColor(ctx: CanvasRenderingContext2D, x: number, y: number): { r: number; g: number; b: number } {
-  const pixel = ctx.getImageData(x, y, 1, 1).data;
-  return { r: pixel[0], g: pixel[1], b: pixel[2] };
-}
-
-// Calculate color distance (Euclidean in RGB space)
-function colorDistance(c1: { r: number; g: number; b: number }, c2: { r: number; g: number; b: number }): number {
-  return Math.sqrt(
-    Math.pow(c1.r - c2.r, 2) +
-    Math.pow(c1.g - c2.g, 2) +
-    Math.pow(c1.b - c2.b, 2)
-  );
-}
-
-// Detect skin tone regions (to remove models)
-function isSkinTone(color: { r: number; g: number; b: number }): boolean {
-  const { r, g, b } = color;
-  // Skin tone detection: R > 95, G > 40, B > 20, and R > G > B
-  if (r > 95 && g > 40 && b > 20 && r > g && g > b) {
-    // Additional checks for skin-like colors
-    const rg = Math.abs(r - g);
-    const rb = Math.abs(r - b);
-    if (rg < 15 && rb < 40) {
-      return true;
-    }
-  }
-  return false;
-}
-
-// Improved background removal - isolates clothing only
-function removeBackgroundAndIsolateClothing(
-  ctx: CanvasRenderingContext2D,
-  width: number,
-  height: number
-): ImageData {
-  const imageData = ctx.getImageData(0, 0, width, height);
-  const data = imageData.data;
-
-  const bgColor = detectBackgroundColor(ctx, width, height);
-  const bgDistance = 60; // Increased tolerance for varied backgrounds
-
-  // Create alpha channel for transparency
-  const alpha = new Uint8Array(width * height);
-
-  // First pass: mark likely background and skin pixels
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      const idx = (y * width + x) * 4;
-      const pixelColor = { r: data[idx], g: data[idx + 1], b: data[idx + 2] };
-
-      const dist = colorDistance(pixelColor, bgColor);
-
-      // Remove pure background
-      if (dist < bgDistance * 0.6) {
-        alpha[y * width + x] = 0;
-      }
-      // Remove skin tones (model detection)
-      else if (isSkinTone(pixelColor)) {
-        alpha[y * width + x] = 0;
-      }
-      // Remove very light or very dark uniform areas (shadows, gradients)
-      else if ((pixelColor.r < 30 && pixelColor.g < 30 && pixelColor.b < 30) ||
-               (pixelColor.r > 240 && pixelColor.g > 240 && pixelColor.b > 240 && dist > bgDistance * 0.5)) {
-        // Might be shadow or background - check if near edges
-        if (x < 40 || x > width - 40 || y < 40 || y > height - 40) {
-          alpha[y * width + x] = 0;
-        } else {
-          alpha[y * width + x] = 255;
-        }
-      }
-      // Keep as clothing
-      else {
-        alpha[y * width + x] = 255;
-      }
-    }
-  }
-
-  // Second pass: refine edges with feathering
-  for (let y = 1; y < height - 1; y++) {
-    for (let x = 1; x < width - 1; x++) {
-      const centerAlpha = alpha[y * width + x];
-
-      // If center is kept, check neighbors for edge refinement
-      if (centerAlpha > 100) {
-        let neighbors = 0;
-        let alphaSum = 0;
-
-        for (let dy = -1; dy <= 1; dy++) {
-          for (let dx = -1; dx <= 1; dx++) {
-            if (dx === 0 && dy === 0) continue;
-            const nAlpha = alpha[(y + dy) * width + (x + dx)];
-            alphaSum += nAlpha;
-            if (nAlpha > 100) neighbors++;
-          }
-        }
-
-        // If surrounded by transparency, probably a hole - fill it
-        if (neighbors === 0) {
-          alpha[y * width + x] = 0;
-        }
-        // Edge refinement - blend with neighbors
-        else if (neighbors < 8) {
-          alpha[y * width + x] = Math.round(alphaSum / 8);
-        }
-      }
-    }
-  }
-
-  // Apply refined alpha to image data
-  for (let i = 0; i < width * height; i++) {
-    data[i * 4 + 3] = alpha[i];
-  }
-
-  return imageData;
-}
-
 // Find bounding box of non-transparent content with padding
 function findItemBounds(
   ctx: CanvasRenderingContext2D,
@@ -396,10 +247,10 @@ export async function processToCatalogImage(
         }
 
         // Apply crop if specified
-        let sourceX = options.cropX || 0;
-        let sourceY = options.cropY || 0;
-        let sourceWidth = options.cropWidth || img.width;
-        let sourceHeight = options.cropHeight || img.height;
+        const sourceX = options.cropX || 0;
+        const sourceY = options.cropY || 0;
+        const sourceWidth = options.cropWidth || img.width;
+        const sourceHeight = options.cropHeight || img.height;
 
         tempCanvas.width = sourceWidth;
         tempCanvas.height = sourceHeight;
@@ -416,11 +267,6 @@ export async function processToCatalogImage(
           sourceWidth,
           sourceHeight
         );
-
-        // Old color-based background removal.
-        // Kept temporarily as a fallback while testing the model.
-        // const processedData = removeBackgroundAndIsolateClothing(tempCtx, sourceWidth, sourceHeight);
-        // tempCtx.putImageData(processedData, 0, 0);
 
         // Create final catalog canvas
         const catalogCanvas = document.createElement('canvas');
@@ -451,7 +297,7 @@ export async function processToCatalogImage(
 
         // Calculate scale to fit item with padding and zoom
         const padding = 0.1; // 10% padding on each side
-        let scale = Math.min(
+        const scale = Math.min(
           (outputSize.width * (1 - padding * 2)) / itemWidth,
           (outputSize.height * (1 - padding * 2)) / itemHeight
         ) * zoom;

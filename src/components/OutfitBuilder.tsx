@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { ArrowDown, ArrowUp, Check, RotateCw, Save, Sparkles, X } from 'lucide-react';
 import { Category, ClothingItem, Occasion, Outfit, Season, normalizeCategory } from '../lib/supabase';
-import { FULL_IMAGE_BOUNDS, getVisibleImageBounds, resolveImageDataForSnapshot, StoredImage } from '../lib/imageStorage';
+import { FULL_IMAGE_BOUNDS, getVisibleImageBounds, StoredImage } from '../lib/imageStorage';
 import type { VisibleImageBounds } from '../lib/imageStorage';
 import { hasWhiteColor, LookImage } from '../lib/lookImageRendering';
 import {

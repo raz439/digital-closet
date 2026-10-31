@@ -49,7 +49,6 @@ models/**/*_errors.csv
 
 # Canonical source data and manual labels must remain trackable
 !dataset/raw/digital_closet_master_category_type_FINAL.xlsx
-!dataset/test/TEST_113_category_type.xlsx
 !dataset/colors/*.csv
 !dataset/colors/*.xlsx
 !dataset/colors/*.json
@@ -58,10 +57,7 @@ models/**/*_errors.csv
 # Model metadata and small inference contracts must remain trackable
 !models/**/class_names*.json
 !models/**/*threshold*.json
-!models/test_detailed_predictions.csv
 !models/color/color_rgb14_validation_report.json
 
 # Manual experiment ground truth and active generated dependencies
-!experiments/**/color_ground_truth*.csv
 !experiments/color_extraction_10/color_extraction_10_report.csv
-!experiments/color_extraction_10_v2/color_extraction_10_v2_cluster_details.json

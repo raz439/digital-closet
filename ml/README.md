@@ -1,160 +1,200 @@
-# Digital Wardrobe ML Workspace
+# Digital Closet ML Workspace
 
-This `ml/` folder is separate from the React/Vite/TypeScript wardrobe app. It is a starter workspace for a future local clothing image classifier and does not change the app UI.
+## ML Overview
 
-## First Goal
+The `ml/` workspace supports the local ML features currently integrated into Digital Closet:
 
-The first model should classify only broad wardrobe categories:
+- Broad eight-class wardrobe category prediction
+- Canonical RGB13 color prediction, with separate Gold/Silver routing where supported
+- A local Python HTTP backend serving category and color endpoints
+- AI-assisted category and color suggestions during Add Item and replacement-image flows
 
-- Tops
-- Bottoms
-- Dresses & Jumpsuits
-- Shoes
-- Bags
-- Jackets & Coats
-- Knitwear & Sweatshirts
-- Accessories
+Predictions are suggestions only. The frontend keeps category and color fields editable, and users review them before saving.
 
-It should not try to predict detailed tags such as sleeve length, fit, pattern, item length, or style until there is reliable training data for those labels.
+## Current Runtime
 
-## Verified Category Dataset
-
-Place the verified category labels and original retail/catalog images inside:
+The active local backend is:
 
 ```text
-ml/dataset/raw/
+ml/scripts/serve_category_model.py
 ```
 
-The authoritative workbook remains the source of truth for labels. Raw images are
-physically organized by the same category and type values as a validation and
-inspection layer:
+It serves:
 
 ```text
-ml/dataset/raw/digital_closet_master_category_type_FINAL.xlsx
-ml/dataset/raw/images/<Category>/<Type>/<filename>
-ml/dataset/raw/images/<unresolved-filename>
+POST /api/category-prediction
+POST /api/color-prediction
 ```
 
-All labeled filenames must be unique across the recursive image tree. Preparation
-and training scripts scan nested folders recursively, ignore unresolved files that
-remain temporarily at the `images/` root, and fail fast if a labeled image is not
-stored at the workbook-derived Category/Type path. Suggested review placements
-under `_REVIEW`, and suggested files placed in Category/Type folders, are not
-authoritative and do not enter training because dataset rows are joined from the
-workbook. After manual confirmation, add the label to the workbook and ensure the
-file is at its authoritative Category/Type path. The workbook should keep the
-original filename, category, and type columns; a separate relative-path column is
-unnecessary because the authoritative path is deterministically derived.
+The deployed runtime artifacts are:
 
-Processed train/validation image folders should be created inside:
+| Capability | Runtime artifact | Loaded by |
+| --- | --- | --- |
+| Category prediction | `ml/models/category_model.keras` | `ml/scripts/serve_category_model.py` |
+| RGB13 color prediction | `ml/models/color/rgb13_v2/color_rgb13_knn_v2.joblib` | `ml/scripts/color_prediction_service.py` |
+
+These trained binaries are local-only and intentionally ignored by Git. Their required paths, hashes, sizes, installation steps, and missing-file behavior are documented in [`ARTIFACTS.md`](ARTIFACTS.md).
+
+The backend is started together with Vite by the root `npm start` command. See the root [`README.md`](../README.md) for complete local setup instructions.
+
+## ML Folder Structure
 
 ```text
-ml/dataset/processed/
+ml/
+├── dataset/       Canonical labels, frozen splits, and local image collections
+├── experiments/   Frozen evaluation definitions, development sets, and generated outputs
+├── models/        Tracked model contracts plus local-only trained binaries
+├── scripts/       Runtime, preparation, training, evaluation, and historical scripts
+├── ARTIFACTS.md   Local model and dataset handoff contract
+├── README.md      This workspace guide
+└── requirements.txt
 ```
 
-The prepared dataset will look like:
+### `dataset/`
 
-```text
-ml/dataset/processed/train/Tops/
-ml/dataset/processed/val/Tops/
-```
+- `raw/` contains authoritative category/type metadata and the local training-image tree.
+- `colors/` contains the canonical color source, RGB13 taxonomy contract, frozen split, and targeted collection plan.
+- `test/` contains authoritative personal-wardrobe metadata and local-only evaluation images.
 
-with equivalent folders for every category.
+### `experiments/`
 
-## Workflow
+Contains frozen ground truth, selection provenance, development sets, holdouts, retraining manifests, and regenerable evaluation outputs. An experiment directory does not automatically mean its model or result is deployed.
 
-1. Maintain labels in `digital_closet_master_category_type_FINAL.xlsx` and store each labeled image at `images/<Category>/<Type>/<filename>`.
-2. Keep unresolved files temporarily at the `images/` root. Training scripts ignore root-level files that are not authoritative workbook rows.
-3. Keep the real wardrobe test images only in `ml/dataset/test/`; they must remain held out.
-4. Run:
+### `models/`
 
-```bash
-python ml/scripts/prepare_dataset.py
-```
+Contains tracked class-name/threshold contracts and the expected locations of ignored trained binaries. Only the baseline category model and RGB13 color mapper are currently loaded by the app backend.
 
-5. Train the starter model:
+### `scripts/`
 
-```bash
-python ml/scripts/train.py
-```
+Contains the active backend, reusable color inference wrapper, current data/model workflows, and some historical experiment entrypoints. Check the script-status section below before reusing an older training or evaluation script.
 
-6. Test one image:
+## Canonical Data Sources
 
-```bash
-python ml/scripts/predict.py path/to/image.jpg
-```
+Workbook and ground-truth labels are authoritative. Physical image folder placement helps inspection and validation but does not replace the canonical label.
 
-## Local App Inference
+### Category and type
 
-The app uses the frozen-backbone baseline model at:
+| Purpose | Authoritative source |
+| --- | --- |
+| Internet/catalog category and type labels | `ml/dataset/raw/digital_closet_master_category_type_FINAL.xlsx` |
+| Current personal-wardrobe category/type metadata | `ml/dataset/test/wardrobe_category_type_current.xlsx` |
+| External 80-item category evaluation ground truth | `ml/experiments/category_external_80/ground_truth.csv` |
 
-```text
-ml/models/category_model.keras
-```
+The raw training images are stored locally under `ml/dataset/raw/images/<Category>/<Type>/`. Training joins images to the authoritative workbook; unreviewed or suggested folder placement is not an authoritative label.
 
-It does not use `category_model_finetuned.keras`. For normal local development,
-start the React app and the Python inference service together from the project
-root:
+### Color
+
+| Purpose | Authoritative source |
+| --- | --- |
+| Canonical color training source | `ml/dataset/colors/color_shades_final_cleaned_1341_v2_no_cream.csv` |
+| Frozen RGB13 train/validation/test split | `ml/dataset/colors/color_rgb13_split_v2.csv` |
+| RGB13 class order | `ml/dataset/colors/color_rgb13_class_names_v2.json` |
+| Reviewed wardrobe color labels | `ml/dataset/test/wardrobe_item_colors_285.xlsx` |
+
+### Current color evaluation sets
+
+| Set | Ground truth | Intended role |
+| --- | --- | --- |
+| Tuned 30-image benchmark | `ml/experiments/color_benchmark_30_current/ground_truth.csv` | Regression benchmark; not an unbiased tuning set |
+| Development set | `ml/experiments/color_dev_set/ground_truth.csv` | Generalization analysis and approved development experiments |
+| Final holdout | `ml/experiments/color_final_holdout_50/ground_truth.csv` | Frozen evaluation set; do not tune against it |
+
+## Experiments
+
+Treat experiment files according to their role:
+
+- **Current benchmark/dev/holdout sets** preserve ground truth and selection provenance. Generated predictions, debug panels, caches, and evaluation summaries can normally be regenerated.
+- **Category retraining manifests** under `ml/experiments/category_retrain/` preserve the proposed train/validation membership, split audit, and external-holdout exclusions. The current training scripts do not yet consume these manifests automatically.
+- **Historical experiments** such as the original 10-image color extraction runs document earlier development stages. Their names do not imply deployment status.
+- **Generated outputs** are generally ignored by Git unless they contain approved manual ground truth or another explicitly retained dependency.
+
+Do not modify a frozen holdout, external evaluation set, or canonical ground-truth file without coordinating with the team.
+
+## Models
+
+### Deployed
+
+- `ml/models/category_model.keras` — broad category classifier
+- `ml/models/color/rgb13_v2/color_rgb13_knn_v2.joblib` — canonical RGB13 color mapper
+
+The corresponding tracked contracts include:
+
+- `ml/models/class_names.json`
+- `ml/models/color/rgb13_v2/color_rgb13_class_names_v2.json`
+- `ml/models/color/rgb13_v2/color_rgb13_thresholds_v2.json`
+
+### Experimental or dormant
+
+- `ml/models/category_v2/` contains a dormant category V2 experiment and is not deployed.
+- `ml/models/type/` and `ml/models/type_v2/` contain partial type-classifier experiments and are not exposed by the current backend.
+
+### Legacy RGB14
+
+Artifacts directly under `ml/models/color/` with `rgb14` in their names belong to the older Cream-inclusive RGB14 workflow. The current website color backend uses RGB13 instead. Legacy artifacts should not be substituted for the deployed RGB13 mapper.
+
+## Training and Evaluation Scripts
+
+### Current runtime and supported workflow
+
+| Script | Current role |
+| --- | --- |
+| `serve_category_model.py` | Active local category/color HTTP backend |
+| `color_prediction_service.py` | Canonical RGB13 image-to-color inference wrapper |
+| `prepare_dataset.py` | Prepares category train/validation folders from the authoritative workbook and raw images |
+| `train.py` | Trains the deployed baseline category-model architecture from prepared data |
+| `predict.py` | Runs the baseline category model on one image |
+| `finalize_color_rgb13_no_cream.py` | Maintains the approved RGB13 source/split contract; use only for intentional dataset finalization |
+| `train_color_rgb13_knn_v2.py` | Trains and calibrates the RGB13 kNN mapper from the frozen split |
+| `evaluate_color_benchmark_30_current.py` | Regenerates predictions/evaluation for the current 30-image color benchmark |
+
+`run_color_extraction_10.py` and `run_color_extraction_10_v2.py` originated as historical experiments, but the active color service still imports clustering and canonical aggregation helpers from them. Their standalone experiment entrypoints are not the normal current evaluation workflow.
+
+### Historical or requiring contract updates
+
+| Script | Status |
+| --- | --- |
+| `evaluate_color_benchmark_30_rgb13.py` | Historical and currently not runnable because its old ground-truth/detail inputs were removed |
+| `evaluate_color_rgb13_test_v2.py` | Historical evaluator with old hard-coded split counts; update before reuse |
+| `train_category_v2.py` | Dormant V2 trainer referencing historical test inputs that are no longer present |
+| `train_type_baselines.py` | Type experiment requiring historical test-label contract updates before reuse |
+| `train_type_v2.py` | Type V2 experiment requiring historical test-label contract updates before reuse |
+
+Do not assume that a script is current solely because its filename contains `v2` or `final`.
+
+## Setup
+
+Use these documents rather than duplicating the full setup process here:
+
+- [Root project setup and development commands](../README.md)
+- [Local model and dataset artifacts](ARTIFACTS.md)
+- [Python dependency list](requirements.txt)
+
+The normal combined development command is:
 
 ```bash
 npm start
 ```
 
-This command starts both processes with visible `FRONTEND` and `BACKEND` log
-prefixes. It automatically uses the project's `.venv-type-v2` Python
-environment, so no manual environment activation or second terminal is needed.
-If the environment is missing or the backend exits with an error, the combined
-command reports the failure and stops the frontend.
+It expects the root `.venv-type-v2` environment and the deployed model artifacts documented in `ARTIFACTS.md`.
 
-`npm run dev:all` remains available as the equivalent lower-level combined
-command.
+## Local-Only Data
 
-For isolated troubleshooting only, the processes can still be started
-individually:
+The following are intentionally excluded from normal Git history:
 
-```powershell
-npm run dev:backend
-npm run dev:frontend
-```
+- `ml/dataset/raw/images/`
+- `ml/dataset/test/images/`
+- Prepared/reproducible image datasets
+- `.keras`, `.joblib`, and other large model binaries
+- Python virtual environments such as `.venv-type-v2/`
+- Model caches, generated predictions, debug images, and evaluation output
 
-Vite proxies `POST /api/category-prediction` and `POST /api/color-prediction`
-to the inference service at `127.0.0.1:8000`. Both endpoints accept JSON
-containing a JPEG or PNG data URL:
+Canonical workbooks, manual labels, frozen split definitions, model metadata, and ground-truth files remain tracked. Teammates working on ML need a separate authorized handoff of the relevant images and model binaries.
 
-```json
-{
-  "image": "data:image/jpeg;base64,..."
-}
-```
+## Current Known Gaps
 
-It returns the official class label and a confidence between 0 and 1:
-
-```json
-{
-  "category": "Tops",
-  "confidence": 0.94
-}
-```
-
-Malformed requests and unreadable images return a non-2xx response with a JSON `error` string. The model service binds to localhost only and must be running for category or canonical color suggestions; manual tagging remains available if it is unavailable.
-
-The color endpoint runs the frozen RGB13 CIELAB kNN mapper, calibrated
-thresholds, and canonical aggregation/output rules. A processed transparent
-PNG reuses its garment alpha mask; opaque fallback images use the existing
-BiRefNet segmentation. It returns official website labels:
-
-```json
-{
-  "colors": ["Blue", "White"]
-}
-```
-
-Color predictions only prefill the existing form controls. They are never
-saved without the user's normal review and save action, and a failed request
-leaves manual color selection available.
-
-## App Safety
-
-Predictions from this model should be treated as suggestions only. The React app should not auto-save model predictions without user review and confirmation.
-
-No paid APIs, OpenAI API, Firebase, Supabase, external databases, or scraping are required for this workspace.
+- Some historical filenames still use `v2`, `current`, `final`, or experiment-specific names that do not by themselves indicate deployment status.
+- The active color service still imports shared helpers from historically named 10-image extraction scripts.
+- Older category/type training scripts reference historical test contracts and need updates before they can be reused safely.
+- Category retraining manifests exist, but no current trainer consumes them automatically.
+- Model and image artifact distribution remains external to Git: **TBD — shared project storage**.
+- Python dependency reproducibility is being improved; verify the current environment before long training or evaluation runs.
