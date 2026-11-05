@@ -9,6 +9,12 @@ import {
   saveLocalItems,
   normalizeCategory,
   normalizeFit,
+  normalizeBottomsItem,
+  normalizeDressesItem,
+  normalizeShoesItem,
+  normalizeBagsItem,
+  normalizeKnitwearItem,
+  normalizeJacketsItem,
   getCategoryLabel,
   addLocalItem,
   updateLocalItem,
@@ -605,11 +611,11 @@ export default function App() {
 
       if (!window.confirm('Importing this backup will replace your current wardrobe. Continue?')) return;
 
-      const normalizedItems = (importedItems as ClothingItem[]).map((item) => ({
+      const normalizedItems = (importedItems as ClothingItem[]).map((item) => normalizeJacketsItem(normalizeKnitwearItem(normalizeBagsItem(normalizeShoesItem(normalizeDressesItem(normalizeBottomsItem({
         ...item,
         category: normalizeCategory(item.category),
-        fit: normalizeFit(item.fit),
-      }));
+        fit: ['bottoms', 'dresses', 'shoes', 'bags', 'knitwear', 'jackets-coats'].includes(normalizeCategory(item.category)) ? item.fit : normalizeFit(item.fit),
+      })))))));
       await saveImages(imagesToRestore);
       restoredImagesDuringImport = Object.keys(imagesToRestore).length > 0;
       saveLocalItems(normalizedItems);

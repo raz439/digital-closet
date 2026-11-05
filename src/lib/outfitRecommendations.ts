@@ -1,6 +1,8 @@
 import { ClothingItem, COLOR_VALUES, STYLE_OPTIONS, normalizeCategory, normalizeHeelHeight } from './supabase';
 
 export interface RecommendationContext {
+  rawOccasion?: string;
+  occasionSignals?: string[];
   season?: string;
   temperatureC?: number;
   occasion?: string;

@@ -74,3 +74,50 @@ export function parseRecommendationContext(input: string): RecommendationContext
     ...(weatherIntent ? { weatherIntent } : {}),
   };
 }
+
+interface OccasionSignalGroup {
+  pattern: RegExp;
+  signals: string[];
+  occasion: string;
+  styles: string[];
+}
+
+// All matching families contribute signals. The first match supplies only the
+// engine's legacy profile hint; rawOccasion remains the user's full request.
+const OCCASION_SIGNAL_GROUPS: OccasionSignalGroup[] = [
+  { pattern: /\b(work|office|job|meeting|interview|presentation|conference|internship|business|professional)\b/, signals: ['professional'], occasion: 'work', styles: ['business', 'classic', 'elegant'] },
+  { pattern: /\b(university|college|campus|school|class|lecture|studying|study|library)\b/, signals: ['study'], occasion: 'university', styles: ['casual', 'minimal', 'cozy'] },
+  { pattern: /\b(date|romantic)\b/, signals: ['romantic', 'social', 'elevated'], occasion: 'date', styles: ['romantic', 'elegant', 'going out'] },
+  { pattern: /\b(dinner|restaurant)\b/, signals: ['dinner', 'evening', 'social', 'elevated'], occasion: 'dinner', styles: ['elegant', 'classic'] },
+  { pattern: /\b(wedding|formal|gala|ceremony)\b/, signals: ['celebration', 'formal', 'elevated'], occasion: 'event', styles: ['elegant', 'classic'] },
+  { pattern: /\b(party|birthday|celebration|event|festival|concert)\b/, signals: ['celebration', 'social', 'playful'], occasion: 'event', styles: ['going out', 'edgy'] },
+  { pattern: /\b(girls[?']? night|friends|bar|drinks|cocktails?|pub|club|nightlife|going out)\b/, signals: ['going-out', 'evening', 'social', 'playful'], occasion: 'going out', styles: ['going out', 'elegant'] },
+  { pattern: /\b(beach|sea|pool)\b/, signals: ['outdoor', 'beach', 'relaxed'], occasion: 'beach', styles: ['beachy', 'casual'] },
+  { pattern: /\b(coffee|brunch|errands|shopping|casual|hangout|lunch)\b/, signals: ['casual', 'daytime', 'relaxed'], occasion: 'casual', styles: ['casual', 'basic'] },
+  { pattern: /\b(picnic|park|sightseeing|day trip|city walk|city day|walking|museum)\b/, signals: ['day-activity', 'daytime', 'comfortable'], occasion: 'casual', styles: ['casual', 'minimal'] },
+  { pattern: /\b(vacation|holiday|airport|flight|travel|tourist|sightseeing)\b/, signals: ['travel', 'relaxed', 'comfortable'], occasion: 'casual', styles: ['casual'] },
+  { pattern: /\b(family|hangout)\b/, signals: ['social', 'relaxed'], occasion: 'casual', styles: ['casual'] },
+];
+
+export function parseOccasionRecommendationContext(input: string): RecommendationContext {
+  const rawOccasion = input.trim();
+  if (!rawOccasion) return {};
+  const parsed = parseRecommendationContext(rawOccasion);
+  const groups = OCCASION_SIGNAL_GROUPS.filter((group) => group.pattern.test(rawOccasion.toLowerCase()));
+  // Keep explicit style and weather interpretation from the existing parser,
+  // without letting its substring occasion matches misclassify custom text.
+  const { occasion: _legacyOccasion, ...otherContext } = parsed;
+  return {
+    ...otherContext,
+    rawOccasion,
+    occasionSignals: [...new Set(groups.flatMap((group) => group.signals))],
+    ...(groups.length ? { occasion: groups[0].occasion } : {}),
+    desiredStyles: [...new Set([...(parsed.desiredStyles ?? []), ...groups.flatMap((group) => group.styles)])],
+  };
+}
+
+export function occasionDisplayTitle(rawOccasion: string): string {
+  return rawOccasion.trim().replace(/\p{L}[\p{L}\p{M}?']*/gu, (word) =>
+    word.charAt(0).toLocaleUpperCase() + word.slice(1).toLocaleLowerCase()
+  );
+}

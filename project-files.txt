@@ -1,0 +1,600 @@
+.env
+.gitignore
+eslint.config.js
+index.html
+package-lock.json
+package.json
+postcss.config.js
+README.md
+tailwind.config.js
+tsconfig.app.json
+tsconfig.json
+tsconfig.node.json
+vite.config.ts
+.vscode\settings.json
+ml\.gitignore
+ml\ARTIFACTS.md
+ml\category_mapping_audit.csv
+ml\README.md
+ml\requirements.txt
+ml\dataset\17067781-85-900.jpg
+ml\dataset\colors\color_rgb13_class_names_v2.json
+ml\dataset\colors\color_rgb13_split_v2.csv
+ml\dataset\colors\color_shades_final_cleaned_1341_v2_no_cream.csv
+ml\dataset\colors\targeted_data_gaps.csv
+ml\dataset\raw\.gitkeep
+ml\dataset\raw\digital_closet_master_category_type_FINAL.xlsx
+ml\dataset\raw\jackets_coats_visual_relabel_mapping.json
+ml\dataset\raw\jackets_coats_visual_relabel_report.md
+ml\dataset\raw\unlabeled_review_predictions.xlsx
+ml\dataset\test\wardrobe_category_type_current.xlsx
+ml\dataset\test\wardrobe_item_colors_285.xlsx
+ml\dataset\test\images\אדידס גאזל אדומות.jpeg
+ml\dataset\test\images\אדידס גאזל ורוד כחול.webp
+ml\dataset\test\images\אדידס סמבה בורדו.jpeg
+ml\dataset\test\images\אדידס ספציאל חומות.avif
+ml\dataset\test\images\אדידס ספציאל ירוק ורוד.webp
+ml\dataset\test\images\אדידס ספציאל תכלת.jpg
+ml\dataset\test\images\אוברול ג'ינס שחור קצר.png
+ml\dataset\test\images\אוברול ירוק מפוספס.png
+ml\dataset\test\images\אוברול כחול כהה קצר.png
+ml\dataset\test\images\אוברול לבן עם שרוולים ארוכים.png
+ml\dataset\test\images\אוברול פרחוני תכלת ירוק לבן.png
+ml\dataset\test\images\אוברול צהוב עם פרחים.png
+ml\dataset\test\images\אוברול קיץ אדום עם קשירות.png
+ml\dataset\test\images\אוברול שחור קצר עדיקה.png
+ml\dataset\test\images\אולסטאר לבנות עם פלטפורמה.jpg
+ml\dataset\test\images\אולסטאר נמוך פלטפורמה שחורות.jpg
+ml\dataset\test\images\בגד גוף ורוד.jpg
+ml\dataset\test\images\בגד גוף חולצה שחור.avif
+ml\dataset\test\images\בגד גוף חום צוואר סגור.jpeg
+ml\dataset\test\images\בגד גוף ירוק תפוח.png
+ml\dataset\test\images\בגד גוף לבן עם טבעות בצדדים.png
+ml\dataset\test\images\בגד גוף עם קאפים סגול חציל זארה.png
+ml\dataset\test\images\בגד גוף צבעוני ברשקה.png
+ml\dataset\test\images\בגד גוף שחור עם איקסים בגב.jpeg
+ml\dataset\test\images\בגד גוף שחור עם כיווצים.png
+ml\dataset\test\images\בגד גוף שחור עם מחשוף מעטפת עמוק.png
+ml\dataset\test\images\בגד גוף שחור עם צווארון מרובע.png
+ml\dataset\test\images\בגד גוף שחור עם שיבוצי יהלומים בחזייה.png
+ml\dataset\test\images\בגד גוף שחור עם תחרה עמוקה.png
+ml\dataset\test\images\בגד גוף שחור תחרה סטרפלס.png
+ml\dataset\test\images\בגד גוץ חולצה בורדו.avif
+ml\dataset\test\images\בלייזר טוויד חום קלאסי.png
+ml\dataset\test\images\בלייזר מחוייט חום.png
+ml\dataset\test\images\בלייזר משבצות אפור עם קווים צהובים.jpeg
+ml\dataset\test\images\בלייזר משבצות ורוד.jpeg
+ml\dataset\test\images\בלייזר סגול בהיר.jpeg
+ml\dataset\test\images\בלייזר עם משבצות בצבע אפור.jpeg
+ml\dataset\test\images\בלייזר קטיפה חום.png
+ml\dataset\test\images\בלייזר שחור מחויט.png
+ml\dataset\test\images\ברמודה מחוייטת אפורה.png
+ml\dataset\test\images\ג'ינס בצבע חול בלוברי.png
+ml\dataset\test\images\ג'ינס ברמודה אסוס.png
+ml\dataset\test\images\ג'ינס די68 סטרדיווריוס כחול.png
+ml\dataset\test\images\ג'ינס די98 בהיר משופשף.webp
+ml\dataset\test\images\ג'ינס די98 בהיר.png
+ml\dataset\test\images\ג'ינס די98 כחול כהה.webp
+ml\dataset\test\images\ג'ינס די98 כחול סטרדיווריוס.png
+ml\dataset\test\images\ג'ינס די98 לבן.webp
+ml\dataset\test\images\ג'ינס חום שוקולד בלוברי.webp
+ml\dataset\test\images\ג'ינס כחול כהה אולד נייבי.png
+ml\dataset\test\images\ג'ינס כחול כהה קצר נמוך.png
+ml\dataset\test\images\ג'ינס כחול עד הקרסול.png
+ml\dataset\test\images\ג'ינס כחול קצר מקופל.png
+ml\dataset\test\images\ג'ינס נמוך כחול אמריקן איגל.png
+ml\dataset\test\images\ג'ינס נמוך פלייר כחול כהה.avif
+ml\dataset\test\images\ג'ינס סגול ארוך ורחב.jpeg
+ml\dataset\test\images\ג'ינס פסים כחול לבן.webp
+ml\dataset\test\images\ג'ינס קצר זארה.jpg
+ml\dataset\test\images\ג'ינס קצר כהה מידי אמריקן איגל.png
+ml\dataset\test\images\ג'ינס קצר כחול סטרדיווריוס.png
+ml\dataset\test\images\ג'ינס קצר כחול עם סיומת פרומה זארה.jpg
+ml\dataset\test\images\ג'ינס קצר כחול עם קרעים.png
+ml\dataset\test\images\ג'ינס קצר כחול.jpg
+ml\dataset\test\images\ג'ינס רחב כחול כהה.png
+ml\dataset\test\images\ג'ינס שחור די98.png
+ml\dataset\test\images\ג'ינס שחור קצר.png
+ml\dataset\test\images\ג'ינס שמנת בהיר.png
+ml\dataset\test\images\ג'ינס תכלת קצר ליוויס.png
+ml\dataset\test\images\ג'קט אביאטור שחור לבן מיס נורי.png
+ml\dataset\test\images\ג'קט אביאטור שמנת מארק ג'ייקובס.png
+ml\dataset\test\images\ג'קט אפור צמר מחוייט.png
+ml\dataset\test\images\ג'קט בומבר מעור חום בגזרת קרופ.jpeg
+ml\dataset\test\images\ג'קט בומבר תכלת עם פסים מאונכים.jpeg
+ml\dataset\test\images\ג'קט ג'ינס בהיר אוברסייז.jpg
+ml\dataset\test\images\ג'קט ג'ינס כהה אוברסייז.png
+ml\dataset\test\images\ג'קט ג'ינס כחול כהה עם שרוולים נפוחים.png
+ml\dataset\test\images\ג'קט ג'ינס כחול קלאסי.png
+ml\dataset\test\images\ג'קט ג'ינס עם בטנת פרווה מנומרת.png
+ml\dataset\test\images\ג'קט דמוי עור שחור.png
+ml\dataset\test\images\ג'קט זמש חום ארוך.png
+ml\dataset\test\images\ג'קט זמש חום.jpg
+ml\dataset\test\images\ג'קט זמש ירוק זית.png
+ml\dataset\test\images\ג'קט זמש שחור אביאטור.jpg
+ml\dataset\test\images\ג'קט חום עם פרווה בפנים.png
+ml\dataset\test\images\ג'קט טוויד אפור.png
+ml\dataset\test\images\ג'קט משבצות ורוד אוברסייז.png
+ml\dataset\test\images\ג'קט משבצות חום כתום.jpeg
+ml\dataset\test\images\ג'קט עור בומבר חום.webp
+ml\dataset\test\images\ג'קט עור שחור מבריק.jpg
+ml\dataset\test\images\ג'קט פסים מאונכים כחול לבן.png
+ml\dataset\test\images\ג'קט פרווה לבן עם קווים שחורים.png
+ml\dataset\test\images\ג'קט צמר אוברסייז כחול לבן.png
+ml\dataset\test\images\ג'קט שכמייה אדום.avif
+ml\dataset\test\images\גופיה גדולה גזורה בז' ניקרגואה.png
+ml\dataset\test\images\גופיה ורודה עם עם חזה נפוח.jpg
+ml\dataset\test\images\גופיה מבד שקוף בצבע בז' עם פרחים כתומים.png
+ml\dataset\test\images\גופיה צהובה מבד סריג עם קולר.png
+ml\dataset\test\images\גופיה שחורה בטן עם צורות.webp
+ml\dataset\test\images\גופיה שחורה ברשקה.jpg
+ml\dataset\test\images\גופיה שחורה נופלת עם גב פתוח.png
+ml\dataset\test\images\גופייה אסימטרית שחורה סאטן עם תחרה.png
+ml\dataset\test\images\גופייה אפורה עם כפתורים.jpeg
+ml\dataset\test\images\גופייה לבנה עם בד מקומט.png
+ml\dataset\test\images\גופייה לבנה עם חרוזי עץ.png
+ml\dataset\test\images\גופייה לבנה עם עיטורי נצנצים.jpg
+ml\dataset\test\images\גופייה מתנפנפת עם קולר בצבע בז'.png
+ml\dataset\test\images\גופיית בז' עם קשירות בצדדים.png
+ml\dataset\test\images\גופיית בטן בורדו עם כפתורים.png
+ml\dataset\test\images\גופיית בטן ורודה.avif
+ml\dataset\test\images\גופיית בטן ירוקה.avif
+ml\dataset\test\images\גופיית בטן לבנה מבריקה.png
+ml\dataset\test\images\גופיית בטן שחורה מבריקה.jpg
+ml\dataset\test\images\גופיית האלטר בורדו עם ברזל זהב.jpg
+ml\dataset\test\images\גופיית האלטר טורקיז פרחונית.webp
+ml\dataset\test\images\גופיית האלטר לבנה עם כיווצים.png
+ml\dataset\test\images\גופיית האלטר שחורה.webp
+ml\dataset\test\images\גופיית הלטר כחולה עם בקפלים.png
+ml\dataset\test\images\גופיית חזייה שחורה בגזרת V.png
+ml\dataset\test\images\גופיית חרדל ריב.png
+ml\dataset\test\images\גופיית כפתורים זהובים בצבע כחול כהה.png
+ml\dataset\test\images\גופיית מחוך אדומה עם פרחים לבנים.png
+ml\dataset\test\images\גופיית מחוך בהדפס שיש בצבעי אפור ובז'.png
+ml\dataset\test\images\גופיית מחוך מש בצבע בז' עם פרחים שחורים.png
+ml\dataset\test\images\גופיית מחוך תכולה עם תחרה.png
+ml\dataset\test\images\גופיית משבצות תכלת לבן.jpg
+ml\dataset\test\images\גופיית נצנצים כסופים.jpg
+ml\dataset\test\images\גופיית נקודות שחור לבן.png
+ml\dataset\test\images\גופיית סאטן לבנה עם כפתורים.png
+ml\dataset\test\images\גופיית סאטן שנהב עם תחרה פרחונית.png
+ml\dataset\test\images\גופיית סבא אדומה הודיס.png
+ml\dataset\test\images\גופיית סבא אפורה עם חורים בצווארון.png
+ml\dataset\test\images\גופיית סבא אפורה פול אנד בר.png
+ml\dataset\test\images\גופיית סבא בז' פול אנד בר.png
+ml\dataset\test\images\גופיית סבא ורודה זארה.png
+ml\dataset\test\images\גופיית סבא ורודה טוונטי.png
+ml\dataset\test\images\גופיית סבא חומה הודיס.png
+ml\dataset\test\images\גופיית סבא לבנה אמריקן איגל.png
+ml\dataset\test\images\גופיית סבא לבנה ברנדי.jpeg
+ml\dataset\test\images\גופיית סבא לבנה גונג.png
+ml\dataset\test\images\גופיית סבא לבנה הודיס.png
+ml\dataset\test\images\גופיית סבא לבנה זארה.jpg
+ml\dataset\test\images\גופיית סבא לבנה פול אנד בר.png
+ml\dataset\test\images\גופיית סבא לבנה קרופ בלוברי.png
+ml\dataset\test\images\גופיית סבא לבנה קרופ זארה.png
+ml\dataset\test\images\גופיית סבא צהובה.png
+ml\dataset\test\images\גופיית סבא קרופ אפורה.jpeg
+ml\dataset\test\images\גופיית סבא שחורה זארה.jpg
+ml\dataset\test\images\גופיית סבא שחורה פול אנד בר.png
+ml\dataset\test\images\גופיית סבא תכלת הודיס.png
+ml\dataset\test\images\גופיית ספגטי תכלת.png
+ml\dataset\test\images\גופיית סריג כחולה בהירה.png
+ml\dataset\test\images\גופיית סריג שחורה עם קשירה בצוואר.png
+ml\dataset\test\images\גופיית סריג שחורה עם תווית BL.png
+ml\dataset\test\images\גופיית פסים צבעונית שיין.png
+ml\dataset\test\images\גופיית קאמי ברנדי לבנה עם תחרה.png
+ml\dataset\test\images\גופיית קמיסול ירוקה.png
+ml\dataset\test\images\גופיית קמיסול לבנה עם תחרה.png
+ml\dataset\test\images\גופיית קמיסול קרופ בגוון קאמל.png
+ml\dataset\test\images\גופיית קרופ אדומה עם שרשרת כסופה.png
+ml\dataset\test\images\גופיית קרופ לבנה מבד ריב.jpeg
+ml\dataset\test\images\גופיית קרופ שחורה טופשופ.png
+ml\dataset\test\images\גופיית קרופ שחורה עם כתפיות דקות.png
+ml\dataset\test\images\גופיית ריב בטן לבנה שיין.png
+ml\dataset\test\images\גופיית ריב צהובה בהירה.png
+ml\dataset\test\images\גופיית שיפון לבנה עם שכבות .png
+ml\dataset\test\images\גופיית תחרה לבנה עם כתפיות קשורות.png
+ml\dataset\test\images\גופית האלטר בטן אדומה עם עיטורים.png
+ml\dataset\test\images\ג׳ינס ירוק פסטל בגזרה ישרה.png
+ml\dataset\test\images\ג׳קט אופנוענים מעור שחור.png
+ml\dataset\test\images\ג׳קט בומבר מעור שחור עם חגורה.png
+ml\dataset\test\images\ג׳קט שחור עם קפוצ׳ון אפור.png
+ml\dataset\test\images\חגורה בורדו עם אבזם זהב.png
+ml\dataset\test\images\חגורה בז' עם אבזם זהב.png
+ml\dataset\test\images\חגורה דקיקה שחורה עם אבזם זהב.png
+ml\dataset\test\images\חגורה חום קאמל עם אבזם כסוף מרובע.png
+ml\dataset\test\images\חגורה חומה עם אבזם זהב.png
+ml\dataset\test\images\חגורה חומה עם אבזם כפול.png
+ml\dataset\test\images\חגורה חומה עם מסגרת לבנה ואבזם כסף.png
+ml\dataset\test\images\חגורה עם אבזם מרובע זהב.png
+ml\dataset\test\images\חגורה שחורה קלאסית.png
+ml\dataset\test\images\חגורת שרשרת זהב.png
+ml\dataset\test\images\חולצה ארוכה אפורה קרופ מבד ריב.png
+ml\dataset\test\images\חולצה ארוכה עם פסים לבן שחור.png
+ml\dataset\test\images\חולצה ארוכה שחורה עם מלמלות בקצוות.png
+ml\dataset\test\images\חולצה חומה עם נצנצים.webp
+ml\dataset\test\images\חולצה לבנה מבד דק.png
+ml\dataset\test\images\חולצה לבנה עם עיטורי שחור.png
+ml\dataset\test\images\חולצה לבנה עם פרחים צהובים עם טוויסט.jpeg
+ml\dataset\test\images\חולצה מחוייטת מכופתרת לבנה קצרה.png
+ml\dataset\test\images\חולצה מכופתרת ורודה פסים.png
+ml\dataset\test\images\חולצה מכופתרת כחולה לבנה פסים.png
+ml\dataset\test\images\חולצה מכופתרת כחולה.avif
+ml\dataset\test\images\חולצה מכופתרת לבנה מחויטת.png
+ml\dataset\test\images\חולצה מכופתרת צהובה.png
+ml\dataset\test\images\חולצה משרדית מחוייטת תכלת.avif
+ml\dataset\test\images\חולצה שחורה עם פרחים צהובים עם טוויסט.jpeg.jpeg
+ml\dataset\test\images\חולצה שחורה שתי שכבות.png
+ml\dataset\test\images\חולצת אוברסייז שחורה עם הדפס וינטג'.png
+ml\dataset\test\images\חולצת אוף שולדר לבנה מבד ריב.png
+ml\dataset\test\images\חולצת גולף אפורה עם כפתורים.png
+ml\dataset\test\images\חולצת האלטר שחורה חלקה.png
+ml\dataset\test\images\חולצת וסט ורודה עם קשירה בגב.jpeg
+ml\dataset\test\images\חולצת טי שירט לבנה.avif
+ml\dataset\test\images\חולצת כפתורים כתומה אוברסייז.png
+ml\dataset\test\images\חולצת מלמלה נקודות לבן שחור.png
+ml\dataset\test\images\חולצת מעטפת בטן שחורה.png
+ml\dataset\test\images\חולצת סאטן מכופתרת עם פסים מאונכים כחול ובז'.png
+ml\dataset\test\images\חולצת סאטן עם מלמלה שחורה.png
+ml\dataset\test\images\חולצת סריג ארוכה בצבע קרם עם צווארון.png
+ml\dataset\test\images\חולצת פליז שחורה קצרה.png
+ml\dataset\test\images\חולצת פסים ללא שרוולים.jpg
+ml\dataset\test\images\חולצת פסים סרוגה בגווני קרם וקרמל.png
+ml\dataset\test\images\חולצת פשתן לבנה מכופתרת.png
+ml\dataset\test\images\חולצת קשירה מחוייטת בצבע ירוק זית.png
+ml\dataset\test\images\חצאית ג'ינס מכופתרת.png
+ml\dataset\test\images\חצאית מיני אפורה שיין.png
+ml\dataset\test\images\חצאית מיני ירוקה עם פרחים.png
+ml\dataset\test\images\חצאית מיני לבנה מדורגת.png
+ml\dataset\test\images\חצאית מיני פרחונית עם כיווצים.png
+ml\dataset\test\images\חצאית מיני פרחים שחור לבן.png
+ml\dataset\test\images\חצאית מיני שחורה עם סיומת תחרה.png
+ml\dataset\test\images\חצאית מיני שחורה עם שסע קטן.png
+ml\dataset\test\images\חצאית מיני שחורה שיין.png
+ml\dataset\test\images\חצאית משבצות שחורה חומה.png
+ml\dataset\test\images\חצאית קצרה חומה עם פרחים.png
+ml\dataset\test\images\חצאית שחורה קצרה מבד ריב.jpeg
+ml\dataset\test\images\טופ בורדו עם כיווצים.avif
+ml\dataset\test\images\טופ בז' סרוג.png
+ml\dataset\test\images\טופ בטן האלטר ורוד עם ציורים.jpeg
+ml\dataset\test\images\טופ בטן ורודה עם כתפיות קשורות.jpeg
+ml\dataset\test\images\טופ ג'ינס סטרפלס.png
+ml\dataset\test\images\טופ וסט פשתן ירוק זית.jpeg
+ml\dataset\test\images\טופ חום בייבידול.webp
+ml\dataset\test\images\טופ חזיית משולשים לבנה עם פס שחור.png
+ml\dataset\test\images\טופ כחול כהה עם נצנצים ובד נופל.webp
+ml\dataset\test\images\טופ כחול עם מחשוף נמוך.png
+ml\dataset\test\images\טופ כחול צמוד פוראבר 21.png
+ml\dataset\test\images\טופ לבן בטן שיין.jpeg
+ml\dataset\test\images\טופ לבן עם תחרה ופפיון.png
+ml\dataset\test\images\טופ מחוך ורוד עם פרחים.png
+ml\dataset\test\images\טופ מחשוף נמוך חומה.jpeg
+ml\dataset\test\images\טופ סטרפלס אדום עם כיווצים.jpeg
+ml\dataset\test\images\טופ סטרפלס מחוך פרחונית בכחול ולבן.jpeg
+ml\dataset\test\images\טופ ספורט אפור.png
+ml\dataset\test\images\טופ ספורט כחול.png
+ml\dataset\test\images\טופ קאמי שחורה עם תחרה.png
+ml\dataset\test\images\טופ קולר אסימטרי עם נקודות.png
+ml\dataset\test\images\טופ קולר אסימטרי צהוב.png
+ml\dataset\test\images\טי שירט אדומה עם תותים.png
+ml\dataset\test\images\טי שירט אוברסייז לבנה מנגו.jpeg
+ml\dataset\test\images\טי שירט אוברסייז פסים שחור לבן.png
+ml\dataset\test\images\טי שירט אפורה בהירה עם כיווצים.png
+ml\dataset\test\images\טי שירט אפורה חלקה.png
+ml\dataset\test\images\טי שירט אפורה כהה עם כיווצים.png
+ml\dataset\test\images\טי שירט חומה חלקה זארה.png
+ml\dataset\test\images\טי שירט כחולה כהה צמודה.png
+ml\dataset\test\images\טי שירט כחולה עם עיטור תחרה.jpg
+ml\dataset\test\images\טי שירט לבנה אוברסייז טרמינל איקס.jpeg
+ml\dataset\test\images\טי שירט לבנה עם ציור גרפי של חמניות.jpeg
+ml\dataset\test\images\טי שירט לבנה צמודה ברשקה.png
+ml\dataset\test\images\טי שירט סריג עם כיסים פסים שחור לבן.png
+ml\dataset\test\images\טי שירט צהובה מבד ריב.png
+ml\dataset\test\images\טי שירט קרופ פסים קרם שחור.png
+ml\dataset\test\images\טי שירט שחורה אוברסייז מנגו.jpeg
+ml\dataset\test\images\טי שירט שחורה אמריקן איגל.png
+ml\dataset\test\images\טי שירט שחורה חלקה.jpeg
+ml\dataset\test\images\טייץ ברמודה כחול.png
+ml\dataset\test\images\טייץ כחול ארוך.png
+ml\dataset\test\images\טייץ מתרחב עבה חום.jpg
+ml\dataset\test\images\טייץ שחור קצרצר.png
+ml\dataset\test\images\טרנץ חום ארוך.png
+ml\dataset\test\images\כפכפי פלטפורמה שחור לבן.jpg
+ml\dataset\test\images\כפפות ארוכות שחורות בלי אצבעות.png
+ml\dataset\test\images\כפפות צמר קצרות שחורות בלי אצבעות.png
+ml\dataset\test\images\מגפוני עור בורדו עם אבזם.png
+ml\dataset\test\images\מגפוני קרם אלגנטיים.png
+ml\dataset\test\images\מגפי צ׳לסי שחורים.png
+ml\dataset\test\images\מחוך לבן שיין.png
+ml\dataset\test\images\מחוך תחרה שחור שקוף.png
+ml\dataset\test\images\מכנס אלסטי שחור קצר.png
+ml\dataset\test\images\מכנס אפור מחוייט ברשקה.png
+ml\dataset\test\images\מכנס טרנינג סגול.png
+ml\dataset\test\images\מכנס ירוק זית עם פס מותן לבן.png
+ml\dataset\test\images\מכנס מחוייט חום עם חגורה.jpg
+ml\dataset\test\images\מכנס מחוייט חום קאמל.png
+ml\dataset\test\images\מכנס מחוייט חום.avif
+ml\dataset\test\images\מכנס מחוייט כחול עם פסים אנכיים.png
+ml\dataset\test\images\מכנס מחוייט שחור ארוך סטודיו פאשה.png
+ml\dataset\test\images\מכנס מחוייט שחור נפוח בלוברי.png
+ml\dataset\test\images\מכנס סאטן בז'.png
+ml\dataset\test\images\מכנס עבה כחול כהה.avif
+ml\dataset\test\images\מכנס פשתן לבן ארוך.png
+ml\dataset\test\images\מכנס קארגו חאקי.jpg
+ml\dataset\test\images\מכנס שחור קצר לטיולים.png
+ml\dataset\test\images\מכנס תכלת מבד פשתן ו2 כפתורים.png
+ml\dataset\test\images\מכנסי דגמח חומים בגזרה ישרה.png
+ml\dataset\test\images\מכנסי זיגזג קצרים בצבעי חום ובז'.png
+ml\dataset\test\images\מכנסי נייקי ורודים קצרים.png
+ml\dataset\test\images\מכנסי שק נייר בצבע לבן עם פסים כחולים ואדומים.png
+ml\dataset\test\images\מכנסיים מחוייטים אפור מילאנג' בלוברי.png
+ml\dataset\test\images\מכנסיים קצרים כחולים עם פסים עדינים.png
+ml\dataset\test\images\מכנסיים קצרים לבנים עם פסים עדינים.png
+ml\dataset\test\images\מכנסיים קצרים מחויטים בגוון שמנת.png
+ml\dataset\test\images\מכנסיים קצרים פסים אנכיים כחול לבן.png
+ml\dataset\test\images\מכנסיים שחורים קצרים.png
+ml\dataset\test\images\מעיל אביאטור חום שוקולד עם פרווה לבנה.png
+ml\dataset\test\images\מעיל אופנוענים מעור חום עם רוכסנים.png
+ml\dataset\test\images\מעיל אופנוענים שחור מקטיפה עם ניטים.png
+ml\dataset\test\images\מעיל ארוך מבד שחור.avif
+ml\dataset\test\images\מעיל טדי אוברסייז ירוק.png
+ml\dataset\test\images\מעיל טדי בצבע בורדו.png
+ml\dataset\test\images\מעיל טרנץ׳ בז׳ קלאסי.png
+ml\dataset\test\images\מעיל פוך שחור.png
+ml\dataset\test\images\מעיל פולו בז׳ עם בטנת משבצות.png
+ml\dataset\test\images\מעיל פוף לבן.png
+ml\dataset\test\images\מעיל צמר אפור ארוך.png
+ml\dataset\test\images\מעיל צמר אפור כהה מנגו.png
+ml\dataset\test\images\משקפי שמש חומים קרולינה.png
+ml\dataset\test\images\נעלי בובה חומות עם רצועת סגירה.png
+ml\dataset\test\images\נעלי בובה פתוחות מאחורה בצבע בורדו.png
+ml\dataset\test\images\נעלי מוקסין זמש בז'.png
+ml\dataset\test\images\נעלי מוקסין חומות מזמש.png
+ml\dataset\test\images\נעלי סניקרס ורודות על פלטפורמה.png
+ml\dataset\test\images\נעלי עקב חומות עם אריגה.png
+ml\dataset\test\images\נעלי עקב שחורות מחודדות.png
+ml\dataset\test\images\סוודר סגול לילך חלק.jpeg
+ml\dataset\test\images\סוודר סריג בז׳ בגזרה רחבה.png
+ml\dataset\test\images\סוודר עם רוכסן ורוד.jpg
+ml\dataset\test\images\סוודר שחור עם פסים לבנים.png
+ml\dataset\test\images\סווטשירט ורוד עם כיתוב הוליסטר.png
+ml\dataset\test\images\סט עגילי זהב מרובעים.png
+ml\dataset\test\images\סטרפלס אדומה עם קאפים.jpg
+ml\dataset\test\images\סטרפלס בלוברי פרינט מנומר.png
+ml\dataset\test\images\סטרפלס כיווצים פיסטוק.png
+ml\dataset\test\images\סטרפלס לבנה קלאסית.jpeg
+ml\dataset\test\images\סטרפלס מבד טול ורודה עם פרחים.png
+ml\dataset\test\images\סטרפלס מבד טול לבן עם פרחים.png
+ml\dataset\test\images\סטרפלס מבד טול צהובה עם פרחים.png
+ml\dataset\test\images\סטרפלס פסים שחור לבן.jpg
+ml\dataset\test\images\סטרפלס פרחוני ורוד כתום.png
+ml\dataset\test\images\סטרפלס שחור עם פפיונים.webp
+ml\dataset\test\images\סטרפלס שחורה קלאסית.jpeg
+ml\dataset\test\images\סנדלי אצבע חומים עם כיתוב TOPTEN.png
+ml\dataset\test\images\סנדלי עקב עם רצועות מוצלבות ירוקות.jpg
+ml\dataset\test\images\סנדלי פלטפורמה שחרות עם אבזמים.jpg
+ml\dataset\test\images\סנדלים זהובות שיין.png
+ml\dataset\test\images\סנדלים חומים בצורת H.png
+ml\dataset\test\images\סריג אפור.avif
+ml\dataset\test\images\סריג בורדו.webp
+ml\dataset\test\images\סריג ורוד עם צווארון.png
+ml\dataset\test\images\סריג חום.avif
+ml\dataset\test\images\סריג ירוק זית צווארון וי.webp
+ml\dataset\test\images\סריג כחול נייבי חלק.png
+ml\dataset\test\images\סריג עבה בז' עם פסים שחורים וצווארון.png
+ml\dataset\test\images\סריג עם צווארון כחול לבן.jpg
+ml\dataset\test\images\סריג פסים שחור לבן.png
+ml\dataset\test\images\סריג שחור לבן פסים מאונכים.png
+ml\dataset\test\images\סריג שמנת רחב.webp
+ml\dataset\test\images\סריג תכלת עם צווארון רחב.jpg
+ml\dataset\test\images\סרפן בורדו.png
+ml\dataset\test\images\עגילי זהב בצורת עיגול ספירלה.jpg
+ml\dataset\test\images\עגילי זהב צמודים עם זרקון.jpg
+ml\dataset\test\images\עגילי פנינה זהב נופלים.png
+ml\dataset\test\images\עקבים שחורים קטנים עם פפיון.png
+ml\dataset\test\images\צמיד זהב לרגל.png
+ml\dataset\test\images\צעיף כחול רויאל עבה.png
+ml\dataset\test\images\צעיף משבצות עבה בצבעי סגול ירוק לבן.png
+ml\dataset\test\images\צעיף צמר עבה אדום.png
+ml\dataset\test\images\צעיף צמר עבה ורוד.png
+ml\dataset\test\images\צעיף צמר עבה לבן.png
+ml\dataset\test\images\קליפס לשיער לבן עם פס שחור.png
+ml\dataset\test\images\קליפס לשיער שחור עם פס לבן.png
+ml\dataset\test\images\קליפס מנומר לשיער.png
+ml\dataset\test\images\קרדיגן אדום פתוח בלי כפתורים.png
+ml\dataset\test\images\קרדיגן אדום.avif
+ml\dataset\test\images\קרדיגן ורוד מנגו.png
+ml\dataset\test\images\קרדיגן כחול.jpg
+ml\dataset\test\images\קרדיגן קרופ שמנת עם כפתורים חומים.jpeg
+ml\dataset\test\images\קרדיגן שמנת מחויט.png
+ml\dataset\test\images\שורט פסים כחול שחור.png
+ml\dataset\test\images\שורט שחור בד עם חגורה.avif
+ml\dataset\test\images\שמלה אדומה ארוכה.jpg
+ml\dataset\test\images\שמלה אדומה פרחונית.png
+ml\dataset\test\images\שמלה ארוכה בצבע בז'.png
+ml\dataset\test\images\שמלה ארוכה ורודה.png
+ml\dataset\test\images\שמלה חומה עם עיטורים.jpg
+ml\dataset\test\images\שמלה ירוק בקבוק מידי.jpg
+ml\dataset\test\images\שמלה ירוקה מיני זארה.jpg
+ml\dataset\test\images\שמלה כחולה עם פרחים לבנים.jpg
+ml\dataset\test\images\שמלה כסופה.png
+ml\dataset\test\images\שמלה כתומה עם פרחים וכפתורים.png
+ml\dataset\test\images\שמלה לבנה מיני עם מלמלה בשרוול.png
+ml\dataset\test\images\שמלה לבנה עם עיטורי תחרה זארה.png
+ml\dataset\test\images\שמלה פרחונית אמריקן איגל.png
+ml\dataset\test\images\שמלה פרחונית ורודה צמודה.png
+ml\dataset\test\images\שמלה פרחונית מזארה.jpg
+ml\dataset\test\images\שמלה פרחונית צבעונית עם פפיון.png
+ml\dataset\test\images\שמלה פרחונית שחור לבן עם שרוולים.png
+ml\dataset\test\images\שמלה צהובה ירוקה פרחונית.jpg
+ml\dataset\test\images\שמלה שחורה מתנפנפת.png
+ml\dataset\test\images\שמלה שחורה סטודיו פאשה.png
+ml\dataset\test\images\שמלה שחורה צמודה מיני שיין.png
+ml\dataset\test\images\שמלה שחורה צמודה עם וולנים.png
+ml\dataset\test\images\שמלת בורדו עם צווארון קולר וכיווצים grd.png
+ml\dataset\test\images\שמלת האלטר שחורה.png
+ml\dataset\test\images\שמלת הוואי צבעונית.png
+ml\dataset\test\images\שמלת כיווצים מיני ירוקה.png
+ml\dataset\test\images\שמלת כיווצים מיני שחורה.png
+ml\dataset\test\images\שמלת כיווצים מיני תכלת.png
+ml\dataset\test\images\שמלת מיני אדומה צמודה.png
+ml\dataset\test\images\שמלת מיני ורודה מבריקה.png
+ml\dataset\test\images\שמלת מיני שחורה עם ורדים.jpg
+ml\dataset\test\images\שמלת מיני שחורה עם כריות בכתף.avif
+ml\dataset\test\images\שמלת מעטפת כחולה עם פרחים.png
+ml\dataset\test\images\שמלת מקסי תכולה עם עיטורים.jpeg
+ml\dataset\test\images\שמלת משי בצבע בורדו.jpeg
+ml\dataset\test\images\שמלת נצנצים שחורים טופשופ.png
+ml\dataset\test\images\שמלת סאטן לבנה עם פרחים כחולים.jpg
+ml\dataset\test\images\שמלת סטרפלס פרחונית שחור לבן.png
+ml\dataset\test\images\שמלת סטרפלס שחורה עם אבני חן.jpg
+ml\dataset\test\images\שמלת סקייטר כחול רויאל.png
+ml\dataset\test\images\שמלת ערב שחורה עם אבזם זהב.png
+ml\dataset\test\images\שמלת פסים כחול לבן עם קומות.png
+ml\dataset\test\images\שמלת פרחים כחול לבן צמודה.png
+ml\dataset\test\images\שמלת קומות מיני ירוק זית.png
+ml\dataset\test\images\שמלת קומות קצרה ורודה.png
+ml\dataset\test\images\שמלת קרושה כחולה מפוספסת.png
+ml\dataset\test\images\שמלת רטרו צמודה פרחונית וצהובה.png
+ml\dataset\test\images\שעון יד צמיד זהב.webp
+ml\dataset\test\images\שרשרת זהב עם יהלום.webp
+ml\dataset\test\images\תיק בד פריזאי רומנטי.png
+ml\dataset\test\images\תיק זברה.webp
+ml\dataset\test\images\תיק טוט בורדו.jpg
+ml\dataset\test\images\תיק טוט גדול שחור.png
+ml\dataset\test\images\תיק טוט זמש בז׳.png
+ml\dataset\test\images\תיק טוט חום.jpg
+ml\dataset\test\images\תיק צד זהב קטן.png
+ml\dataset\test\images\תיק צד שחור גס.jpg
+ml\dataset\test\images\תיק צד שחור דיזגואל.jpg
+ml\dataset\test\images\תיק שק עם חרוזים.webp
+ml\dataset\test\orange_boundary_external\02574714670-f1.jpg
+ml\dataset\test\orange_boundary_external\07048313634-e1.jpg
+ml\dataset\test\orange_boundary_external\07979654615-f1.jpg
+ml\dataset\test\orange_boundary_external\16033810070-e1.jpg
+ml\dataset\test\orange_external\02180310615-e1.jpg
+ml\dataset\test\orange_external\07786961615-e1.jpg
+ml\dataset\test\orange_external\08727250615-e1.jpg
+ml\dataset\test\orange_external\13311810618-e1.jpg
+ml\experiments\README.md
+ml\experiments\category_external_80\ground_truth.csv
+ml\experiments\category_external_80\selection_audit.json
+ml\experiments\category_retrain\external_holdout_exclusions.csv
+ml\experiments\category_retrain\split_audit.json
+ml\experiments\category_retrain\train_manifest.csv
+ml\experiments\category_retrain\val_manifest.csv
+ml\experiments\color_benchmark_30_current\ground_truth.csv
+ml\experiments\color_dev_set\ground_truth.csv
+ml\experiments\color_dev_set\selection_audit.json
+ml\experiments\color_extraction_10\color_extraction_10_report.csv
+ml\experiments\color_final_holdout_50\ground_truth.csv
+ml\experiments\color_final_holdout_50\selection_audit.json
+ml\models\.gitkeep
+ml\models\category_model.keras
+ml\models\class_names.json
+ml\models\category_v2\category_model_v2.keras
+ml\models\color\color_rgb14_knn_baseline.joblib
+ml\models\color\color_rgb14_thresholds.json
+ml\models\color\color_rgb14_validation_report.json
+ml\models\color\rgb13_v2\color_rgb13_class_names_v2.json
+ml\models\color\rgb13_v2\color_rgb13_knn_v2.joblib
+ml\models\color\rgb13_v2\color_rgb13_thresholds_v2.json
+ml\models\type\accessories\class_names.json
+ml\models\type\accessories\model.keras
+ml\models\type_v2\bottoms\class_names_v2.json
+ml\models\type_v2\bottoms\model_v2.keras
+ml\models\type_v2\dresses-jumpsuits\class_names_v2.json
+ml\models\type_v2\dresses-jumpsuits\model_v2.keras
+ml\models\type_v2\tops\class_names_v2.json
+ml\models\type_v2\tops\model_v2.keras
+ml\reports\duplicate_image_audit.md
+ml\scripts\color_prediction_service.py
+ml\scripts\evaluate_color_benchmark_30_current.py
+ml\scripts\evaluate_color_rgb13_test_v2.py
+ml\scripts\finalize_color_rgb13_no_cream.py
+ml\scripts\predict.py
+ml\scripts\prepare_dataset.py
+ml\scripts\run_color_extraction_10.py
+ml\scripts\run_color_extraction_10_v2.py
+ml\scripts\serve_category_model.py
+ml\scripts\train.py
+ml\scripts\train_category_v2.py
+ml\scripts\train_color_rgb13_knn_v2.py
+ml\scripts\train_type_baselines.py
+ml\scripts\train_type_v2.py
+ml\scripts\__pycache__\color_prediction_service.cpython-312.pyc
+ml\scripts\__pycache__\run_color_extraction_10.cpython-312.pyc
+ml\scripts\__pycache__\run_color_extraction_10_v2.cpython-312.pyc
+ml\scripts\__pycache__\serve_category_model.cpython-312.pyc
+scripts\bags-other-categories-baseline.json
+scripts\bottoms-other-categories-baseline.json
+scripts\dresses-other-categories-baseline.json
+scripts\jackets-other-categories-baseline.json
+scripts\knitwear-other-categories-baseline.json
+scripts\shoes-other-categories-baseline.json
+scripts\start-ml-backend.mjs
+scripts\tops-other-categories-baseline.json
+scripts\verify-bags-taxonomy.cjs
+scripts\verify-bottoms-taxonomy.cjs
+scripts\verify-dresses-taxonomy.cjs
+scripts\verify-jackets-taxonomy.cjs
+scripts\verify-knitwear-taxonomy.cjs
+scripts\verify-shoes-taxonomy.cjs
+scripts\verify-style-context.cjs
+scripts\verify-tops-taxonomy.cjs
+src\App.tsx
+src\index.css
+src\main.tsx
+src\vite-env.d.ts
+src\components\BottomAttributeFields.tsx
+src\components\BrandAutocomplete.tsx
+src\components\ClosetGrid.tsx
+src\components\ClothingCard.tsx
+src\components\DressAttributeFields.tsx
+src\components\EditItemModal.tsx
+src\components\FilterBar.tsx
+src\components\ItemDetailsModal.tsx
+src\components\JacketsAttributeFields.tsx
+src\components\KnitwearAttributeFields.tsx
+src\components\LookbookComposition.tsx
+src\components\Navigation.tsx
+src\components\OutfitBuilder.tsx
+src\components\OutfitRecommendations.tsx
+src\components\OutfitsPage.tsx
+src\components\SelectDropdown.tsx
+src\components\ShoeAttributeFields.tsx
+src\components\StyleWithAIModal.tsx
+src\components\TopAttributeFields.tsx
+src\components\UploadModal.tsx
+src\components\WeatherCard.tsx
+src\lib\anchoredOutfitRecommendations.ts
+src\lib\backgroundRemoval.ts
+src\lib\bagsTaxonomy.ts
+src\lib\bottomsTaxonomy.ts
+src\lib\categoryPrediction.ts
+src\lib\colorPrediction.ts
+src\lib\dressesTaxonomy.ts
+src\lib\imageClassifier.ts
+src\lib\imageProcessing.ts
+src\lib\imageStorage.ts
+src\lib\jacketsTaxonomy.ts
+src\lib\knitwearTaxonomy.ts
+src\lib\lookImageRendering.ts
+src\lib\outfitLayout.ts
+src\lib\outfitRecommendations.ts
+src\lib\recommendationContextParser.ts
+src\lib\recommendationLayout.ts
+src\lib\shoesTaxonomy.ts
+src\lib\supabase.ts
+src\lib\topsTaxonomy.ts
+src\lib\weather.ts
+src\lib\weatherOutfitContext.ts
+src\lib\whiteBackgroundRemoval.ts
+supabase\README.md
+supabase\functions\analyze-clothing\index.ts
+supabase\functions\extract-product\index.ts
+supabase\functions\recommend-outfits\index.ts
+supabase\migrations\20260509200239_create_wardrobe_tables.sql
+supabase\migrations\20260527075043_add_clothing_tags.sql
+supabase\migrations\20260527081350_add_product_url_reference.sql

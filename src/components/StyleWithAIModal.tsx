@@ -1,12 +1,14 @@
+import type { FormEvent } from 'react';
 import { useEffect, useMemo, useState } from 'react';
-import { Check, Loader2, Pencil, RefreshCw, Save, X } from 'lucide-react';
+import { ArrowRight, Check, Loader2, Pencil, RefreshCw, Save, X } from 'lucide-react';
 import { ClothingItem, getCategoryLabel, normalizeCategory } from '../lib/supabase';
 import type { OutfitCanvasLayout } from '../lib/outfitLayout';
 import { anchoredOutfitCombinationKey, generateAnchoredOutfits } from '../lib/anchoredOutfitRecommendations';
-import { fetchCurrentWeather, loadWeatherLocation } from '../lib/weather';
+import { fetchCurrentWeather, refreshWeatherLocation } from '../lib/weather';
 import type { WeatherData } from '../lib/weather';
 import { getWeatherOutfitContext, getWeatherSuggestionNote } from '../lib/weatherOutfitContext';
 import type { WeatherOutfitContext } from '../lib/weatherOutfitContext';
+import { occasionDisplayTitle, parseOccasionRecommendationContext } from '../lib/recommendationContextParser';
 import type { RecommendedOutfit } from '../lib/outfitRecommendations';
 import { hasWhiteColor, LookImage } from '../lib/lookImageRendering';
 import { LookbookComposition } from './LookbookComposition';
@@ -78,6 +80,7 @@ function AnchoredSuggestionCard({
   saving,
   saved,
   weatherContext,
+  occasionTitle,
   onSave,
   onEdit,
 }: {
@@ -86,6 +89,7 @@ function AnchoredSuggestionCard({
   saving: boolean;
   saved: boolean;
   weatherContext?: WeatherOutfitContext;
+  occasionTitle?: string;
   onSave: (pieces: LookbookCompositionPiece[]) => void;
   onEdit: (pieces: LookbookCompositionPiece[]) => void;
 }) {
@@ -99,7 +103,7 @@ function AnchoredSuggestionCard({
     return () => { active = false; };
   }, [outfit]);
 
-  const title = suggestionTitle(outfit);
+  const title = occasionTitle || suggestionTitle(outfit);
   return (
     <article className="min-w-0">
       <div className="relative aspect-[3/4] overflow-hidden border border-stone-100 bg-stone-50/50 shadow-[0_18px_45px_rgba(87,83,78,0.04)]">
@@ -147,6 +151,13 @@ export function StyleWithAIModal({ anchorItem, allItems, onClose, onEditLook, on
     () => weather ? getWeatherOutfitContext(weather) : undefined,
     [weather]
   );
+  const [occasionInput, setOccasionInput] = useState('');
+  const [occasion, setOccasion] = useState('');
+  const occasionTitle = occasionDisplayTitle(occasion);
+  const recommendationContext = useMemo(() => ({
+    ...parseOccasionRecommendationContext(occasion),
+    ...weatherContext?.recommendationContext,
+  }), [occasion, weatherContext]);
   const [suggestions, setSuggestions] = useState<RecommendedOutfit[]>([]);
   const [savingKey, setSavingKey] = useState<string | null>(null);
   const [savedKeys, setSavedKeys] = useState<Set<string>>(new Set());
@@ -160,7 +171,11 @@ export function StyleWithAIModal({ anchorItem, allItems, onClose, onEditLook, on
 
   useEffect(() => {
     const controller = new AbortController();
-    void fetchCurrentWeather(loadWeatherLocation(), controller.signal)
+    void refreshWeatherLocation(controller.signal)
+      .then((location) => {
+        controller.signal.throwIfAborted();
+        return fetchCurrentWeather(location, controller.signal);
+      })
       .then(setWeather)
       .catch((error) => {
         if (error instanceof DOMException && error.name === 'AbortError') return;
@@ -170,8 +185,9 @@ export function StyleWithAIModal({ anchorItem, allItems, onClose, onEditLook, on
   }, []);
 
   useEffect(() => {
-    setSuggestions(generateAnchoredOutfits(allItems, anchorItem, 4, weatherContext?.recommendationContext));
-  }, [allItems, anchorItem, weatherContext]);
+    setSuggestions((previous) => generateAnchoredOutfits(allItems, anchorItem, 4, recommendationContext,
+      new Set(previous.map(anchoredOutfitCombinationKey))));
+  }, [allItems, anchorItem, recommendationContext]);
 
   const refreshIdeas = () => {
     const previousCombinations = new Set(suggestions.map(anchoredOutfitCombinationKey));
@@ -179,9 +195,16 @@ export function StyleWithAIModal({ anchorItem, allItems, onClose, onEditLook, on
       allItems,
       anchorItem,
       4,
-      weatherContext?.recommendationContext,
+      recommendationContext,
       previousCombinations,
     ));
+  };
+
+  const submitOccasion = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const nextOccasion = occasionInput.trim();
+    if (nextOccasion === occasion) refreshIdeas();
+    else setOccasion(nextOccasion);
   };
 
   const saveSuggestion = async (outfit: RecommendedOutfit, pieces: LookbookCompositionPiece[]) => {
@@ -226,28 +249,54 @@ export function StyleWithAIModal({ anchorItem, allItems, onClose, onEditLook, on
             <h2 id="style-with-ai-title" className="mt-2 text-2xl font-light tracking-[0.07em] text-stone-800">Style With AI</h2>
           </header>
 
-          <section className="flex items-center gap-5 border-b border-stone-100 py-6">
-            <div className="flex h-24 w-20 shrink-0 items-center justify-center bg-stone-50">
-              <LookImage
-                storedUrl={anchorImage}
-                fallbackStoredUrl={anchorItem.high_quality_cutout_url ? anchorItem.image_url : undefined}
-                isWhite={hasWhiteColor(anchorItem.colors, anchorItem.color)}
-                alt={anchorItem.name}
-                className="h-full w-full object-contain p-2"
-              />
-            </div>
-            <div>
-              <p className="text-[9px] uppercase tracking-[0.18em] text-stone-400">Anchor piece · included in every look</p>
-              <h3 className="mt-2 text-[16px] font-light tracking-[0.05em] text-stone-800">{anchorItem.name}</h3>
-              <p className="mt-1 text-[10px] capitalize text-stone-400">
-                {anchorItem.sub_category || getCategoryLabel(normalizeCategory(anchorItem.category))}
-              </p>
-              {weather && (
-                <p className="mt-2 text-[9px] tracking-[0.08em] text-stone-400">
-                  {weather.location.name} · {Math.round(weather.temperature)}°C · {weather.condition}
+          <section className="grid items-center gap-6 border-b border-stone-100 py-6 md:grid-cols-2 md:gap-10">
+            <div className="flex min-w-0 items-center gap-5">
+              <div className="flex h-24 w-20 shrink-0 items-center justify-center bg-stone-50">
+                <LookImage
+                  storedUrl={anchorImage}
+                  fallbackStoredUrl={anchorItem.high_quality_cutout_url ? anchorItem.image_url : undefined}
+                  isWhite={hasWhiteColor(anchorItem.colors, anchorItem.color)}
+                  alt={anchorItem.name}
+                  className="h-full w-full object-contain p-2"
+                />
+              </div>
+              <div>
+                <h3 className="font-serif text-[16px] font-light tracking-[0.05em] text-stone-800">{anchorItem.name}</h3>
+                <p className="mt-1 text-[10px] capitalize text-stone-400">
+                  {anchorItem.sub_category || getCategoryLabel(normalizeCategory(anchorItem.category))}
                 </p>
-              )}
+                {weather && (
+                  <p className="mt-4 text-[9px] tracking-[0.08em] text-stone-400">
+                    {weather.location.name} &middot; {Math.round(weather.temperature)}&deg;C &middot; {weather.condition}
+                  </p>
+                )}
+              </div>
             </div>
+            <form autoComplete="off" className="w-full min-w-0 md:ml-auto md:max-w-[360px]" onSubmit={submitOccasion}>
+              <label htmlFor="style-ai-occasion" className="block text-[9px] uppercase tracking-[0.18em] text-stone-400">
+                What's the occasion?
+              </label>
+              <div className="relative mt-3">
+                <input
+                  id="style-ai-occasion"
+                  type="text"
+                  autoComplete="off"
+                  autoCorrect="off"
+                  autoCapitalize="off"
+                  spellCheck={false}
+                  value={occasionInput}
+                  onChange={(event) => setOccasionInput(event.target.value)}
+                  onKeyDown={(event) => { if (event.key === 'Enter' && event.nativeEvent.isComposing) event.preventDefault(); }}
+                  placeholder="Date night, work, brunch, vacation..."
+                  aria-describedby="style-ai-occasion-hint"
+                  className="w-full rounded-sm border border-stone-200 bg-white py-3 pl-3 pr-10 text-[12px] text-stone-700 outline-none placeholder:text-stone-400 focus:border-stone-500"
+                />
+                <button type="submit" aria-label="Update looks for occasion" className="absolute right-1.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-sm text-stone-400 transition-colors hover:bg-stone-50 hover:text-stone-700 focus-visible:outline focus-visible:outline-1 focus-visible:outline-stone-500">
+                  <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
+                </button>
+              </div>
+              <p id="style-ai-occasion-hint" className="mt-2 text-right text-[9px] text-stone-400">Press Enter to update looks</p>
+            </form>
           </section>
 
           <section className="pt-7">
@@ -260,7 +309,7 @@ export function StyleWithAIModal({ anchorItem, allItems, onClose, onEditLook, on
                 {suggestions.length > 0 && <span className="text-[9px] uppercase tracking-[0.14em] text-stone-300">{suggestions.length} ideas</span>}
                 <button
                   type="button"
-                  onClick={refreshIdeas}
+                  onClick={() => refreshIdeas()}
                   disabled={suggestions.length === 0}
                   className="flex items-center gap-1.5 text-[9px] uppercase tracking-[0.14em] text-stone-400 transition-colors hover:text-stone-700 disabled:cursor-not-allowed disabled:opacity-30"
                 >
@@ -282,6 +331,7 @@ export function StyleWithAIModal({ anchorItem, allItems, onClose, onEditLook, on
                       saving={savingKey === key}
                       saved={savedKeys.has(key)}
                       weatherContext={weatherContext}
+                      occasionTitle={occasionTitle}
                       onEdit={(pieces) => onEditLook(getItemsFromRecommendation(outfit), layoutsFromPieces(pieces))}
                       onSave={(pieces) => void saveSuggestion(outfit, pieces)}
                     />

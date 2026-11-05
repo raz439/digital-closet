@@ -125,12 +125,12 @@ The corresponding tracked contracts include:
 
 ### Experimental or dormant
 
-- `ml/models/category_v2/` contains a dormant category V2 experiment and is not deployed.
-- `ml/models/type/` and `ml/models/type_v2/` contain partial type-classifier experiments and are not exposed by the current backend.
+- `ml/archive/category_v2/models/category_v2/` contains a dormant category V2 experiment and is not deployed.
+- `ml/archive/type_models/models/type/` and `ml/archive/type_models/models/type_v2/` contain partial type-classifier experiments and are not exposed by the current backend.
 
 ### Legacy RGB14
 
-Artifacts directly under `ml/models/color/` with `rgb14` in their names belong to the older Cream-inclusive RGB14 workflow. The current website color backend uses RGB13 instead. Legacy artifacts should not be substituted for the deployed RGB13 mapper.
+The legacy RGB14 model and thresholds now live under `ml/archive/color_rgb14/`. The current website color backend uses RGB13 instead. `ml/models/color/color_rgb14_validation_report.json` remains in place because the current RGB13 trainer reads it. Legacy artifacts should not be substituted for the deployed RGB13 mapper.
 
 ## Training and Evaluation Scripts
 
@@ -155,11 +155,17 @@ Artifacts directly under `ml/models/color/` with `rgb14` in their names belong t
 | --- | --- |
 | `evaluate_color_benchmark_30_rgb13.py` | Historical and currently not runnable because its old ground-truth/detail inputs were removed |
 | `evaluate_color_rgb13_test_v2.py` | Historical evaluator with old hard-coded split counts; update before reuse |
-| `train_category_v2.py` | Dormant V2 trainer referencing historical test inputs that are no longer present |
-| `train_type_baselines.py` | Type experiment requiring historical test-label contract updates before reuse |
-| `train_type_v2.py` | Type V2 experiment requiring historical test-label contract updates before reuse |
+| `ml/archive/category_v2/scripts/train_category_v2.py` | Dormant V2 trainer referencing historical test inputs that are no longer present |
+| `ml/archive/type_models/scripts/train_type_baselines.py` | Type experiment requiring historical test-label contract updates before reuse |
+| `ml/archive/type_models/scripts/train_type_v2.py` | Type V2 experiment requiring historical test-label contract updates before reuse |
 
 Do not assume that a script is current solely because its filename contains `v2` or `final`.
+
+## Archive
+
+`ml/archive/` contains historical, non-runtime experiments and must not be treated as active models. Category V2, Type-model bundles, legacy RGB14 model/thresholds, and historical reports were moved there without changing their bytes. See [ML_CLEANUP_EXECUTION_REPORT.md](ML_CLEANUP_EXECUTION_REPORT.md) for original-to-archive paths and replay limitations.
+
+Archived trainers retain their original path assumptions; do not run them in place. The live `run_color_extraction_10*.py` helpers remain under `ml/scripts/`, but their historical standalone entrypoints still expect the archived RGB14 assets and comparison CSV at their old locations. The runtime cache directory `ml/experiments/color_extraction_10/` remains in place.
 
 ## Setup
 

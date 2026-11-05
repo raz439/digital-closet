@@ -1,6 +1,12 @@
+import { JacketsAttributeFields } from './JacketsAttributeFields';
 import { useState, useRef } from 'react';
 import { X, ImagePlus, Loader2, Check, Sparkles, Wand2 } from 'lucide-react';
-import { Category, Style, Season, ClothingItem, AITags, getCategoryLabel, getTypeOptions, getValidSubCategory, normalizeFit, normalizeAITags, CATEGORY_OPTIONS, STYLE_OPTIONS, SEASON_OPTIONS, FIT_OPTIONS, HEEL_HEIGHT_OPTIONS, COLOR_VALUES, getPatternOptions, getValidPattern, getItemLengthOptions, getValidItemLength, categoryHasFit, itemTypeHasSleeveLength, getSleeveOptions, getValidSleeveLength } from '../lib/supabase';
+import { Category, Style, Season, ClothingItem, AITags, getCategoryLabel, getTypeOptions, getValidSubCategory, normalizeFit, normalizeAITags, CATEGORY_OPTIONS, STYLE_OPTIONS, SEASON_OPTIONS, getFitOptions, getValidFit, getValidShoulderNeckStyle, getValidTextureMaterials, getValidRise, getValidHeelHeight, COLOR_OPTIONS, getPatternOptions, getValidPattern, getItemLengthOptions, getValidItemLength, categoryHasFit, itemTypeHasSleeveLength, getSleeveOptions, getValidSleeveLength } from '../lib/supabase';
+import { KnitwearAttributeFields } from './KnitwearAttributeFields';
+import { ShoeAttributeFields } from './ShoeAttributeFields';
+import { DressAttributeFields } from './DressAttributeFields';
+import { BottomAttributeFields } from './BottomAttributeFields';
+import { TopAttributeFields } from './TopAttributeFields';
 import { BrandAutocomplete } from './BrandAutocomplete';
 import { analyzeClothingImage } from '../lib/imageClassifier';
 import { compressUploadedImage, resizeImageToMaxDimension } from '../lib/imageProcessing';
@@ -95,9 +101,12 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
     sub_category: '',
     colors: [] as string[],
     pattern: '',
+    shoulder_neck_style: '',
+    texture_material: [] as string[],
     fit: '',
     sleeve_length: '',
     item_length: '',
+    rise: '',
     heel_height: '',
     has_image: false,
     background_removal_mode: 'standard' as BackgroundRemovalMode,
@@ -129,8 +138,13 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
   const itemLengthOptions = getItemLengthOptions(form.category, form.sub_category);
   const itemLengthValue = getValidItemLength(form.category, form.sub_category, form.item_length);
   const hasSleeveLength = itemTypeHasSleeveLength(form.category, form.sub_category);
-  const sleeveOptions = getSleeveOptions(form.category);
-  const sleeveValue = hasSleeveLength ? getValidSleeveLength(form.category, form.sleeve_length) : '';
+  const fitOptions = getFitOptions(form.category, form.sub_category);
+  const fitValue = ['tops', 'bottoms', 'dresses', 'knitwear', 'jackets-coats'].includes(form.category) ? getValidFit(form.category, form.sub_category, form.fit || '') : form.fit;
+  const riseValue = getValidRise(form.category, form.sub_category, form.rise);
+  const heelHeightValue = getValidHeelHeight(form.category, form.sub_category, form.heel_height);
+  const shoulderNeckValue = getValidShoulderNeckStyle(form.category, form.sub_category, form.shoulder_neck_style);
+  const sleeveOptions = getSleeveOptions(form.category, form.sub_category);
+  const sleeveValue = hasSleeveLength ? getValidSleeveLength(form.category, form.sleeve_length, form.sub_category) : '';
 
   const getColorAnalysis = (imageUrl: string): Promise<AITags> => {
     const cached = colorAnalysisCacheRef.current;
@@ -417,9 +431,13 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
       colors: validatedTags.colors,
       color: validatedTags.colors[0] || '',
       pattern: validatedTags.pattern,
+      shoulder_neck_style: validatedTags.shoulderNeckStyle || '',
+      texture_material: validatedTags.textureMaterial || [],
       fit: validatedTags.fit,
       sleeve_length: validatedTags.sleeveLength,
       item_length: validatedTags.itemLength,
+      rise: validatedTags.rise || '',
+      heel_height: validatedTags.heelHeight || '',
       style: validatedTags.style ? [validatedTags.style as Style] : [],
       season: validatedTags.season ? [validatedTags.season as Season] : [],
     }));
@@ -503,11 +521,14 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
         sub_category: form.sub_category.trim() || undefined,
         colors: form.colors,
         pattern: patternValue || undefined,
-        fit: categoryHasFit(form.category) ? form.fit || undefined : undefined,
+        fit: categoryHasFit(form.category) ? fitValue || undefined : undefined,
+        shoulder_neck_style: shoulderNeckValue || undefined,
+        texture_material: ['tops', 'bottoms', 'dresses'].includes(form.category) ? getValidTextureMaterials(form.category, form.texture_material, form.sub_category) : undefined,
+        rise: riseValue || undefined,
         sleeve_length: hasSleeveLength ? sleeveValue || undefined : undefined,
         item_length: itemLengthOptions.length > 0 ? itemLengthValue || undefined : undefined,
         shoe_type: undefined,
-        heel_height: form.category === 'shoes' ? form.heel_height || undefined : undefined,
+        heel_height: form.category === 'shoes' ? heelHeightValue || undefined : undefined,
         has_image: hasImage,
       };
 
@@ -861,13 +882,16 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
                       ...f,
                       category,
                       sub_category: getValidSubCategory(category, f.sub_category),
+                      rise: getValidRise(category, getValidSubCategory(category, f.sub_category), f.rise),
+                      shoulder_neck_style: getValidShoulderNeckStyle(category, getValidSubCategory(category, f.sub_category), f.shoulder_neck_style),
+                      texture_material: getValidTextureMaterials(category, f.texture_material, getValidSubCategory(category, f.sub_category)),
                       pattern: getValidPattern(category, getValidSubCategory(category, f.sub_category), f.pattern),
-                      fit: categoryHasFit(category) ? (normalizeFit(f.fit) ?? '') : '',
+                      fit: ['tops', 'bottoms', 'dresses', 'knitwear', 'jackets-coats'].includes(category) ? getValidFit(category, getValidSubCategory(category, f.sub_category), f.fit || '') : categoryHasFit(category) ? (normalizeFit(f.fit) ?? '') : '',
                       sleeve_length: itemTypeHasSleeveLength(category, getValidSubCategory(category, f.sub_category))
-                        ? getValidSleeveLength(category, f.sleeve_length)
+                        ? getValidSleeveLength(category, f.sleeve_length, getValidSubCategory(category, f.sub_category))
                         : '',
                       item_length: getValidItemLength(category, getValidSubCategory(category, f.sub_category), f.item_length),
-                      heel_height: category === 'shoes' ? f.heel_height : '',
+                      heel_height: getValidHeelHeight(category, getValidSubCategory(category, f.sub_category), f.heel_height),
                     }));
                   }}
                   options={[
@@ -886,8 +910,15 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
                     setForm((f) => ({
                       ...f,
                       sub_category: subCategory,
+                      heel_height: f.category === 'shoes' ? getValidHeelHeight(f.category, subCategory, f.heel_height) : f.heel_height,
+                      rise: getValidRise(f.category, subCategory, f.rise),
+                      texture_material: ['bottoms', 'dresses'].includes(f.category) ? getValidTextureMaterials(f.category, f.texture_material, subCategory) : f.texture_material,
+                      fit: ['tops', 'bottoms', 'dresses', 'knitwear', 'jackets-coats'].includes(f.category) ? getValidFit(f.category, subCategory, f.fit || '') : f.fit,
+                      shoulder_neck_style: getValidShoulderNeckStyle(f.category, subCategory, f.shoulder_neck_style),
                       pattern: getValidPattern(f.category, subCategory, f.pattern),
-                      sleeve_length: itemTypeHasSleeveLength(f.category, subCategory) ? f.sleeve_length : '',
+                      sleeve_length: itemTypeHasSleeveLength(f.category, subCategory)
+                        ? (['tops', 'dresses', 'knitwear', 'jackets-coats'].includes(f.category) ? getValidSleeveLength(f.category, f.sleeve_length, subCategory) : f.sleeve_length)
+                        : '',
                       item_length: getValidItemLength(f.category, subCategory, f.item_length),
                     }));
                   }}
@@ -904,28 +935,29 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
             {/* Colors */}
             <div>
               <label className="block text-[9px] tracking-[0.16em] uppercase text-stone-400 mb-2">Colors</label>
-              {predictingColors && (
+              {form.category !== 'tops' && predictingColors && (
                 <p className="mb-2 text-[9px] text-stone-400">AI is checking the garment colors…</p>
               )}
-              {!predictingColors && suggestedColorLabels.length > 0 && (
+              {form.category !== 'tops' && !predictingColors && suggestedColorLabels.length > 0 && (
                 <p className="mb-2 text-[9px] text-stone-400">
                   AI suggested: <span className="text-stone-600">{suggestedColorLabels.join(', ')}</span>
                 </p>
               )}
               <div className="flex flex-wrap gap-1.5">
-                {COLOR_VALUES.map((c) => {
+                {COLOR_OPTIONS.map(({ value: c, hex }) => {
                   const isSelected = form.colors.includes(c);
                   return (
                     <button
                       key={c}
                       type="button"
                       onClick={() => toggleColor(c)}
-                      className={`text-[9px] tracking-wide px-2 py-1 transition-colors ${
+                      className={`inline-flex items-center gap-1.5 text-[9px] tracking-wide px-2 py-1 transition-colors ${
                         isSelected
                           ? 'bg-stone-800 text-white'
                           : 'bg-stone-50 text-stone-500 hover:bg-stone-100'
                       } capitalize`}
                     >
+                      <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full border border-stone-300" style={{ backgroundColor: hex }} />
                       {c}
                     </button>
                   );
@@ -933,93 +965,164 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
               </div>
             </div>
 
-            {/* Pattern & Fit */}
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-[9px] tracking-[0.16em] uppercase text-stone-400 mb-1">Pattern</label>
-                <SelectDropdown
-                  value={patternValue}
-                  onChange={(pattern) => setForm((f) => ({ ...f, pattern }))}
-                  options={[
-                    { value: '', label: 'Select pattern' },
-                    ...patternOptions.map((pattern) => ({ value: pattern, label: pattern })),
-                  ]}
-                  ariaLabel="Pattern"
-                  capitalizeOptions
-                  className="w-full text-[11px]"
-                />
-              </div>
-              {categoryHasFit(form.category) && <div>
-                <label className="block text-[9px] tracking-[0.16em] uppercase text-stone-400 mb-1">Fit</label>
-                <SelectDropdown
-                  value={form.fit}
-                  onChange={(fit) => setForm((f) => ({ ...f, fit }))}
-                  options={[
-                    { value: '', label: 'Select fit' },
-                    ...FIT_OPTIONS.map((fit) => ({ value: fit, label: fit })),
-                  ]}
-                  ariaLabel="Fit"
-                  capitalizeOptions
-                  className="w-full text-[11px]"
-                />
-              </div>}
-            </div>
+            {form.category === 'tops' ? (
+              <TopAttributeFields
+                category={form.category}
+                subCategory={form.sub_category}
+                fit={fitValue}
+                itemLength={itemLengthValue}
+                sleeveLength={sleeveValue}
+                pattern={patternValue}
+                onFitChange={(fit) => setForm((f) => ({ ...f, fit }))}
+                onLengthChange={(item_length) => setForm((f) => ({ ...f, item_length }))}
+                onSleeveChange={(sleeve_length) => setForm((f) => ({ ...f, sleeve_length }))}
+                onPatternChange={(pattern) => setForm((f) => ({ ...f, pattern }))}
+                shoulderNeckStyle={shoulderNeckValue}
+                textureMaterial={form.texture_material}
+                onShoulderChange={(shoulder_neck_style) => setForm((f) => ({ ...f, shoulder_neck_style }))}
+                onTextureChange={(texture_material) => setForm((f) => ({ ...f, texture_material }))}
+              />
+            ) : form.category === 'bottoms' ? (
+              <BottomAttributeFields
+                category={form.category}
+                subCategory={form.sub_category}
+                fit={fitValue}
+                itemLength={itemLengthValue}
+                rise={riseValue}
+                pattern={patternValue}
+                textureMaterial={form.texture_material}
+                onFitChange={(fit) => setForm((f) => ({ ...f, fit }))}
+                onLengthChange={(item_length) => setForm((f) => ({ ...f, item_length }))}
+                onRiseChange={(rise) => setForm((f) => ({ ...f, rise }))}
+                onPatternChange={(pattern) => setForm((f) => ({ ...f, pattern }))}
+                onTextureChange={(texture_material) => setForm((f) => ({ ...f, texture_material }))}
+              />
+            ) : form.category === 'dresses' ? (
+              <DressAttributeFields
+                category={form.category}
+                subCategory={form.sub_category}
+                fit={fitValue}
+                itemLength={itemLengthValue}
+                sleeveLength={sleeveValue}
+                pattern={patternValue}
+                onFitChange={(fit) => setForm((f) => ({ ...f, fit }))}
+                onLengthChange={(item_length) => setForm((f) => ({ ...f, item_length }))}
+                onSleeveChange={(sleeve_length) => setForm((f) => ({ ...f, sleeve_length }))}
+                onPatternChange={(pattern) => setForm((f) => ({ ...f, pattern }))}
+                shoulderNeckStyle={shoulderNeckValue}
+                textureMaterial={form.texture_material}
+                onShoulderChange={(shoulder_neck_style) => setForm((f) => ({ ...f, shoulder_neck_style }))}
+                onTextureChange={(texture_material) => setForm((f) => ({ ...f, texture_material }))}
+              />
+            ) : form.category === 'shoes' ? (
+              <ShoeAttributeFields
+                category={form.category}
+                subCategory={form.sub_category}
+                heelHeight={heelHeightValue}
+                pattern={patternValue}
+                onHeelChange={(heel_height) => setForm((f) => ({ ...f, heel_height }))}
+                onPatternChange={(pattern) => setForm((f) => ({ ...f, pattern }))}
+              />
+            ) : form.category === 'knitwear' ? (
+              <KnitwearAttributeFields
+                category={form.category}
+                subCategory={form.sub_category}
+                fit={fitValue}
+                itemLength={itemLengthValue}
+                sleeveLength={sleeveValue}
+                pattern={patternValue}
+                onFitChange={(fit) => setForm((f) => ({ ...f, fit }))}
+                onLengthChange={(item_length) => setForm((f) => ({ ...f, item_length }))}
+                onSleeveChange={(sleeve_length) => setForm((f) => ({ ...f, sleeve_length }))}
+                onPatternChange={(pattern) => setForm((f) => ({ ...f, pattern }))}
+              />
+            ) : form.category === 'jackets-coats' ? (
+              <JacketsAttributeFields
+                category={form.category}
+                subCategory={form.sub_category}
+                fit={fitValue}
+                itemLength={itemLengthValue}
+                sleeveLength={sleeveValue}
+                pattern={patternValue}
+                onFitChange={(fit) => setForm((f) => ({ ...f, fit }))}
+                onLengthChange={(item_length) => setForm((f) => ({ ...f, item_length }))}
+                onSleeveChange={(sleeve_length) => setForm((f) => ({ ...f, sleeve_length }))}
+                onPatternChange={(pattern) => setForm((f) => ({ ...f, pattern }))}
+              />
+            ) : (
+              <>
+                {/* Pattern & Fit */}
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-[9px] tracking-[0.16em] uppercase text-stone-400 mb-1">Pattern</label>
+                    <SelectDropdown
+                      value={patternValue}
+                      onChange={(pattern) => setForm((f) => ({ ...f, pattern }))}
+                      options={[
+                        { value: '', label: 'Select pattern' },
+                        ...patternOptions.map((pattern) => ({ value: pattern, label: pattern })),
+                      ]}
+                      ariaLabel="Pattern"
+                      capitalizeOptions
+                      className="w-full text-[11px]"
+                    />
+                  </div>
+                  {categoryHasFit(form.category) && <div>
+                    <label className="block text-[9px] tracking-[0.16em] uppercase text-stone-400 mb-1">Fit</label>
+                    <SelectDropdown
+                      value={fitValue}
+                      onChange={(fit) => setForm((f) => ({ ...f, fit }))}
+                      options={[
+                        { value: '', label: 'Select fit' },
+                        ...fitOptions.map((fit) => ({ value: fit, label: fit })),
+                      ]}
+                      ariaLabel="Fit"
+                      capitalizeOptions
+                      className="w-full text-[11px]"
+                    />
+                  </div>}
+                </div>
 
-            {form.category === 'shoes' && (
-              <div>
-                <label className="block text-[9px] tracking-[0.16em] uppercase text-stone-400 mb-1">Heel Height</label>
-                <SelectDropdown
-                  value={form.heel_height}
-                  onChange={(heelHeight) => setForm((f) => ({ ...f, heel_height: heelHeight }))}
-                  options={[
-                    { value: '', label: 'Select heel height' },
-                    ...HEEL_HEIGHT_OPTIONS.map((height) => ({ value: height, label: height })),
-                  ]}
-                  ariaLabel="Heel height"
-                  capitalizeOptions
-                  className="w-full text-[11px]"
-                />
-              </div>
+                {/* Sleeve Length & Item Length - Conditional by Category */}
+                <div className="grid grid-cols-2 gap-4">
+                  {/* Sleeve Length - only for tops, dresses, knitwear, and jackets/coats */}
+                  {hasSleeveLength && (
+                    <div>
+                      <label className="block text-[9px] tracking-[0.16em] uppercase text-stone-400 mb-1">Sleeve Length</label>
+                      <SelectDropdown
+                        value={sleeveValue}
+                        onChange={(sleeveLength) => setForm((f) => ({ ...f, sleeve_length: sleeveLength }))}
+                        options={[
+                          { value: '', label: 'Select sleeve length' },
+                          ...sleeveOptions.map((sleeve) => ({ value: sleeve, label: sleeve })),
+                        ]}
+                        ariaLabel="Sleeve length"
+                        capitalizeOptions
+                        className="w-full text-[11px]"
+                      />
+                    </div>
+                  )}
+
+                  {/* Item Length - options depend on category and type */}
+                  {itemLengthOptions.length > 0 && (
+                    <div>
+                      <label className="block text-[9px] tracking-[0.16em] uppercase text-stone-400 mb-1">Length</label>
+                      <SelectDropdown
+                        value={itemLengthValue}
+                        onChange={(itemLength) => setForm((f) => ({ ...f, item_length: itemLength }))}
+                        options={[
+                          { value: '', label: 'Select length' },
+                          ...itemLengthOptions.map((length) => ({ value: length, label: length })),
+                        ]}
+                        ariaLabel="Item length"
+                        capitalizeOptions
+                        className="w-full text-[11px]"
+                      />
+                    </div>
+                  )}
+                </div>
+              </>
             )}
-
-            {/* Sleeve Length & Item Length - Conditional by Category */}
-            <div className="grid grid-cols-2 gap-4">
-              {/* Sleeve Length - only for tops, dresses, knitwear, and jackets/coats */}
-              {hasSleeveLength && (
-                <div>
-                  <label className="block text-[9px] tracking-[0.16em] uppercase text-stone-400 mb-1">Sleeve Length</label>
-                  <SelectDropdown
-                    value={sleeveValue}
-                    onChange={(sleeveLength) => setForm((f) => ({ ...f, sleeve_length: sleeveLength }))}
-                    options={[
-                      { value: '', label: 'Select sleeve length' },
-                      ...sleeveOptions.map((sleeve) => ({ value: sleeve, label: sleeve })),
-                    ]}
-                    ariaLabel="Sleeve length"
-                    capitalizeOptions
-                    className="w-full text-[11px]"
-                  />
-                </div>
-              )}
-
-              {/* Item Length - options depend on category and type */}
-              {itemLengthOptions.length > 0 && (
-                <div>
-                  <label className="block text-[9px] tracking-[0.16em] uppercase text-stone-400 mb-1">Length</label>
-                  <SelectDropdown
-                    value={itemLengthValue}
-                    onChange={(itemLength) => setForm((f) => ({ ...f, item_length: itemLength }))}
-                    options={[
-                      { value: '', label: 'Select length' },
-                      ...itemLengthOptions.map((length) => ({ value: length, label: length })),
-                    ]}
-                    ariaLabel="Item length"
-                    capitalizeOptions
-                    className="w-full text-[11px]"
-                  />
-                </div>
-              )}
-            </div>
 
             {/* Style & Season */}
             <div className="space-y-4">

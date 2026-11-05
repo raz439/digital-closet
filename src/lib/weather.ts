@@ -1,4 +1,6 @@
 export interface WeatherLocation {
+  source: 'manual' | 'current';
+  accuracyMeters?: number;
   name: string;
   latitude: number;
   longitude: number;
@@ -59,6 +61,7 @@ interface ForecastResponse {
 }
 
 export const DEFAULT_WEATHER_LOCATION: WeatherLocation = {
+  source: 'manual',
   name: 'Tel Aviv',
   latitude: 32.0853,
   longitude: 34.7818,
@@ -83,7 +86,11 @@ export function loadWeatherLocation(): WeatherLocation {
     const stored = localStorage.getItem(WEATHER_LOCATION_STORAGE_KEY);
     if (!stored) return DEFAULT_WEATHER_LOCATION;
     const parsed = JSON.parse(stored) as unknown;
-    return isWeatherLocation(parsed) ? parsed : DEFAULT_WEATHER_LOCATION;
+    if (!isWeatherLocation(parsed)) return DEFAULT_WEATHER_LOCATION;
+    // Older named cities have no reliable indication of how they were chosen.
+    // Preserve them as manual; the old coordinates-only label identifies current.
+    return { ...parsed, source: parsed.source === 'manual' || parsed.source === 'current'
+      ? parsed.source : parsed.name === 'Current location' ? 'current' : 'manual' };
   } catch {
     return DEFAULT_WEATHER_LOCATION;
   }
@@ -91,6 +98,7 @@ export function loadWeatherLocation(): WeatherLocation {
 
 export function saveWeatherLocation(location: WeatherLocation): void {
   localStorage.setItem(WEATHER_LOCATION_STORAGE_KEY, JSON.stringify(location));
+  window.dispatchEvent(new CustomEvent('weather-location-changed', { detail: location }));
 }
 
 const weatherCondition = (code: number): string => {
@@ -135,6 +143,7 @@ export async function searchWeatherLocations(query: string, signal?: AbortSignal
     signal
   );
   return (data.results ?? []).map((result) => ({
+    source: 'manual',
     name: result.name,
     latitude: result.latitude,
     longitude: result.longitude,
@@ -164,6 +173,7 @@ export async function reverseGeocodeWeatherLocation(
   if (!name) throw new Error('Reverse geocoding did not return a locality.');
 
   return {
+    source: 'current',
     name,
     latitude,
     longitude,
@@ -221,4 +231,54 @@ export async function fetchCurrentWeather(location: WeatherLocation, signal?: Ab
     isDay: current.is_day !== 0,
     fetchedAt: new Date().toISOString(),
   };
+}
+
+// Both consumers refresh only saved current-location selections. Manual cities
+// are authoritative, including when an older geolocation request is still pending.
+export async function refreshWeatherLocation(
+  signal?: AbortSignal,
+  options: { requestPermission?: boolean } = {},
+): Promise<WeatherLocation> {
+  const saved = loadWeatherLocation();
+  const log = (message: string, details?: unknown) => {
+    if (import.meta.env.DEV) console.debug(`[Weather location] ${message}`, details ?? '');
+  };
+  const fallback = (reason: string, details?: unknown) => {
+    log(`Using saved location: ${reason}`, { location: saved.name, details });
+    return loadWeatherLocation();
+  };
+  if (saved.source === 'manual') return fallback('manual city is authoritative; geolocation not attempted');
+  if (signal?.aborted) return saved;
+  if (!navigator.geolocation) return fallback('geolocation unavailable; not attempted');
+  try {
+    if (!options.requestPermission) {
+      if (!navigator.permissions) return fallback('permission status unavailable; not attempted');
+      const permission = await navigator.permissions.query({ name: 'geolocation' });
+      if (permission.state !== 'granted') return fallback(`permission ${permission.state}; not attempted`);
+    }
+    if (signal?.aborted) return saved;
+    if (loadWeatherLocation().source === 'manual') return fallback('manual city selected during refresh');
+    log('Attempting fresh high-accuracy geolocation');
+    const position = await new Promise<GeolocationPosition>((resolve, reject) => {
+      navigator.geolocation.getCurrentPosition(resolve, reject, {
+        enableHighAccuracy: true, timeout: 12_000, maximumAge: 0,
+      });
+    });
+    if (signal?.aborted) return saved;
+    const { latitude, longitude, accuracy } = position.coords;
+    log('Position returned', { latitude, longitude, accuracyMeters: accuracy });
+    if (!Number.isFinite(accuracy) || accuracy < 0 || accuracy > 5_000) {
+      return fallback('position accuracy is too poor', { accuracyMeters: accuracy });
+    }
+    const location = await reverseGeocodeWeatherLocation(latitude, longitude, signal);
+    if (signal?.aborted) return saved;
+    if (loadWeatherLocation().source === 'manual') return fallback('manual city selected during refresh');
+    location.accuracyMeters = accuracy;
+    try { saveWeatherLocation(location); } catch { /* Storage may be unavailable. */ }
+    log('Using fresh location; fallback not used', location);
+    return location;
+  } catch (error) {
+    if (signal?.aborted) return saved;
+    return fallback('live location refresh failed', error);
+  }
 }

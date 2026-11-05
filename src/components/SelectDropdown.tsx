@@ -8,16 +8,19 @@ export interface SelectDropdownOption {
   disabled?: boolean;
 }
 
-interface SelectDropdownProps {
-  value: string | undefined;
+interface SharedSelectDropdownProps {
   options: readonly SelectDropdownOption[];
-  onChange: (value: string) => void;
   className?: string;
   disabled?: boolean;
   ariaLabel?: string;
   capitalizeOptions?: boolean;
   renderOption?: (option: SelectDropdownOption) => ReactNode;
 }
+
+type SelectDropdownProps = SharedSelectDropdownProps & (
+  | { value: string | undefined; onChange: (value: string) => void; values?: never; onValuesChange?: never; placeholder?: never }
+  | { value?: never; onChange?: never; values: readonly string[]; onValuesChange: (values: string[]) => void; placeholder: string }
+);
 
 interface MenuPosition {
   left: number;
@@ -30,6 +33,9 @@ export function SelectDropdown({
   value,
   options,
   onChange,
+  values,
+  onValuesChange,
+  placeholder,
   className = '',
   disabled = false,
   ariaLabel,
@@ -43,7 +49,7 @@ export function SelectDropdown({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const listboxId = useId();
-  const selectedIndex = options.findIndex((option) => option.value === currentValue);
+  const selectedIndex = options.findIndex((option) => values !== undefined ? values.includes(option.value) : option.value === currentValue);
   const selectedOption = selectedIndex >= 0 ? options[selectedIndex] : options[0];
 
   useEffect(() => {
@@ -99,8 +105,14 @@ export function SelectDropdown({
 
   const selectOption = (option: SelectDropdownOption) => {
     if (option.disabled) return;
-    onChange(option.value);
-    setOpen(false);
+    if (values !== undefined) {
+      onValuesChange(values.includes(option.value)
+        ? values.filter((value) => value !== option.value)
+        : [...values, option.value]);
+    } else {
+      onChange(option.value);
+      setOpen(false);
+    }
     triggerRef.current?.focus();
   };
 
@@ -149,7 +161,9 @@ export function SelectDropdown({
         className={`flex min-h-9 items-center justify-between gap-3 rounded-[5px] border border-stone-200 bg-white px-3 py-2 text-left text-stone-600 outline-none transition-colors hover:border-stone-300 focus:border-stone-400 disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
       >
         <span className={`min-w-0 truncate ${capitalizeOptions ? 'capitalize' : ''}`}>
-          {selectedOption ? (renderOption ? renderOption(selectedOption) : selectedOption.label) : ''}
+          {values !== undefined
+            ? (values.length > 0 ? values.map((value) => options.find((option) => option.value === value)?.label ?? value).join(', ') : placeholder)
+            : selectedOption ? (renderOption ? renderOption(selectedOption) : selectedOption.label) : ''}
         </span>
         <ChevronDown
           className={`h-3.5 w-3.5 shrink-0 text-stone-400 transition-transform ${open ? 'rotate-180' : ''}`}
@@ -162,12 +176,13 @@ export function SelectDropdown({
           ref={menuRef}
           id={listboxId}
           role="listbox"
+          aria-multiselectable={values !== undefined ? true : undefined}
           aria-label={ariaLabel}
           className="fixed z-[500] max-h-60 w-max max-w-[calc(100vw-1rem)] overflow-y-auto rounded-[5px] border border-stone-200 bg-white py-1 shadow-[0_10px_30px_rgba(28,25,23,0.10)]"
           style={menuPosition}
         >
           {options.map((option, index) => {
-            const selected = option.value === currentValue;
+            const selected = values !== undefined ? values.includes(option.value) : option.value === currentValue;
             const active = index === activeIndex;
             return (
               <button

@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useState } from 'react';
+import { FormEvent, useEffect, useRef, useState } from 'react';
 import {
   Cloud,
   CloudFog,
@@ -16,6 +16,7 @@ import {
   fetchCurrentWeather,
   loadWeatherLocation,
   reverseGeocodeWeatherLocation,
+  refreshWeatherLocation,
   saveWeatherLocation,
   searchWeatherLocations,
 } from '../lib/weather';
@@ -45,13 +46,29 @@ export function WeatherCard() {
   const [searching, setSearching] = useState(false);
   const [searchResults, setSearchResults] = useState<WeatherLocation[]>([]);
   const [locationNote, setLocationNote] = useState('');
+  const automaticLocationRequest = useRef<AbortController | null>(null);
 
   useEffect(() => {
-    try {
-      saveWeatherLocation(location);
-    } catch (error) {
-      console.warn('Could not persist the weather location:', error);
-    }
+    const controller = new AbortController();
+    automaticLocationRequest.current = controller;
+    const updateLocation = (event: Event) => {
+      const next = (event as CustomEvent<WeatherLocation>).detail;
+      setLocation((current) => JSON.stringify(current) === JSON.stringify(next) ? current : next);
+    };
+    window.addEventListener('weather-location-changed', updateLocation);
+    void refreshWeatherLocation(controller.signal).then((next) => {
+      if (!controller.signal.aborted) {
+        setLocation((current) => JSON.stringify(current) === JSON.stringify(next) ? current : next);
+      }
+    });
+    return () => {
+      controller.abort();
+      automaticLocationRequest.current?.abort();
+      window.removeEventListener('weather-location-changed', updateLocation);
+    };
+  }, []);
+
+  useEffect(() => {
     const controller = new AbortController();
     setLoading(true);
     setUnavailable(false);
@@ -86,6 +103,10 @@ export function WeatherCard() {
   };
 
   const selectLocation = (nextLocation: WeatherLocation) => {
+    automaticLocationRequest.current?.abort();
+    try { saveWeatherLocation(nextLocation); } catch (error) {
+      console.warn('Could not persist the weather location:', error);
+    }
     setLocation(nextLocation);
     setEditingCity(false);
     setQuery('');
@@ -94,24 +115,33 @@ export function WeatherCard() {
   };
 
   const useCurrentLocation = () => {
+    automaticLocationRequest.current?.abort();
     if (!navigator.geolocation) {
       setLocationNote('Current location is unavailable.');
       return;
     }
+    const controller = new AbortController();
+    automaticLocationRequest.current = controller;
     setLocationNote('Locating...');
     navigator.geolocation.getCurrentPosition(
       (position) => {
+        if (controller.signal.aborted) return;
+        if (!Number.isFinite(position.coords.accuracy) || position.coords.accuracy > 5_000) {
+          setLocationNote('');
+          return;
+        }
         const { latitude, longitude } = position.coords;
         setLocationNote('Finding your city...');
-        void reverseGeocodeWeatherLocation(latitude, longitude)
-          .then(selectLocation)
+        void reverseGeocodeWeatherLocation(latitude, longitude, controller.signal)
+          .then((next) => { if (!controller.signal.aborted) selectLocation({ ...next, source: 'current', accuracyMeters: position.coords.accuracy }); })
           .catch((error) => {
+            if (controller.signal.aborted) return;
             console.warn('Could not resolve the current city; using coordinates only:', error);
-            selectLocation({ name: 'Current location', latitude, longitude });
+            selectLocation({ source: 'current', name: 'Current location', latitude, longitude, accuracyMeters: position.coords.accuracy });
           });
       },
-      () => setLocationNote(`Using ${location.name}.`),
-      { enableHighAccuracy: false, timeout: 8_000, maximumAge: 10 * 60 * 1_000 }
+      () => { if (!controller.signal.aborted) setLocationNote(`Using ${location.name}.`); },
+      { enableHighAccuracy: true, timeout: 12_000, maximumAge: 0 }
     );
   };
 
@@ -204,7 +234,7 @@ export function WeatherCard() {
                 <button
                   key={`${result.latitude}-${result.longitude}`}
                   type="button"
-                  onClick={() => selectLocation(result)}
+                  onClick={() => selectLocation({ ...result, source: 'manual' })}
                   className="block w-full px-1 py-2 text-left transition-colors hover:bg-stone-50"
                 >
                   <span className="block text-[10px] text-stone-600">{result.name}</span>

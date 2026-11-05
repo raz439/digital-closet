@@ -47,14 +47,14 @@ The following local binaries are present in the current workspace but are **not 
 
 | Path | Status/purpose | Size | SHA-256 |
 | --- | --- | ---: | --- |
-| `ml/models/category_v2/category_model_v2.keras` | Dormant category V2 experiment; not deployed | 9,762,715 bytes | `91D800B6225FCCCA42188F685D2351E8A28178325D014344BBF607E297DA191D` |
-| `ml/models/color/color_rgb14_knn_baseline.joblib` | Legacy RGB14/Cream-era color baseline; current runtime uses RGB13 | 75,121 bytes | `5A11E52901067D68C58034B491223D7BF39FC2DC0752AD3197B3B579628CDCF4` |
-| `ml/models/type/accessories/model.keras` | Experimental Accessories type classifier; not exposed by the backend | 9,716,592 bytes | `984819E0B0406C9F36D44D3204D41ABAF9D3262B2D3AB7F979B4FF6A01CEE33E` |
-| `ml/models/type_v2/bottoms/model_v2.keras` | Experimental Bottoms type classifier; not exposed by the backend | 9,716,588 bytes | `AA617E141B8B3CA0B8E443D3C05F61844459037466BA03A912FD2B7E98E592FE` |
-| `ml/models/type_v2/dresses-jumpsuits/model_v2.keras` | Experimental Dresses & Jumpsuits type classifier; not exposed by the backend | 9,670,482 bytes | `082495CC88EDFD4587156185D5D8FD163B5C94E87D32A169519E4E94DB07EA28` |
-| `ml/models/type_v2/tops/model_v2.keras` | Experimental Tops type classifier; not exposed by the backend | 9,747,329 bytes | `2147D97BF0CC8ADAD77ADA1B2D2FB7B5C7EA3C80D1410FD67E2420FE70AE572E` |
+| `ml/archive/category_v2/models/category_v2/category_model_v2.keras` | Dormant category V2 experiment; not deployed | 9,762,715 bytes | `91D800B6225FCCCA42188F685D2351E8A28178325D014344BBF607E297DA191D` |
+| `ml/archive/color_rgb14/color_rgb14_knn_baseline.joblib` | Legacy RGB14/Cream-era color baseline; current runtime uses RGB13 | 75,121 bytes | `5A11E52901067D68C58034B491223D7BF39FC2DC0752AD3197B3B579628CDCF4` |
+| `ml/archive/type_models/models/type/accessories/model.keras` | Experimental Accessories type classifier; not exposed by the backend | 9,716,592 bytes | `984819E0B0406C9F36D44D3204D41ABAF9D3262B2D3AB7F979B4FF6A01CEE33E` |
+| `ml/archive/type_models/models/type_v2/bottoms/model_v2.keras` | Experimental Bottoms type classifier; not exposed by the backend | 9,716,588 bytes | `AA617E141B8B3CA0B8E443D3C05F61844459037466BA03A912FD2B7E98E592FE` |
+| `ml/archive/type_models/models/type_v2/dresses-jumpsuits/model_v2.keras` | Experimental Dresses & Jumpsuits type classifier; not exposed by the backend | 9,670,482 bytes | `082495CC88EDFD4587156185D5D8FD163B5C94E87D32A169519E4E94DB07EA28` |
+| `ml/archive/type_models/models/type_v2/tops/model_v2.keras` | Experimental Tops type classifier; not exposed by the backend | 9,747,329 bytes | `2147D97BF0CC8ADAD77ADA1B2D2FB7B5C7EA3C80D1410FD67E2420FE70AE572E` |
 
-Do not distribute or describe these optional artifacts as deployed models. Their associated scripts and historical inputs may require revalidation before further training or evaluation.
+These artifacts and their experimental trainers are archived under `ml/archive/`, which contains historical, non-runtime experiments. Do not distribute or describe them as deployed models. Their associated scripts and historical inputs require path restoration and revalidation before further training or evaluation. The legacy RGB14 thresholds are also archived; `ml/models/color/color_rgb14_validation_report.json` remains at its original path for the current RGB13 trainer.
 
 ## Installation
 
