@@ -18,7 +18,7 @@ ML predictions are suggestions only. Users can review and change generated tags 
 
 ## Current Architecture
 
-- **Frontend:** React, Vite, and TypeScript under `src/`
+- **Frontend:** React, Vite, and TypeScript under `frontend/`
 - **Item and outfit metadata:** Browser `localStorage`
 - **Wardrobe images:** Browser IndexedDB
 - **Image processing:** Runs primarily in the browser, including compression, cutout processing, and background removal
@@ -33,18 +33,17 @@ The Vite development server proxies category and color prediction requests to th
 
 ```text
 .
-├── src/                  React application source
-│   ├── components/       UI components, modals, closet, looks, and recommendations
-│   └── lib/              Storage, image processing, recommendations, weather, and ML clients
-├── scripts/              Cross-stack local development scripts
+├── frontend/             React app: package.json, Vite and TypeScript configs
+│   ├── src/components/   UI components, modals, closet, looks, and recommendations
+│   ├── src/lib/          Storage, image processing, recommendations, weather, and ML clients
+│   └── scripts/          Taxonomy verification scripts and their baselines
+├── scripts/              Cross-stack local development scripts (ML backend launcher)
 ├── ml/
 │   ├── dataset/          Canonical labels, dataset metadata, and local image locations
 │   ├── experiments/      Frozen evaluation sets and experiment artifacts
 │   ├── models/           Model contracts and local trained model locations
 │   └── scripts/          ML preparation, training, evaluation, and inference code
-├── supabase/             Legacy/inactive migrations and edge-function prototypes
-├── vite.config.ts        Vite configuration and local API proxy
-└── package.json          Frontend dependencies and development commands
+└── supabase/             Legacy/inactive migrations and edge-function prototypes
 ```
 
 Additional ML-specific guidance is available in [`ml/README.md`](ml/README.md).
@@ -66,7 +65,7 @@ Clone the repository and install the JavaScript dependencies:
 
 ```bash
 git clone <repository-url>
-cd <repository-folder>
+cd <repository-folder>/frontend
 npm ci
 ```
 
@@ -132,7 +131,7 @@ Do not use final holdout or external evaluation sets for tuning unless the exper
 
 ## Development Commands
 
-These commands are defined in `package.json`:
+These commands are defined in `frontend/package.json` and run from the `frontend/` folder:
 
 | Command | Purpose |
 | --- | --- |
@@ -199,7 +198,7 @@ Before committing, review `git status` and verify that canonical workbooks or ma
 ## First-Time Checklist
 
 - [ ] Clone the repository.
-- [ ] Run `npm ci`.
+- [ ] Run `npm ci` inside `frontend/`.
 - [ ] Create `.venv-type-v2` with Python 3.12.
 - [ ] Install `ml/requirements.txt` and resolve any documented missing backend dependency with the project owner.
 - [ ] Obtain the required category and RGB13 color model binaries.

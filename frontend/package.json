@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite --open --port 5173",
     "dev:frontend": "vite --open --port 5173",
-    "dev:backend": "node scripts/start-ml-backend.mjs",
+    "dev:backend": "node ../scripts/start-ml-backend.mjs",
     "dev:all": "concurrently --kill-others-on-fail --names FRONTEND,BACKEND --prefix-colors cyan,magenta \"npm:dev:frontend\" \"npm:dev:backend\"",
     "start": "npm run dev:all",
     "build": "vite build",
