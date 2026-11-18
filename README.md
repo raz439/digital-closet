@@ -52,12 +52,10 @@ Additional ML-specific guidance is available in [`ml/README.md`](ml/README.md).
 
 Install the following before starting:
 
-- Node.js
+- Node.js 24 (pinned in `frontend/.nvmrc`; with nvm, run `nvm use` inside `frontend/`)
 - npm
 - Python 3.12
 - Git
-
-The repository does not currently define an exact Node.js or npm version.
 
 ## Frontend Setup
 
@@ -144,12 +142,15 @@ These commands are defined in `frontend/package.json` and run from the `frontend
 | `npm run preview` | Preview the production build locally |
 | `npm run lint` | Run ESLint across the repository |
 | `npm run typecheck` | Run the TypeScript compiler without emitting files |
+| `npm run verify` | Run the taxonomy verification scripts in `frontend/scripts/` |
 
-Before handing off a frontend change, run at least:
+Before opening a pull request, run all four checks from `frontend/`:
 
 ```bash
 npm run typecheck
+npm run lint
 npm run build
+npm run verify
 ```
 
 ## Current ML Status
