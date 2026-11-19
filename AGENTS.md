@@ -35,9 +35,11 @@ Run from `frontend/`, with Node 24 (see `frontend/.nvmrc`):
 | `npm run lint` | Run ESLint. Errors fail, warnings do not |
 | `npm run build` | Make a production build |
 | `npm run verify` | Run the taxonomy check scripts |
+| `npm run format` | Format the code with Prettier |
+| `npm run format:check` | Check formatting without changing files |
 
-Before opening a pull request, all four checks must pass: typecheck, lint,
-build, verify.
+Before opening a pull request, all five checks must pass: typecheck, lint,
+build, verify, format:check. If format:check fails, run `npm run format`.
 
 ## How we work
 

@@ -33,28 +33,51 @@ export interface KnitwearAttributes {
   pattern?: string;
   legacy_knitwear_attributes?: Record<string, string>;
 }
-const valid = (options: string[], value?: string) => options.find(option => option === value?.trim().toLowerCase());
+const valid = (options: string[], value?: string) =>
+  options.find((option) => option === value?.trim().toLowerCase());
 const TYPE_ALIASES: Record<string, string> = {
-  pullover: 'Sweater', jumper: 'Sweater', 'knit sweater': 'Sweater', 'knitted sweater': 'Sweater',
-  'knit pullover': 'Sweater', 'knitted pullover': 'Sweater', 'pullover / jumper': 'Sweater',
-  'knit jumper': 'Sweater', 'knitted jumper': 'Sweater', 'pullover sweater': 'Sweater',
-  'hooded sweatshirt': 'Hoodie', 'hooded sweat shirt': 'Hoodie', 'sweat shirt': 'Sweatshirt',
-  'knit cardigan': 'Cardigan', 'knitted cardigan': 'Cardigan',
-  'sweater vest': 'Knit Vest', 'knitted vest': 'Knit Vest',
+  pullover: 'Sweater',
+  jumper: 'Sweater',
+  'knit sweater': 'Sweater',
+  'knitted sweater': 'Sweater',
+  'knit pullover': 'Sweater',
+  'knitted pullover': 'Sweater',
+  'pullover / jumper': 'Sweater',
+  'knit jumper': 'Sweater',
+  'knitted jumper': 'Sweater',
+  'pullover sweater': 'Sweater',
+  'hooded sweatshirt': 'Hoodie',
+  'hooded sweat shirt': 'Hoodie',
+  'sweat shirt': 'Sweatshirt',
+  'knit cardigan': 'Cardigan',
+  'knitted cardigan': 'Cardigan',
+  'sweater vest': 'Knit Vest',
+  'knitted vest': 'Knit Vest',
 };
 
 /** Pure compatibility view; originals are archived, never written to storage on read. */
 export function normalizeKnitwearItem<T extends KnitwearAttributes>(item: T): T {
   if (item.category.trim().toLowerCase() !== 'knitwear') return item;
   const next = { ...item };
-  const type = item.sub_category?.trim().toLowerCase().replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').replace(/\s*\/\s*/g, ' / ');
-  next.sub_category = KNITWEAR_TYPES.find(value => value.toLowerCase() === type)
-    ?? (type ? TYPE_ALIASES[type] ?? 'Other' : undefined);
+  const type = item.sub_category
+    ?.trim()
+    .toLowerCase()
+    .replace(/[-_]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .replace(/\s*\/\s*/g, ' / ');
+  next.sub_category =
+    KNITWEAR_TYPES.find((value) => value.toLowerCase() === type) ??
+    (type ? (TYPE_ALIASES[type] ?? 'Other') : undefined);
   const rules = getKnitwearTypeRules(next.sub_category ?? '');
   next.fit = valid(rules.fits, item.fit?.trim().toLowerCase() === 'fitted' ? 'slim' : item.fit);
   next.item_length = valid(rules.lengths, item.item_length);
   const sleeve = item.sleeve_length?.trim().toLowerCase();
-  const sleeveAliases: Record<string, string> = { short: 'short sleeve', half: 'half sleeve', '3/4': '3/4 sleeve', long: 'long sleeve' };
+  const sleeveAliases: Record<string, string> = {
+    short: 'short sleeve',
+    half: 'half sleeve',
+    '3/4': '3/4 sleeve',
+    long: 'long sleeve',
+  };
   next.sleeve_length = valid(rules.sleeves, sleeveAliases[sleeve ?? ''] ?? sleeve);
   const pattern = item.pattern?.trim().toLowerCase();
   const patternAliases: Record<string, string> = { striped: 'stripes', geometric: 'graphic' };

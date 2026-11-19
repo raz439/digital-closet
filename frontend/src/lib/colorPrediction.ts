@@ -30,9 +30,11 @@ export async function predictColors(imageDataUrl: string): Promise<ColorPredicti
       body: JSON.stringify({ image: imageDataUrl }),
       signal: controller.signal,
     });
-    const payload = await response.json() as ColorPredictionApiResponse;
+    const payload = (await response.json()) as ColorPredictionApiResponse;
     if (!response.ok) {
-      throw new Error(typeof payload.error === 'string' ? payload.error : 'Color prediction failed.');
+      throw new Error(
+        typeof payload.error === 'string' ? payload.error : 'Color prediction failed.',
+      );
     }
     if (!Array.isArray(payload.colors)) {
       throw new Error('Color prediction returned an invalid response.');

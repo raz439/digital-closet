@@ -310,7 +310,12 @@ interface BrandAutocompleteProps {
   className: string;
 }
 
-export function BrandAutocomplete({ value, onChange, placeholder, className }: BrandAutocompleteProps) {
+export function BrandAutocomplete({
+  value,
+  onChange,
+  placeholder,
+  className,
+}: BrandAutocompleteProps) {
   const [focused, setFocused] = useState(false);
   const query = value.trim().toLocaleLowerCase();
   const suggestions = query

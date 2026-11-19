@@ -3,10 +3,20 @@ const FITS = ['slim', 'regular', 'loose', 'oversized'];
 const LENGTHS = ['cropped', 'regular', 'long'];
 const SLEEVES = ['sleeveless', 'short sleeve', 'half sleeve', '3/4 sleeve', 'long sleeve'];
 const PATTERNS = ['solid', 'stripes', 'plaid', 'animal print', 'printed', 'other'];
-export interface JacketsTypeRules { fits: string[]; lengths: string[]; sleeves: string[]; patterns: string[]; }
+export interface JacketsTypeRules {
+  fits: string[];
+  lengths: string[];
+  sleeves: string[];
+  patterns: string[];
+}
 const JACKETS_RULES: Record<string, JacketsTypeRules> = {
   blazer: { fits: [...FITS, 'tailored'], lengths: LENGTHS, sleeves: SLEEVES, patterns: PATTERNS },
-  coat: { fits: ['regular', 'loose', 'oversized', 'tailored'], lengths: LENGTHS, sleeves: SLEEVES, patterns: PATTERNS.filter(value => value !== 'stripes') },
+  coat: {
+    fits: ['regular', 'loose', 'oversized', 'tailored'],
+    lengths: LENGTHS,
+    sleeves: SLEEVES,
+    patterns: PATTERNS.filter((value) => value !== 'stripes'),
+  },
   jacket: { fits: FITS, lengths: LENGTHS, sleeves: SLEEVES, patterns: PATTERNS },
   other: { fits: FITS, lengths: LENGTHS, sleeves: [], patterns: PATTERNS },
 };
@@ -24,31 +34,66 @@ export interface JacketsAttributes {
   pattern?: string;
   legacy_jackets_attributes?: Record<string, string>;
 }
-const valid = (options: string[], value?: string) => options.find(option => option === value?.trim().toLowerCase());
+const valid = (options: string[], value?: string) =>
+  options.find((option) => option === value?.trim().toLowerCase());
 const TYPE_ALIASES: Record<string, string> = {
-  'leather jacket': 'Jacket', 'denim jacket': 'Jacket', 'bomber jacket': 'Jacket',
-  'rain jacket': 'Jacket', 'utility jacket': 'Jacket', 'cropped jacket': 'Jacket',
-  'sleeveless jacket': 'Jacket', 'vest': 'Jacket', 'vest jacket': 'Jacket', 'vest style jacket': 'Jacket',
-  'trench coat': 'Coat', 'puffer jacket': 'Coat', 'puffer coat': 'Coat', 'puffer': 'Coat',
-  'padded jacket': 'Coat', 'padded coat': 'Coat', 'long coat': 'Coat', 'cropped puffer': 'Coat',
-  'cropped puffer jacket': 'Coat', 'cropped puffer coat': 'Coat',
+  'leather jacket': 'Jacket',
+  'denim jacket': 'Jacket',
+  'bomber jacket': 'Jacket',
+  'rain jacket': 'Jacket',
+  'utility jacket': 'Jacket',
+  'cropped jacket': 'Jacket',
+  'sleeveless jacket': 'Jacket',
+  vest: 'Jacket',
+  'vest jacket': 'Jacket',
+  'vest style jacket': 'Jacket',
+  'trench coat': 'Coat',
+  'puffer jacket': 'Coat',
+  'puffer coat': 'Coat',
+  puffer: 'Coat',
+  'padded jacket': 'Coat',
+  'padded coat': 'Coat',
+  'long coat': 'Coat',
+  'cropped puffer': 'Coat',
+  'cropped puffer jacket': 'Coat',
+  'cropped puffer coat': 'Coat',
 };
 
 /** Pure compatibility view; originals are archived, never written to storage on read. */
 export function normalizeJacketsItem<T extends JacketsAttributes>(item: T): T {
-  if (!['jackets-coats', 'outerwear', 'jackets & coats', 'jackets and coats'].includes(item.category.trim().toLowerCase())) return item;
+  if (
+    !['jackets-coats', 'outerwear', 'jackets & coats', 'jackets and coats'].includes(
+      item.category.trim().toLowerCase(),
+    )
+  )
+    return item;
   const next = { ...item, category: 'jackets-coats' };
-  const type = item.sub_category?.trim().toLowerCase().replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').replace(/\s*\/\s*/g, ' / ');
-  next.sub_category = JACKETS_TYPES.find(value => value.toLowerCase() === type)
-    ?? (type ? TYPE_ALIASES[type] ?? 'Other' : undefined);
+  const type = item.sub_category
+    ?.trim()
+    .toLowerCase()
+    .replace(/[-_]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .replace(/\s*\/\s*/g, ' / ');
+  next.sub_category =
+    JACKETS_TYPES.find((value) => value.toLowerCase() === type) ??
+    (type ? (TYPE_ALIASES[type] ?? 'Other') : undefined);
   const rules = getJacketsTypeRules(next.sub_category ?? '');
   next.fit = valid(rules.fits, item.fit?.trim().toLowerCase() === 'fitted' ? 'slim' : item.fit);
   next.item_length = valid(rules.lengths, item.item_length);
   const sleeve = item.sleeve_length?.trim().toLowerCase();
-  const sleeveAliases: Record<string, string> = { short: 'short sleeve', half: 'half sleeve', '3/4': '3/4 sleeve', long: 'long sleeve' };
+  const sleeveAliases: Record<string, string> = {
+    short: 'short sleeve',
+    half: 'half sleeve',
+    '3/4': '3/4 sleeve',
+    long: 'long sleeve',
+  };
   next.sleeve_length = valid(rules.sleeves, sleeveAliases[sleeve ?? ''] ?? sleeve);
   const pattern = item.pattern?.trim().toLowerCase();
-  const patternAliases: Record<string, string> = { striped: 'stripes', graphic: 'printed', geometric: 'printed' };
+  const patternAliases: Record<string, string> = {
+    striped: 'stripes',
+    graphic: 'printed',
+    geometric: 'printed',
+  };
   next.pattern = valid(rules.patterns, patternAliases[pattern ?? ''] ?? pattern);
   const legacy = { ...item.legacy_jackets_attributes };
   for (const key of ['sub_category', 'fit', 'item_length', 'sleeve_length', 'pattern'] as const) {

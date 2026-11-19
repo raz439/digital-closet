@@ -10,27 +10,55 @@ interface ShoeAttributeFieldsProps {
   onPatternChange: (value: string) => void;
 }
 
-export function ShoeAttributeFields({ category, subCategory, heelHeight, pattern, onHeelChange, onPatternChange }: ShoeAttributeFieldsProps) {
+export function ShoeAttributeFields({
+  category,
+  subCategory,
+  heelHeight,
+  pattern,
+  onHeelChange,
+  onPatternChange,
+}: ShoeAttributeFieldsProps) {
   if (category !== 'shoes') return null;
   const fields = [
-    { label: 'Heel Height', ariaLabel: 'Heel height', placeholder: 'Select heel height', value: heelHeight, options: getHeelHeightOptions(category, subCategory), onChange: onHeelChange },
-    { label: 'Pattern', ariaLabel: 'Pattern', placeholder: 'Select pattern', value: pattern, options: getPatternOptions(category, subCategory), onChange: onPatternChange },
+    {
+      label: 'Heel Height',
+      ariaLabel: 'Heel height',
+      placeholder: 'Select heel height',
+      value: heelHeight,
+      options: getHeelHeightOptions(category, subCategory),
+      onChange: onHeelChange,
+    },
+    {
+      label: 'Pattern',
+      ariaLabel: 'Pattern',
+      placeholder: 'Select pattern',
+      value: pattern,
+      options: getPatternOptions(category, subCategory),
+      onChange: onPatternChange,
+    },
   ];
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-      {fields.filter(field => field.options.length > 0).map(field => (
-        <div key={field.ariaLabel} className="min-w-0">
-          <label className="mb-1 block text-[9px] uppercase tracking-[0.16em] text-stone-400">{field.label}</label>
-          <SelectDropdown
-            value={field.value}
-            onChange={field.onChange}
-            options={[{ value: '', label: field.placeholder }, ...field.options.map(value => ({ value, label: value }))]}
-            ariaLabel={field.ariaLabel}
-            capitalizeOptions
-            className="w-full text-[11px]"
-          />
-        </div>
-      ))}
+      {fields
+        .filter((field) => field.options.length > 0)
+        .map((field) => (
+          <div key={field.ariaLabel} className="min-w-0">
+            <label className="mb-1 block text-[9px] uppercase tracking-[0.16em] text-stone-400">
+              {field.label}
+            </label>
+            <SelectDropdown
+              value={field.value}
+              onChange={field.onChange}
+              options={[
+                { value: '', label: field.placeholder },
+                ...field.options.map((value) => ({ value, label: value })),
+              ]}
+              ariaLabel={field.ariaLabel}
+              capitalizeOptions
+              className="w-full text-[11px]"
+            />
+          </div>
+        ))}
     </div>
   );
 }

@@ -74,11 +74,13 @@ export const WEATHER_LOCATION_STORAGE_KEY = 'digital_closet_weather_location';
 function isWeatherLocation(value: unknown): value is WeatherLocation {
   if (!value || typeof value !== 'object') return false;
   const candidate = value as Partial<WeatherLocation>;
-  return typeof candidate.name === 'string'
-    && typeof candidate.latitude === 'number'
-    && Number.isFinite(candidate.latitude)
-    && typeof candidate.longitude === 'number'
-    && Number.isFinite(candidate.longitude);
+  return (
+    typeof candidate.name === 'string' &&
+    typeof candidate.latitude === 'number' &&
+    Number.isFinite(candidate.latitude) &&
+    typeof candidate.longitude === 'number' &&
+    Number.isFinite(candidate.longitude)
+  );
 }
 
 export function loadWeatherLocation(): WeatherLocation {
@@ -89,8 +91,15 @@ export function loadWeatherLocation(): WeatherLocation {
     if (!isWeatherLocation(parsed)) return DEFAULT_WEATHER_LOCATION;
     // Older named cities have no reliable indication of how they were chosen.
     // Preserve them as manual; the old coordinates-only label identifies current.
-    return { ...parsed, source: parsed.source === 'manual' || parsed.source === 'current'
-      ? parsed.source : parsed.name === 'Current location' ? 'current' : 'manual' };
+    return {
+      ...parsed,
+      source:
+        parsed.source === 'manual' || parsed.source === 'current'
+          ? parsed.source
+          : parsed.name === 'Current location'
+            ? 'current'
+            : 'manual',
+    };
   } catch {
     return DEFAULT_WEATHER_LOCATION;
   }
@@ -122,14 +131,17 @@ async function fetchJson<T>(url: string, signal?: AbortSignal): Promise<T> {
   try {
     const response = await fetch(url, { signal: controller.signal });
     if (!response.ok) throw new Error(`Weather request failed (${response.status}).`);
-    return await response.json() as T;
+    return (await response.json()) as T;
   } finally {
     window.clearTimeout(timeoutId);
     signal?.removeEventListener('abort', abort);
   }
 }
 
-export async function searchWeatherLocations(query: string, signal?: AbortSignal): Promise<WeatherLocation[]> {
+export async function searchWeatherLocations(
+  query: string,
+  signal?: AbortSignal,
+): Promise<WeatherLocation[]> {
   const normalizedQuery = query.trim();
   if (normalizedQuery.length < 2) return [];
   const params = new URLSearchParams({
@@ -140,7 +152,7 @@ export async function searchWeatherLocations(query: string, signal?: AbortSignal
   });
   const data = await fetchJson<GeocodingResponse>(
     `https://geocoding-api.open-meteo.com/v1/search?${params.toString()}`,
-    signal
+    signal,
   );
   return (data.results ?? []).map((result) => ({
     source: 'manual',
@@ -156,7 +168,7 @@ export async function searchWeatherLocations(query: string, signal?: AbortSignal
 export async function reverseGeocodeWeatherLocation(
   latitude: number,
   longitude: number,
-  signal?: AbortSignal
+  signal?: AbortSignal,
 ): Promise<WeatherLocation> {
   const params = new URLSearchParams({
     latitude: String(latitude),
@@ -165,7 +177,7 @@ export async function reverseGeocodeWeatherLocation(
   });
   const data = await fetchJson<ReverseGeocodingResponse>(
     `https://api.bigdatacloud.net/data/reverse-geocode-client?${params.toString()}`,
-    signal
+    signal,
   );
   const name = [data.city, data.locality, data.principalSubdivision]
     .find((value) => typeof value === 'string' && value.trim())
@@ -181,7 +193,10 @@ export async function reverseGeocodeWeatherLocation(
   };
 }
 
-export async function fetchCurrentWeather(location: WeatherLocation, signal?: AbortSignal): Promise<WeatherData> {
+export async function fetchCurrentWeather(
+  location: WeatherLocation,
+  signal?: AbortSignal,
+): Promise<WeatherData> {
   const params = new URLSearchParams({
     latitude: String(location.latitude),
     longitude: String(location.longitude),
@@ -203,16 +218,16 @@ export async function fetchCurrentWeather(location: WeatherLocation, signal?: Ab
   });
   const data = await fetchJson<ForecastResponse>(
     `https://api.open-meteo.com/v1/forecast?${params.toString()}`,
-    signal
+    signal,
   );
   const current = data.current;
   const daily = data.daily;
   if (
-    typeof current?.temperature_2m !== 'number'
-    || typeof current.apparent_temperature !== 'number'
-    || typeof current.weather_code !== 'number'
-    || typeof daily?.temperature_2m_max?.[0] !== 'number'
-    || typeof daily.temperature_2m_min?.[0] !== 'number'
+    typeof current?.temperature_2m !== 'number' ||
+    typeof current.apparent_temperature !== 'number' ||
+    typeof current.weather_code !== 'number' ||
+    typeof daily?.temperature_2m_max?.[0] !== 'number' ||
+    typeof daily.temperature_2m_min?.[0] !== 'number'
   ) {
     throw new Error('Weather response was incomplete.');
   }
@@ -247,21 +262,26 @@ export async function refreshWeatherLocation(
     log(`Using saved location: ${reason}`, { location: saved.name, details });
     return loadWeatherLocation();
   };
-  if (saved.source === 'manual') return fallback('manual city is authoritative; geolocation not attempted');
+  if (saved.source === 'manual')
+    return fallback('manual city is authoritative; geolocation not attempted');
   if (signal?.aborted) return saved;
   if (!navigator.geolocation) return fallback('geolocation unavailable; not attempted');
   try {
     if (!options.requestPermission) {
       if (!navigator.permissions) return fallback('permission status unavailable; not attempted');
       const permission = await navigator.permissions.query({ name: 'geolocation' });
-      if (permission.state !== 'granted') return fallback(`permission ${permission.state}; not attempted`);
+      if (permission.state !== 'granted')
+        return fallback(`permission ${permission.state}; not attempted`);
     }
     if (signal?.aborted) return saved;
-    if (loadWeatherLocation().source === 'manual') return fallback('manual city selected during refresh');
+    if (loadWeatherLocation().source === 'manual')
+      return fallback('manual city selected during refresh');
     log('Attempting fresh high-accuracy geolocation');
     const position = await new Promise<GeolocationPosition>((resolve, reject) => {
       navigator.geolocation.getCurrentPosition(resolve, reject, {
-        enableHighAccuracy: true, timeout: 12_000, maximumAge: 0,
+        enableHighAccuracy: true,
+        timeout: 12_000,
+        maximumAge: 0,
       });
     });
     if (signal?.aborted) return saved;
@@ -272,9 +292,14 @@ export async function refreshWeatherLocation(
     }
     const location = await reverseGeocodeWeatherLocation(latitude, longitude, signal);
     if (signal?.aborted) return saved;
-    if (loadWeatherLocation().source === 'manual') return fallback('manual city selected during refresh');
+    if (loadWeatherLocation().source === 'manual')
+      return fallback('manual city selected during refresh');
     location.accuracyMeters = accuracy;
-    try { saveWeatherLocation(location); } catch { /* Storage may be unavailable. */ }
+    try {
+      saveWeatherLocation(location);
+    } catch {
+      /* Storage may be unavailable. */
+    }
     log('Using fresh location; fallback not used', location);
     return location;
   } catch (error) {

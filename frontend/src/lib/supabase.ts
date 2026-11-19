@@ -4,25 +4,88 @@ import { KNITWEAR_TYPES, getKnitwearTypeRules, normalizeKnitwearItem } from './k
 export { normalizeKnitwearItem } from './knitwearTaxonomy';
 import { BAG_TYPES, BAG_PATTERN_OPTIONS, normalizeBagsItem } from './bagsTaxonomy';
 export { normalizeBagsItem } from './bagsTaxonomy';
-import { SHOE_TYPES, SHOE_PATTERN_OPTIONS, GENERAL_SHOE_HEEL_HEIGHT_OPTIONS, getShoeHeelHeightOptions, getValidShoeHeelHeight, normalizeShoeHeelHeight, normalizeShoesItem } from './shoesTaxonomy';
+import {
+  SHOE_TYPES,
+  SHOE_PATTERN_OPTIONS,
+  GENERAL_SHOE_HEEL_HEIGHT_OPTIONS,
+  getShoeHeelHeightOptions,
+  getValidShoeHeelHeight,
+  normalizeShoeHeelHeight,
+  normalizeShoesItem,
+} from './shoesTaxonomy';
 export { normalizeShoesItem } from './shoesTaxonomy';
 import { DRESS_TYPES, getDressTypeRules, normalizeDressesItem } from './dressesTaxonomy';
 export { normalizeDressesItem } from './dressesTaxonomy';
 import { BOTTOM_TYPES, getBottomTypeRules, normalizeBottomsItem } from './bottomsTaxonomy';
 export { normalizeBottomsItem } from './bottomsTaxonomy';
-import { TOP_TYPES, TOP_PATTERN_OPTIONS, TOP_TEXTURE_MATERIAL_OPTIONS, getTopTypeRules, normalizeTopsItem } from './topsTaxonomy';
+import {
+  TOP_TYPES,
+  TOP_PATTERN_OPTIONS,
+  TOP_TEXTURE_MATERIAL_OPTIONS,
+  getTopTypeRules,
+  normalizeTopsItem,
+} from './topsTaxonomy';
 export { normalizeTopsItem } from './topsTaxonomy';
 
 // Types for wardrobe application
 // Note: Using localStorage instead of Supabase for local persistence
 
-export type Category = 'tops' | 'bottoms' | 'dresses' | 'knitwear' | 'jackets-coats' | 'shoes' | 'bags' | 'accessories' | 'outerwear';
-export type Style = 'casual' | 'basic' | 'elegant' | 'classic' | 'sporty' | 'streetwear' | 'going out' | 'girly' | 'romantic' | 'minimal' | 'business' | 'bohemian' | 'edgy' | 'cozy' | 'beachy';
+export type Category =
+  | 'tops'
+  | 'bottoms'
+  | 'dresses'
+  | 'knitwear'
+  | 'jackets-coats'
+  | 'shoes'
+  | 'bags'
+  | 'accessories'
+  | 'outerwear';
+export type Style =
+  | 'casual'
+  | 'basic'
+  | 'elegant'
+  | 'classic'
+  | 'sporty'
+  | 'streetwear'
+  | 'going out'
+  | 'girly'
+  | 'romantic'
+  | 'minimal'
+  | 'business'
+  | 'bohemian'
+  | 'edgy'
+  | 'cozy'
+  | 'beachy';
 export type Season = 'spring' | 'summer' | 'fall' | 'winter' | 'all year';
 export type Occasion = 'casual' | 'work' | 'party' | 'date' | 'travel';
 
-export const CATEGORY_OPTIONS: Category[] = ['tops', 'bottoms', 'dresses', 'knitwear', 'jackets-coats', 'shoes', 'bags', 'accessories'];
-export const STYLE_OPTIONS: Style[] = ['casual', 'basic', 'elegant', 'classic', 'sporty', 'streetwear', 'going out', 'girly', 'romantic', 'minimal', 'business', 'bohemian', 'edgy', 'cozy', 'beachy'];
+export const CATEGORY_OPTIONS: Category[] = [
+  'tops',
+  'bottoms',
+  'dresses',
+  'knitwear',
+  'jackets-coats',
+  'shoes',
+  'bags',
+  'accessories',
+];
+export const STYLE_OPTIONS: Style[] = [
+  'casual',
+  'basic',
+  'elegant',
+  'classic',
+  'sporty',
+  'streetwear',
+  'going out',
+  'girly',
+  'romantic',
+  'minimal',
+  'business',
+  'bohemian',
+  'edgy',
+  'cozy',
+  'beachy',
+];
 export const SEASON_OPTIONS: Season[] = ['spring', 'summer', 'fall', 'winter', 'all year'];
 
 export const COLOR_OPTIONS = [
@@ -53,12 +116,22 @@ const TYPE_OPTIONS_BY_CATEGORY: Record<string, string[]> = {
   'jackets-coats': JACKETS_TYPES,
   shoes: SHOE_TYPES,
   bags: BAG_TYPES,
-  accessories: ['Belt', 'Scarf', 'Hat', 'Sunglasses', 'Jewelry', 'Watch', 'Hair Accessories', 'Gloves & Socks', 'Other'],
+  accessories: [
+    'Belt',
+    'Scarf',
+    'Hat',
+    'Sunglasses',
+    'Jewelry',
+    'Watch',
+    'Hair Accessories',
+    'Gloves & Socks',
+    'Other',
+  ],
 };
 
 export function getTypeOptions(category: Category | ''): string[] {
   const categoryKey = category.trim().toLowerCase();
-  return categoryKey ? TYPE_OPTIONS_BY_CATEGORY[categoryKey] ?? [] : [];
+  return categoryKey ? (TYPE_OPTIONS_BY_CATEGORY[categoryKey] ?? []) : [];
 }
 
 export function getValidSubCategory(category: Category | '', subCategory: string): string {
@@ -68,7 +141,16 @@ export function getValidSubCategory(category: Category | '', subCategory: string
 }
 
 export const FIT_OPTIONS = ['slim', 'regular', 'loose', 'oversized', 'flowy', 'tailored'];
-export const SLEEVE_OPTIONS = ['sleeveless', 'thin straps', 'halter', 'short sleeve', 'half sleeve', 'long sleeve', 'strapless', 'one shoulder'];
+export const SLEEVE_OPTIONS = [
+  'sleeveless',
+  'thin straps',
+  'halter',
+  'short sleeve',
+  'half sleeve',
+  'long sleeve',
+  'strapless',
+  'one shoulder',
+];
 export const HEEL_HEIGHT_OPTIONS = GENERAL_SHOE_HEEL_HEIGHT_OPTIONS;
 
 const SIMPLE_PATTERN_OPTIONS = ['solid', 'animal print', 'sequins / glitter', 'other'];
@@ -103,18 +185,29 @@ function getValidOption(options: string[], value: string): string {
   return options.find((option) => normalizeOption(option) === normalized) ?? '';
 }
 
-export function getValidPattern(category: Category | '', subCategory: string, pattern: string): string {
+export function getValidPattern(
+  category: Category | '',
+  subCategory: string,
+  pattern: string,
+): string {
   const aliases: Record<string, string> = {
     striped: 'stripes',
     dots: 'polka dots',
     geometric: 'graphic',
   };
-  if (category === 'dresses' || category === 'jackets-coats') { aliases.graphic = 'printed'; aliases.geometric = 'printed'; }
+  if (category === 'dresses' || category === 'jackets-coats') {
+    aliases.graphic = 'printed';
+    aliases.geometric = 'printed';
+  }
   const normalized = normalizeOption(pattern);
   return getValidOption(getPatternOptions(category, subCategory), aliases[normalized] ?? pattern);
 }
 
-export function getValidItemLength(category: Category | '', subCategory: string, length: string): string {
+export function getValidItemLength(
+  category: Category | '',
+  subCategory: string,
+  length: string,
+): string {
   return getValidOption(getItemLengthOptions(category, subCategory), length);
 }
 
@@ -142,7 +235,11 @@ export function getSleeveOptions(category: Category | '', subCategory = ''): str
   return categoryHasSleeves(category) ? SLEEVE_OPTIONS : [];
 }
 
-export function getValidSleeveLength(category: Category | '', sleeveLength: string, subCategory = ''): string {
+export function getValidSleeveLength(
+  category: Category | '',
+  sleeveLength: string,
+  subCategory = '',
+): string {
   return getValidOption(getSleeveOptions(category, subCategory), sleeveLength);
 }
 
@@ -155,13 +252,20 @@ export function getFitOptions(category: Category | '', subCategory: string): str
   return categoryHasFit(category) ? FIT_OPTIONS : [];
 }
 export function getValidFit(category: Category | '', subCategory: string, fit: string): string {
-  return getValidOption(getFitOptions(category, subCategory), normalizeFit(fit, category, subCategory) ?? '');
+  return getValidOption(
+    getFitOptions(category, subCategory),
+    normalizeFit(fit, category, subCategory) ?? '',
+  );
 }
 export function getShoulderNeckOptions(category: Category | '', subCategory: string): string[] {
   if (category === 'dresses') return getDressTypeRules(subCategory).shoulders;
   return category === 'tops' ? getTopTypeRules(subCategory).shoulders : [];
 }
-export function getValidShoulderNeckStyle(category: Category | '', subCategory: string, value: string): string {
+export function getValidShoulderNeckStyle(
+  category: Category | '',
+  subCategory: string,
+  value: string,
+): string {
   return getValidOption(getShoulderNeckOptions(category, subCategory), value);
 }
 export function getTextureMaterialOptions(category: Category | '', subCategory = ''): string[] {
@@ -169,8 +273,18 @@ export function getTextureMaterialOptions(category: Category | '', subCategory =
   if (category === 'dresses') return getDressTypeRules(subCategory).textures;
   return category === 'tops' ? TOP_TEXTURE_MATERIAL_OPTIONS : [];
 }
-export function getValidTextureMaterials(category: Category | '', values: string[], subCategory = ''): string[] {
-  return [...new Set(values.map(value => getValidOption(getTextureMaterialOptions(category, subCategory), value)).filter(Boolean))];
+export function getValidTextureMaterials(
+  category: Category | '',
+  values: string[],
+  subCategory = '',
+): string[] {
+  return [
+    ...new Set(
+      values
+        .map((value) => getValidOption(getTextureMaterialOptions(category, subCategory), value))
+        .filter(Boolean),
+    ),
+  ];
 }
 
 export function getRiseOptions(category: Category | '', subCategory: string): string[] {
@@ -183,7 +297,11 @@ export function getValidRise(category: Category | '', subCategory: string, rise:
 export function getHeelHeightOptions(category: Category | '', subCategory: string): string[] {
   return category === 'shoes' ? getShoeHeelHeightOptions(subCategory) : [];
 }
-export function getValidHeelHeight(category: Category | '', subCategory: string, height: string): string {
+export function getValidHeelHeight(
+  category: Category | '',
+  subCategory: string,
+  height: string,
+): string {
   return category === 'shoes' ? getValidShoeHeelHeight(subCategory, height) : '';
 }
 
@@ -270,13 +388,38 @@ export interface AITags {
 export function normalizeAITags(tags: AITags): AITags {
   const normalizedCategory = normalizeCategory(tags.category || '');
   const category = CATEGORY_OPTIONS.includes(normalizedCategory) ? normalizedCategory : '';
-  const top = normalizeJacketsItem(normalizeKnitwearItem(normalizeBagsItem(normalizeShoesItem(normalizeDressesItem(normalizeBottomsItem(normalizeTopsItem({ category, sub_category: tags.subCategory, sleeve_length: tags.sleeveLength, item_length: tags.itemLength, fit: tags.fit, pattern: tags.pattern, shoulder_neck_style: tags.shoulderNeckStyle, texture_material: tags.textureMaterial, rise: tags.rise, heel_height: tags.heelHeight })))))));
+  const top = normalizeJacketsItem(
+    normalizeKnitwearItem(
+      normalizeBagsItem(
+        normalizeShoesItem(
+          normalizeDressesItem(
+            normalizeBottomsItem(
+              normalizeTopsItem({
+                category,
+                sub_category: tags.subCategory,
+                sleeve_length: tags.sleeveLength,
+                item_length: tags.itemLength,
+                fit: tags.fit,
+                pattern: tags.pattern,
+                shoulder_neck_style: tags.shoulderNeckStyle,
+                texture_material: tags.textureMaterial,
+                rise: tags.rise,
+                heel_height: tags.heelHeight,
+              }),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
   const subCategory = category ? getValidSubCategory(category, top.sub_category || '') : '';
-  const colors = Array.from(new Set(
-    (Array.isArray(tags.colors) ? tags.colors : [])
-      .map((color) => getValidOption(COLOR_VALUES, color))
-      .filter(Boolean)
-  ));
+  const colors = Array.from(
+    new Set(
+      (Array.isArray(tags.colors) ? tags.colors : [])
+        .map((color) => getValidOption(COLOR_VALUES, color))
+        .filter(Boolean),
+    ),
+  );
   const normalizedFit = normalizeFit(tags.fit || '') || '';
 
   return {
@@ -284,16 +427,24 @@ export function normalizeAITags(tags: AITags): AITags {
     subCategory,
     colors,
     pattern: category ? getValidPattern(category, subCategory, top.pattern || '') : '',
-    fit: category && categoryHasFit(category) ? getValidFit(category, subCategory, top.fit || normalizedFit) : '',
-    sleeveLength: category && itemTypeHasSleeveLength(category, subCategory)
-      ? getValidSleeveLength(category, top.sleeve_length || '', subCategory)
-      : '',
+    fit:
+      category && categoryHasFit(category)
+        ? getValidFit(category, subCategory, top.fit || normalizedFit)
+        : '',
+    sleeveLength:
+      category && itemTypeHasSleeveLength(category, subCategory)
+        ? getValidSleeveLength(category, top.sleeve_length || '', subCategory)
+        : '',
     itemLength: category ? getValidItemLength(category, subCategory, top.item_length || '') : '',
     style: getValidOption(STYLE_OPTIONS, tags.style || ''),
     season: getValidOption(SEASON_OPTIONS, tags.season || ''),
-    ...(category === 'tops' ? { shoulderNeckStyle: top.shoulder_neck_style, textureMaterial: top.texture_material } : {}),
+    ...(category === 'tops'
+      ? { shoulderNeckStyle: top.shoulder_neck_style, textureMaterial: top.texture_material }
+      : {}),
     ...(category === 'bottoms' ? { rise: top.rise, textureMaterial: top.texture_material } : {}),
-    ...(category === 'dresses' ? { shoulderNeckStyle: top.shoulder_neck_style, textureMaterial: top.texture_material } : {}),
+    ...(category === 'dresses'
+      ? { shoulderNeckStyle: top.shoulder_neck_style, textureMaterial: top.texture_material }
+      : {}),
     ...(category === 'shoes' ? { heelHeight: top.heel_height } : {}),
   };
 }
@@ -305,7 +456,11 @@ const OUTFITS_KEY = 'wardrobe_outfits';
 export function normalizeCategory(category: string): Category {
   const normalized = category.toLowerCase().trim();
 
-  if (normalized === 'outerwear' || normalized === 'jackets & coats' || normalized === 'jackets and coats') {
+  if (
+    normalized === 'outerwear' ||
+    normalized === 'jackets & coats' ||
+    normalized === 'jackets and coats'
+  ) {
     return 'jackets-coats';
   }
 
@@ -336,8 +491,17 @@ export function getCategoryLabel(category: string): string {
   return labels[category] || category;
 }
 
-export function normalizeFit(fit?: string, category?: Category | '', subCategory = ''): string | undefined {
-  if (category === 'bottoms' && subCategory.trim().toLowerCase() === 'skirt' && fit?.trim().toLowerCase() === 'fitted') return 'fitted';
+export function normalizeFit(
+  fit?: string,
+  category?: Category | '',
+  subCategory = '',
+): string | undefined {
+  if (
+    category === 'bottoms' &&
+    subCategory.trim().toLowerCase() === 'skirt' &&
+    fit?.trim().toLowerCase() === 'fitted'
+  )
+    return 'fitted';
   return fit?.toLowerCase() === 'fitted' ? 'slim' : fit;
 }
 
@@ -361,7 +525,16 @@ export function getLocalItems(): ClothingItem[] {
     const normalizedItems = items.map((item) => {
       const normalizedCategory = normalizeCategory(item.category);
       if (normalizedCategory === 'jackets-coats') return item; // Outerwear compatibility is a non-writing view below.
-      const normalizedFit = ['bottoms', 'dresses', 'shoes', 'bags', 'knitwear', 'jackets-coats'].includes(normalizedCategory) ? item.fit : normalizeFit(item.fit);
+      const normalizedFit = [
+        'bottoms',
+        'dresses',
+        'shoes',
+        'bags',
+        'knitwear',
+        'jackets-coats',
+      ].includes(normalizedCategory)
+        ? item.fit
+        : normalizeFit(item.fit);
       if (normalizedCategory !== item.category || normalizedFit !== item.fit) {
         changed = true;
         return { ...item, category: normalizedCategory, fit: normalizedFit };
@@ -373,7 +546,15 @@ export function getLocalItems(): ClothingItem[] {
       saveLocalItems(normalizedItems);
     }
 
-    return normalizedItems.map(item => normalizeJacketsItem(normalizeKnitwearItem(normalizeBagsItem(normalizeShoesItem(normalizeDressesItem(normalizeBottomsItem(normalizeTopsItem(item))))))));
+    return normalizedItems.map((item) =>
+      normalizeJacketsItem(
+        normalizeKnitwearItem(
+          normalizeBagsItem(
+            normalizeShoesItem(normalizeDressesItem(normalizeBottomsItem(normalizeTopsItem(item)))),
+          ),
+        ),
+      ),
+    );
   } catch (error) {
     console.error('Error loading items from localStorage:', error);
     return [];
@@ -415,8 +596,11 @@ export function updateLocalItem(id: string, updates: Partial<ClothingItem>): Clo
     ...updates,
     category: updates.category ? normalizeCategory(updates.category) : items[index].category,
     fit: normalizeFit(
-      ['bottoms', 'dresses', 'knitwear', 'jackets-coats'].includes(updates.category ? normalizeCategory(updates.category) : items[index].category) && Object.prototype.hasOwnProperty.call(updates, 'fit')
-        ? updates.fit : updates.fit ?? items[index].fit,
+      ['bottoms', 'dresses', 'knitwear', 'jackets-coats'].includes(
+        updates.category ? normalizeCategory(updates.category) : items[index].category,
+      ) && Object.prototype.hasOwnProperty.call(updates, 'fit')
+        ? updates.fit
+        : (updates.fit ?? items[index].fit),
       updates.category ? normalizeCategory(updates.category) : items[index].category,
       updates.sub_category ?? items[index].sub_category,
     ),
@@ -461,8 +645,11 @@ export function addLocalOutfit(
   occasion: Occasion,
   season: Season,
   itemIds: string[],
-  layouts: Record<string, { x: number; y: number; scale: number; zIndex: number; rotation: number }> = {},
-  snapshots: Record<string, { imageRef: string; category: Category }> = {}
+  layouts: Record<
+    string,
+    { x: number; y: number; scale: number; zIndex: number; rotation: number }
+  > = {},
+  snapshots: Record<string, { imageRef: string; category: Category }> = {},
 ): Outfit {
   const outfits = getLocalOutfits();
   const newOutfit: Outfit = {
@@ -503,8 +690,11 @@ export function updateLocalOutfit(
   occasion: Occasion,
   season: Season,
   itemIds: string[],
-  layouts: Record<string, { x: number; y: number; scale: number; zIndex: number; rotation: number }> = {},
-  snapshots: Record<string, { imageRef: string; category: Category }> = {}
+  layouts: Record<
+    string,
+    { x: number; y: number; scale: number; zIndex: number; rotation: number }
+  > = {},
+  snapshots: Record<string, { imageRef: string; category: Category }> = {},
 ): Outfit | null {
   const outfits = getLocalOutfits();
   const index = outfits.findIndex((outfit) => outfit.id === id);
@@ -512,7 +702,7 @@ export function updateLocalOutfit(
 
   const existing = outfits[index];
   const existingItems = new Map(
-    (existing.outfit_items ?? []).map((outfitItem) => [outfitItem.clothing_item_id, outfitItem])
+    (existing.outfit_items ?? []).map((outfitItem) => [outfitItem.clothing_item_id, outfitItem]),
   );
   const updated: Outfit = {
     ...existing,

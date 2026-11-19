@@ -29,12 +29,12 @@ export function ClosetGrid({
 }: ClosetGridProps) {
   if (loading) {
     return (
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-x-6 gap-y-8">
+      <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
         {Array.from({ length: 8 }).map((_, i) => (
           <div key={i} className="animate-pulse">
-            <div className="bg-stone-50 aspect-[3/4] mb-3" />
-            <div className="h-2.5 bg-stone-50 rounded mb-1.5 w-3/4" />
-            <div className="h-2 bg-stone-50/50 rounded w-1/2" />
+            <div className="mb-3 aspect-[3/4] bg-stone-50" />
+            <div className="mb-1.5 h-2.5 w-3/4 rounded bg-stone-50" />
+            <div className="h-2 w-1/2 rounded bg-stone-50/50" />
           </div>
         ))}
       </div>
@@ -44,19 +44,21 @@ export function ClosetGrid({
   if (items.length === 0 && !hasActiveFilters) {
     return (
       <div className="flex flex-col items-center justify-center py-32 text-center">
-        <div className="w-16 h-16 bg-stone-50 rounded-full flex items-center justify-center mb-5">
-          <Shirt className="w-6 h-6 text-stone-300" strokeWidth={1.2} />
+        <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-stone-50">
+          <Shirt className="h-6 w-6 text-stone-300" strokeWidth={1.2} />
         </div>
-        <p className="text-[13px] text-stone-500 tracking-[0.18em] uppercase mb-2">Your wardrobe awaits</p>
-        <p className="text-[11px] text-stone-400 mb-8 max-w-[240px] leading-relaxed">
+        <p className="mb-2 text-[13px] uppercase tracking-[0.18em] text-stone-500">
+          Your wardrobe awaits
+        </p>
+        <p className="mb-8 max-w-[240px] text-[11px] leading-relaxed text-stone-400">
           Add the pieces you own to start creating outfits
         </p>
         {onAddItem && (
           <button
             onClick={onAddItem}
-            className="flex items-center gap-2 text-[11px] tracking-[0.14em] uppercase text-stone-500 hover:text-stone-800 border border-stone-200 hover:border-stone-400 px-5 py-2.5 transition-colors duration-200"
+            className="flex items-center gap-2 border border-stone-200 px-5 py-2.5 text-[11px] uppercase tracking-[0.14em] text-stone-500 transition-colors duration-200 hover:border-stone-400 hover:text-stone-800"
           >
-            <Plus className="w-3 h-3" strokeWidth={1.5} />
+            <Plus className="h-3 w-3" strokeWidth={1.5} />
             Add a Piece
           </button>
         )}
@@ -67,14 +69,16 @@ export function ClosetGrid({
   if (items.length === 0 && hasActiveFilters) {
     return (
       <div className="flex flex-col items-center justify-center py-24 text-center">
-        <p className="text-[13px] text-stone-400 tracking-[0.14em] uppercase mb-2">No pieces match</p>
+        <p className="mb-2 text-[13px] uppercase tracking-[0.14em] text-stone-400">
+          No pieces match
+        </p>
         <p className="text-[11px] text-stone-300">Try different filters</p>
       </div>
     );
   }
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-x-6 gap-y-8">
+    <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
       {items.map((item) => (
         <ClothingCard
           key={item.id}

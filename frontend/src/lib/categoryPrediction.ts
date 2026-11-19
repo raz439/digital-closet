@@ -29,7 +29,7 @@ export async function predictCategory(imageDataUrl: string): Promise<CategoryPre
       signal: controller.signal,
     });
 
-    const payload = await response.json() as CategoryPredictionApiResponse;
+    const payload = (await response.json()) as CategoryPredictionApiResponse;
     if (import.meta.env.DEV) {
       console.debug('[Category Prediction] HTTP response received', {
         status: response.status,
@@ -81,7 +81,10 @@ export async function predictCategory(imageDataUrl: string): Promise<CategoryPre
     return { category, confidence: payload.confidence };
   } catch (error) {
     if (import.meta.env.DEV) {
-      console.warn('[Category Prediction] request failed; continuing without a category suggestion.', error);
+      console.warn(
+        '[Category Prediction] request failed; continuing without a category suggestion.',
+        error,
+      );
     }
     return null;
   } finally {

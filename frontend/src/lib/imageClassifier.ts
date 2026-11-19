@@ -63,7 +63,7 @@ const PALETTE: PaletteColor[] = [
 
 export async function classifyClothingImage(
   imageSource: string,
-  options: LocalClassificationOptions = {}
+  options: LocalClassificationOptions = {},
 ): Promise<LocalClassificationResult> {
   const colors = await detectDominantColors(imageSource, options.maxColors ?? DEFAULT_MAX_COLORS);
 
@@ -78,7 +78,7 @@ export const analyzeClothingImage = classifyClothingImage;
 
 export async function detectDominantColors(
   imageSource: string,
-  maxColors = DEFAULT_MAX_COLORS
+  maxColors = DEFAULT_MAX_COLORS,
 ): Promise<string[]> {
   const { data, width, height } = await getImagePixels(imageSource);
   const backgroundColor = estimateBackgroundColor(data, width, height);
@@ -147,7 +147,7 @@ function scorePaletteColors(
   data: Uint8ClampedArray,
   width: number,
   height: number,
-  backgroundColor: RGB
+  backgroundColor: RGB,
 ): ColorScore[] {
   const scores = new Map<string, number>();
   const centerX = width / 2;
@@ -200,7 +200,7 @@ function findNearestPaletteColor(color: RGB, hsl: HSL): string {
       const score = perceptualDistance(color, paletteColor);
       return score < best.score ? { name: paletteColor.name, score } : best;
     },
-    { name: PALETTE[0].name, score: Number.POSITIVE_INFINITY }
+    { name: PALETTE[0].name, score: Number.POSITIVE_INFINITY },
   ).name;
 }
 
@@ -265,17 +265,13 @@ function perceptualDistance(first: RGB, second: RGB): number {
   const blue = first.b - second.b;
 
   return Math.sqrt(
-    (2 + redMean / 256) * red * red +
-    4 * green * green +
-    (2 + (255 - redMean) / 256) * blue * blue
+    (2 + redMean / 256) * red * red + 4 * green * green + (2 + (255 - redMean) / 256) * blue * blue,
   );
 }
 
 function colorDistance(first: RGB, second: RGB): number {
   return Math.sqrt(
-    (first.r - second.r) ** 2 +
-    (first.g - second.g) ** 2 +
-    (first.b - second.b) ** 2
+    (first.r - second.r) ** 2 + (first.g - second.g) ** 2 + (first.b - second.b) ** 2,
   );
 }
 
