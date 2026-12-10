@@ -18,7 +18,6 @@ This file describes only what is true now, and grows as each piece lands.
 | `frontend/` | The React + TypeScript + Vite app, and its taxonomy check scripts |
 | `ml/` | Dataset metadata, experiments, model contracts and Python ML scripts. TensorFlow today, moving to PyTorch |
 | `scripts/` | `start-ml-backend.mjs`, which starts the local Python ML server |
-| `supabase/` | Old, unused schema and functions. Do not build on it |
 
 `backend/` does not exist yet. It will arrive later.
 
