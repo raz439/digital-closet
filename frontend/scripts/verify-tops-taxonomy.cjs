@@ -15,14 +15,13 @@ function load(file, overrides = {}) {
 const t = load('src/lib/supabase.ts');
 const rules = load('src/lib/topsTaxonomy.ts');
 const expected = {
-  'T-Shirt': { sleeves: ['short sleeve','half sleeve','3/4 sleeve','long sleeve'], lengths: ['cropped','regular','long'], fits: ['slim','regular','loose','oversized'], shoulders: [] },
-  'Tank Top': { sleeves: [], lengths: ['cropped','regular','long'], fits: ['slim','regular','loose'], shoulders: [] },
-  'Halter Top': { sleeves: [], lengths: ['cropped','regular','long'], fits: ['slim','regular','loose'], shoulders: [] },
-  Strapless: { sleeves: [], lengths: ['cropped','regular','long'], fits: ['slim','regular','loose'], shoulders: [] },
-  Blouse: { sleeves: ['sleeveless','short sleeve','half sleeve','3/4 sleeve','long sleeve'], lengths: ['cropped','regular','long','asymmetric'], fits: ['slim','regular','loose','oversized','flowy','tailored'], shoulders: ['regular','thin straps','one shoulder','off shoulder'] },
-  'Button-Up Shirt': { sleeves: ['short sleeve','half sleeve','3/4 sleeve','long sleeve'], lengths: ['cropped','regular','long'], fits: ['slim','regular','loose','oversized','tailored'], shoulders: [] },
-  Bodysuit: { sleeves: ['sleeveless','short sleeve','half sleeve','3/4 sleeve','long sleeve'], lengths: [], fits: ['slim','regular','flowy'], shoulders: ['regular','thin straps','halter','one shoulder','off shoulder','strapless'] },
-  Other: { sleeves: [], lengths: [], fits: ['slim','regular','loose','oversized','flowy','tailored'], shoulders: [] },
+  'T-Shirt': { sleeves: [], lengths: ['cropped','regular','long'], fits: ['slim','regular','loose','oversized'], shoulders: [] },
+  'Tank Top': { sleeves: [], lengths: ['cropped','regular','long'], fits: ['slim','regular','loose','flowy'], shoulders: [] },
+  'Button-Up Shirt': { sleeves: ['short sleeve','long sleeve'], lengths: ['cropped','regular','long'], fits: ['slim','regular','loose','oversized'], shoulders: [] },
+  'Long Sleeve Top': { sleeves: [], lengths: ['cropped','regular','long'], fits: ['slim','regular','loose','oversized','flowy'], shoulders: [] },
+  Bodysuit: { sleeves: ['sleeveless','short sleeve','long sleeve'], lengths: [], fits: ['slim','regular','flowy'], shoulders: [] },
+  Strapless: { sleeves: [], lengths: ['cropped','regular','long'], fits: ['slim','regular','loose','flowy'], shoulders: [] },
+  Other: { sleeves: ['sleeveless','short sleeve','long sleeve'], lengths: ['cropped','regular','long'], fits: ['slim','regular','loose','oversized','flowy'], shoulders: [] },
 };
 assert.deepEqual(t.getTypeOptions('tops'), Object.keys(expected));
 for (const [type, e] of Object.entries(expected)) {
@@ -31,10 +30,10 @@ for (const [type, e] of Object.entries(expected)) {
   assert.deepEqual(t.getItemLengthOptions('tops',type), e.lengths);
   assert.deepEqual(t.getFitOptions('tops',type), e.fits);
   assert.deepEqual(t.getShoulderNeckOptions('tops',type), e.shoulders);
-  assert.deepEqual(t.getPatternOptions('tops',type), ['solid','stripes','floral','plaid','animal print','graphic','polka dots','sequins / glitter','other']);
+  assert.deepEqual(t.getPatternOptions('tops',type), ['solid','stripes','floral','plaid','animal print','graphic / printed','polka dots','sequins / glitter','other']);
   for (const sleeve of ['halter','thin straps','strapless','one shoulder']) assert.equal(t.getValidSleeveLength('tops',sleeve,type), '');
 }
-assert.deepEqual(t.getTextureMaterialOptions('tops'), ['ribbed','knit','lace','mesh','satin','velvet','denim','leather / faux leather','other']);
+assert.deepEqual(t.getTextureMaterialOptions('tops'), []);
 const baseline = JSON.parse(fs.readFileSync('scripts/tops-other-categories-baseline.json','utf8'));
 for (const [category, types] of Object.entries(baseline)) {
   if (['bottoms', 'dresses', 'shoes', 'bags', 'knitwear','jackets-coats'].includes(category)) continue; // Covered by their own specification/regression suites.
@@ -51,15 +50,15 @@ for (const [category, types] of Object.entries(baseline)) {
 }
 const base = { id:'test', name:'Top', category:'tops', sub_category:'Blouse', image_url:'test-image', colors:[], style:[], season:[], pattern:'solid', fit:'regular', sleeve_length:'short sleeve', item_length:'regular' };
 for (const [input, output] of [
- [{sub_category:'Tank Top', sleeve_length:'halter'}, {sub_category:'Halter Top', sleeve_length:undefined}],
- [{sub_category:'Blouse', sleeve_length:'strapless'}, {sub_category:'Strapless', sleeve_length:undefined}],
- [{sub_category:'Bodysuit', sleeve_length:'halter'}, {sub_category:'Bodysuit', shoulder_neck_style:'halter', item_length:undefined}],
- [{sub_category:'Bodysuit', sleeve_length:'strapless'}, {sub_category:'Bodysuit', shoulder_neck_style:'strapless', item_length:undefined}],
- [{sub_category:'T-Shirt', sleeve_length:'one shoulder'}, {sub_category:'Blouse', shoulder_neck_style:'one shoulder'}],
+ [{sub_category:'Halter Top'}, {sub_category:'Tank Top'}],
+ [{sub_category:'Blouse', sleeve_length:'strapless'}, {sub_category:'Blouse', sleeve_length:undefined}],
+ [{sub_category:'Bodysuit', sleeve_length:'halter'}, {sub_category:'Bodysuit', sleeve_length:undefined, item_length:undefined}],
+ [{sub_category:'Bodysuit', sleeve_length:'strapless'}, {sub_category:'Bodysuit', sleeve_length:undefined, item_length:undefined}],
+ [{sub_category:'T-Shirt', sleeve_length:'long sleeve'}, {sub_category:'Long Sleeve Top', sleeve_length:undefined}],
  [{sub_category:'Tank Top', sleeve_length:'thin straps'}, {sub_category:'Tank Top', shoulder_neck_style:undefined, sleeve_length:undefined}],
- [{pattern:'lace'}, {pattern:undefined, texture_material:['lace']}],
- [{pattern:'denim'}, {pattern:undefined, texture_material:['denim']}],
- [{pattern:'knit / ribbed'}, {pattern:undefined, texture_material:['knit','ribbed']}],
+ [{pattern:'lace'}, {pattern:undefined, texture_material:undefined}],
+ [{pattern:'denim'}, {pattern:undefined, texture_material:undefined}],
+ [{pattern:'knit / ribbed'}, {pattern:undefined, texture_material:undefined}],
  [{sub_category:'T-Shirt', fit:'flowy'}, {fit:undefined}],
  [{sub_category:'strapless', sleeve_length:'long sleeve'}, {sub_category:'Strapless', sleeve_length:undefined}],
 ]) {
@@ -74,11 +73,11 @@ const nonTop = {...base, category:'dresses', pattern:'lace'};
 assert.equal(t.normalizeTopsItem(nonTop),nonTop);
 let stored = JSON.stringify([{...base, pattern:'knit / ribbed'}]); let writes = 0;
 global.localStorage = { getItem: () => stored, setItem: (_, value) => { stored = value; writes++; } };
-assert.deepEqual(t.getLocalItems()[0].texture_material,['knit','ribbed']); assert.equal(writes,0);
+assert.equal(t.getLocalItems()[0].pattern,'knit / ribbed'); assert.equal(writes,0);
 t.saveLocalItems(t.getLocalItems());
-assert.equal(JSON.parse(stored)[0].legacy_top_attributes.pattern,'knit / ribbed');
+assert.equal(JSON.parse(stored)[0].pattern,'knit / ribbed');
 const normalizedAI = t.normalizeAITags({ category:'tops', subCategory:'Bodysuit', colors:['red'], pattern:'lace', fit:'flowy', sleeveLength:'halter', itemLength:'long', style:'elegant', season:'summer' });
-assert.equal(normalizedAI.subCategory,'Bodysuit'); assert.equal(normalizedAI.shoulderNeckStyle,'halter'); assert.deepEqual(normalizedAI.textureMaterial,['lace']); assert.equal(normalizedAI.itemLength,'');
+assert.equal(normalizedAI.subCategory,'Bodysuit'); assert.equal(normalizedAI.shoulderNeckStyle,undefined); assert.equal(normalizedAI.textureMaterial,undefined); assert.equal(normalizedAI.itemLength,'');
 // Component-level tests exercise the actual form state, option lists, type changes and save callbacks.
 let states, index;
 const hooks = { useState(initial) { const i=index++; if (!(i in states)) states[i]=typeof initial==='function'?initial():initial; return [states[i], value=>{states[i]=typeof value==='function'?value(states[i]):value;}]; }, useRef:value=>({current:value}), useEffect() {}, useId:()=> 'test-dropdown' };
@@ -113,7 +112,7 @@ function nodes(root) { return React.isValidElement(root) ? [root,...React.Childr
    tree=render();
    const controls=nodes(tree);
    assert.equal(controls.some(n=>React.Children.toArray(n.props.children).some(child=>typeof child==='string' && child.includes('AI suggested:'))),false);
-   const expectedOrder=['Fit',...(e.lengths.length?['Item length']:[]),...(e.sleeves.length?['Sleeve length']:[]),...(e.shoulders.length?['Shoulder / neck style']:[]),'Pattern','Texture / material'];
+   const expectedOrder=['Fit',...(e.lengths.length?['Item length']:[]),...(e.sleeves.length?['Sleeve length']:[]),...(e.shoulders.length?['Shoulder / neck style']:[]),'Pattern'];
    const actualOrder=controls.filter(n=>expectedOrder.includes(n.props.ariaLabel)).map(n=>n.props.ariaLabel);
    assert.deepEqual(actualOrder,expectedOrder,`${kind}/${type} field order`);
    const sleeve=controls.find(n=>n.props.ariaLabel==='Sleeve length');
@@ -126,9 +125,7 @@ function nodes(root) { return React.isValidElement(root) ? [root,...React.Childr
    assert.equal(topGrid.props.className,'grid grid-cols-1 gap-4 sm:grid-cols-2');
    const fieldNodes=nodes(topGrid);
    const texture=fieldNodes.find(n=>n.props.ariaLabel==='Texture / material');
-   assert.deepEqual(texture.props.values,['satin']);
-   assert.equal(texture.props.placeholder,'Select Texture / Material');
-   assert.deepEqual(texture.props.options.map(o=>o.value),t.getTextureMaterialOptions('tops'));
+   assert.equal(texture,undefined);
    const shoulder=fieldNodes.find(n=>n.props.ariaLabel==='Shoulder / neck style');
    const colorButtons=controls.filter(n=>n.type==='button' && nodes(n).some(child=>child.props.style?.backgroundColor));
    assert.equal(colorButtons.length,t.COLOR_OPTIONS.length);
@@ -144,7 +141,7 @@ function nodes(root) { return React.isValidElement(root) ? [root,...React.Childr
    assert.ok(states[formIndex].colors.includes('white'));
    assert.equal(Boolean(shoulder),e.shoulders.length>0);
    await controls.find(n=>n.type==='form').props.onSubmit({preventDefault(){}});
-   assert.ok(saved,`${kind}/${type} saved`); assert.deepEqual(saved.texture_material,['satin']);
+   assert.ok(saved,`${kind}/${type} saved`); assert.deepEqual(saved.texture_material,kind==='Edit'?props.item.texture_material:undefined);
    const typeControl=controls.find(n=>n.props.ariaLabel==='Type');
    typeControl.props.onChange('Tank Top'); tree=render();
    assert.equal(states[formIndex].sleeve_length,''); assert.equal(states[formIndex].shoulder_neck_style,'');
@@ -172,7 +169,7 @@ function nodes(root) { return React.isValidElement(root) ? [root,...React.Childr
   react:hooks,'lucide-react':new Proxy({},{get:()=>noop}),'react-dom':{createPortal:element=>element},
  });
  let selection=['satin','lace'];
- const opts=t.getTextureMaterialOptions('tops').map(value=>({value,label:value}));
+ const opts=['ribbed','satin','lace','denim'].map(value=>({value,label:value}));
  const renderMulti=()=>{index=0;return SelectDropdown({values:selection,onValuesChange:values=>{selection=values;},placeholder:'Select Texture / Material',options:opts});};
  states=[true,0,{left:0,top:0,minWidth:200}];
  let dropdown=renderMulti();

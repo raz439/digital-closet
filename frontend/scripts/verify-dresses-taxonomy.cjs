@@ -10,14 +10,14 @@ function load(file, overrides = {}) {
  return module.exports;
 }
 const t=load('src/lib/supabase.ts');
-const sleeves=['sleeveless','short sleeve','half sleeve','3/4 sleeve','long sleeve'];
-const shoulders=['regular','thin straps','halter','one shoulder','off shoulder','strapless'];
-const patterns=['solid','stripes','floral','plaid','animal print','printed','polka dots','sequins / glitter','other'];
-const textures=['satin','velvet','lace','mesh','knit','ribbed','denim','leather / faux leather','linen','other'];
+const sleeves=['sleeveless','short sleeve','long sleeve'];
+const shoulders=[];
+const patterns=['solid','stripes','floral','plaid','animal print','graphic / printed','polka dots','sequins / glitter','other'];
+const textures=[];
 const expected={
- Dress:{fits:['slim','regular','flowy','tailored'],lengths:['mini','midi','maxi'],sleeves,shoulders,patterns,textures},
+ Dress:{fits:['slim','regular','loose','flowy'],lengths:['mini','midi','maxi'],sleeves,shoulders,patterns,textures},
  Jumpsuit:{fits:['slim','regular','loose','flowy','tailored'],lengths:['short','knee length','3/4 length','ankle length','full length'],sleeves,shoulders,patterns,textures},
- Other:{fits:['slim','regular','loose','flowy','tailored'],lengths:[],sleeves:[],shoulders:[],patterns,textures},
+ Other:{fits:['slim','regular','loose','flowy','tailored'],lengths:['mini','midi','maxi','short','knee length','3/4 length','ankle length','full length'],sleeves,shoulders,patterns,textures},
 };
 assert.deepEqual(t.getTypeOptions('dresses'),Object.keys(expected));
 for(const [type,e] of Object.entries(expected)) {
@@ -39,20 +39,20 @@ for(const [category,types] of Object.entries(baseline)) {
 }
 const base={id:'dress',user_id:null,name:'One piece',category:'dresses',sub_category:'Dress',brand:'Brand',notes:'Notes',favorite:true,image_url:'image',color:'blue',colors:['blue'],style:['casual'],season:['summer'],created_at:'2026-11-01',pattern:'solid',fit:'regular',item_length:'midi',sleeve_length:'short sleeve'};
 const cases=[
- ...['Dress','Jumpsuit'].flatMap(sub_category=>['halter','strapless','thin straps','one shoulder','off shoulder'].map(sleeve_length=>[{sub_category,sleeve_length},{sub_category,shoulder_neck_style:sleeve_length,sleeve_length:undefined}])),
- [{sleeve_length:'one-shoulder'},{shoulder_neck_style:'one shoulder',sleeve_length:undefined}],
+ ...['Dress','Jumpsuit'].flatMap(sub_category=>['halter','strapless','thin straps','one shoulder','off shoulder'].map(sleeve_length=>[{sub_category,sleeve_length},{sub_category,shoulder_neck_style:undefined,sleeve_length:undefined}])),
+ [{sleeve_length:'one-shoulder'},{shoulder_neck_style:undefined,sleeve_length:undefined}],
  [{sleeve_length:'long'},{sleeve_length:'long sleeve'}],
  [{sleeve_length:'halter',shoulder_neck_style:'strapless'},{shoulder_neck_style:'strapless'}],
- [{sub_category:'Other',sleeve_length:'halter',shoulder_neck_style:'one shoulder',item_length:'midi'},{sleeve_length:undefined,shoulder_neck_style:undefined,item_length:undefined}],
- [{pattern:'lace'},{pattern:undefined,texture_material:['lace']}],
- [{pattern:'denim'},{pattern:undefined,texture_material:['denim']}],
- [{pattern:'knit / ribbed'},{pattern:undefined,texture_material:['knit','ribbed']}],
- [{pattern:'graphic'},{pattern:'printed'}],
+ [{sub_category:'Other',sleeve_length:'halter',shoulder_neck_style:'one shoulder',item_length:'midi'},{sleeve_length:undefined,shoulder_neck_style:'one shoulder',item_length:'midi'}],
+ [{pattern:'lace'},{pattern:undefined,texture_material:undefined}],
+ [{pattern:'denim'},{pattern:undefined,texture_material:undefined}],
+ [{pattern:'knit / ribbed'},{pattern:undefined,texture_material:undefined}],
+ [{pattern:'graphic'},{pattern:'graphic / printed'}],
  [{fit:'fitted'},{fit:'slim'}],
  [{fit:'oversized'},{fit:undefined}],
- [{fit:'loose'},{fit:undefined}],
+ [{fit:'loose'},{fit:'loose'}],
  [{sub_category:'Jumpsuit',fit:'loose'},{fit:'loose'}],
- [{texture_material:['silk','lace']},{texture_material:['lace']}],
+ [{texture_material:['silk','lace']},{texture_material:['silk','lace']}],
 ];
 for(const [input,output] of cases) {
  const original={...base,...input},before=JSON.stringify(original);
@@ -65,12 +65,12 @@ for(const [input,output] of cases) {
 for(const category of ['tops','bottoms','knitwear','jackets-coats','shoes','bags','accessories']){const item={...base,category};assert.equal(t.normalizeDressesItem(item),item);}
 let stored=JSON.stringify([{...base,fit:'fitted',sleeve_length:'halter',pattern:'lace'}]),writes=0;
 global.localStorage={getItem:()=>stored,setItem:(_,value)=>{stored=value;writes++;}};
-const read=t.getLocalItems()[0];assert.equal(writes,0);assert.equal(read.shoulder_neck_style,'halter');assert.equal(read.legacy_dress_attributes.fit,'fitted');assert.equal(read.legacy_dress_attributes.sleeve_length,'halter');
-t.updateLocalItem('dress',{notes:'Updated'});let persisted=JSON.parse(stored)[0];assert.equal(persisted.shoulder_neck_style,'halter');assert.equal(persisted.legacy_dress_attributes.pattern,'lace');
+const read=t.getLocalItems()[0];assert.equal(writes,0);assert.equal(read.sleeve_length,'halter');assert.equal(read.fit,'fitted');assert.equal(t.normalizeDressesItem(read).legacy_dress_attributes.sleeve_length,'halter');
+t.updateLocalItem('dress',{notes:'Updated'});let persisted=JSON.parse(stored)[0];assert.equal(persisted.sleeve_length,'halter');assert.equal(persisted.pattern,'lace');
 t.updateLocalItem('dress',{fit:undefined});assert.equal(JSON.parse(stored)[0].fit,undefined);
 const added=t.addLocalItem({...base,shoulder_neck_style:'one shoulder',texture_material:['satin','lace']});assert.equal(t.getLocalItems().find(item=>item.id===added.id).shoulder_neck_style,'one shoulder');
 const ai=t.normalizeAITags({category:'dresses',subCategory:'Jumpsuit',fit:'loose',itemLength:'short',sleeveLength:'halter',pattern:'graphic',colors:['blue'],style:'casual',season:'summer',textureMaterial:['linen']});
-assert.equal(ai.shoulderNeckStyle,'halter');assert.equal(ai.sleeveLength,'');assert.equal(ai.pattern,'printed');assert.equal(ai.fit,'loose');assert.deepEqual(ai.textureMaterial,['linen']);
+assert.equal(ai.shoulderNeckStyle,undefined);assert.equal(ai.sleeveLength,'');assert.equal(ai.pattern,'graphic / printed');assert.equal(ai.fit,'loose');assert.deepEqual(ai.textureMaterial,['linen']);
 let states,index;
 const hooks={useState(initial){const i=index++;if(!(i in states))states[i]=typeof initial==='function'?initial():initial;return[states[i],value=>{states[i]=typeof value==='function'?value(states[i]):value;}];},useRef:value=>({current:value}),useEffect(){}};
 const noop=()=>null;
@@ -92,18 +92,18 @@ function nodes(root){return React.isValidElement(root)?[root,...React.Children.t
    if(kind==='Upload'){states[0]='review';states[3]='image';states[1]={...states[1],...data,item_length:data.item_length||'',sleeve_length:data.sleeve_length||'',shoulder_neck_style:data.shoulder_neck_style||''};}
    const controls=nodes(render());
    const order=controls.filter(n=>['Fit','Item length','Sleeve length','Shoulder / neck style','Pattern','Texture / material'].includes(n.props.ariaLabel)).map(n=>n.props.ariaLabel);
-   assert.deepEqual(order,['Fit',...(e.lengths.length?['Item length']:[]),...(e.sleeves.length?['Sleeve length']:[]),...(e.shoulders.length?['Shoulder / neck style']:[]),'Pattern','Texture / material']);
+   assert.deepEqual(order,['Fit',...(e.lengths.length?['Item length']:[]),...(e.sleeves.length?['Sleeve length']:[]),...(e.shoulders.length?['Shoulder / neck style']:[]),'Pattern']);
    for(const [aria,options] of [['Fit',e.fits],['Item length',e.lengths],['Sleeve length',e.sleeves],['Shoulder / neck style',e.shoulders],['Pattern',e.patterns],['Texture / material',e.textures]]) {
     const control=controls.find(n=>n.props.ariaLabel===aria);
     if(options.length)assert.deepEqual(control.props.options.filter(o=>o.value).map(o=>o.value),options);else assert.equal(control,undefined);
    }
    assert.equal(controls.some(n=>n.props.ariaLabel==='Rise'||n.props.ariaLabel==='Neckline'),false);
    await controls.find(n=>n.type==='form').props.onSubmit({preventDefault(){}});
-   assert.ok(saved);assert.equal(saved.fit,data.fit);assert.equal(saved.item_length,data.item_length);assert.equal(saved.sleeve_length,data.sleeve_length);assert.equal(saved.shoulder_neck_style,data.shoulder_neck_style);assert.deepEqual(saved.texture_material,data.texture_material);
+   assert.ok(saved);assert.equal(saved.fit,data.fit);assert.equal(saved.item_length,data.item_length);assert.equal(saved.sleeve_length,data.sleeve_length);assert.equal(saved.shoulder_neck_style,data.shoulder_neck_style);assert.deepEqual(saved.texture_material,kind==='Edit'?data.texture_material:undefined);
    controls.find(n=>n.props.ariaLabel==='Type').props.onChange('Other');
-   assert.equal(states[formIndex].item_length,'');assert.equal(states[formIndex].sleeve_length,'');assert.equal(states[formIndex].shoulder_neck_style,'');assert.deepEqual(states[formIndex].texture_material,['satin','lace']);
+   assert.equal(states[formIndex].item_length,data.item_length);assert.equal(states[formIndex].sleeve_length,data.sleeve_length);assert.equal(states[formIndex].shoulder_neck_style,'');assert.deepEqual(states[formIndex].texture_material,[]);
    if(type==='Jumpsuit'){
-    states[formIndex].fit='loose';controls.find(n=>n.props.ariaLabel==='Type').props.onChange('Dress');assert.equal(states[formIndex].fit,'');
+    states[formIndex].fit='loose';controls.find(n=>n.props.ariaLabel==='Type').props.onChange('Dress');assert.equal(states[formIndex].fit,'loose');
    }
    controls.find(n=>n.props.ariaLabel==='Category').props.onChange('shoes');assert.equal(states[formIndex].shoulder_neck_style,'');assert.deepEqual(states[formIndex].texture_material,[]);
   }
@@ -111,14 +111,15 @@ function nodes(root){return React.isValidElement(root)?[root,...React.Children.t
    states=[];index=0;let saved;
    const controls=nodes(Component({item:{...base,sleeve_length:'strapless',pattern:'denim'},onClose(){},onSave:async value=>{saved=value;}}));
    await controls.find(n=>n.type==='form').props.onSubmit({preventDefault(){}});
-   assert.equal(saved.shoulder_neck_style,'strapless');assert.deepEqual(saved.texture_material,['denim']);assert.equal(saved.legacy_dress_attributes.sleeve_length,'strapless');assert.equal(saved.legacy_dress_attributes.pattern,'denim');
+   assert.equal(saved.shoulder_neck_style,undefined);assert.equal(saved.texture_material,undefined);assert.equal(saved.legacy_dress_attributes.sleeve_length,'strapless');assert.equal(saved.legacy_dress_attributes.pattern,'denim');
   }
  }
  const {FilterBar}=load('src/components/FilterBar.tsx',deps);
  assert.deepEqual(nodes(FilterBar({filters:{category:'dresses',type:'',color:'',style:'all',season:'all',search:''},onChange(){}})).find(n=>n.props.ariaLabel==='Filter by type').props.options.slice(1).map(o=>o.value),Object.keys(expected));
  const {ItemDetailsModal}=load('src/components/ItemDetailsModal.tsx',deps);states=[];index=0;
  const details=nodes(ItemDetailsModal({item:{...base,sleeve_length:'halter',pattern:'lace'},onClose(){},onEdit(){},onStyle(){},onStyleWithAI(){}}));
- assert.equal(details.find(n=>n.props.label==='Shoulder / Neck Style').props.value,'halter');assert.deepEqual(details.find(n=>n.props.label==='Texture / Material').props.value,['lace']);
+ assert.equal(details.some(n=>n.props.label==='Shoulder / Neck Style'||n.props.label==='Texture / Material'),false);
  console.log('PASS Dress/Jumpsuit/Other values, field order/visibility, Add/Edit saves and type changes, filter/details, legacy constructions/materials and archival, non-writing reads, persistence and AI normalization.');
  console.log('PASS all non-Dresses taxonomy options match the pre-change snapshot, including Tops and Bottoms.');
 })().catch(error=>{console.error(error);process.exitCode=1;});
+

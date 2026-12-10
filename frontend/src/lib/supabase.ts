@@ -85,7 +85,7 @@ export function getPatternOptions(category: Category | '', subCategory: string):
   if (category === 'jackets-coats') return getJacketsTypeRules(subCategory).patterns;
   if (category === 'shoes') return SHOE_PATTERN_OPTIONS;
   if (category === 'bags') return BAG_PATTERN_OPTIONS;
-  if (category === 'accessories') return SIMPLE_PATTERN_OPTIONS;
+  if (category === 'accessories') return ['jewelry', 'watch'].includes(subCategory.trim().toLowerCase()) ? [] : SIMPLE_PATTERN_OPTIONS;
   return [];
 }
 
@@ -109,7 +109,8 @@ export function getValidPattern(category: Category | '', subCategory: string, pa
     dots: 'polka dots',
     geometric: 'graphic',
   };
-  if (category === 'dresses' || category === 'jackets-coats') { aliases.graphic = 'printed'; aliases.geometric = 'printed'; }
+  if (['tops', 'dresses', 'knitwear', 'jackets-coats'].includes(category)) { aliases.graphic = 'graphic / printed'; aliases.printed = 'graphic / printed'; aliases.geometric = 'graphic / printed'; }
+  if (category === 'bottoms' && subCategory.toLowerCase() === 'sweatpants') { aliases.graphic = 'graphic / printed'; aliases.printed = 'graphic / printed'; }
   const normalized = normalizeOption(pattern);
   return getValidOption(getPatternOptions(category, subCategory), aliases[normalized] ?? pattern);
 }
@@ -187,6 +188,21 @@ export function getValidHeelHeight(category: Category | '', subCategory: string,
   return category === 'shoes' ? getValidShoeHeelHeight(subCategory, height) : '';
 }
 
+export const BOOT_LENGTH_OPTIONS = ['ankle', 'mid calf', 'knee high', 'over the knee'];
+export const BAG_SIZE_OPTIONS = ['small', 'medium', 'large'];
+export function getBootLengthOptions(category: Category | '', subCategory: string): string[] {
+  return category === 'shoes' && subCategory === 'Boots' ? BOOT_LENGTH_OPTIONS : [];
+}
+export function getBagSizeOptions(category: Category | '', subCategory: string): string[] {
+  return category === 'bags' && subCategory === 'Handbag / Shoulder Bag' ? BAG_SIZE_OPTIONS : [];
+}
+export function getValidBootLength(category: Category | '', subCategory: string, value: string): string {
+  return getValidOption(getBootLengthOptions(category, subCategory), value);
+}
+export function getValidBagSize(category: Category | '', subCategory: string, value: string): string {
+  return getValidOption(getBagSizeOptions(category, subCategory), value);
+}
+
 export interface ClothingItem {
   id: string;
   user_id: string | null;
@@ -211,6 +227,8 @@ export interface ClothingItem {
   item_length?: string;
   shoe_type?: string;
   heel_height?: string;
+  boot_length?: string;
+  bag_size?: string;
   shoulder_neck_style?: string;
   texture_material?: string[];
   legacy_top_attributes?: Record<string, string>;
@@ -336,8 +354,9 @@ export function getCategoryLabel(category: string): string {
   return labels[category] || category;
 }
 
-export function normalizeFit(fit?: string, category?: Category | '', subCategory = ''): string | undefined {
-  if (category === 'bottoms' && subCategory.trim().toLowerCase() === 'skirt' && fit?.trim().toLowerCase() === 'fitted') return 'fitted';
+export function normalizeFit(fit?: string, _category?: Category | '', _subCategory?: string): string | undefined {
+  void _category;
+  void _subCategory;
   return fit?.toLowerCase() === 'fitted' ? 'slim' : fit;
 }
 
@@ -351,33 +370,13 @@ export function generateId(): string {
 }
 
 // LocalStorage operations for items
+function getStoredItems(): ClothingItem[] {
+  try { return JSON.parse(localStorage.getItem(ITEMS_KEY) || '[]') as ClothingItem[]; }
+  catch (error) { console.error('Error loading items from localStorage:', error); return []; }
+}
+
 export function getLocalItems(): ClothingItem[] {
-  try {
-    const data = localStorage.getItem(ITEMS_KEY);
-    if (!data) return [];
-
-    const items = JSON.parse(data) as ClothingItem[];
-    let changed = false;
-    const normalizedItems = items.map((item) => {
-      const normalizedCategory = normalizeCategory(item.category);
-      if (normalizedCategory === 'jackets-coats') return item; // Outerwear compatibility is a non-writing view below.
-      const normalizedFit = ['bottoms', 'dresses', 'shoes', 'bags', 'knitwear', 'jackets-coats'].includes(normalizedCategory) ? item.fit : normalizeFit(item.fit);
-      if (normalizedCategory !== item.category || normalizedFit !== item.fit) {
-        changed = true;
-        return { ...item, category: normalizedCategory, fit: normalizedFit };
-      }
-      return item;
-    });
-
-    if (changed) {
-      saveLocalItems(normalizedItems);
-    }
-
-    return normalizedItems.map(item => normalizeJacketsItem(normalizeKnitwearItem(normalizeBagsItem(normalizeShoesItem(normalizeDressesItem(normalizeBottomsItem(normalizeTopsItem(item))))))));
-  } catch (error) {
-    console.error('Error loading items from localStorage:', error);
-    return [];
-  }
+  return getStoredItems();
 }
 
 export function saveLocalItems(items: ClothingItem[]): void {
@@ -390,7 +389,7 @@ export function saveLocalItems(items: ClothingItem[]): void {
 }
 
 export function addLocalItem(item: Omit<ClothingItem, 'id' | 'created_at'>): ClothingItem {
-  const items = getLocalItems();
+  const items = getStoredItems();
   const newItem: ClothingItem = {
     ...item,
     category: normalizeCategory(item.category),
@@ -404,7 +403,7 @@ export function addLocalItem(item: Omit<ClothingItem, 'id' | 'created_at'>): Clo
 }
 
 export function updateLocalItem(id: string, updates: Partial<ClothingItem>): ClothingItem | null {
-  const items = getLocalItems();
+  const items = getStoredItems();
   const index = items.findIndex((item) => item.id === id);
   if (index === -1) {
     console.error('Item not found:', id);
@@ -414,19 +413,16 @@ export function updateLocalItem(id: string, updates: Partial<ClothingItem>): Clo
     ...items[index],
     ...updates,
     category: updates.category ? normalizeCategory(updates.category) : items[index].category,
-    fit: normalizeFit(
-      ['bottoms', 'dresses', 'knitwear', 'jackets-coats'].includes(updates.category ? normalizeCategory(updates.category) : items[index].category) && Object.prototype.hasOwnProperty.call(updates, 'fit')
-        ? updates.fit : updates.fit ?? items[index].fit,
-      updates.category ? normalizeCategory(updates.category) : items[index].category,
-      updates.sub_category ?? items[index].sub_category,
-    ),
+    fit: Object.prototype.hasOwnProperty.call(updates, 'fit')
+      ? normalizeFit(updates.fit, updates.category ? normalizeCategory(updates.category) : items[index].category, updates.sub_category ?? items[index].sub_category)
+      : items[index].fit,
   };
   saveLocalItems(items);
   return items[index];
 }
 
 export function deleteLocalItem(id: string): boolean {
-  const items = getLocalItems();
+  const items = getStoredItems();
   const filteredItems = items.filter((item) => item.id !== id);
   if (filteredItems.length === items.length) {
     console.error('Item not found for deletion:', id);
@@ -556,3 +552,4 @@ export function deleteLocalOutfit(id: string): boolean {
   saveLocalOutfits(filteredOutfits);
   return true;
 }
+

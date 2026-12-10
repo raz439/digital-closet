@@ -15,6 +15,7 @@ const patterns=['solid','animal print','sequins / glitter','other'];
 assert.deepEqual(t.getTypeOptions('bags'),types);
 for(const type of types){
  assert.deepEqual(t.getPatternOptions('bags',type),patterns);
+ assert.deepEqual(t.getBagSizeOptions('bags',type),type===types[0]?['small','medium','large']:[]);
  for(const getOptions of [t.getFitOptions,t.getItemLengthOptions,t.getSleeveOptions,t.getShoulderNeckOptions,t.getTextureMaterialOptions,t.getRiseOptions,t.getHeelHeightOptions])assert.deepEqual(getOptions('bags',type),[]);
 }
 const baseline=JSON.parse(fs.readFileSync('scripts/bags-other-categories-baseline.json','utf8'));
@@ -49,8 +50,8 @@ for(const [input,output] of cases){
 for(const category of Object.keys(baseline)){const item={...base,category};assert.equal(t.normalizeBagsItem(item),item);}
 let stored=JSON.stringify([{...base,sub_category:'Crossbody Bag',fit:'fitted'}]),writes=0;
 global.localStorage={getItem:()=>stored,setItem:(_,value)=>{stored=value;writes++;}};
-const raw=stored,read=t.getLocalItems()[0];assert.equal(stored,raw);assert.equal(writes,0);assert.equal(read.sub_category,types[0]);assert.equal(read.fit,'fitted');assert.equal(read.legacy_bag_attributes.sub_category,'Crossbody Bag');
-t.updateLocalItem('bag',{notes:'Updated'});const persisted=JSON.parse(stored)[0];assert.equal(persisted.legacy_bag_attributes.sub_category,'Crossbody Bag');assert.equal(persisted.sub_category,types[0]);assert.equal(persisted.name,base.name);
+const raw=stored,read=t.getLocalItems()[0];assert.equal(stored,raw);assert.equal(writes,0);assert.equal(read.sub_category,'Crossbody Bag');assert.equal(read.fit,'fitted');assert.equal(t.normalizeBagsItem(read).sub_category,types[0]);
+t.updateLocalItem('bag',{notes:'Updated'});const persisted=JSON.parse(stored)[0];assert.equal(persisted.sub_category,'Crossbody Bag');assert.equal(persisted.name,base.name);
 const ai=t.normalizeAITags({category:'bags',subCategory:'Tote Bag',pattern:'solid',colors:['black'],fit:'',sleeveLength:'',itemLength:'',style:'classic',season:'all year'});assert.equal(ai.subCategory,types[0]);
 let states,index;
 const hooks={useState(initial){const i=index++;if(!(i in states))states[i]=typeof initial==='function'?initial():initial;return[states[i],value=>{states[i]=typeof value==='function'?value(states[i]):value;}];},useRef:value=>({current:value}),useEffect(){}};
@@ -73,10 +74,14 @@ function nodes(root){return React.isValidElement(root)?[root,...React.Children.t
    assert.deepEqual(controls.find(n=>n.props.ariaLabel==='Type').props.options.filter(o=>o.value).map(o=>o.value),types);
    assert.deepEqual(controls.find(n=>n.props.ariaLabel==='Pattern').props.options.filter(o=>o.value).map(o=>o.value),patterns);
    assert.deepEqual(controls.filter(n=>['Type','Pattern'].includes(n.props.ariaLabel)).map(n=>n.props.ariaLabel),['Type','Pattern']);
-   for(const forbidden of ['Fit','Item length','Sleeve length','Shoulder / neck style','Rise','Heel height','Texture / material','Size','Strap type','Closure','Handle type','Hardware','Bag shape','Occasion'])assert.equal(controls.some(n=>n.props.ariaLabel===forbidden),false);
+   for(const forbidden of ['Fit','Item length','Sleeve length','Shoulder / neck style','Rise','Heel height','Texture / material','Strap type','Closure','Handle type','Hardware','Bag shape','Occasion'])assert.equal(controls.some(n=>n.props.ariaLabel===forbidden),false);
+   const size=controls.find(n=>n.props.ariaLabel==='Bag size');
+   assert.equal(Boolean(size),type===types[0]);
+   if(size){assert.deepEqual(size.props.options.filter(o=>o.value).map(o=>o.value),['small','medium','large']);size.props.onChange('medium');}
    controls.find(n=>n.props.ariaLabel==='Pattern').props.onChange('animal print');
    await nodes(render()).find(n=>n.type==='form').props.onSubmit({preventDefault(){}});
-   assert.ok(saved);assert.equal(saved.sub_category,type);assert.equal(saved.pattern,'animal print');assert.equal(saved.name,base.name);assert.deepEqual(saved.colors,base.colors);assert.equal(saved.brand,base.brand);assert.equal(saved.notes,base.notes);
+   assert.ok(saved);assert.equal(saved.sub_category,type);assert.equal(saved.pattern,'animal print');assert.equal(saved.bag_size,type===types[0]?'medium':undefined);assert.equal(saved.name,base.name);assert.deepEqual(saved.colors,base.colors);assert.equal(saved.brand,base.brand);assert.equal(saved.notes,base.notes);
+   if(size){controls.find(n=>n.props.ariaLabel==='Type').props.onChange('Clutch');assert.equal(states[kind==='Upload'?1:0].bag_size,'');assert.equal(nodes(render()).some(n=>n.props.ariaLabel==='Bag size'),false);}
   }
   if(kind==='Edit'){
    for(const sub_category of ['Shoulder Bag','Handbag','Crossbody Bag','Tote Bag','Clutch','Backpack','Duffel Bag']){
@@ -90,8 +95,8 @@ function nodes(root){return React.isValidElement(root)?[root,...React.Children.t
  }
  const {FilterBar}=load('src/components/FilterBar.tsx',deps);assert.deepEqual(nodes(FilterBar({filters:{category:'bags',type:'',color:'',style:'all',season:'all',search:''},onChange(){}})).find(n=>n.props.ariaLabel==='Filter by type').props.options.slice(1).map(o=>o.value),types);
  const {ItemDetailsModal}=load('src/components/ItemDetailsModal.tsx',deps);states=[];index=0;
- const details=nodes(ItemDetailsModal({item:{...base,sub_category:'Tote Bag',fit:'fitted'},onClose(){},onEdit(){},onStyle(){},onStyleWithAI(){}}));
- assert.equal(details.find(n=>n.props.label==='Type').props.value,types[0]);assert.equal(details.some(n=>n.props.label==='Fit'||n.props.label==='Texture / Material'),false);
+ const details=nodes(ItemDetailsModal({item:{...base,sub_category:'Tote Bag',fit:'fitted',bag_size:'small'},onClose(){},onEdit(){},onStyle(){},onStyleWithAI(){}}));
+ assert.equal(details.find(n=>n.props.label==='Type').props.value,types[0]);assert.equal(details.find(n=>n.props.label==='Size').props.value,'small');assert.equal(details.some(n=>n.props.label==='Fit'||n.props.label==='Texture / Material'),false);
  assert.deepEqual(details.filter(n=>['Type','Pattern'].includes(n.props.label)).map(n=>n.props.label),['Type','Pattern']);
  console.log('PASS all 4 Bags Types and exact patterns, Add/Edit controls and saves, filters/details, legacy regular-bag grouping and unknown-type archival, read-only compatibility and persistence.');
  console.log('PASS all non-Bags option lists match the pre-change snapshot, including Tops, Bottoms, Dresses & Jumpsuits and Shoes.');

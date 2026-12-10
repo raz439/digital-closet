@@ -1,4 +1,4 @@
-import { Category, getFitOptions, getItemLengthOptions, getPatternOptions, getRiseOptions, getTextureMaterialOptions } from '../lib/supabase';
+import { Category, getFitOptions, getItemLengthOptions, getPatternOptions, getRiseOptions } from '../lib/supabase';
 import { SelectDropdown } from './SelectDropdown';
 
 interface BottomAttributeFieldsProps {
@@ -16,7 +16,7 @@ interface BottomAttributeFieldsProps {
   onTextureChange: (values: string[]) => void;
 }
 
-export function BottomAttributeFields({ category, subCategory, fit, itemLength, rise, pattern, textureMaterial, onFitChange, onLengthChange, onRiseChange, onPatternChange, onTextureChange }: BottomAttributeFieldsProps) {
+export function BottomAttributeFields({ category, subCategory, fit, itemLength, rise, pattern, onFitChange, onLengthChange, onRiseChange, onPatternChange }: BottomAttributeFieldsProps) {
   if (category !== 'bottoms') return null;
   const fields = [
     { label: subCategory === 'Jeans' ? 'Fit / Cut' : 'Fit', ariaLabel: 'Fit', placeholder: 'Select fit', value: fit, options: getFitOptions(category, subCategory), onChange: onFitChange },
@@ -24,7 +24,6 @@ export function BottomAttributeFields({ category, subCategory, fit, itemLength, 
     { label: 'Rise', ariaLabel: 'Rise', placeholder: 'Select rise', value: rise, options: getRiseOptions(category, subCategory), onChange: onRiseChange },
     { label: 'Pattern', ariaLabel: 'Pattern', placeholder: 'Select pattern', value: pattern, options: getPatternOptions(category, subCategory), onChange: onPatternChange },
   ];
-  const textures = getTextureMaterialOptions(category, subCategory);
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       {fields.filter(field => field.options.length > 0).map(field => (
@@ -40,20 +39,6 @@ export function BottomAttributeFields({ category, subCategory, fit, itemLength, 
           />
         </div>
       ))}
-      {textures.length > 0 && (
-        <div className="min-w-0">
-          <label className="mb-1 block text-[9px] uppercase tracking-[0.16em] text-stone-400">Texture / Material</label>
-          <SelectDropdown
-            values={textureMaterial}
-            onValuesChange={onTextureChange}
-            placeholder="Select Texture / Material"
-            options={textures.map(value => ({ value, label: value }))}
-            ariaLabel="Texture / material"
-            capitalizeOptions
-            className="w-full text-[11px]"
-          />
-        </div>
-      )}
     </div>
   );
 }

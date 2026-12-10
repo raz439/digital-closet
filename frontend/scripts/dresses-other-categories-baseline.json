@@ -7,7 +7,7 @@
         "floral",
         "plaid",
         "animal print",
-        "graphic",
+        "graphic / printed",
         "polka dots",
         "sequins / glitter",
         "other"
@@ -16,17 +16,7 @@
       "fits": [],
       "sleeves": [],
       "shoulders": [],
-      "textures": [
-        "ribbed",
-        "knit",
-        "lace",
-        "mesh",
-        "satin",
-        "velvet",
-        "denim",
-        "leather / faux leather",
-        "other"
-      ],
+      "textures": [],
       "rises": [],
       "hasSleeves": false
     },
@@ -37,7 +27,65 @@
         "floral",
         "plaid",
         "animal print",
-        "graphic",
+        "graphic / printed",
+        "polka dots",
+        "sequins / glitter",
+        "other"
+      ],
+      "lengths": [
+        "cropped",
+        "regular",
+        "long"
+      ],
+      "fits": [
+        "slim",
+        "regular",
+        "loose",
+        "oversized"
+      ],
+      "sleeves": [],
+      "shoulders": [],
+      "textures": [],
+      "rises": [],
+      "hasSleeves": false
+    },
+    "Tank Top": {
+      "patterns": [
+        "solid",
+        "stripes",
+        "floral",
+        "plaid",
+        "animal print",
+        "graphic / printed",
+        "polka dots",
+        "sequins / glitter",
+        "other"
+      ],
+      "lengths": [
+        "cropped",
+        "regular",
+        "long"
+      ],
+      "fits": [
+        "slim",
+        "regular",
+        "loose",
+        "flowy"
+      ],
+      "sleeves": [],
+      "shoulders": [],
+      "textures": [],
+      "rises": [],
+      "hasSleeves": false
+    },
+    "Button-Up Shirt": {
+      "patterns": [
+        "solid",
+        "stripes",
+        "floral",
+        "plaid",
+        "animal print",
+        "graphic / printed",
         "polka dots",
         "sequins / glitter",
         "other"
@@ -55,200 +103,21 @@
       ],
       "sleeves": [
         "short sleeve",
-        "half sleeve",
-        "3/4 sleeve",
         "long sleeve"
       ],
       "shoulders": [],
-      "textures": [
-        "ribbed",
-        "knit",
-        "lace",
-        "mesh",
-        "satin",
-        "velvet",
-        "denim",
-        "leather / faux leather",
-        "other"
-      ],
+      "textures": [],
       "rises": [],
       "hasSleeves": true
     },
-    "Tank Top": {
+    "Long Sleeve Top": {
       "patterns": [
         "solid",
         "stripes",
         "floral",
         "plaid",
         "animal print",
-        "graphic",
-        "polka dots",
-        "sequins / glitter",
-        "other"
-      ],
-      "lengths": [
-        "cropped",
-        "regular",
-        "long"
-      ],
-      "fits": [
-        "slim",
-        "regular",
-        "loose"
-      ],
-      "sleeves": [],
-      "shoulders": [],
-      "textures": [
-        "ribbed",
-        "knit",
-        "lace",
-        "mesh",
-        "satin",
-        "velvet",
-        "denim",
-        "leather / faux leather",
-        "other"
-      ],
-      "rises": [],
-      "hasSleeves": false
-    },
-    "Halter Top": {
-      "patterns": [
-        "solid",
-        "stripes",
-        "floral",
-        "plaid",
-        "animal print",
-        "graphic",
-        "polka dots",
-        "sequins / glitter",
-        "other"
-      ],
-      "lengths": [
-        "cropped",
-        "regular",
-        "long"
-      ],
-      "fits": [
-        "slim",
-        "regular",
-        "loose"
-      ],
-      "sleeves": [],
-      "shoulders": [],
-      "textures": [
-        "ribbed",
-        "knit",
-        "lace",
-        "mesh",
-        "satin",
-        "velvet",
-        "denim",
-        "leather / faux leather",
-        "other"
-      ],
-      "rises": [],
-      "hasSleeves": false
-    },
-    "Strapless": {
-      "patterns": [
-        "solid",
-        "stripes",
-        "floral",
-        "plaid",
-        "animal print",
-        "graphic",
-        "polka dots",
-        "sequins / glitter",
-        "other"
-      ],
-      "lengths": [
-        "cropped",
-        "regular",
-        "long"
-      ],
-      "fits": [
-        "slim",
-        "regular",
-        "loose"
-      ],
-      "sleeves": [],
-      "shoulders": [],
-      "textures": [
-        "ribbed",
-        "knit",
-        "lace",
-        "mesh",
-        "satin",
-        "velvet",
-        "denim",
-        "leather / faux leather",
-        "other"
-      ],
-      "rises": [],
-      "hasSleeves": false
-    },
-    "Blouse": {
-      "patterns": [
-        "solid",
-        "stripes",
-        "floral",
-        "plaid",
-        "animal print",
-        "graphic",
-        "polka dots",
-        "sequins / glitter",
-        "other"
-      ],
-      "lengths": [
-        "cropped",
-        "regular",
-        "long",
-        "asymmetric"
-      ],
-      "fits": [
-        "slim",
-        "regular",
-        "loose",
-        "oversized",
-        "flowy",
-        "tailored"
-      ],
-      "sleeves": [
-        "sleeveless",
-        "short sleeve",
-        "half sleeve",
-        "3/4 sleeve",
-        "long sleeve"
-      ],
-      "shoulders": [
-        "regular",
-        "thin straps",
-        "one shoulder",
-        "off shoulder"
-      ],
-      "textures": [
-        "ribbed",
-        "knit",
-        "lace",
-        "mesh",
-        "satin",
-        "velvet",
-        "denim",
-        "leather / faux leather",
-        "other"
-      ],
-      "rises": [],
-      "hasSleeves": true
-    },
-    "Button-Up Shirt": {
-      "patterns": [
-        "solid",
-        "stripes",
-        "floral",
-        "plaid",
-        "animal print",
-        "graphic",
+        "graphic / printed",
         "polka dots",
         "sequins / glitter",
         "other"
@@ -263,28 +132,13 @@
         "regular",
         "loose",
         "oversized",
-        "tailored"
+        "flowy"
       ],
-      "sleeves": [
-        "short sleeve",
-        "half sleeve",
-        "3/4 sleeve",
-        "long sleeve"
-      ],
+      "sleeves": [],
       "shoulders": [],
-      "textures": [
-        "ribbed",
-        "knit",
-        "lace",
-        "mesh",
-        "satin",
-        "velvet",
-        "denim",
-        "leather / faux leather",
-        "other"
-      ],
+      "textures": [],
       "rises": [],
-      "hasSleeves": true
+      "hasSleeves": false
     },
     "Bodysuit": {
       "patterns": [
@@ -293,7 +147,7 @@
         "floral",
         "plaid",
         "animal print",
-        "graphic",
+        "graphic / printed",
         "polka dots",
         "sequins / glitter",
         "other"
@@ -307,31 +161,41 @@
       "sleeves": [
         "sleeveless",
         "short sleeve",
-        "half sleeve",
-        "3/4 sleeve",
         "long sleeve"
       ],
-      "shoulders": [
-        "regular",
-        "thin straps",
-        "halter",
-        "one shoulder",
-        "off shoulder",
-        "strapless"
-      ],
-      "textures": [
-        "ribbed",
-        "knit",
-        "lace",
-        "mesh",
-        "satin",
-        "velvet",
-        "denim",
-        "leather / faux leather",
-        "other"
-      ],
+      "shoulders": [],
+      "textures": [],
       "rises": [],
       "hasSleeves": true
+    },
+    "Strapless": {
+      "patterns": [
+        "solid",
+        "stripes",
+        "floral",
+        "plaid",
+        "animal print",
+        "graphic / printed",
+        "polka dots",
+        "sequins / glitter",
+        "other"
+      ],
+      "lengths": [
+        "cropped",
+        "regular",
+        "long"
+      ],
+      "fits": [
+        "slim",
+        "regular",
+        "loose",
+        "flowy"
+      ],
+      "sleeves": [],
+      "shoulders": [],
+      "textures": [],
+      "rises": [],
+      "hasSleeves": false
     },
     "Other": {
       "patterns": [
@@ -340,35 +204,32 @@
         "floral",
         "plaid",
         "animal print",
-        "graphic",
+        "graphic / printed",
         "polka dots",
         "sequins / glitter",
         "other"
       ],
-      "lengths": [],
+      "lengths": [
+        "cropped",
+        "regular",
+        "long"
+      ],
       "fits": [
         "slim",
         "regular",
         "loose",
         "oversized",
-        "flowy",
-        "tailored"
+        "flowy"
       ],
-      "sleeves": [],
+      "sleeves": [
+        "sleeveless",
+        "short sleeve",
+        "long sleeve"
+      ],
       "shoulders": [],
-      "textures": [
-        "ribbed",
-        "knit",
-        "lace",
-        "mesh",
-        "satin",
-        "velvet",
-        "denim",
-        "leather / faux leather",
-        "other"
-      ],
+      "textures": [],
       "rises": [],
-      "hasSleeves": false
+      "hasSleeves": true
     }
   },
   "bottoms": {
@@ -438,23 +299,12 @@
         "slim",
         "regular",
         "loose",
-        "oversized",
         "flowy",
         "tailored"
       ],
       "sleeves": [],
       "shoulders": [],
-      "textures": [
-        "linen",
-        "satin",
-        "velvet",
-        "leather / faux leather",
-        "knit",
-        "ribbed",
-        "mesh",
-        "lace",
-        "other"
-      ],
+      "textures": [],
       "rises": [
         "low rise",
         "mid rise",
@@ -466,8 +316,7 @@
       "patterns": [
         "solid",
         "stripes",
-        "printed",
-        "graphic",
+        "graphic / printed",
         "other"
       ],
       "lengths": [
@@ -480,19 +329,11 @@
       "fits": [
         "slim",
         "regular",
-        "loose",
-        "oversized"
+        "baggy"
       ],
       "sleeves": [],
       "shoulders": [],
-      "textures": [
-        "fleece",
-        "cotton",
-        "knit",
-        "ribbed",
-        "velour / velvet",
-        "other"
-      ],
+      "textures": [],
       "rises": [],
       "hasSleeves": false
     },
@@ -518,7 +359,11 @@
       "sleeves": [],
       "shoulders": [],
       "textures": [],
-      "rises": [],
+      "rises": [
+        "low rise",
+        "mid rise",
+        "high rise"
+      ],
       "hasSleeves": false
     },
     "Skirt": {
@@ -539,34 +384,32 @@
         "maxi"
       ],
       "fits": [
-        "fitted",
+        "slim",
+        "regular",
         "flowy"
       ],
       "sleeves": [],
       "shoulders": [],
-      "textures": [
-        "denim",
-        "satin",
-        "velvet",
-        "leather / faux leather",
-        "knit",
-        "ribbed",
-        "lace",
-        "mesh",
-        "other"
+      "textures": [],
+      "rises": [
+        "low rise",
+        "mid rise",
+        "high rise"
       ],
-      "rises": [],
       "hasSleeves": false
     },
     "Other": {
       "patterns": [
         "solid",
         "stripes",
-        "floral",
-        "plaid",
-        "animal print",
+        "ripped",
         "printed",
+        "plaid",
+        "floral",
+        "animal print",
         "polka dots",
+        "graphic / printed",
+        "sequins / glitter",
         "other"
       ],
       "lengths": [
@@ -574,74 +417,47 @@
         "knee length",
         "3/4 length",
         "ankle length",
-        "full length"
+        "full length",
+        "mini",
+        "midi",
+        "maxi"
       ],
       "fits": [
+        "skinny",
+        "straight",
+        "wide leg",
+        "flared / bootcut",
+        "baggy",
+        "balloon / barrel",
+        "mom",
         "slim",
         "regular",
         "loose",
-        "oversized",
         "flowy",
-        "tailored"
+        "tailored",
+        "flared"
       ],
       "sleeves": [],
       "shoulders": [],
-      "textures": [
-        "denim",
-        "linen",
-        "satin",
-        "velvet",
-        "leather / faux leather",
-        "knit",
-        "ribbed",
-        "lace",
-        "mesh",
-        "other"
+      "textures": [],
+      "rises": [
+        "low rise",
+        "mid rise",
+        "high rise"
       ],
-      "rises": [],
       "hasSleeves": false
     }
   },
   "knitwear": {
     "": {
-      "patterns": [
-        "solid",
-        "stripes",
-        "floral",
-        "plaid",
-        "animal print",
-        "graphic",
-        "polka dots",
-        "sequins / glitter",
-        "lace",
-        "knit / ribbed",
-        "denim",
-        "other"
-      ],
-      "lengths": [
-        "cropped",
-        "regular",
-        "long"
-      ],
-      "fits": [
-        "slim",
-        "regular",
-        "loose",
-        "oversized",
-        "flowy",
-        "tailored"
-      ],
-      "sleeves": [
-        "sleeveless",
-        "short sleeve",
-        "half sleeve",
-        "3/4 sleeve",
-        "long sleeve"
-      ],
+      "patterns": [],
+      "lengths": [],
+      "fits": [],
+      "sleeves": [],
       "shoulders": [],
       "textures": [],
       "rises": [],
-      "hasSleeves": true
+      "hasSleeves": false
     },
     "Sweater": {
       "patterns": [
@@ -650,12 +466,9 @@
         "floral",
         "plaid",
         "animal print",
-        "graphic",
+        "graphic / printed",
         "polka dots",
         "sequins / glitter",
-        "lace",
-        "knit / ribbed",
-        "denim",
         "other"
       ],
       "lengths": [
@@ -667,21 +480,13 @@
         "slim",
         "regular",
         "loose",
-        "oversized",
-        "flowy",
-        "tailored"
+        "oversized"
       ],
-      "sleeves": [
-        "sleeveless",
-        "short sleeve",
-        "half sleeve",
-        "3/4 sleeve",
-        "long sleeve"
-      ],
+      "sleeves": [],
       "shoulders": [],
       "textures": [],
       "rises": [],
-      "hasSleeves": true
+      "hasSleeves": false
     },
     "Sweatshirt": {
       "patterns": [
@@ -690,12 +495,9 @@
         "floral",
         "plaid",
         "animal print",
-        "graphic",
+        "graphic / printed",
         "polka dots",
         "sequins / glitter",
-        "lace",
-        "knit / ribbed",
-        "denim",
         "other"
       ],
       "lengths": [
@@ -707,21 +509,13 @@
         "slim",
         "regular",
         "loose",
-        "oversized",
-        "flowy",
-        "tailored"
+        "oversized"
       ],
-      "sleeves": [
-        "sleeveless",
-        "short sleeve",
-        "half sleeve",
-        "3/4 sleeve",
-        "long sleeve"
-      ],
+      "sleeves": [],
       "shoulders": [],
       "textures": [],
       "rises": [],
-      "hasSleeves": true
+      "hasSleeves": false
     },
     "Hoodie": {
       "patterns": [
@@ -730,12 +524,9 @@
         "floral",
         "plaid",
         "animal print",
-        "graphic",
+        "graphic / printed",
         "polka dots",
         "sequins / glitter",
-        "lace",
-        "knit / ribbed",
-        "denim",
         "other"
       ],
       "lengths": [
@@ -747,21 +538,13 @@
         "slim",
         "regular",
         "loose",
-        "oversized",
-        "flowy",
-        "tailored"
+        "oversized"
       ],
-      "sleeves": [
-        "sleeveless",
-        "short sleeve",
-        "half sleeve",
-        "3/4 sleeve",
-        "long sleeve"
-      ],
+      "sleeves": [],
       "shoulders": [],
       "textures": [],
       "rises": [],
-      "hasSleeves": true
+      "hasSleeves": false
     },
     "Cardigan": {
       "patterns": [
@@ -770,12 +553,9 @@
         "floral",
         "plaid",
         "animal print",
-        "graphic",
+        "graphic / printed",
         "polka dots",
         "sequins / glitter",
-        "lace",
-        "knit / ribbed",
-        "denim",
         "other"
       ],
       "lengths": [
@@ -787,21 +567,13 @@
         "slim",
         "regular",
         "loose",
-        "oversized",
-        "flowy",
-        "tailored"
+        "oversized"
       ],
-      "sleeves": [
-        "sleeveless",
-        "short sleeve",
-        "half sleeve",
-        "3/4 sleeve",
-        "long sleeve"
-      ],
+      "sleeves": [],
       "shoulders": [],
       "textures": [],
       "rises": [],
-      "hasSleeves": true
+      "hasSleeves": false
     },
     "Knit Vest": {
       "patterns": [
@@ -810,12 +582,9 @@
         "floral",
         "plaid",
         "animal print",
-        "graphic",
+        "graphic / printed",
         "polka dots",
         "sequins / glitter",
-        "lace",
-        "knit / ribbed",
-        "denim",
         "other"
       ],
       "lengths": [
@@ -827,21 +596,13 @@
         "slim",
         "regular",
         "loose",
-        "oversized",
-        "flowy",
-        "tailored"
+        "oversized"
       ],
-      "sleeves": [
-        "sleeveless",
-        "short sleeve",
-        "half sleeve",
-        "3/4 sleeve",
-        "long sleeve"
-      ],
+      "sleeves": [],
       "shoulders": [],
       "textures": [],
       "rises": [],
-      "hasSleeves": true
+      "hasSleeves": false
     },
     "Other": {
       "patterns": [
@@ -850,12 +611,9 @@
         "floral",
         "plaid",
         "animal print",
-        "graphic",
+        "graphic / printed",
         "polka dots",
         "sequins / glitter",
-        "lace",
-        "knit / ribbed",
-        "denim",
         "other"
       ],
       "lengths": [
@@ -867,15 +625,11 @@
         "slim",
         "regular",
         "loose",
-        "oversized",
-        "flowy",
-        "tailored"
+        "oversized"
       ],
       "sleeves": [
         "sleeveless",
         "short sleeve",
-        "half sleeve",
-        "3/4 sleeve",
         "long sleeve"
       ],
       "shoulders": [],
@@ -886,67 +640,9 @@
   },
   "jackets-coats": {
     "": {
-      "patterns": [
-        "solid",
-        "stripes",
-        "floral",
-        "plaid",
-        "animal print",
-        "graphic",
-        "polka dots",
-        "sequins / glitter",
-        "lace",
-        "knit / ribbed",
-        "denim",
-        "other"
-      ],
-      "lengths": [
-        "cropped",
-        "regular",
-        "long"
-      ],
-      "fits": [
-        "slim",
-        "regular",
-        "loose",
-        "oversized",
-        "flowy",
-        "tailored"
-      ],
-      "sleeves": [],
-      "shoulders": [],
-      "textures": [],
-      "rises": [],
-      "hasSleeves": false
-    },
-    "Jacket": {
-      "patterns": [
-        "solid",
-        "stripes",
-        "floral",
-        "plaid",
-        "animal print",
-        "graphic",
-        "polka dots",
-        "sequins / glitter",
-        "lace",
-        "knit / ribbed",
-        "denim",
-        "other"
-      ],
-      "lengths": [
-        "cropped",
-        "regular",
-        "long"
-      ],
-      "fits": [
-        "slim",
-        "regular",
-        "loose",
-        "oversized",
-        "flowy",
-        "tailored"
-      ],
+      "patterns": [],
+      "lengths": [],
+      "fits": [],
       "sleeves": [],
       "shoulders": [],
       "textures": [],
@@ -960,12 +656,9 @@
         "floral",
         "plaid",
         "animal print",
-        "graphic",
+        "graphic / printed",
         "polka dots",
         "sequins / glitter",
-        "lace",
-        "knit / ribbed",
-        "denim",
         "other"
       ],
       "lengths": [
@@ -978,7 +671,6 @@
         "regular",
         "loose",
         "oversized",
-        "flowy",
         "tailored"
       ],
       "sleeves": [],
@@ -994,12 +686,9 @@
         "floral",
         "plaid",
         "animal print",
-        "graphic",
+        "graphic / printed",
         "polka dots",
         "sequins / glitter",
-        "lace",
-        "knit / ribbed",
-        "denim",
         "other"
       ],
       "lengths": [
@@ -1012,7 +701,6 @@
         "regular",
         "loose",
         "oversized",
-        "flowy",
         "tailored"
       ],
       "sleeves": [],
@@ -1021,19 +709,16 @@
       "rises": [],
       "hasSleeves": false
     },
-    "Trench Coat": {
+    "Jacket": {
       "patterns": [
         "solid",
         "stripes",
         "floral",
         "plaid",
         "animal print",
-        "graphic",
+        "graphic / printed",
         "polka dots",
         "sequins / glitter",
-        "lace",
-        "knit / ribbed",
-        "denim",
         "other"
       ],
       "lengths": [
@@ -1046,75 +731,6 @@
         "regular",
         "loose",
         "oversized",
-        "flowy",
-        "tailored"
-      ],
-      "sleeves": [],
-      "shoulders": [],
-      "textures": [],
-      "rises": [],
-      "hasSleeves": false
-    },
-    "Leather Jacket": {
-      "patterns": [
-        "solid",
-        "stripes",
-        "floral",
-        "plaid",
-        "animal print",
-        "graphic",
-        "polka dots",
-        "sequins / glitter",
-        "lace",
-        "knit / ribbed",
-        "denim",
-        "other"
-      ],
-      "lengths": [
-        "cropped",
-        "regular",
-        "long"
-      ],
-      "fits": [
-        "slim",
-        "regular",
-        "loose",
-        "oversized",
-        "flowy",
-        "tailored"
-      ],
-      "sleeves": [],
-      "shoulders": [],
-      "textures": [],
-      "rises": [],
-      "hasSleeves": false
-    },
-    "Denim Jacket": {
-      "patterns": [
-        "solid",
-        "stripes",
-        "floral",
-        "plaid",
-        "animal print",
-        "graphic",
-        "polka dots",
-        "sequins / glitter",
-        "lace",
-        "knit / ribbed",
-        "denim",
-        "other"
-      ],
-      "lengths": [
-        "cropped",
-        "regular",
-        "long"
-      ],
-      "fits": [
-        "slim",
-        "regular",
-        "loose",
-        "oversized",
-        "flowy",
         "tailored"
       ],
       "sleeves": [],
@@ -1130,12 +746,9 @@
         "floral",
         "plaid",
         "animal print",
-        "graphic",
+        "graphic / printed",
         "polka dots",
         "sequins / glitter",
-        "lace",
-        "knit / ribbed",
-        "denim",
         "other"
       ],
       "lengths": [
@@ -1148,7 +761,6 @@
         "regular",
         "loose",
         "oversized",
-        "flowy",
         "tailored"
       ],
       "sleeves": [],
@@ -1279,6 +891,21 @@
       "rises": [],
       "hasSleeves": false
     },
+    "Mules": {
+      "patterns": [
+        "solid",
+        "animal print",
+        "sequins / glitter",
+        "other"
+      ],
+      "lengths": [],
+      "fits": [],
+      "sleeves": [],
+      "shoulders": [],
+      "textures": [],
+      "rises": [],
+      "hasSleeves": false
+    },
     "Other": {
       "patterns": [
         "solid",
@@ -1311,37 +938,7 @@
       "rises": [],
       "hasSleeves": false
     },
-    "Shoulder Bag": {
-      "patterns": [
-        "solid",
-        "animal print",
-        "sequins / glitter",
-        "other"
-      ],
-      "lengths": [],
-      "fits": [],
-      "sleeves": [],
-      "shoulders": [],
-      "textures": [],
-      "rises": [],
-      "hasSleeves": false
-    },
-    "Tote Bag": {
-      "patterns": [
-        "solid",
-        "animal print",
-        "sequins / glitter",
-        "other"
-      ],
-      "lengths": [],
-      "fits": [],
-      "sleeves": [],
-      "shoulders": [],
-      "textures": [],
-      "rises": [],
-      "hasSleeves": false
-    },
-    "Backpack": {
+    "Handbag / Shoulder Bag": {
       "patterns": [
         "solid",
         "animal print",
@@ -1371,7 +968,7 @@
       "rises": [],
       "hasSleeves": false
     },
-    "Crossbody Bag": {
+    "Backpack": {
       "patterns": [
         "solid",
         "animal print",
@@ -1479,12 +1076,7 @@
       "hasSleeves": false
     },
     "Jewelry": {
-      "patterns": [
-        "solid",
-        "animal print",
-        "sequins / glitter",
-        "other"
-      ],
+      "patterns": [],
       "lengths": [],
       "fits": [],
       "sleeves": [],
@@ -1494,12 +1086,7 @@
       "hasSleeves": false
     },
     "Watch": {
-      "patterns": [
-        "solid",
-        "animal print",
-        "sequins / glitter",
-        "other"
-      ],
+      "patterns": [],
       "lengths": [],
       "fits": [],
       "sleeves": [],

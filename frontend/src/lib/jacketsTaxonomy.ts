@@ -1,19 +1,15 @@
+import { STANDARD_PATTERN_OPTIONS, STANDARD_TOP_LENGTHS } from './topsTaxonomy';
 export const JACKETS_TYPES = ['Blazer', 'Coat', 'Jacket', 'Other'];
-const FITS = ['slim', 'regular', 'loose', 'oversized'];
-const LENGTHS = ['cropped', 'regular', 'long'];
-const SLEEVES = ['sleeveless', 'short sleeve', 'half sleeve', '3/4 sleeve', 'long sleeve'];
-const PATTERNS = ['solid', 'stripes', 'plaid', 'animal print', 'printed', 'other'];
+const FITS = ['slim', 'regular', 'loose', 'oversized', 'tailored'];
 export interface JacketsTypeRules { fits: string[]; lengths: string[]; sleeves: string[]; patterns: string[]; }
 const JACKETS_RULES: Record<string, JacketsTypeRules> = {
-  blazer: { fits: [...FITS, 'tailored'], lengths: LENGTHS, sleeves: SLEEVES, patterns: PATTERNS },
-  coat: { fits: ['regular', 'loose', 'oversized', 'tailored'], lengths: LENGTHS, sleeves: SLEEVES, patterns: PATTERNS.filter(value => value !== 'stripes') },
-  jacket: { fits: FITS, lengths: LENGTHS, sleeves: SLEEVES, patterns: PATTERNS },
-  other: { fits: FITS, lengths: LENGTHS, sleeves: [], patterns: PATTERNS },
+  'blazer': { fits: FITS, lengths: STANDARD_TOP_LENGTHS, sleeves: [], patterns: STANDARD_PATTERN_OPTIONS },
+  'coat': { fits: FITS, lengths: STANDARD_TOP_LENGTHS, sleeves: [], patterns: STANDARD_PATTERN_OPTIONS },
+  'jacket': { fits: FITS, lengths: STANDARD_TOP_LENGTHS, sleeves: [], patterns: STANDARD_PATTERN_OPTIONS },
+  'other': { fits: FITS, lengths: STANDARD_TOP_LENGTHS, sleeves: [], patterns: STANDARD_PATTERN_OPTIONS },
 };
 const EMPTY_RULES: JacketsTypeRules = { fits: [], lengths: [], sleeves: [], patterns: [] };
-export function getJacketsTypeRules(type: string): JacketsTypeRules {
-  return JACKETS_RULES[type.trim().toLowerCase()] ?? EMPTY_RULES;
-}
+export function getJacketsTypeRules(type: string): JacketsTypeRules { return JACKETS_RULES[type.trim().toLowerCase()] ?? EMPTY_RULES; }
 
 export interface JacketsAttributes {
   category: string;
@@ -48,7 +44,7 @@ export function normalizeJacketsItem<T extends JacketsAttributes>(item: T): T {
   const sleeveAliases: Record<string, string> = { short: 'short sleeve', half: 'half sleeve', '3/4': '3/4 sleeve', long: 'long sleeve' };
   next.sleeve_length = valid(rules.sleeves, sleeveAliases[sleeve ?? ''] ?? sleeve);
   const pattern = item.pattern?.trim().toLowerCase();
-  const patternAliases: Record<string, string> = { striped: 'stripes', graphic: 'printed', geometric: 'printed' };
+  const patternAliases: Record<string, string> = { striped: 'stripes', graphic: 'graphic / printed', printed: 'graphic / printed', geometric: 'graphic / printed' };
   next.pattern = valid(rules.patterns, patternAliases[pattern ?? ''] ?? pattern);
   const legacy = { ...item.legacy_jackets_attributes };
   for (const key of ['sub_category', 'fit', 'item_length', 'sleeve_length', 'pattern'] as const) {

@@ -1,50 +1,19 @@
+import { STANDARD_PANTS_LENGTHS, STANDARD_RISES } from './topsTaxonomy';
 export const BOTTOM_TYPES = ['Jeans', 'Pants', 'Sweatpants', 'Leggings', 'Skirt', 'Other'];
-const PANT_LENGTHS = ['short', 'knee length', '3/4 length', 'ankle length', 'full length'];
-const GENERAL_FITS = ['slim', 'regular', 'loose', 'oversized', 'flowy', 'tailored'];
-const RISES = ['low rise', 'mid rise', 'high rise'];
-const GENERAL_PATTERNS = ['solid', 'stripes', 'floral', 'plaid', 'animal print', 'printed', 'polka dots', 'other'];
-
-export interface BottomTypeRules {
-  fits: string[];
-  lengths: string[];
-  rises: string[];
-  patterns: string[];
-  textures: string[];
-}
+export interface BottomTypeRules { fits: string[]; lengths: string[]; rises: string[]; patterns: string[]; textures: string[]; }
+const jeans = ['skinny', 'straight', 'wide leg', 'flared / bootcut', 'baggy', 'balloon / barrel', 'mom'];
+const pants = ['slim', 'regular', 'loose', 'flowy', 'tailored'];
+const skirtLengths = ['mini', 'midi', 'maxi'];
 const BOTTOM_RULES: Record<string, BottomTypeRules> = {
-  jeans: {
-    fits: ['skinny', 'straight', 'wide leg', 'flared / bootcut', 'baggy', 'balloon / barrel', 'mom'],
-    lengths: PANT_LENGTHS, rises: RISES,
-    patterns: ['solid', 'stripes', 'ripped', 'printed', 'other'], textures: [],
-  },
-  pants: {
-    fits: GENERAL_FITS, lengths: PANT_LENGTHS, rises: RISES,
-    patterns: ['solid', 'stripes', 'plaid', 'floral', 'animal print', 'printed', 'polka dots', 'other'],
-    textures: ['linen', 'satin', 'velvet', 'leather / faux leather', 'knit', 'ribbed', 'mesh', 'lace', 'other'],
-  },
-  sweatpants: {
-    fits: ['slim', 'regular', 'loose', 'oversized'], lengths: PANT_LENGTHS, rises: [],
-    patterns: ['solid', 'stripes', 'printed', 'graphic', 'other'],
-    textures: ['fleece', 'cotton', 'knit', 'ribbed', 'velour / velvet', 'other'],
-  },
-  leggings: {
-    fits: ['slim', 'flared'], lengths: PANT_LENGTHS, rises: [],
-    patterns: ['solid', 'printed', 'stripes', 'animal print', 'other'], textures: [],
-  },
-  skirt: {
-    fits: ['fitted', 'flowy'], lengths: ['mini', 'midi', 'maxi'], rises: [],
-    patterns: ['solid', 'stripes', 'floral', 'plaid', 'animal print', 'printed', 'polka dots', 'sequins / glitter', 'other'],
-    textures: ['denim', 'satin', 'velvet', 'leather / faux leather', 'knit', 'ribbed', 'lace', 'mesh', 'other'],
-  },
-  other: {
-    fits: GENERAL_FITS, lengths: PANT_LENGTHS, rises: [], patterns: GENERAL_PATTERNS,
-    textures: ['denim', 'linen', 'satin', 'velvet', 'leather / faux leather', 'knit', 'ribbed', 'lace', 'mesh', 'other'],
-  },
+ jeans: { fits: jeans, lengths: STANDARD_PANTS_LENGTHS, rises: STANDARD_RISES, patterns: ['solid', 'stripes', 'ripped', 'printed', 'other'], textures: [] },
+ pants: { fits: pants, lengths: STANDARD_PANTS_LENGTHS, rises: STANDARD_RISES, patterns: ['solid', 'stripes', 'plaid', 'floral', 'animal print', 'printed', 'polka dots', 'other'], textures: [] },
+ sweatpants: { fits: ['slim', 'regular', 'baggy'], lengths: STANDARD_PANTS_LENGTHS, rises: [], patterns: ['solid', 'stripes', 'graphic / printed', 'other'], textures: [] },
+ leggings: { fits: ['slim', 'flared'], lengths: STANDARD_PANTS_LENGTHS, rises: STANDARD_RISES, patterns: ['solid', 'printed', 'stripes', 'animal print', 'other'], textures: [] },
+ skirt: { fits: ['slim', 'regular', 'flowy'], lengths: skirtLengths, rises: STANDARD_RISES, patterns: ['solid', 'stripes', 'floral', 'plaid', 'animal print', 'printed', 'polka dots', 'sequins / glitter', 'other'], textures: [] },
+ other: { fits: [...new Set([...jeans, ...pants, 'flared'])], lengths: [...STANDARD_PANTS_LENGTHS, ...skirtLengths], rises: STANDARD_RISES, patterns: ['solid', 'stripes', 'ripped', 'printed', 'plaid', 'floral', 'animal print', 'polka dots', 'graphic / printed', 'sequins / glitter', 'other'], textures: [] },
 };
 const EMPTY_RULES: BottomTypeRules = { fits: [], lengths: [], rises: [], patterns: [], textures: [] };
-export function getBottomTypeRules(type: string): BottomTypeRules {
-  return BOTTOM_RULES[type.trim().toLowerCase()] ?? EMPTY_RULES;
-}
+export function getBottomTypeRules(type: string): BottomTypeRules { return BOTTOM_RULES[type.trim().toLowerCase()] ?? EMPTY_RULES; }
 
 export interface BottomAttributes {
   category: string;
@@ -77,7 +46,7 @@ export function normalizeBottomsItem<T extends BottomAttributes>(item: T): T {
   const fit = next.fit?.trim().toLowerCase();
   const fitAliases: Record<string, string> = type === 'jeans'
     ? { 'wide-leg': 'wide leg', flared: 'flared / bootcut', bootcut: 'flared / bootcut', balloon: 'balloon / barrel', barrel: 'balloon / barrel' }
-    : type === 'skirt' ? { slim: 'fitted' }
+    : type === 'skirt' ? { fitted: 'slim' }
       : { fitted: 'slim' };
   next.fit = valid(rules.fits, fitAliases[fit ?? ''] ?? fit);
   next.item_length = valid(rules.lengths, next.item_length);
@@ -86,10 +55,9 @@ export function normalizeBottomsItem<T extends BottomAttributes>(item: T): T {
   if (pattern === 'knit / ribbed') textures.push('knit', 'ribbed');
   else if (['denim', 'lace'].includes(pattern ?? '')) textures.push(pattern!);
   const patternAliases: Record<string, string> = { striped: 'stripes', dots: 'polka dots', geometric: 'printed' };
-  if (type !== 'sweatpants') patternAliases.graphic = 'printed';
+  patternAliases.graphic = type === 'sweatpants' ? 'graphic / printed' : 'printed';
+  if (type === 'sweatpants') patternAliases.printed = 'graphic / printed';
   next.pattern = valid(rules.patterns, patternAliases[pattern ?? ''] ?? pattern);
-  const materials = [...new Set(textures.map(value => valid(rules.textures, value)).filter((value): value is string => Boolean(value)))];
-  next.texture_material = materials.length ? materials : undefined;
   const legacy = { ...item.legacy_bottom_attributes };
   for (const key of ['sub_category', 'fit', 'item_length', 'rise', 'pattern', 'texture_material'] as const) {
     const original = item[key];

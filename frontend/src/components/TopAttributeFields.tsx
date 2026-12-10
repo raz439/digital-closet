@@ -1,4 +1,4 @@
-import { Category, getFitOptions, getItemLengthOptions, getPatternOptions, getShoulderNeckOptions, getSleeveOptions, getTextureMaterialOptions } from '../lib/supabase';
+import { Category, getFitOptions, getItemLengthOptions, getPatternOptions, getSleeveOptions } from '../lib/supabase';
 import { SelectDropdown } from './SelectDropdown';
 
 interface TopAttributeFieldsProps {
@@ -18,13 +18,12 @@ interface TopAttributeFieldsProps {
   onTextureChange: (values: string[]) => void;
 }
 
-export function TopAttributeFields({ category, subCategory, fit, itemLength, sleeveLength, shoulderNeckStyle, pattern, textureMaterial, onFitChange, onLengthChange, onSleeveChange, onShoulderChange, onPatternChange, onTextureChange }: TopAttributeFieldsProps) {
+export function TopAttributeFields({ category, subCategory, fit, itemLength, sleeveLength, pattern, onFitChange, onLengthChange, onSleeveChange, onPatternChange }: TopAttributeFieldsProps) {
   if (category !== 'tops') return null;
   const fields = [
     { label: 'Fit', ariaLabel: 'Fit', placeholder: 'Select fit', value: fit, options: getFitOptions(category, subCategory), onChange: onFitChange },
     { label: 'Length', ariaLabel: 'Item length', placeholder: 'Select length', value: itemLength, options: getItemLengthOptions(category, subCategory), onChange: onLengthChange },
     { label: 'Sleeve Length', ariaLabel: 'Sleeve length', placeholder: 'Select sleeve length', value: sleeveLength, options: getSleeveOptions(category, subCategory), onChange: onSleeveChange },
-    { label: 'Shoulder / Neck Style', ariaLabel: 'Shoulder / neck style', placeholder: 'Select shoulder / neck style', value: shoulderNeckStyle, options: getShoulderNeckOptions(category, subCategory), onChange: onShoulderChange },
     { label: 'Pattern', ariaLabel: 'Pattern', placeholder: 'Select pattern', value: pattern, options: getPatternOptions(category, subCategory), onChange: onPatternChange },
   ];
   return (
@@ -42,18 +41,6 @@ export function TopAttributeFields({ category, subCategory, fit, itemLength, sle
           />
         </div>
       ))}
-      <div className="min-w-0">
-        <label className="mb-1 block text-[9px] uppercase tracking-[0.16em] text-stone-400">Texture / Material</label>
-        <SelectDropdown
-          values={textureMaterial}
-          onValuesChange={onTextureChange}
-          placeholder="Select Texture / Material"
-          options={getTextureMaterialOptions(category).map(value => ({ value, label: value }))}
-          ariaLabel="Texture / material"
-          capitalizeOptions
-          className="w-full text-[11px]"
-        />
-      </div>
     </div>
   );
 }
