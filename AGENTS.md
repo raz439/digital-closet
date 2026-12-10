@@ -37,8 +37,14 @@ Run from `frontend/`, with Node 24 (see `frontend/.nvmrc`):
 | `npm run format` | Format the code with Prettier |
 | `npm run format:check` | Check formatting without changing files |
 
-Before opening a pull request, all five checks must pass: typecheck, lint,
-build, verify, format:check. If format:check fails, run `npm run format`.
+If your change touches `frontend/`, run these from `frontend/` before you open
+a pull request, in this order. If one fails, fix it and start again from step 1.
+
+1. `npm run format`
+2. `npm run lint` (errors fail, warnings do not)
+3. `npm run typecheck`
+4. `npm run verify`
+5. `npm run build`
 
 ## How we work
 
