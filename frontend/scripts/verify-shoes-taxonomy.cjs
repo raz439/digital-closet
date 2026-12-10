@@ -11,13 +11,14 @@ function load(file,overrides={}){
 }
 const t=load('src/lib/supabase.ts');
 const full=['flat','low heel','mid heel','high heel','platform'];
-const expected={Sneakers:['platform'],Sandals:['platform'],Heels:['low heel','mid heel','high heel'],'Ballet Flats':[],Boots:full,Loafers:['platform'],'Flip Flops':['platform'],Mules:['platform'],Other:full};
+const expected={Sneakers:['flat','platform'],Sandals:['flat','platform'],Heels:['low heel','mid heel','high heel'],'Ballet Flats':[],Boots:full,Loafers:['flat','platform'],'Flip Flops':['flat','platform'],Mules:['flat','platform'],Other:full};
 const patterns=['solid','animal print','sequins / glitter','other'];
 assert.deepEqual(t.getTypeOptions('shoes'),Object.keys(expected));
 assert.equal(t.getTypeOptions('shoes').includes('Platform'),false);
 assert.deepEqual(t.HEEL_HEIGHT_OPTIONS,full);
 for(const [type,heels] of Object.entries(expected)){
  assert.deepEqual(t.getHeelHeightOptions('shoes',type),heels);
+ assert.deepEqual(t.getBootLengthOptions('shoes',type),type==='Boots'?['ankle','mid calf','knee high','over the knee']:[]);
  assert.deepEqual(t.getPatternOptions('shoes',type),patterns);
  assert.deepEqual(t.getFitOptions('shoes',type),[]);assert.deepEqual(t.getSleeveOptions('shoes',type),[]);
  assert.deepEqual(t.getItemLengthOptions('shoes',type),[]);assert.deepEqual(t.getShoulderNeckOptions('shoes',type),[]);
@@ -64,8 +65,8 @@ for(const [input,output] of cases){
 for(const category of Object.keys(baseline)){const item={...base,category};assert.equal(t.normalizeShoesItem(item),item);}
 let stored=JSON.stringify([{...base,sub_category:undefined,shoe_type:'Ballet Flats',heel_height:'flat',fit:'fitted'}]),writes=0;
 global.localStorage={getItem:()=>stored,setItem:(_,value)=>{stored=value;writes++;}};
-const before=stored,item=t.getLocalItems()[0];assert.equal(stored,before);assert.equal(writes,0);assert.equal(item.fit,'fitted');assert.equal(item.sub_category,'Ballet Flats');assert.equal(item.heel_height,undefined);assert.equal(item.legacy_shoe_attributes.heel_height,'flat');
-t.updateLocalItem('shoe',{notes:'Updated'});let persisted=JSON.parse(stored)[0];assert.equal(persisted.legacy_shoe_attributes.shoe_type,'Ballet Flats');assert.equal(persisted.legacy_shoe_attributes.heel_height,'flat');assert.equal(persisted.notes,'Updated');
+const before=stored,item=t.getLocalItems()[0];assert.equal(stored,before);assert.equal(writes,0);assert.equal(item.fit,'fitted');assert.equal(item.sub_category,undefined);assert.equal(item.shoe_type,'Ballet Flats');assert.equal(item.heel_height,'flat');assert.equal(t.normalizeShoesItem(item).sub_category,'Ballet Flats');
+t.updateLocalItem('shoe',{notes:'Updated'});let persisted=JSON.parse(stored)[0];assert.equal(persisted.shoe_type,'Ballet Flats');assert.equal(persisted.heel_height,'flat');assert.equal(persisted.notes,'Updated');
 const ai=t.normalizeAITags({category:'shoes',subCategory:'platform sneakers',heelHeight:'platform',colors:['black'],pattern:'animal print',fit:'',itemLength:'',sleeveLength:'',style:'casual',season:'summer'});assert.equal(ai.subCategory,'Sneakers');assert.equal(ai.heelHeight,'platform');
 let states,index;
 const hooks={useState(initial){const i=index++;if(!(i in states))states[i]=typeof initial==='function'?initial():initial;return[states[i],value=>{states[i]=typeof value==='function'?value(states[i]):value;}];},useRef:value=>({current:value}),useEffect(){}};
@@ -91,8 +92,11 @@ function nodes(root){return React.isValidElement(root)?[root,...React.Children.t
    if(heels.length)assert.deepEqual(heelControl.props.options.filter(o=>o.value).map(o=>o.value),heels);else assert.equal(heelControl,undefined);
    assert.deepEqual(controls.find(n=>n.props.ariaLabel==='Pattern').props.options.filter(o=>o.value).map(o=>o.value),patterns);
    for(const forbidden of ['Fit','Item length','Sleeve length','Shoulder / neck style','Rise','Texture / material','Toe shape','Shaft height','Closure','Width','Sole type'])assert.equal(controls.some(n=>n.props.ariaLabel===forbidden),false);
-   await controls.find(n=>n.type==='form').props.onSubmit({preventDefault(){}});assert.ok(saved);assert.equal(saved.heel_height,heels[0]);assert.equal(saved.sub_category,type);assert.equal(saved.pattern,'solid');assert.equal(saved.name,data.name);assert.deepEqual(saved.colors,data.colors);
-   controls.find(n=>n.props.ariaLabel==='Type').props.onChange('Ballet Flats');assert.equal(states[formIndex].heel_height,'');
+   const boot=controls.find(n=>n.props.ariaLabel==='Boot length');
+   assert.equal(Boolean(boot),type==='Boots');
+   if(boot){assert.deepEqual(boot.props.options.filter(o=>o.value).map(o=>o.value),['ankle','mid calf','knee high','over the knee']);boot.props.onChange('mid calf');}
+   await nodes(render()).find(n=>n.type==='form').props.onSubmit({preventDefault(){}});assert.ok(saved);assert.equal(saved.boot_length,type==='Boots'?'mid calf':undefined);assert.equal(saved.heel_height,heels[0]);assert.equal(saved.sub_category,type);assert.equal(saved.pattern,'solid');assert.equal(saved.name,data.name);assert.deepEqual(saved.colors,data.colors);
+   controls.find(n=>n.props.ariaLabel==='Type').props.onChange('Ballet Flats');assert.equal(states[formIndex].heel_height,'');assert.equal(states[formIndex].boot_length,'');
    states[formIndex].heel_height='platform';controls.find(n=>n.props.ariaLabel==='Type').props.onChange('Heels');assert.equal(states[formIndex].heel_height,'');
    states[formIndex].heel_height='high heel';controls.find(n=>n.props.ariaLabel==='Type').props.onChange('Sneakers');assert.equal(states[formIndex].heel_height,'');
    states[formIndex].heel_height='platform';controls.find(n=>n.props.ariaLabel==='Category').props.onChange('bags');assert.equal(states[formIndex].heel_height,'');
@@ -105,8 +109,8 @@ function nodes(root){return React.isValidElement(root)?[root,...React.Children.t
  }
  const {FilterBar}=load('src/components/FilterBar.tsx',deps);assert.deepEqual(nodes(FilterBar({filters:{category:'shoes',type:'',color:'',style:'all',season:'all',search:''},onChange(){}})).find(n=>n.props.ariaLabel==='Filter by type').props.options.slice(1).map(o=>o.value),Object.keys(expected));
  const {ItemDetailsModal}=load('src/components/ItemDetailsModal.tsx',deps);states=[];index=0;
- const details=nodes(ItemDetailsModal({item:{...base,sub_category:undefined,shoe_type:'Boots',heel_height:'low'},onClose(){},onEdit(){},onStyle(){},onStyleWithAI(){}}));
- assert.equal(details.find(n=>n.props.label==='Type').props.value,'Boots');assert.equal(details.find(n=>n.props.label==='Heel Height').props.value,'low heel');assert.equal(details.some(n=>n.props.label==='Shoe Type'),false);
+ const details=nodes(ItemDetailsModal({item:{...base,sub_category:undefined,shoe_type:'Boots',heel_height:'low',boot_length:'knee high'},onClose(){},onEdit(){},onStyle(){},onStyleWithAI(){}}));
+ assert.equal(details.find(n=>n.props.label==='Type').props.value,'Boots');assert.equal(details.find(n=>n.props.label==='Boot Length').props.value,'knee high');assert.equal(details.find(n=>n.props.label==='Heel Height').props.value,'low heel');assert.equal(details.some(n=>n.props.label==='Shoe Type'),false);
  assert.deepEqual(details.filter(n=>['Heel Height','Pattern'].includes(n.props.label)).map(n=>n.props.label),['Heel Height','Pattern']);
  console.log('PASS all 9 Shoes Types, heel and pattern values, Add/Edit field order and visibility, save/type changes, filters/details, legacy shoe_type/type/height archival, non-writing reads, persistence and AI normalization.');
  console.log('PASS every non-Shoes option list matches its pre-change snapshot; general heel normalization retains its existing outputs.');

@@ -51,6 +51,16 @@ export function SelectDropdown({
   const listboxId = useId();
   const selectedIndex = options.findIndex((option) => values !== undefined ? values.includes(option.value) : option.value === currentValue);
   const selectedOption = selectedIndex >= 0 ? options[selectedIndex] : options[0];
+  // Preserve historical stored values while displaying the approved short labels.
+  const optionLabel = (option: SelectDropdownOption) => {
+    const labels: Record<string, Record<string, string>> = {
+      'Item length': { 'knee length': 'knee', '3/4 length': '3/4', 'ankle length': 'ankle', 'full length': 'full' },
+      'Sleeve length': { 'short sleeve': 'short', 'long sleeve': 'long' },
+      Rise: { 'low rise': 'low', 'mid rise': 'mid', 'high rise': 'high' },
+      'Heel height': { 'low heel': 'low', 'mid heel': 'mid', 'high heel': 'high' },
+    };
+    return labels[ariaLabel || '']?.[option.value] ?? option.label;
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -163,7 +173,7 @@ export function SelectDropdown({
         <span className={`min-w-0 truncate ${capitalizeOptions ? 'capitalize' : ''}`}>
           {values !== undefined
             ? (values.length > 0 ? values.map((value) => options.find((option) => option.value === value)?.label ?? value).join(', ') : placeholder)
-            : selectedOption ? (renderOption ? renderOption(selectedOption) : selectedOption.label) : ''}
+            : selectedOption ? (renderOption ? renderOption(selectedOption) : optionLabel(selectedOption)) : ''}
         </span>
         <ChevronDown
           className={`h-3.5 w-3.5 shrink-0 text-stone-400 transition-transform ${open ? 'rotate-180' : ''}`}
@@ -199,7 +209,7 @@ export function SelectDropdown({
                 } ${capitalizeOptions ? 'capitalize' : ''}`}
               >
                 <span className="flex-1 whitespace-nowrap">
-                  {renderOption ? renderOption(option) : option.label}
+                  {renderOption ? renderOption(option) : optionLabel(option)}
                 </span>
                 <Check
                   className={`h-3.5 w-3.5 shrink-0 text-stone-700 ${selected ? 'opacity-100' : 'opacity-0'}`}

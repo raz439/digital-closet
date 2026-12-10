@@ -2,10 +2,11 @@ const ts = require('typescript');
 const fs = require('fs');
 const assert = require('node:assert/strict');
 const React = require('react');
+const path = require('path');
 function load(file, dependencies = {}) {
   const code = ts.transpileModule(fs.readFileSync(file, 'utf8').replaceAll('import.meta.env.DEV', 'false'), { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } }).outputText;
   const module = { exports: {} };
-  new Function('require', 'module', 'exports', code)((id) => dependencies[id] ?? require(id), module, module.exports);
+  new Function('require', 'module', 'exports', code)((id) => dependencies[id] ?? (id.startsWith('.') ? load(path.resolve(path.dirname(file), id + '.ts'), dependencies) : require(id)), module, module.exports);
   return module.exports;
 }
 const vocabulary = load('src/lib/supabase.ts', { './topsTaxonomy': load('src/lib/topsTaxonomy.ts'), './bottomsTaxonomy': load('src/lib/bottomsTaxonomy.ts'), './dressesTaxonomy': load('src/lib/dressesTaxonomy.ts'), './shoesTaxonomy': load('src/lib/shoesTaxonomy.ts'), './bagsTaxonomy': load('src/lib/bagsTaxonomy.ts'), './jacketsTaxonomy': load('src/lib/jacketsTaxonomy.ts'), './knitwearTaxonomy': load('src/lib/knitwearTaxonomy.ts') });

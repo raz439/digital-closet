@@ -12,17 +12,17 @@ function load(file,overrides={}){
 const t=load('src/lib/supabase.ts');
 const fits=['slim','regular','loose','oversized'];
 const lengths=['cropped','regular','long'];
-const sleeves=['short sleeve','half sleeve','3/4 sleeve','long sleeve'];
-const knitPatterns=['solid','stripes','floral','plaid','animal print','graphic','other'];
-const sweatPatterns=['solid','stripes','graphic','printed','other'];
-const expected={Sweater:{sleeves,patterns:knitPatterns},Sweatshirt:{sleeves,patterns:sweatPatterns},Hoodie:{sleeves,patterns:sweatPatterns},Cardigan:{sleeves,patterns:knitPatterns},'Knit Vest':{sleeves:[],patterns:knitPatterns},Other:{sleeves:[],patterns:knitPatterns}};
+const sleeves=['sleeveless','short sleeve','long sleeve'];
+const knitPatterns=['solid','stripes','floral','plaid','animal print','graphic / printed','polka dots','sequins / glitter','other'];
+const sweatPatterns=knitPatterns;
+const expected={Sweater:{sleeves:[],patterns:knitPatterns},Sweatshirt:{sleeves:[],patterns:sweatPatterns},Hoodie:{sleeves:[],patterns:sweatPatterns},Cardigan:{sleeves:[],patterns:knitPatterns},'Knit Vest':{sleeves:[],patterns:knitPatterns},Other:{sleeves,patterns:knitPatterns}};
 assert.deepEqual(t.getTypeOptions('knitwear'),Object.keys(expected));
 for(const [type,e] of Object.entries(expected)){
  assert.deepEqual(t.getFitOptions('knitwear',type),fits);assert.deepEqual(t.getItemLengthOptions('knitwear',type),lengths);
  assert.deepEqual(t.getSleeveOptions('knitwear',type),e.sleeves);assert.equal(t.itemTypeHasSleeveLength('knitwear',type),Boolean(e.sleeves.length));
  assert.deepEqual(t.getPatternOptions('knitwear',type),e.patterns);
  for(const fn of [t.getShoulderNeckOptions,t.getTextureMaterialOptions,t.getRiseOptions,t.getHeelHeightOptions])assert.deepEqual(fn('knitwear',type),[]);
- assert.equal(t.getValidSleeveLength('knitwear','sleeveless',type),'');assert.equal(t.getValidFit('knitwear',type,'flowy'),'');assert.equal(t.getValidFit('knitwear',type,'tailored'),'');
+ assert.equal(t.getValidSleeveLength('knitwear','sleeveless',type),type==='Other'?'sleeveless':'');assert.equal(t.getValidFit('knitwear',type,'flowy'),'');assert.equal(t.getValidFit('knitwear',type,'tailored'),'');
 }
 const baseline=JSON.parse(fs.readFileSync('scripts/knitwear-other-categories-baseline.json','utf8'));
 for(const [category,types] of Object.entries(baseline)){
@@ -34,20 +34,20 @@ const base={id:'knit',user_id:null,name:'Knit',category:'knitwear',sub_category:
 const aliases={Pullover:'Sweater',Jumper:'Sweater','Knit Sweater':'Sweater','Knitted Jumper':'Sweater','Pullover/Jumper':'Sweater','Hooded Sweatshirt':'Hoodie','Knit Cardigan':'Cardigan','Sweater Vest':'Knit Vest','Knitted Vest':'Knit Vest',Poncho:'Other'};
 const cases=[...Object.entries(aliases).map(([sub_category,normalized])=>[{sub_category},{sub_category:normalized}]),
  [{sub_category:'Knit Vest',sleeve_length:'sleeveless'},{sleeve_length:undefined}],
- [{sub_category:'Other',sleeve_length:'long sleeve'},{sleeve_length:undefined}],
+ [{sub_category:'Other',sleeve_length:'long sleeve'},{sleeve_length:'long sleeve'}],
  [{sub_category:'Sweater',sleeve_length:'sleeveless'},{sleeve_length:undefined}],
  [{fit:'fitted'},{fit:'slim'}],
  [{fit:'flowy'},{fit:undefined}],
  [{fit:'tailored'},{fit:undefined}],
- [{sleeve_length:'long'},{sleeve_length:'long sleeve'}],
- [{sleeve_length:'3/4'},{sleeve_length:'3/4 sleeve'}],
+ [{sleeve_length:'long'},{sleeve_length:undefined}],
+ [{sleeve_length:'3/4'},{sleeve_length:undefined}],
  [{pattern:'knit / ribbed'},{pattern:undefined}],
  [{pattern:'lace'},{pattern:undefined}],
  [{pattern:'denim'},{pattern:undefined}],
- [{pattern:'polka dots'},{pattern:undefined}],
+ [{pattern:'polka dots'},{pattern:'polka dots'}],
  [{pattern:'striped'},{pattern:'stripes'}],
- [{sub_category:'Hoodie',pattern:'printed'},{pattern:'printed'}],
- [{sub_category:'Sweater',pattern:'printed'},{pattern:undefined}],
+ [{sub_category:'Hoodie',pattern:'printed'},{pattern:'graphic / printed'}],
+ [{sub_category:'Sweater',pattern:'printed'},{pattern:'graphic / printed'}],
 ];
 for(const [input,output] of cases){
  const original={...base,...input},before=JSON.stringify(original),normalized=t.normalizeKnitwearItem(original);
@@ -60,11 +60,11 @@ for(const [input,output] of cases){
 for(const category of Object.keys(baseline)){const item={...base,category};assert.equal(t.normalizeKnitwearItem(item),item);}
 let stored=JSON.stringify([{...base,sub_category:'Sweater Vest',sleeve_length:'sleeveless',fit:'fitted',pattern:'knit / ribbed'}]),writes=0;
 global.localStorage={getItem:()=>stored,setItem:(_,value)=>{stored=value;writes++;}};
-const raw=stored,read=t.getLocalItems()[0];assert.equal(writes,0);assert.equal(stored,raw);assert.equal(read.sub_category,'Knit Vest');assert.equal(read.fit,'slim');assert.equal(read.legacy_knitwear_attributes.fit,'fitted');assert.equal(read.legacy_knitwear_attributes.sleeve_length,'sleeveless');assert.equal(read.legacy_knitwear_attributes.pattern,'knit / ribbed');
-t.updateLocalItem('knit',{notes:'Updated'});assert.equal(JSON.parse(stored)[0].legacy_knitwear_attributes.sub_category,'Sweater Vest');
+const raw=stored,read=t.getLocalItems()[0];assert.equal(writes,0);assert.equal(stored,raw);assert.equal(read.sub_category,'Sweater Vest');assert.equal(read.fit,'fitted');const view=t.normalizeKnitwearItem(read);assert.equal(view.sub_category,'Knit Vest');assert.equal(view.fit,'slim');assert.equal(view.legacy_knitwear_attributes.sleeve_length,'sleeveless');assert.equal(view.legacy_knitwear_attributes.pattern,'knit / ribbed');
+t.updateLocalItem('knit',{notes:'Updated'});assert.equal(JSON.parse(stored)[0].sub_category,'Sweater Vest');
 t.updateLocalItem('knit',{fit:undefined});assert.equal(JSON.parse(stored)[0].fit,undefined);
 const added=t.addLocalItem({...base,sub_category:'Hoodie',pattern:'printed'});assert.equal(t.getLocalItems().find(item=>item.id===added.id).pattern,'printed');
-const ai=t.normalizeAITags({category:'knitwear',subCategory:'Hooded Sweatshirt',fit:'regular',itemLength:'cropped',sleeveLength:'long',pattern:'printed',colors:['blue'],style:'cozy',season:'winter'});assert.equal(ai.subCategory,'Hoodie');assert.equal(ai.sleeveLength,'long sleeve');assert.equal(ai.pattern,'printed');
+const ai=t.normalizeAITags({category:'knitwear',subCategory:'Hooded Sweatshirt',fit:'regular',itemLength:'cropped',sleeveLength:'long',pattern:'printed',colors:['blue'],style:'cozy',season:'winter'});assert.equal(ai.subCategory,'Hoodie');assert.equal(ai.sleeveLength,'');assert.equal(ai.pattern,'graphic / printed');
 let states,index;
 const hooks={useState(initial){const i=index++;if(!(i in states))states[i]=typeof initial==='function'?initial():initial;return[states[i],value=>{states[i]=typeof value==='function'?value(states[i]):value;}];},useRef:value=>({current:value}),useEffect(){}};
 const noop=()=>null;
@@ -95,9 +95,9 @@ function nodes(root){return React.isValidElement(root)?[root,...React.Children.t
    assert.ok(saved);assert.equal(saved.fit,data.fit);assert.equal(saved.item_length,data.item_length);assert.equal(saved.sleeve_length,data.sleeve_length);assert.equal(saved.pattern,data.pattern);assert.equal(saved.name,data.name);assert.deepEqual(saved.colors,data.colors);
    const changeType=controls.find(n=>n.props.ariaLabel==='Type').props.onChange;
    changeType('Knit Vest');assert.equal(states[formIndex].sleeve_length,'');
-   states[formIndex].sleeve_length='long sleeve';changeType('Other');assert.equal(states[formIndex].sleeve_length,'');
-   states[formIndex].pattern='floral';changeType('Sweatshirt');assert.equal(states[formIndex].pattern,'');
-   states[formIndex].pattern='printed';changeType('Sweater');assert.equal(states[formIndex].pattern,'');
+   states[formIndex].sleeve_length='long sleeve';changeType('Other');assert.equal(states[formIndex].sleeve_length,'long sleeve');
+   states[formIndex].pattern='floral';changeType('Sweatshirt');assert.equal(states[formIndex].pattern,'floral');
+   states[formIndex].pattern='printed';changeType('Sweater');assert.equal(states[formIndex].pattern,'graphic / printed');
   }
   if(kind==='Edit'){
    states=[];index=0;let saved;

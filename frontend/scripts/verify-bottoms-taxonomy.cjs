@@ -14,14 +14,13 @@ function load(file, overrides = {}) {
 const t=load('src/lib/supabase.ts');
 const lengths=['short','knee length','3/4 length','ankle length','full length'];
 const rises=['low rise','mid rise','high rise'];
-const generalFits=['slim','regular','loose','oversized','flowy','tailored'];
 const expected={
  Jeans:{fits:['skinny','straight','wide leg','flared / bootcut','baggy','balloon / barrel','mom'],lengths,rises,patterns:['solid','stripes','ripped','printed','other'],textures:[]},
- Pants:{fits:generalFits,lengths,rises,patterns:['solid','stripes','plaid','floral','animal print','printed','polka dots','other'],textures:['linen','satin','velvet','leather / faux leather','knit','ribbed','mesh','lace','other']},
- Sweatpants:{fits:['slim','regular','loose','oversized'],lengths,rises:[],patterns:['solid','stripes','printed','graphic','other'],textures:['fleece','cotton','knit','ribbed','velour / velvet','other']},
- Leggings:{fits:['slim','flared'],lengths,rises:[],patterns:['solid','printed','stripes','animal print','other'],textures:[]},
- Skirt:{fits:['fitted','flowy'],lengths:['mini','midi','maxi'],rises:[],patterns:['solid','stripes','floral','plaid','animal print','printed','polka dots','sequins / glitter','other'],textures:['denim','satin','velvet','leather / faux leather','knit','ribbed','lace','mesh','other']},
- Other:{fits:generalFits,lengths,rises:[],patterns:['solid','stripes','floral','plaid','animal print','printed','polka dots','other'],textures:['denim','linen','satin','velvet','leather / faux leather','knit','ribbed','lace','mesh','other']},
+ Pants:{fits:['slim','regular','loose','flowy','tailored'],lengths,rises,patterns:['solid','stripes','plaid','floral','animal print','printed','polka dots','other'],textures:[]},
+ Sweatpants:{fits:['slim','regular','baggy'],lengths,rises:[],patterns:['solid','stripes','graphic / printed','other'],textures:[]},
+ Leggings:{fits:['slim','flared'],lengths,rises,patterns:['solid','printed','stripes','animal print','other'],textures:[]},
+ Skirt:{fits:['slim','regular','flowy'],lengths:['mini','midi','maxi'],rises,patterns:['solid','stripes','floral','plaid','animal print','printed','polka dots','sequins / glitter','other'],textures:[]},
+ Other:{fits:['skinny','straight','wide leg','flared / bootcut','baggy','balloon / barrel','mom','slim','regular','loose','flowy','tailored','flared'],lengths:[...lengths,'mini','midi','maxi'],rises,patterns:['solid','stripes','ripped','printed','plaid','floral','animal print','polka dots','graphic / printed','sequins / glitter','other'],textures:[]},
 };
 assert.deepEqual(t.getTypeOptions('bottoms'),Object.keys(expected));
 for(const [type,e] of Object.entries(expected)) {
@@ -51,14 +50,14 @@ const cases=[
  [{sub_category:'Shorts',pattern:'denim'}, {sub_category:'Jeans',item_length:'short',pattern:undefined}],
  [{sub_category:'Denim Shorts'}, {sub_category:'Jeans',item_length:'short'}],
  [{sub_category:'Tailored Pants'}, {sub_category:'Pants',fit:'tailored'}],
- [{sub_category:'Skirt',fit:'fitted'}, {fit:'fitted'}],
- [{sub_category:'Skirt',fit:'slim'}, {fit:'fitted'}],
- [{sub_category:'Skirt',pattern:'denim',item_length:'midi'}, {pattern:undefined,texture_material:['denim']}],
- [{sub_category:'Skirt',pattern:'knit / ribbed'}, {pattern:undefined,texture_material:['knit','ribbed']}],
+ [{sub_category:'Skirt',fit:'fitted'}, {fit:'slim'}],
+ [{sub_category:'Skirt',fit:'slim'}, {fit:'slim'}],
+ [{sub_category:'Skirt',pattern:'denim',item_length:'midi'}, {pattern:undefined,texture_material:undefined}],
+ [{sub_category:'Skirt',pattern:'knit / ribbed'}, {pattern:undefined,texture_material:undefined}],
  [{sub_category:'Pants',pattern:'graphic'}, {pattern:'printed'}],
- [{sub_category:'Sweatpants',pattern:'graphic'}, {pattern:'graphic'}],
+ [{sub_category:'Sweatpants',pattern:'graphic'}, {pattern:'graphic / printed'}],
  [{sub_category:'Jeans',fit:'oversized'}, {fit:undefined}],
- [{sub_category:'Leggings',texture_material:['satin'],rise:'high rise'}, {texture_material:undefined,rise:undefined}],
+ [{sub_category:'Leggings',texture_material:['satin'],rise:'high rise'}, {texture_material:['satin'],rise:'high rise'}],
 ];
 for(const [input,output] of cases) {
  const original={...base,...input},before=JSON.stringify(original);
@@ -71,10 +70,10 @@ for(const [input,output] of cases) {
 assert.equal(t.normalizeBottomsItem({...base,category:'tops'}).category,'tops');
 let stored=JSON.stringify([{...base,sub_category:'Skirt',fit:'fitted',item_length:'midi',pattern:'denim'}]),writes=0;
 global.localStorage={getItem:()=>stored,setItem:(_,value)=>{stored=value;writes++;}};
-let item=t.getLocalItems()[0];assert.equal(item.fit,'fitted');assert.deepEqual(item.texture_material,['denim']);assert.equal(writes,0);
-t.updateLocalItem('bottom',{notes:'Updated'});assert.equal(JSON.parse(stored)[0].fit,'fitted');assert.equal(JSON.parse(stored)[0].legacy_bottom_attributes.pattern,'denim');
+let item=t.getLocalItems()[0];assert.equal(item.fit,'fitted');assert.equal(item.pattern,'denim');assert.equal(t.normalizeBottomsItem(item).legacy_bottom_attributes.pattern,'denim');assert.equal(writes,0);
+t.updateLocalItem('bottom',{notes:'Updated'});assert.equal(JSON.parse(stored)[0].fit,'fitted');assert.equal(JSON.parse(stored)[0].pattern,'denim');
 t.updateLocalItem('bottom',{fit:undefined});assert.equal(JSON.parse(stored)[0].fit,undefined);
-item=t.addLocalItem({...base,sub_category:'Skirt',fit:'fitted',item_length:'midi'});assert.equal(item.fit,'fitted');assert.equal(t.getLocalItems().find(i=>i.id===item.id).fit,'fitted');
+item=t.addLocalItem({...base,sub_category:'Skirt',fit:'fitted',item_length:'midi'});assert.equal(item.fit,'slim');assert.equal(t.getLocalItems().find(i=>i.id===item.id).fit,'slim');
 const ai=t.normalizeAITags({category:'bottoms',subCategory:'Tailored Pants',fit:'',itemLength:'short',sleeveLength:'',colors:['blue'],pattern:'graphic',style:'classic',season:'summer',rise:'high rise',textureMaterial:['linen']});
 assert.equal(ai.subCategory,'Pants');assert.equal(ai.fit,'tailored');assert.equal(ai.rise,'high rise');assert.equal(ai.pattern,'printed');assert.deepEqual(ai.textureMaterial,['linen']);
 let states,index;
@@ -108,10 +107,10 @@ function nodes(root){return React.isValidElement(root)?[root,...React.Children.t
    }
    await controls.find(n=>n.type==='form').props.onSubmit({preventDefault(){}});
    assert.ok(saved);assert.equal(saved.fit,e.fits[0]);assert.equal(saved.item_length,e.lengths[0]);assert.equal(saved.rise,e.rises[0]);
-   assert.deepEqual(saved.texture_material,e.textures.length?[e.textures[0]]:[]);
+   assert.equal(saved.texture_material,undefined);
    assert.equal(saved.name,data.name);assert.deepEqual(saved.colors,data.colors);
    controls.find(n=>n.props.ariaLabel==='Type').props.onChange('Leggings');
-   assert.equal(states[formIndex].rise,'');assert.deepEqual(states[formIndex].texture_material,[]);
+   assert.equal(states[formIndex].rise,e.rises[0]||'');assert.deepEqual(states[formIndex].texture_material,[]);
   }
   states=[];let saved;
   const raw={...base,sub_category:'Tailored Pants'};
@@ -126,6 +125,6 @@ function nodes(root){return React.isValidElement(root)?[root,...React.Children.t
  const {ItemDetailsModal}=load('src/components/ItemDetailsModal.tsx',deps);
  states=[];index=0;
  const detailNodes=nodes(ItemDetailsModal({item:{...base,sub_category:'Pants',rise:'high rise',texture_material:['linen']},onClose(){},onEdit(){},onStyle(){},onStyleWithAI(){}}));
- assert.equal(detailNodes.find(n=>n.props.label==='Rise').props.value,'high rise');assert.deepEqual(detailNodes.find(n=>n.props.label==='Texture / Material').props.value,['linen']);
+ assert.equal(detailNodes.find(n=>n.props.label==='Rise').props.value,'high rise');assert.equal(detailNodes.some(n=>n.props.label==='Texture / Material'),false);
  console.log('PASS all Bottoms values, unrestricted cut/length combinations, Upload/Edit visibility/order/save/type changes, filters/details, legacy compatibility, Skirt fitted persistence, AI context, and unchanged non-Bottoms options.');
 })().catch(error=>{console.error(error);process.exitCode=1;});

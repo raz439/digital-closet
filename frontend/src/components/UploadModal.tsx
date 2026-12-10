@@ -1,7 +1,7 @@
 import { JacketsAttributeFields } from './JacketsAttributeFields';
 import { useState, useRef } from 'react';
 import { X, ImagePlus, Loader2, Check, Sparkles, Wand2 } from 'lucide-react';
-import { Category, Style, Season, ClothingItem, AITags, getCategoryLabel, getTypeOptions, getValidSubCategory, normalizeFit, normalizeAITags, CATEGORY_OPTIONS, STYLE_OPTIONS, SEASON_OPTIONS, getFitOptions, getValidFit, getValidShoulderNeckStyle, getValidTextureMaterials, getValidRise, getValidHeelHeight, COLOR_OPTIONS, getPatternOptions, getValidPattern, getItemLengthOptions, getValidItemLength, categoryHasFit, itemTypeHasSleeveLength, getSleeveOptions, getValidSleeveLength } from '../lib/supabase';
+import { Category, Style, Season, ClothingItem, AITags, getCategoryLabel, getTypeOptions, getValidSubCategory, normalizeFit, normalizeAITags, CATEGORY_OPTIONS, STYLE_OPTIONS, SEASON_OPTIONS, getFitOptions, getValidFit, getValidShoulderNeckStyle, getValidTextureMaterials, getValidRise, getValidHeelHeight, getBagSizeOptions, getValidBootLength, getValidBagSize, COLOR_OPTIONS, getPatternOptions, getValidPattern, getItemLengthOptions, getValidItemLength, categoryHasFit, itemTypeHasSleeveLength, getSleeveOptions, getValidSleeveLength } from '../lib/supabase';
 import { KnitwearAttributeFields } from './KnitwearAttributeFields';
 import { ShoeAttributeFields } from './ShoeAttributeFields';
 import { DressAttributeFields } from './DressAttributeFields';
@@ -108,6 +108,8 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
     item_length: '',
     rise: '',
     heel_height: '',
+    boot_length: '',
+    bag_size: '',
     has_image: false,
     background_removal_mode: 'standard' as BackgroundRemovalMode,
   });
@@ -495,7 +497,7 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
       setError('Choose a category for this piece.');
       return;
     }
-    if (!form.sub_category.trim()) {
+    if (!getValidSubCategory(form.category, form.sub_category)) {
       setError('Choose a type for this piece.');
       return;
     }
@@ -522,13 +524,13 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
         colors: form.colors,
         pattern: patternValue || undefined,
         fit: categoryHasFit(form.category) ? fitValue || undefined : undefined,
-        shoulder_neck_style: shoulderNeckValue || undefined,
-        texture_material: ['tops', 'bottoms', 'dresses'].includes(form.category) ? getValidTextureMaterials(form.category, form.texture_material, form.sub_category) : undefined,
         rise: riseValue || undefined,
         sleeve_length: hasSleeveLength ? sleeveValue || undefined : undefined,
         item_length: itemLengthOptions.length > 0 ? itemLengthValue || undefined : undefined,
         shoe_type: undefined,
         heel_height: form.category === 'shoes' ? heelHeightValue || undefined : undefined,
+        boot_length: getValidBootLength(form.category, form.sub_category, form.boot_length) || undefined,
+        bag_size: getValidBagSize(form.category, form.sub_category, form.bag_size) || undefined,
         has_image: hasImage,
       };
 
@@ -882,6 +884,8 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
                       ...f,
                       category,
                       sub_category: getValidSubCategory(category, f.sub_category),
+                      boot_length: getValidBootLength(category, getValidSubCategory(category, f.sub_category), f.boot_length),
+                      bag_size: getValidBagSize(category, getValidSubCategory(category, f.sub_category), f.bag_size),
                       rise: getValidRise(category, getValidSubCategory(category, f.sub_category), f.rise),
                       shoulder_neck_style: getValidShoulderNeckStyle(category, getValidSubCategory(category, f.sub_category), f.shoulder_neck_style),
                       texture_material: getValidTextureMaterials(category, f.texture_material, getValidSubCategory(category, f.sub_category)),
@@ -910,6 +914,8 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
                     setForm((f) => ({
                       ...f,
                       sub_category: subCategory,
+                      boot_length: getValidBootLength(f.category, subCategory, f.boot_length),
+                      bag_size: getValidBagSize(f.category, subCategory, f.bag_size),
                       heel_height: f.category === 'shoes' ? getValidHeelHeight(f.category, subCategory, f.heel_height) : f.heel_height,
                       rise: getValidRise(f.category, subCategory, f.rise),
                       texture_material: ['bottoms', 'dresses'].includes(f.category) ? getValidTextureMaterials(f.category, f.texture_material, subCategory) : f.texture_material,
@@ -1019,8 +1025,10 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
                 category={form.category}
                 subCategory={form.sub_category}
                 heelHeight={heelHeightValue}
+                bootLength={form.boot_length}
                 pattern={patternValue}
                 onHeelChange={(heel_height) => setForm((f) => ({ ...f, heel_height }))}
+                onBootLengthChange={(boot_length) => setForm((f) => ({ ...f, boot_length }))}
                 onPatternChange={(pattern) => setForm((f) => ({ ...f, pattern }))}
               />
             ) : form.category === 'knitwear' ? (
@@ -1053,7 +1061,7 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
               <>
                 {/* Pattern & Fit */}
                 <div className="grid grid-cols-2 gap-4">
-                  <div>
+                  {patternOptions.length > 0 && (<div>
                     <label className="block text-[9px] tracking-[0.16em] uppercase text-stone-400 mb-1">Pattern</label>
                     <SelectDropdown
                       value={patternValue}
@@ -1066,7 +1074,20 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
                       capitalizeOptions
                       className="w-full text-[11px]"
                     />
-                  </div>
+                  </div>)}
+                  {getBagSizeOptions(form.category, form.sub_category).length > 0 && (
+                    <div className="min-w-0">
+                      <label className="mb-1 block text-[9px] uppercase tracking-[0.16em] text-stone-400">Size</label>
+                      <SelectDropdown
+                        value={form.bag_size}
+                        onChange={(bag_size) => setForm((f) => ({ ...f, bag_size }))}
+                        options={[{ value: '', label: 'Select size' }, ...getBagSizeOptions(form.category, form.sub_category).map(value => ({ value, label: value }))]}
+                        ariaLabel="Bag size"
+                        capitalizeOptions
+                        className="w-full text-[11px]"
+                      />
+                    </div>
+                  )}
                   {categoryHasFit(form.category) && <div>
                     <label className="block text-[9px] tracking-[0.16em] uppercase text-stone-400 mb-1">Fit</label>
                     <SelectDropdown
@@ -1159,7 +1180,7 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
                         checked={form.season.includes(s)}
                         onChange={(e) => {
                           if (e.target.checked) {
-                            setForm((f) => ({ ...f, season: [...f.season, s] }));
+                            setForm((f) => ({ ...f, season: s === 'all year' ? [s] : [...f.season.filter(x => x !== 'all year'), s] }));
                           } else {
                             setForm((f) => ({ ...f, season: f.season.filter(x => x !== s) }));
                           }
