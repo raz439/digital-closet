@@ -25,7 +25,6 @@ ML predictions are suggestions only. Users can review and change generated tags 
 - **ML inference:** A local Python service provides category and color prediction endpoints
 - **Development orchestration:** `scripts/start-ml-backend.mjs` starts the Python service as part of the combined local workflow
 - **ML workspace:** `ml/` contains datasets, experiment definitions, model contracts, and Python scripts
-- **Supabase:** `supabase/` contains legacy/inactive infrastructure and is not part of the current local application runtime
 
 The Vite development server proxies category and color prediction requests to the local Python backend on port `8000`.
 
@@ -38,12 +37,11 @@ The Vite development server proxies category and color prediction requests to th
 │   ├── src/lib/          Storage, image processing, recommendations, weather, and ML clients
 │   └── scripts/          Taxonomy verification scripts and their baselines
 ├── scripts/              Cross-stack local development scripts (ML backend launcher)
-├── ml/
-│   ├── dataset/          Canonical labels, dataset metadata, and local image locations
-│   ├── experiments/      Frozen evaluation sets and experiment artifacts
-│   ├── models/           Model contracts and local trained model locations
-│   └── scripts/          ML preparation, training, evaluation, and inference code
-└── supabase/             Legacy/inactive migrations and edge-function prototypes
+└── ml/
+    ├── dataset/          Canonical labels, dataset metadata, and local image locations
+    ├── experiments/      Frozen evaluation sets and experiment artifacts
+    ├── models/           Model contracts and local trained model locations
+    └── scripts/          ML preparation, training, evaluation, and inference code
 ```
 
 Additional ML-specific guidance is available in [`ml/README.md`](ml/README.md).
@@ -192,7 +190,6 @@ Before committing, review `git status` and verify that canonical workbooks or ma
 
 - The Python requirements file is still being cleaned up.
 - Distribution of local model binaries is being formalized.
-- Supabase migrations and edge functions remain in the repository as legacy/inactive infrastructure.
 - Some historical ML names still use `v2`, `current`, `final`, or experiment-specific naming even when parts of those files support the current pipeline.
 - Raw and held-out image datasets require a separate authorized handoff because they are not stored in normal Git.
 
