@@ -31,7 +31,7 @@ Run from `frontend/`, with Node 24 (see `frontend/.nvmrc`):
 | `npm run dev` | Start the app on port 5173 |
 | `npm start` | Start the app and the local ML server together |
 | `npm run typecheck` | Check TypeScript types |
-| `npm run lint` | Run ESLint. Errors fail, warnings do not |
+| `npm run lint` | Run ESLint. Any error or warning fails |
 | `npm run build` | Make a production build |
 | `npm run verify` | Run the taxonomy check scripts |
 | `npm run format` | Format the code with Prettier |
@@ -41,7 +41,7 @@ If your change touches `frontend/`, run these from `frontend/` before you open
 a pull request, in this order. If one fails, fix it and start again from step 1.
 
 1. `npm run format`
-2. `npm run lint` (errors fail, warnings do not)
+2. `npm run lint` (must show 0 errors and 0 warnings)
 3. `npm run typecheck`
 4. `npm run verify`
 5. `npm run build`

@@ -283,6 +283,11 @@ export function OutfitBuilder({
     return () => observer.disconnect();
   }, []);
 
+  // One string that changes only when the selected pieces or their images change.
+  const selectedImagesKey = selectedPieces
+    .map((piece) => `${piece.id}:${piece.imageUrl}:${piece.fallbackImageUrl ?? ''}`)
+    .join('|');
+
   useEffect(() => {
     let active = true;
     selectedPieces.forEach((piece) => {
@@ -293,11 +298,11 @@ export function OutfitBuilder({
     return () => {
       active = false;
     };
-  }, [
-    selectedPieces
-      .map((piece) => `${piece.id}:${piece.imageUrl}:${piece.fallbackImageUrl ?? ''}`)
-      .join('|'),
-  ]);
+    // selectedPieces is a new array on every render, so depending on it would
+    // reload the image bounds every render. selectedImagesKey changes only when
+    // the pieces really change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- see comment above
+  }, [selectedImagesKey]);
 
   const removeSelected = (itemId: string) => {
     setSelectedIds((prev) => prev.filter((id) => id !== itemId));

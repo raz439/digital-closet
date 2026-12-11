@@ -13,7 +13,7 @@
     "dev:all": "concurrently --kill-others-on-fail --names FRONTEND,BACKEND --prefix-colors cyan,magenta \"npm:dev:frontend\" \"npm:dev:backend\"",
     "start": "npm run dev:all",
     "build": "vite build",
-    "lint": "eslint .",
+    "lint": "eslint . --max-warnings 0",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
     "verify": "node --test \"scripts/verify-*.cjs\"",

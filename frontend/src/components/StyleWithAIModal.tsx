@@ -24,7 +24,7 @@ import {
   getLookLabel,
   getRecommendationPieces,
   layoutsFromPieces,
-} from './OutfitRecommendations';
+} from '../lib/recommendationDisplay';
 
 interface StyleWithAIModalProps {
   anchorItem: ClothingItem;
