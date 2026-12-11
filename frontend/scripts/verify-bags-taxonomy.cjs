@@ -32,6 +32,10 @@ const patterns = ['solid', 'animal print', 'sequins / glitter', 'other'];
 assert.deepEqual(t.getTypeOptions('bags'), types);
 for (const type of types) {
   assert.deepEqual(t.getPatternOptions('bags', type), patterns);
+  assert.deepEqual(
+    t.getBagSizeOptions('bags', type),
+    type === types[0] ? ['small', 'medium', 'large'] : [],
+  );
   for (const getOptions of [
     t.getFitOptions,
     t.getItemLengthOptions,
@@ -134,13 +138,12 @@ const raw = stored,
   read = t.getLocalItems()[0];
 assert.equal(stored, raw);
 assert.equal(writes, 0);
-assert.equal(read.sub_category, types[0]);
+assert.equal(read.sub_category, 'Crossbody Bag');
 assert.equal(read.fit, 'fitted');
-assert.equal(read.legacy_bag_attributes.sub_category, 'Crossbody Bag');
+assert.equal(t.normalizeBagsItem(read).sub_category, types[0]);
 t.updateLocalItem('bag', { notes: 'Updated' });
 const persisted = JSON.parse(stored)[0];
-assert.equal(persisted.legacy_bag_attributes.sub_category, 'Crossbody Bag');
-assert.equal(persisted.sub_category, types[0]);
+assert.equal(persisted.sub_category, 'Crossbody Bag');
 assert.equal(persisted.name, base.name);
 const ai = t.normalizeAITags({
   category: 'bags',
@@ -245,7 +248,6 @@ function nodes(root) {
         'Rise',
         'Heel height',
         'Texture / material',
-        'Size',
         'Strap type',
         'Closure',
         'Handle type',
@@ -257,6 +259,15 @@ function nodes(root) {
           controls.some((n) => n.props.ariaLabel === forbidden),
           false,
         );
+      const size = controls.find((n) => n.props.ariaLabel === 'Bag size');
+      assert.equal(Boolean(size), type === types[0]);
+      if (size) {
+        assert.deepEqual(
+          size.props.options.filter((o) => o.value).map((o) => o.value),
+          ['small', 'medium', 'large'],
+        );
+        size.props.onChange('medium');
+      }
       controls.find((n) => n.props.ariaLabel === 'Pattern').props.onChange('animal print');
       await nodes(render())
         .find((n) => n.type === 'form')
@@ -264,10 +275,19 @@ function nodes(root) {
       assert.ok(saved);
       assert.equal(saved.sub_category, type);
       assert.equal(saved.pattern, 'animal print');
+      assert.equal(saved.bag_size, type === types[0] ? 'medium' : undefined);
       assert.equal(saved.name, base.name);
       assert.deepEqual(saved.colors, base.colors);
       assert.equal(saved.brand, base.brand);
       assert.equal(saved.notes, base.notes);
+      if (size) {
+        controls.find((n) => n.props.ariaLabel === 'Type').props.onChange('Clutch');
+        assert.equal(states[kind === 'Upload' ? 1 : 0].bag_size, '');
+        assert.equal(
+          nodes(render()).some((n) => n.props.ariaLabel === 'Bag size'),
+          false,
+        );
+      }
     }
     if (kind === 'Edit') {
       for (const sub_category of [
@@ -316,7 +336,7 @@ function nodes(root) {
   index = 0;
   const details = nodes(
     ItemDetailsModal({
-      item: { ...base, sub_category: 'Tote Bag', fit: 'fitted' },
+      item: { ...base, sub_category: 'Tote Bag', fit: 'fitted', bag_size: 'small' },
       onClose() {},
       onEdit() {},
       onStyle() {},
@@ -324,6 +344,7 @@ function nodes(root) {
     }),
   );
   assert.equal(details.find((n) => n.props.label === 'Type').props.value, types[0]);
+  assert.equal(details.find((n) => n.props.label === 'Size').props.value, 'small');
   assert.equal(
     details.some((n) => n.props.label === 'Fit' || n.props.label === 'Texture / Material'),
     false,

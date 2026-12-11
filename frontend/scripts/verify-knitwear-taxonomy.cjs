@@ -29,16 +29,26 @@ function load(file, overrides = {}) {
 const t = load('src/lib/supabase.ts');
 const fits = ['slim', 'regular', 'loose', 'oversized'];
 const lengths = ['cropped', 'regular', 'long'];
-const sleeves = ['short sleeve', 'half sleeve', '3/4 sleeve', 'long sleeve'];
-const knitPatterns = ['solid', 'stripes', 'floral', 'plaid', 'animal print', 'graphic', 'other'];
-const sweatPatterns = ['solid', 'stripes', 'graphic', 'printed', 'other'];
+const sleeves = ['sleeveless', 'short sleeve', 'long sleeve'];
+const knitPatterns = [
+  'solid',
+  'stripes',
+  'floral',
+  'plaid',
+  'animal print',
+  'graphic / printed',
+  'polka dots',
+  'sequins / glitter',
+  'other',
+];
+const sweatPatterns = knitPatterns;
 const expected = {
-  Sweater: { sleeves, patterns: knitPatterns },
-  Sweatshirt: { sleeves, patterns: sweatPatterns },
-  Hoodie: { sleeves, patterns: sweatPatterns },
-  Cardigan: { sleeves, patterns: knitPatterns },
+  Sweater: { sleeves: [], patterns: knitPatterns },
+  Sweatshirt: { sleeves: [], patterns: sweatPatterns },
+  Hoodie: { sleeves: [], patterns: sweatPatterns },
+  Cardigan: { sleeves: [], patterns: knitPatterns },
   'Knit Vest': { sleeves: [], patterns: knitPatterns },
-  Other: { sleeves: [], patterns: knitPatterns },
+  Other: { sleeves, patterns: knitPatterns },
 };
 assert.deepEqual(t.getTypeOptions('knitwear'), Object.keys(expected));
 for (const [type, e] of Object.entries(expected)) {
@@ -54,7 +64,10 @@ for (const [type, e] of Object.entries(expected)) {
     t.getHeelHeightOptions,
   ])
     assert.deepEqual(fn('knitwear', type), []);
-  assert.equal(t.getValidSleeveLength('knitwear', 'sleeveless', type), '');
+  assert.equal(
+    t.getValidSleeveLength('knitwear', 'sleeveless', type),
+    type === 'Other' ? 'sleeveless' : '',
+  );
   assert.equal(t.getValidFit('knitwear', type, 'flowy'), '');
   assert.equal(t.getValidFit('knitwear', type, 'tailored'), '');
 }
@@ -118,20 +131,20 @@ const cases = [
     { sub_category: normalized },
   ]),
   [{ sub_category: 'Knit Vest', sleeve_length: 'sleeveless' }, { sleeve_length: undefined }],
-  [{ sub_category: 'Other', sleeve_length: 'long sleeve' }, { sleeve_length: undefined }],
+  [{ sub_category: 'Other', sleeve_length: 'long sleeve' }, { sleeve_length: 'long sleeve' }],
   [{ sub_category: 'Sweater', sleeve_length: 'sleeveless' }, { sleeve_length: undefined }],
   [{ fit: 'fitted' }, { fit: 'slim' }],
   [{ fit: 'flowy' }, { fit: undefined }],
   [{ fit: 'tailored' }, { fit: undefined }],
-  [{ sleeve_length: 'long' }, { sleeve_length: 'long sleeve' }],
-  [{ sleeve_length: '3/4' }, { sleeve_length: '3/4 sleeve' }],
+  [{ sleeve_length: 'long' }, { sleeve_length: undefined }],
+  [{ sleeve_length: '3/4' }, { sleeve_length: undefined }],
   [{ pattern: 'knit / ribbed' }, { pattern: undefined }],
   [{ pattern: 'lace' }, { pattern: undefined }],
   [{ pattern: 'denim' }, { pattern: undefined }],
-  [{ pattern: 'polka dots' }, { pattern: undefined }],
+  [{ pattern: 'polka dots' }, { pattern: 'polka dots' }],
   [{ pattern: 'striped' }, { pattern: 'stripes' }],
-  [{ sub_category: 'Hoodie', pattern: 'printed' }, { pattern: 'printed' }],
-  [{ sub_category: 'Sweater', pattern: 'printed' }, { pattern: undefined }],
+  [{ sub_category: 'Hoodie', pattern: 'printed' }, { pattern: 'graphic / printed' }],
+  [{ sub_category: 'Sweater', pattern: 'printed' }, { pattern: 'graphic / printed' }],
 ];
 for (const [input, output] of cases) {
   const original = { ...base, ...input },
@@ -170,13 +183,15 @@ const raw = stored,
   read = t.getLocalItems()[0];
 assert.equal(writes, 0);
 assert.equal(stored, raw);
-assert.equal(read.sub_category, 'Knit Vest');
-assert.equal(read.fit, 'slim');
-assert.equal(read.legacy_knitwear_attributes.fit, 'fitted');
-assert.equal(read.legacy_knitwear_attributes.sleeve_length, 'sleeveless');
-assert.equal(read.legacy_knitwear_attributes.pattern, 'knit / ribbed');
+assert.equal(read.sub_category, 'Sweater Vest');
+assert.equal(read.fit, 'fitted');
+const view = t.normalizeKnitwearItem(read);
+assert.equal(view.sub_category, 'Knit Vest');
+assert.equal(view.fit, 'slim');
+assert.equal(view.legacy_knitwear_attributes.sleeve_length, 'sleeveless');
+assert.equal(view.legacy_knitwear_attributes.pattern, 'knit / ribbed');
 t.updateLocalItem('knit', { notes: 'Updated' });
-assert.equal(JSON.parse(stored)[0].legacy_knitwear_attributes.sub_category, 'Sweater Vest');
+assert.equal(JSON.parse(stored)[0].sub_category, 'Sweater Vest');
 t.updateLocalItem('knit', { fit: undefined });
 assert.equal(JSON.parse(stored)[0].fit, undefined);
 const added = t.addLocalItem({ ...base, sub_category: 'Hoodie', pattern: 'printed' });
@@ -193,8 +208,8 @@ const ai = t.normalizeAITags({
   season: 'winter',
 });
 assert.equal(ai.subCategory, 'Hoodie');
-assert.equal(ai.sleeveLength, 'long sleeve');
-assert.equal(ai.pattern, 'printed');
+assert.equal(ai.sleeveLength, '');
+assert.equal(ai.pattern, 'graphic / printed');
 let states, index;
 const hooks = {
   useState(initial) {
@@ -319,13 +334,13 @@ function nodes(root) {
       assert.equal(states[formIndex].sleeve_length, '');
       states[formIndex].sleeve_length = 'long sleeve';
       changeType('Other');
-      assert.equal(states[formIndex].sleeve_length, '');
+      assert.equal(states[formIndex].sleeve_length, 'long sleeve');
       states[formIndex].pattern = 'floral';
       changeType('Sweatshirt');
-      assert.equal(states[formIndex].pattern, '');
+      assert.equal(states[formIndex].pattern, 'floral');
       states[formIndex].pattern = 'printed';
       changeType('Sweater');
-      assert.equal(states[formIndex].pattern, '');
+      assert.equal(states[formIndex].pattern, 'graphic / printed');
     }
     if (kind === 'Edit') {
       states = [];

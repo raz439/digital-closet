@@ -1,31 +1,5 @@
+import { STANDARD_PATTERN_OPTIONS, STANDARD_PANTS_LENGTHS, STANDARD_SLEEVES } from './topsTaxonomy';
 export const DRESS_TYPES = ['Dress', 'Jumpsuit', 'Other'];
-const SLEEVES = ['sleeveless', 'short sleeve', 'half sleeve', '3/4 sleeve', 'long sleeve'];
-const SHOULDERS = ['regular', 'thin straps', 'halter', 'one shoulder', 'off shoulder', 'strapless'];
-const PATTERNS = [
-  'solid',
-  'stripes',
-  'floral',
-  'plaid',
-  'animal print',
-  'printed',
-  'polka dots',
-  'sequins / glitter',
-  'other',
-];
-const TEXTURES = [
-  'satin',
-  'velvet',
-  'lace',
-  'mesh',
-  'knit',
-  'ribbed',
-  'denim',
-  'leather / faux leather',
-  'linen',
-  'other',
-];
-const GENERAL_FITS = ['slim', 'regular', 'loose', 'flowy', 'tailored'];
-
 export interface DressTypeRules {
   fits: string[];
   lengths: string[];
@@ -34,30 +8,27 @@ export interface DressTypeRules {
   patterns: string[];
   textures: string[];
 }
+const common = {
+  sleeves: STANDARD_SLEEVES,
+  shoulders: [],
+  patterns: STANDARD_PATTERN_OPTIONS,
+  textures: [],
+};
 const DRESS_RULES: Record<string, DressTypeRules> = {
   dress: {
-    fits: ['slim', 'regular', 'flowy', 'tailored'],
+    ...common,
+    fits: ['slim', 'regular', 'loose', 'flowy'],
     lengths: ['mini', 'midi', 'maxi'],
-    sleeves: SLEEVES,
-    shoulders: SHOULDERS,
-    patterns: PATTERNS,
-    textures: TEXTURES,
   },
   jumpsuit: {
-    fits: GENERAL_FITS,
-    lengths: ['short', 'knee length', '3/4 length', 'ankle length', 'full length'],
-    sleeves: SLEEVES,
-    shoulders: SHOULDERS,
-    patterns: PATTERNS,
-    textures: TEXTURES,
+    ...common,
+    fits: ['slim', 'regular', 'loose', 'flowy', 'tailored'],
+    lengths: STANDARD_PANTS_LENGTHS,
   },
   other: {
-    fits: GENERAL_FITS,
-    lengths: [],
-    sleeves: [],
-    shoulders: [],
-    patterns: PATTERNS,
-    textures: TEXTURES,
+    ...common,
+    fits: ['slim', 'regular', 'loose', 'flowy', 'tailored'],
+    lengths: ['mini', 'midi', 'maxi', ...STANDARD_PANTS_LENGTHS],
   },
 };
 const EMPTY_RULES: DressTypeRules = {
@@ -95,20 +66,13 @@ export function normalizeDressesItem<T extends DressAttributes>(item: T): T {
     item.sub_category;
   const rules = getDressTypeRules(next.sub_category ?? '');
   const sleeve = item.sleeve_length?.trim().toLowerCase();
-  const constructionAliases: Record<string, string> = {
-    'one-shoulder': 'one shoulder',
-    'off-shoulder': 'off shoulder',
-  };
-  const construction = constructionAliases[sleeve ?? ''] ?? sleeve;
-  // An explicit existing shoulder choice takes precedence over a legacy sleeve value.
-  const shoulder = valid(rules.shoulders, item.shoulder_neck_style);
-  next.shoulder_neck_style =
-    shoulder ?? (construction !== 'regular' ? valid(rules.shoulders, construction) : undefined);
   const sleeveAliases: Record<string, string> = {
     long: 'long sleeve',
     short: 'short sleeve',
-    half: 'half sleeve',
-    '3/4': '3/4 sleeve',
+    half: 'short sleeve',
+    'half sleeve': 'short sleeve',
+    '3/4': 'long sleeve',
+    '3/4 sleeve': 'long sleeve',
   };
   next.sleeve_length = valid(rules.sleeves, sleeveAliases[sleeve ?? ''] ?? sleeve);
   next.item_length = valid(rules.lengths, item.item_length);
@@ -117,18 +81,12 @@ export function normalizeDressesItem<T extends DressAttributes>(item: T): T {
   const textures = [...(item.texture_material ?? [])];
   if (pattern === 'knit / ribbed') textures.push('knit', 'ribbed');
   else if (['lace', 'denim'].includes(pattern ?? '')) textures.push(pattern!);
-  next.texture_material = [
-    ...new Set(
-      textures
-        .map((value) => valid(rules.textures, value))
-        .filter((value): value is string => Boolean(value)),
-    ),
-  ];
   const patternAliases: Record<string, string> = {
     striped: 'stripes',
     dots: 'polka dots',
-    graphic: 'printed',
-    geometric: 'printed',
+    graphic: 'graphic / printed',
+    printed: 'graphic / printed',
+    geometric: 'graphic / printed',
   };
   next.pattern = valid(rules.patterns, patternAliases[pattern ?? ''] ?? pattern);
   const legacy = { ...item.legacy_dress_attributes };

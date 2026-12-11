@@ -3,9 +3,7 @@ import {
   getFitOptions,
   getItemLengthOptions,
   getPatternOptions,
-  getShoulderNeckOptions,
   getSleeveOptions,
-  getTextureMaterialOptions,
 } from '../lib/supabase';
 import { SelectDropdown } from './SelectDropdown';
 
@@ -32,15 +30,11 @@ export function DressAttributeFields({
   fit,
   itemLength,
   sleeveLength,
-  shoulderNeckStyle,
   pattern,
-  textureMaterial,
   onFitChange,
   onLengthChange,
   onSleeveChange,
-  onShoulderChange,
   onPatternChange,
-  onTextureChange,
 }: DressAttributeFieldsProps) {
   if (category !== 'dresses') return null;
   const fields = [
@@ -67,14 +61,6 @@ export function DressAttributeFields({
       value: sleeveLength,
       options: getSleeveOptions(category, subCategory),
       onChange: onSleeveChange,
-    },
-    {
-      label: 'Shoulder / Neck Style',
-      ariaLabel: 'Shoulder / neck style',
-      placeholder: 'Select shoulder / neck style',
-      value: shoulderNeckStyle,
-      options: getShoulderNeckOptions(category, subCategory),
-      onChange: onShoulderChange,
     },
     {
       label: 'Pattern',
@@ -107,23 +93,6 @@ export function DressAttributeFields({
             />
           </div>
         ))}
-      <div className="min-w-0">
-        <label className="mb-1 block text-[9px] uppercase tracking-[0.16em] text-stone-400">
-          Texture / Material
-        </label>
-        <SelectDropdown
-          values={textureMaterial}
-          onValuesChange={onTextureChange}
-          placeholder="Select Texture / Material"
-          options={getTextureMaterialOptions(category, subCategory).map((value) => ({
-            value,
-            label: value,
-          }))}
-          ariaLabel="Texture / material"
-          capitalizeOptions
-          className="w-full text-[11px]"
-        />
-      </div>
     </div>
   );
 }

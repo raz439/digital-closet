@@ -26,6 +26,9 @@ import {
   getValidTextureMaterials,
   getValidRise,
   getValidHeelHeight,
+  getBagSizeOptions,
+  getValidBootLength,
+  getValidBagSize,
   COLOR_OPTIONS,
   getPatternOptions,
   getValidPattern,
@@ -107,6 +110,8 @@ export function EditItemModal({ item: storedItem, onClose, onSave }: EditItemMod
     item_length: item.item_length || '',
     rise: item.rise || '',
     heel_height: normalizeHeelHeight(item.heel_height),
+    boot_length: item.boot_length || '',
+    bag_size: item.bag_size || '',
     style: Array.isArray(item.style) ? item.style : item.style ? [item.style] : ([] as Style[]),
     season: Array.isArray(item.season)
       ? item.season
@@ -209,7 +214,9 @@ export function EditItemModal({ item: storedItem, onClose, onSave }: EditItemMod
     setForm((f) => {
       const newSeasons = f.season.includes(season)
         ? f.season.filter((s) => s !== season)
-        : [...f.season, season];
+        : season === 'all year'
+          ? [season]
+          : [...f.season.filter((s) => s !== 'all year'), season];
       return { ...f, season: newSeasons };
     });
   };
@@ -286,7 +293,7 @@ export function EditItemModal({ item: storedItem, onClose, onSave }: EditItemMod
       setError('Choose a category for this piece.');
       return;
     }
-    if (!form.sub_category.trim()) {
+    if (!getValidSubCategory(form.category, form.sub_category)) {
       setError('Choose a type for this piece.');
       return;
     }
@@ -313,15 +320,16 @@ export function EditItemModal({ item: storedItem, onClose, onSave }: EditItemMod
         colors: form.colors,
         pattern: patternValue || undefined,
         fit: categoryHasFit(form.category) ? fitValue || undefined : undefined,
-        shoulder_neck_style: shoulderNeckValue || undefined,
-        texture_material: ['tops', 'bottoms', 'dresses'].includes(form.category)
-          ? getValidTextureMaterials(form.category, form.texture_material, form.sub_category)
-          : undefined,
+        shoulder_neck_style: storedItem.shoulder_neck_style,
+        texture_material: storedItem.texture_material,
         rise: riseValue || undefined,
         sleeve_length: hasSleeveLength ? sleeveValue || undefined : undefined,
         item_length: itemLengthOptions.length > 0 ? itemLengthValue || undefined : undefined,
         shoe_type: undefined,
         heel_height: form.category === 'shoes' ? heelHeightValue || undefined : undefined,
+        boot_length:
+          getValidBootLength(form.category, form.sub_category, form.boot_length) || undefined,
+        bag_size: getValidBagSize(form.category, form.sub_category, form.bag_size) || undefined,
         has_image: Boolean(form.image_url),
       };
 
@@ -469,6 +477,16 @@ export function EditItemModal({ item: storedItem, onClose, onSave }: EditItemMod
                     ...f,
                     category,
                     sub_category: getValidSubCategory(category, f.sub_category),
+                    boot_length: getValidBootLength(
+                      category,
+                      getValidSubCategory(category, f.sub_category),
+                      f.boot_length,
+                    ),
+                    bag_size: getValidBagSize(
+                      category,
+                      getValidSubCategory(category, f.sub_category),
+                      f.bag_size,
+                    ),
                     rise: getValidRise(
                       category,
                       getValidSubCategory(category, f.sub_category),
@@ -540,6 +558,8 @@ export function EditItemModal({ item: storedItem, onClose, onSave }: EditItemMod
                   setForm((f) => ({
                     ...f,
                     sub_category: subCategory,
+                    boot_length: getValidBootLength(f.category, subCategory, f.boot_length),
+                    bag_size: getValidBagSize(f.category, subCategory, f.bag_size),
                     heel_height:
                       f.category === 'shoes'
                         ? getValidHeelHeight(f.category, subCategory, f.heel_height)
@@ -690,8 +710,10 @@ export function EditItemModal({ item: storedItem, onClose, onSave }: EditItemMod
               category={form.category}
               subCategory={form.sub_category}
               heelHeight={heelHeightValue}
+              bootLength={form.boot_length}
               pattern={patternValue}
               onHeelChange={(heel_height) => setForm((f) => ({ ...f, heel_height }))}
+              onBootLengthChange={(boot_length) => setForm((f) => ({ ...f, boot_length }))}
               onPatternChange={(pattern) => setForm((f) => ({ ...f, pattern }))}
             />
           ) : form.category === 'knitwear' ? (
@@ -740,6 +762,27 @@ export function EditItemModal({ item: storedItem, onClose, onSave }: EditItemMod
                     className="w-full text-[11px]"
                   />
                 </div>
+                {getBagSizeOptions(form.category, form.sub_category).length > 0 && (
+                  <div className="min-w-0">
+                    <label className="mb-1 block text-[9px] uppercase tracking-[0.16em] text-stone-400">
+                      Size
+                    </label>
+                    <SelectDropdown
+                      value={form.bag_size}
+                      onChange={(bag_size) => setForm((f) => ({ ...f, bag_size }))}
+                      options={[
+                        { value: '', label: 'Select size' },
+                        ...getBagSizeOptions(form.category, form.sub_category).map((value) => ({
+                          value,
+                          label: value,
+                        })),
+                      ]}
+                      ariaLabel="Bag size"
+                      capitalizeOptions
+                      className="w-full text-[11px]"
+                    />
+                  </div>
+                )}
                 {categoryHasFit(form.category) && (
                   <div>
                     <label className="mb-1 block text-[9px] uppercase tracking-[0.16em] text-stone-400">

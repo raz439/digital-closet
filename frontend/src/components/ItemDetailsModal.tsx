@@ -10,6 +10,13 @@ import {
   normalizeKnitwearItem,
   normalizeJacketsItem,
   itemTypeHasSleeveLength,
+  getPatternOptions,
+  getFitOptions,
+  getItemLengthOptions,
+  getRiseOptions,
+  getHeelHeightOptions,
+  getBootLengthOptions,
+  getBagSizeOptions,
   getCategoryLabel,
   normalizeCategory,
 } from '../lib/supabase';
@@ -56,6 +63,9 @@ export function ItemDetailsModal({
       ),
     ),
   );
+  const legacyBlouse =
+    normalizeCategory(storedItem.category) === 'tops' &&
+    storedItem.sub_category?.toLowerCase() === 'blouse';
   const colors = item.colors?.length ? item.colors : item.color ? [item.color] : [];
   const resolvedHighQualityCutoutUrl = useResolvedImageUrl(item.high_quality_cutout_url || '');
   const resolvedCatalogImageUrl = useResolvedImageUrl(item.image_url || '');
@@ -120,52 +130,39 @@ export function ItemDetailsModal({
           <dl className="grid grid-cols-2 gap-x-8 gap-y-6">
             <Detail label="Type" value={item.sub_category} />
             <Detail label="Colors" value={colors} />
-            {['knitwear', 'jackets-coats'].includes(normalizeCategory(item.category)) ? (
+            {legacyBlouse && (
               <>
-                <Detail label="Fit" value={item.fit} />
-                <Detail label="Item Length" value={item.item_length} />
-                {itemTypeHasSleeveLength(
-                  normalizeCategory(item.category),
-                  item.sub_category || '',
-                ) && <Detail label="Sleeve Length" value={item.sleeve_length} />}
-                <Detail label="Pattern" value={item.pattern} />
-              </>
-            ) : normalizeCategory(item.category) === 'shoes' ? (
-              <>
-                <Detail label="Heel Height" value={item.heel_height} />
-                <Detail label="Pattern" value={item.pattern} />
-              </>
-            ) : (
-              <Detail label="Pattern" value={item.pattern} />
-            )}
-            {['tops', 'dresses'].includes(normalizeCategory(item.category)) && (
-              <>
-                <Detail label="Texture / Material" value={item.texture_material} />
-                <Detail label="Shoulder / Neck Style" value={item.shoulder_neck_style} />
+                <Detail label="Fit" value={storedItem.fit} />
+                <Detail label="Item Length" value={storedItem.item_length} />
+                <Detail label="Sleeve Length" value={storedItem.sleeve_length} />
+                <Detail label="Pattern" value={storedItem.pattern} />
               </>
             )}
-            {normalizeCategory(item.category) === 'bottoms' && (
-              <>
-                <Detail label="Rise" value={item.rise} />
-                <Detail label="Texture / Material" value={item.texture_material} />
-              </>
+            {getFitOptions(normalizeCategory(item.category), item.sub_category || '').length >
+              0 && (
+              <Detail
+                label={
+                  item.category === 'bottoms' && item.sub_category === 'Jeans' ? 'Fit / Cut' : 'Fit'
+                }
+                value={item.fit}
+              />
             )}
-            {!['shoes', 'bags', 'knitwear', 'jackets-coats'].includes(
-              normalizeCategory(item.category),
-            ) && (
-              <>
-                <Detail
-                  label={
-                    normalizeCategory(item.category) === 'bottoms' && item.sub_category === 'Jeans'
-                      ? 'Fit / Cut'
-                      : 'Fit'
-                  }
-                  value={item.fit}
-                />
-                <Detail label="Sleeve Length" value={item.sleeve_length} />
-                <Detail label="Item Length" value={item.item_length} />
-              </>
+            {getItemLengthOptions(normalizeCategory(item.category), item.sub_category || '')
+              .length > 0 && <Detail label="Item Length" value={item.item_length} />}
+            {itemTypeHasSleeveLength(normalizeCategory(item.category), item.sub_category || '') && (
+              <Detail label="Sleeve Length" value={item.sleeve_length} />
             )}
+            {getRiseOptions(normalizeCategory(item.category), item.sub_category || '').length >
+              0 && <Detail label="Rise" value={item.rise} />}
+            {getHeelHeightOptions(normalizeCategory(item.category), item.sub_category || '')
+              .length > 0 && <Detail label="Heel Height" value={item.heel_height} />}
+            {getBootLengthOptions(normalizeCategory(item.category), item.sub_category || '')
+              .length > 0 && <Detail label="Boot Length" value={item.boot_length} />}
+            {getBagSizeOptions(normalizeCategory(item.category), item.sub_category || '').length >
+              0 && <Detail label="Size" value={item.bag_size} />}
+            {!legacyBlouse &&
+              getPatternOptions(normalizeCategory(item.category), item.sub_category || '').length >
+                0 && <Detail label="Pattern" value={item.pattern} />}
             <Detail label="Style" value={item.style} />
             <Detail label="Season" value={item.season} />
             <Detail label="Brand" value={item.brand} />

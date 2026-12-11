@@ -9,6 +9,7 @@ import {
   saveLocalItems,
   normalizeCategory,
   normalizeFit,
+  normalizeTopsItem,
   normalizeBottomsItem,
   normalizeDressesItem,
   normalizeShoesItem,
@@ -213,8 +214,16 @@ export default function App() {
     const itemCategory = normalizeCategory(item.category);
     if (filters.category !== 'all' && itemCategory !== normalizeCategory(filters.category))
       return false;
-    if (filters.type && item.sub_category?.toLowerCase() !== filters.type.toLowerCase())
-      return false;
+    if (filters.type) {
+      const view = normalizeJacketsItem(
+        normalizeKnitwearItem(
+          normalizeBagsItem(
+            normalizeShoesItem(normalizeDressesItem(normalizeBottomsItem(normalizeTopsItem(item)))),
+          ),
+        ),
+      );
+      if (view.sub_category?.toLowerCase() !== filters.type.toLowerCase()) return false;
+    }
     if (filters.color) {
       const itemColors =
         item.colors && item.colors.length > 0 ? item.colors : item.color ? [item.color] : [];

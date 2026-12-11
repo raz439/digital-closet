@@ -27,34 +27,23 @@ function load(file, overrides = {}) {
   return module.exports;
 }
 const t = load('src/lib/supabase.ts');
-const sleeves = ['sleeveless', 'short sleeve', 'half sleeve', '3/4 sleeve', 'long sleeve'];
-const shoulders = ['regular', 'thin straps', 'halter', 'one shoulder', 'off shoulder', 'strapless'];
+const sleeves = ['sleeveless', 'short sleeve', 'long sleeve'];
+const shoulders = [];
 const patterns = [
   'solid',
   'stripes',
   'floral',
   'plaid',
   'animal print',
-  'printed',
+  'graphic / printed',
   'polka dots',
   'sequins / glitter',
   'other',
 ];
-const textures = [
-  'satin',
-  'velvet',
-  'lace',
-  'mesh',
-  'knit',
-  'ribbed',
-  'denim',
-  'leather / faux leather',
-  'linen',
-  'other',
-];
+const textures = [];
 const expected = {
   Dress: {
-    fits: ['slim', 'regular', 'flowy', 'tailored'],
+    fits: ['slim', 'regular', 'loose', 'flowy'],
     lengths: ['mini', 'midi', 'maxi'],
     sleeves,
     shoulders,
@@ -71,9 +60,18 @@ const expected = {
   },
   Other: {
     fits: ['slim', 'regular', 'loose', 'flowy', 'tailored'],
-    lengths: [],
-    sleeves: [],
-    shoulders: [],
+    lengths: [
+      'mini',
+      'midi',
+      'maxi',
+      'short',
+      'knee length',
+      '3/4 length',
+      'ankle length',
+      'full length',
+    ],
+    sleeves,
+    shoulders,
     patterns,
     textures,
   },
@@ -136,13 +134,10 @@ const cases = [
   ...['Dress', 'Jumpsuit'].flatMap((sub_category) =>
     ['halter', 'strapless', 'thin straps', 'one shoulder', 'off shoulder'].map((sleeve_length) => [
       { sub_category, sleeve_length },
-      { sub_category, shoulder_neck_style: sleeve_length, sleeve_length: undefined },
+      { sub_category, shoulder_neck_style: undefined, sleeve_length: undefined },
     ]),
   ),
-  [
-    { sleeve_length: 'one-shoulder' },
-    { shoulder_neck_style: 'one shoulder', sleeve_length: undefined },
-  ],
+  [{ sleeve_length: 'one-shoulder' }, { shoulder_neck_style: undefined, sleeve_length: undefined }],
   [{ sleeve_length: 'long' }, { sleeve_length: 'long sleeve' }],
   [
     { sleeve_length: 'halter', shoulder_neck_style: 'strapless' },
@@ -155,17 +150,17 @@ const cases = [
       shoulder_neck_style: 'one shoulder',
       item_length: 'midi',
     },
-    { sleeve_length: undefined, shoulder_neck_style: undefined, item_length: undefined },
+    { sleeve_length: undefined, shoulder_neck_style: 'one shoulder', item_length: 'midi' },
   ],
-  [{ pattern: 'lace' }, { pattern: undefined, texture_material: ['lace'] }],
-  [{ pattern: 'denim' }, { pattern: undefined, texture_material: ['denim'] }],
-  [{ pattern: 'knit / ribbed' }, { pattern: undefined, texture_material: ['knit', 'ribbed'] }],
-  [{ pattern: 'graphic' }, { pattern: 'printed' }],
+  [{ pattern: 'lace' }, { pattern: undefined, texture_material: undefined }],
+  [{ pattern: 'denim' }, { pattern: undefined, texture_material: undefined }],
+  [{ pattern: 'knit / ribbed' }, { pattern: undefined, texture_material: undefined }],
+  [{ pattern: 'graphic' }, { pattern: 'graphic / printed' }],
   [{ fit: 'fitted' }, { fit: 'slim' }],
   [{ fit: 'oversized' }, { fit: undefined }],
-  [{ fit: 'loose' }, { fit: undefined }],
+  [{ fit: 'loose' }, { fit: 'loose' }],
   [{ sub_category: 'Jumpsuit', fit: 'loose' }, { fit: 'loose' }],
-  [{ texture_material: ['silk', 'lace'] }, { texture_material: ['lace'] }],
+  [{ texture_material: ['silk', 'lace'] }, { texture_material: ['silk', 'lace'] }],
 ];
 for (const [input, output] of cases) {
   const original = { ...base, ...input },
@@ -209,13 +204,13 @@ global.localStorage = {
 };
 const read = t.getLocalItems()[0];
 assert.equal(writes, 0);
-assert.equal(read.shoulder_neck_style, 'halter');
-assert.equal(read.legacy_dress_attributes.fit, 'fitted');
-assert.equal(read.legacy_dress_attributes.sleeve_length, 'halter');
+assert.equal(read.sleeve_length, 'halter');
+assert.equal(read.fit, 'fitted');
+assert.equal(t.normalizeDressesItem(read).legacy_dress_attributes.sleeve_length, 'halter');
 t.updateLocalItem('dress', { notes: 'Updated' });
 let persisted = JSON.parse(stored)[0];
-assert.equal(persisted.shoulder_neck_style, 'halter');
-assert.equal(persisted.legacy_dress_attributes.pattern, 'lace');
+assert.equal(persisted.sleeve_length, 'halter');
+assert.equal(persisted.pattern, 'lace');
 t.updateLocalItem('dress', { fit: undefined });
 assert.equal(JSON.parse(stored)[0].fit, undefined);
 const added = t.addLocalItem({
@@ -239,9 +234,9 @@ const ai = t.normalizeAITags({
   season: 'summer',
   textureMaterial: ['linen'],
 });
-assert.equal(ai.shoulderNeckStyle, 'halter');
+assert.equal(ai.shoulderNeckStyle, undefined);
 assert.equal(ai.sleeveLength, '');
-assert.equal(ai.pattern, 'printed');
+assert.equal(ai.pattern, 'graphic / printed');
 assert.equal(ai.fit, 'loose');
 assert.deepEqual(ai.textureMaterial, ['linen']);
 let states, index;
@@ -350,7 +345,6 @@ function nodes(root) {
         ...(e.sleeves.length ? ['Sleeve length'] : []),
         ...(e.shoulders.length ? ['Shoulder / neck style'] : []),
         'Pattern',
-        'Texture / material',
       ]);
       for (const [aria, options] of [
         ['Fit', e.fits],
@@ -378,16 +372,16 @@ function nodes(root) {
       assert.equal(saved.item_length, data.item_length);
       assert.equal(saved.sleeve_length, data.sleeve_length);
       assert.equal(saved.shoulder_neck_style, data.shoulder_neck_style);
-      assert.deepEqual(saved.texture_material, data.texture_material);
+      assert.deepEqual(saved.texture_material, kind === 'Edit' ? data.texture_material : undefined);
       controls.find((n) => n.props.ariaLabel === 'Type').props.onChange('Other');
-      assert.equal(states[formIndex].item_length, '');
-      assert.equal(states[formIndex].sleeve_length, '');
+      assert.equal(states[formIndex].item_length, data.item_length);
+      assert.equal(states[formIndex].sleeve_length, data.sleeve_length);
       assert.equal(states[formIndex].shoulder_neck_style, '');
-      assert.deepEqual(states[formIndex].texture_material, ['satin', 'lace']);
+      assert.deepEqual(states[formIndex].texture_material, []);
       if (type === 'Jumpsuit') {
         states[formIndex].fit = 'loose';
         controls.find((n) => n.props.ariaLabel === 'Type').props.onChange('Dress');
-        assert.equal(states[formIndex].fit, '');
+        assert.equal(states[formIndex].fit, 'loose');
       }
       controls.find((n) => n.props.ariaLabel === 'Category').props.onChange('shoes');
       assert.equal(states[formIndex].shoulder_neck_style, '');
@@ -407,8 +401,8 @@ function nodes(root) {
         }),
       );
       await controls.find((n) => n.type === 'form').props.onSubmit({ preventDefault() {} });
-      assert.equal(saved.shoulder_neck_style, 'strapless');
-      assert.deepEqual(saved.texture_material, ['denim']);
+      assert.equal(saved.shoulder_neck_style, undefined);
+      assert.equal(saved.texture_material, undefined);
       assert.equal(saved.legacy_dress_attributes.sleeve_length, 'strapless');
       assert.equal(saved.legacy_dress_attributes.pattern, 'denim');
     }
@@ -446,12 +440,11 @@ function nodes(root) {
     }),
   );
   assert.equal(
-    details.find((n) => n.props.label === 'Shoulder / Neck Style').props.value,
-    'halter',
+    details.some(
+      (n) => n.props.label === 'Shoulder / Neck Style' || n.props.label === 'Texture / Material',
+    ),
+    false,
   );
-  assert.deepEqual(details.find((n) => n.props.label === 'Texture / Material').props.value, [
-    'lace',
-  ]);
   console.log(
     'PASS Dress/Jumpsuit/Other values, field order/visibility, Add/Edit saves and type changes, filter/details, legacy constructions/materials and archival, non-writing reads, persistence and AI normalization.',
   );

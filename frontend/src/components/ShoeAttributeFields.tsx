@@ -1,12 +1,19 @@
-import { Category, getHeelHeightOptions, getPatternOptions } from '../lib/supabase';
+import {
+  Category,
+  getBootLengthOptions,
+  getHeelHeightOptions,
+  getPatternOptions,
+} from '../lib/supabase';
 import { SelectDropdown } from './SelectDropdown';
 
 interface ShoeAttributeFieldsProps {
   category: Category | '';
   subCategory: string;
   heelHeight: string;
+  bootLength: string;
   pattern: string;
   onHeelChange: (value: string) => void;
+  onBootLengthChange: (value: string) => void;
   onPatternChange: (value: string) => void;
 }
 
@@ -14,8 +21,10 @@ export function ShoeAttributeFields({
   category,
   subCategory,
   heelHeight,
+  bootLength,
   pattern,
   onHeelChange,
+  onBootLengthChange,
   onPatternChange,
 }: ShoeAttributeFieldsProps) {
   if (category !== 'shoes') return null;
@@ -35,6 +44,14 @@ export function ShoeAttributeFields({
       value: pattern,
       options: getPatternOptions(category, subCategory),
       onChange: onPatternChange,
+    },
+    {
+      label: 'Boot Length',
+      ariaLabel: 'Boot length',
+      placeholder: 'Select boot length',
+      value: bootLength,
+      options: getBootLengthOptions(category, subCategory),
+      onChange: onBootLengthChange,
     },
   ];
   return (

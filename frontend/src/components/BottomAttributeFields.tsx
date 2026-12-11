@@ -4,7 +4,6 @@ import {
   getItemLengthOptions,
   getPatternOptions,
   getRiseOptions,
-  getTextureMaterialOptions,
 } from '../lib/supabase';
 import { SelectDropdown } from './SelectDropdown';
 
@@ -30,12 +29,10 @@ export function BottomAttributeFields({
   itemLength,
   rise,
   pattern,
-  textureMaterial,
   onFitChange,
   onLengthChange,
   onRiseChange,
   onPatternChange,
-  onTextureChange,
 }: BottomAttributeFieldsProps) {
   if (category !== 'bottoms') return null;
   const fields = [
@@ -72,7 +69,6 @@ export function BottomAttributeFields({
       onChange: onPatternChange,
     },
   ];
-  const textures = getTextureMaterialOptions(category, subCategory);
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       {fields
@@ -95,22 +91,6 @@ export function BottomAttributeFields({
             />
           </div>
         ))}
-      {textures.length > 0 && (
-        <div className="min-w-0">
-          <label className="mb-1 block text-[9px] uppercase tracking-[0.16em] text-stone-400">
-            Texture / Material
-          </label>
-          <SelectDropdown
-            values={textureMaterial}
-            onValuesChange={onTextureChange}
-            placeholder="Select Texture / Material"
-            options={textures.map((value) => ({ value, label: value }))}
-            ariaLabel="Texture / material"
-            capitalizeOptions
-            className="w-full text-[11px]"
-          />
-        </div>
-      )}
     </div>
   );
 }

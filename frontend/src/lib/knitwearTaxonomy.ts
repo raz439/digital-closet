@@ -1,10 +1,6 @@
+import { STANDARD_PATTERN_OPTIONS, STANDARD_TOP_LENGTHS, STANDARD_SLEEVES } from './topsTaxonomy';
 export const KNITWEAR_TYPES = ['Sweater', 'Sweatshirt', 'Hoodie', 'Cardigan', 'Knit Vest', 'Other'];
 const FITS = ['slim', 'regular', 'loose', 'oversized'];
-const LENGTHS = ['cropped', 'regular', 'long'];
-const SLEEVES = ['short sleeve', 'half sleeve', '3/4 sleeve', 'long sleeve'];
-const KNIT_PATTERNS = ['solid', 'stripes', 'floral', 'plaid', 'animal print', 'graphic', 'other'];
-const SWEAT_PATTERNS = ['solid', 'stripes', 'graphic', 'printed', 'other'];
-
 export interface KnitwearTypeRules {
   fits: string[];
   lengths: string[];
@@ -12,12 +8,42 @@ export interface KnitwearTypeRules {
   patterns: string[];
 }
 const KNITWEAR_RULES: Record<string, KnitwearTypeRules> = {
-  sweater: { fits: FITS, lengths: LENGTHS, sleeves: SLEEVES, patterns: KNIT_PATTERNS },
-  sweatshirt: { fits: FITS, lengths: LENGTHS, sleeves: SLEEVES, patterns: SWEAT_PATTERNS },
-  hoodie: { fits: FITS, lengths: LENGTHS, sleeves: SLEEVES, patterns: SWEAT_PATTERNS },
-  cardigan: { fits: FITS, lengths: LENGTHS, sleeves: SLEEVES, patterns: KNIT_PATTERNS },
-  'knit vest': { fits: FITS, lengths: LENGTHS, sleeves: [], patterns: KNIT_PATTERNS },
-  other: { fits: FITS, lengths: LENGTHS, sleeves: [], patterns: KNIT_PATTERNS },
+  sweater: {
+    fits: FITS,
+    lengths: STANDARD_TOP_LENGTHS,
+    sleeves: [],
+    patterns: STANDARD_PATTERN_OPTIONS,
+  },
+  sweatshirt: {
+    fits: FITS,
+    lengths: STANDARD_TOP_LENGTHS,
+    sleeves: [],
+    patterns: STANDARD_PATTERN_OPTIONS,
+  },
+  hoodie: {
+    fits: FITS,
+    lengths: STANDARD_TOP_LENGTHS,
+    sleeves: [],
+    patterns: STANDARD_PATTERN_OPTIONS,
+  },
+  cardigan: {
+    fits: FITS,
+    lengths: STANDARD_TOP_LENGTHS,
+    sleeves: [],
+    patterns: STANDARD_PATTERN_OPTIONS,
+  },
+  'knit vest': {
+    fits: FITS,
+    lengths: STANDARD_TOP_LENGTHS,
+    sleeves: [],
+    patterns: STANDARD_PATTERN_OPTIONS,
+  },
+  other: {
+    fits: FITS,
+    lengths: STANDARD_TOP_LENGTHS,
+    sleeves: STANDARD_SLEEVES,
+    patterns: STANDARD_PATTERN_OPTIONS,
+  },
 };
 const EMPTY_RULES: KnitwearTypeRules = { fits: [], lengths: [], sleeves: [], patterns: [] };
 export function getKnitwearTypeRules(type: string): KnitwearTypeRules {
@@ -80,7 +106,12 @@ export function normalizeKnitwearItem<T extends KnitwearAttributes>(item: T): T 
   };
   next.sleeve_length = valid(rules.sleeves, sleeveAliases[sleeve ?? ''] ?? sleeve);
   const pattern = item.pattern?.trim().toLowerCase();
-  const patternAliases: Record<string, string> = { striped: 'stripes', geometric: 'graphic' };
+  const patternAliases: Record<string, string> = {
+    striped: 'stripes',
+    geometric: 'graphic / printed',
+    graphic: 'graphic / printed',
+    printed: 'graphic / printed',
+  };
   next.pattern = valid(rules.patterns, patternAliases[pattern ?? ''] ?? pattern);
   const legacy = { ...item.legacy_knitwear_attributes };
   for (const key of ['sub_category', 'fit', 'item_length', 'sleeve_length', 'pattern'] as const) {

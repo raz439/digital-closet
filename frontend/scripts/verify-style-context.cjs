@@ -2,6 +2,7 @@ const ts = require('typescript');
 const fs = require('fs');
 const assert = require('node:assert/strict');
 const React = require('react');
+const path = require('path');
 function load(file, dependencies = {}) {
   const code = ts.transpileModule(
     fs.readFileSync(file, 'utf8').replaceAll('import.meta.env.DEV', 'false'),
@@ -15,7 +16,11 @@ function load(file, dependencies = {}) {
   ).outputText;
   const module = { exports: {} };
   new Function('require', 'module', 'exports', code)(
-    (id) => dependencies[id] ?? require(id),
+    (id) =>
+      dependencies[id] ??
+      (id.startsWith('.')
+        ? load(path.resolve(path.dirname(file), id + '.ts'), dependencies)
+        : require(id)),
     module,
     module.exports,
   );

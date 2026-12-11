@@ -17,7 +17,7 @@ export const GENERAL_SHOE_HEEL_HEIGHT_OPTIONS = [
   'high heel',
   'platform',
 ];
-const PLATFORM_ONLY = ['platform'];
+const PLATFORM_ONLY = ['flat', 'platform'];
 const SHOE_HEELS: Record<string, string[]> = {
   sneakers: PLATFORM_ONLY,
   sandals: PLATFORM_ONLY,
@@ -100,6 +100,11 @@ export function normalizeShoesItem<T extends ShoeAttributes>(item: T): T {
     : resolved?.platform
       ? 'platform'
       : undefined;
+  if (
+    ['Sandals', 'Mules'].includes(next.sub_category ?? '') &&
+    ['low heel', 'mid heel', 'high heel'].includes(normalizeShoeHeelHeight(height))
+  )
+    next.sub_category = 'Heels';
   next.heel_height = getValidShoeHeelHeight(next.sub_category ?? '', height) || undefined;
   const pattern = item.pattern?.trim().toLowerCase();
   next.pattern = SHOE_PATTERN_OPTIONS.find((option) => option === pattern);

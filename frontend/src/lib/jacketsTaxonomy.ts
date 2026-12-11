@@ -1,8 +1,6 @@
+import { STANDARD_PATTERN_OPTIONS, STANDARD_TOP_LENGTHS } from './topsTaxonomy';
 export const JACKETS_TYPES = ['Blazer', 'Coat', 'Jacket', 'Other'];
-const FITS = ['slim', 'regular', 'loose', 'oversized'];
-const LENGTHS = ['cropped', 'regular', 'long'];
-const SLEEVES = ['sleeveless', 'short sleeve', 'half sleeve', '3/4 sleeve', 'long sleeve'];
-const PATTERNS = ['solid', 'stripes', 'plaid', 'animal print', 'printed', 'other'];
+const FITS = ['slim', 'regular', 'loose', 'oversized', 'tailored'];
 export interface JacketsTypeRules {
   fits: string[];
   lengths: string[];
@@ -10,15 +8,30 @@ export interface JacketsTypeRules {
   patterns: string[];
 }
 const JACKETS_RULES: Record<string, JacketsTypeRules> = {
-  blazer: { fits: [...FITS, 'tailored'], lengths: LENGTHS, sleeves: SLEEVES, patterns: PATTERNS },
-  coat: {
-    fits: ['regular', 'loose', 'oversized', 'tailored'],
-    lengths: LENGTHS,
-    sleeves: SLEEVES,
-    patterns: PATTERNS.filter((value) => value !== 'stripes'),
+  blazer: {
+    fits: FITS,
+    lengths: STANDARD_TOP_LENGTHS,
+    sleeves: [],
+    patterns: STANDARD_PATTERN_OPTIONS,
   },
-  jacket: { fits: FITS, lengths: LENGTHS, sleeves: SLEEVES, patterns: PATTERNS },
-  other: { fits: FITS, lengths: LENGTHS, sleeves: [], patterns: PATTERNS },
+  coat: {
+    fits: FITS,
+    lengths: STANDARD_TOP_LENGTHS,
+    sleeves: [],
+    patterns: STANDARD_PATTERN_OPTIONS,
+  },
+  jacket: {
+    fits: FITS,
+    lengths: STANDARD_TOP_LENGTHS,
+    sleeves: [],
+    patterns: STANDARD_PATTERN_OPTIONS,
+  },
+  other: {
+    fits: FITS,
+    lengths: STANDARD_TOP_LENGTHS,
+    sleeves: [],
+    patterns: STANDARD_PATTERN_OPTIONS,
+  },
 };
 const EMPTY_RULES: JacketsTypeRules = { fits: [], lengths: [], sleeves: [], patterns: [] };
 export function getJacketsTypeRules(type: string): JacketsTypeRules {
@@ -91,8 +104,9 @@ export function normalizeJacketsItem<T extends JacketsAttributes>(item: T): T {
   const pattern = item.pattern?.trim().toLowerCase();
   const patternAliases: Record<string, string> = {
     striped: 'stripes',
-    graphic: 'printed',
-    geometric: 'printed',
+    graphic: 'graphic / printed',
+    printed: 'graphic / printed',
+    geometric: 'graphic / printed',
   };
   next.pattern = valid(rules.patterns, patternAliases[pattern ?? ''] ?? pattern);
   const legacy = { ...item.legacy_jackets_attributes };

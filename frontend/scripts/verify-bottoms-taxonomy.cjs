@@ -29,7 +29,6 @@ function load(file, overrides = {}) {
 const t = load('src/lib/supabase.ts');
 const lengths = ['short', 'knee length', '3/4 length', 'ankle length', 'full length'];
 const rises = ['low rise', 'mid rise', 'high rise'];
-const generalFits = ['slim', 'regular', 'loose', 'oversized', 'flowy', 'tailored'];
 const expected = {
   Jeans: {
     fits: [
@@ -47,7 +46,7 @@ const expected = {
     textures: [],
   },
   Pants: {
-    fits: generalFits,
+    fits: ['slim', 'regular', 'loose', 'flowy', 'tailored'],
     lengths,
     rises,
     patterns: [
@@ -60,36 +59,26 @@ const expected = {
       'polka dots',
       'other',
     ],
-    textures: [
-      'linen',
-      'satin',
-      'velvet',
-      'leather / faux leather',
-      'knit',
-      'ribbed',
-      'mesh',
-      'lace',
-      'other',
-    ],
+    textures: [],
   },
   Sweatpants: {
-    fits: ['slim', 'regular', 'loose', 'oversized'],
+    fits: ['slim', 'regular', 'baggy'],
     lengths,
     rises: [],
-    patterns: ['solid', 'stripes', 'printed', 'graphic', 'other'],
-    textures: ['fleece', 'cotton', 'knit', 'ribbed', 'velour / velvet', 'other'],
+    patterns: ['solid', 'stripes', 'graphic / printed', 'other'],
+    textures: [],
   },
   Leggings: {
     fits: ['slim', 'flared'],
     lengths,
-    rises: [],
+    rises,
     patterns: ['solid', 'printed', 'stripes', 'animal print', 'other'],
     textures: [],
   },
   Skirt: {
-    fits: ['fitted', 'flowy'],
+    fits: ['slim', 'regular', 'flowy'],
     lengths: ['mini', 'midi', 'maxi'],
-    rises: [],
+    rises,
     patterns: [
       'solid',
       'stripes',
@@ -101,44 +90,40 @@ const expected = {
       'sequins / glitter',
       'other',
     ],
-    textures: [
-      'denim',
-      'satin',
-      'velvet',
-      'leather / faux leather',
-      'knit',
-      'ribbed',
-      'lace',
-      'mesh',
-      'other',
-    ],
+    textures: [],
   },
   Other: {
-    fits: generalFits,
-    lengths,
-    rises: [],
+    fits: [
+      'skinny',
+      'straight',
+      'wide leg',
+      'flared / bootcut',
+      'baggy',
+      'balloon / barrel',
+      'mom',
+      'slim',
+      'regular',
+      'loose',
+      'flowy',
+      'tailored',
+      'flared',
+    ],
+    lengths: [...lengths, 'mini', 'midi', 'maxi'],
+    rises,
     patterns: [
       'solid',
       'stripes',
-      'floral',
-      'plaid',
-      'animal print',
+      'ripped',
       'printed',
+      'plaid',
+      'floral',
+      'animal print',
       'polka dots',
+      'graphic / printed',
+      'sequins / glitter',
       'other',
     ],
-    textures: [
-      'denim',
-      'linen',
-      'satin',
-      'velvet',
-      'leather / faux leather',
-      'knit',
-      'ribbed',
-      'lace',
-      'mesh',
-      'other',
-    ],
+    textures: [],
   },
 };
 assert.deepEqual(t.getTypeOptions('bottoms'), Object.keys(expected));
@@ -204,22 +189,22 @@ const cases = [
   ],
   [{ sub_category: 'Denim Shorts' }, { sub_category: 'Jeans', item_length: 'short' }],
   [{ sub_category: 'Tailored Pants' }, { sub_category: 'Pants', fit: 'tailored' }],
-  [{ sub_category: 'Skirt', fit: 'fitted' }, { fit: 'fitted' }],
-  [{ sub_category: 'Skirt', fit: 'slim' }, { fit: 'fitted' }],
+  [{ sub_category: 'Skirt', fit: 'fitted' }, { fit: 'slim' }],
+  [{ sub_category: 'Skirt', fit: 'slim' }, { fit: 'slim' }],
   [
     { sub_category: 'Skirt', pattern: 'denim', item_length: 'midi' },
-    { pattern: undefined, texture_material: ['denim'] },
+    { pattern: undefined, texture_material: undefined },
   ],
   [
     { sub_category: 'Skirt', pattern: 'knit / ribbed' },
-    { pattern: undefined, texture_material: ['knit', 'ribbed'] },
+    { pattern: undefined, texture_material: undefined },
   ],
   [{ sub_category: 'Pants', pattern: 'graphic' }, { pattern: 'printed' }],
-  [{ sub_category: 'Sweatpants', pattern: 'graphic' }, { pattern: 'graphic' }],
+  [{ sub_category: 'Sweatpants', pattern: 'graphic' }, { pattern: 'graphic / printed' }],
   [{ sub_category: 'Jeans', fit: 'oversized' }, { fit: undefined }],
   [
     { sub_category: 'Leggings', texture_material: ['satin'], rise: 'high rise' },
-    { texture_material: undefined, rise: undefined },
+    { texture_material: ['satin'], rise: 'high rise' },
   ],
 ];
 for (const [input, output] of cases) {
@@ -247,16 +232,17 @@ global.localStorage = {
 };
 let item = t.getLocalItems()[0];
 assert.equal(item.fit, 'fitted');
-assert.deepEqual(item.texture_material, ['denim']);
+assert.equal(item.pattern, 'denim');
+assert.equal(t.normalizeBottomsItem(item).legacy_bottom_attributes.pattern, 'denim');
 assert.equal(writes, 0);
 t.updateLocalItem('bottom', { notes: 'Updated' });
 assert.equal(JSON.parse(stored)[0].fit, 'fitted');
-assert.equal(JSON.parse(stored)[0].legacy_bottom_attributes.pattern, 'denim');
+assert.equal(JSON.parse(stored)[0].pattern, 'denim');
 t.updateLocalItem('bottom', { fit: undefined });
 assert.equal(JSON.parse(stored)[0].fit, undefined);
 item = t.addLocalItem({ ...base, sub_category: 'Skirt', fit: 'fitted', item_length: 'midi' });
-assert.equal(item.fit, 'fitted');
-assert.equal(t.getLocalItems().find((i) => i.id === item.id).fit, 'fitted');
+assert.equal(item.fit, 'slim');
+assert.equal(t.getLocalItems().find((i) => i.id === item.id).fit, 'slim');
 const ai = t.normalizeAITags({
   category: 'bottoms',
   subCategory: 'Tailored Pants',
@@ -396,11 +382,11 @@ function nodes(root) {
       assert.equal(saved.fit, e.fits[0]);
       assert.equal(saved.item_length, e.lengths[0]);
       assert.equal(saved.rise, e.rises[0]);
-      assert.deepEqual(saved.texture_material, e.textures.length ? [e.textures[0]] : []);
+      assert.equal(saved.texture_material, undefined);
       assert.equal(saved.name, data.name);
       assert.deepEqual(saved.colors, data.colors);
       controls.find((n) => n.props.ariaLabel === 'Type').props.onChange('Leggings');
-      assert.equal(states[formIndex].rise, '');
+      assert.equal(states[formIndex].rise, e.rises[0] || '');
       assert.deepEqual(states[formIndex].texture_material, []);
     }
     states = [];
@@ -456,9 +442,10 @@ function nodes(root) {
     }),
   );
   assert.equal(detailNodes.find((n) => n.props.label === 'Rise').props.value, 'high rise');
-  assert.deepEqual(detailNodes.find((n) => n.props.label === 'Texture / Material').props.value, [
-    'linen',
-  ]);
+  assert.equal(
+    detailNodes.some((n) => n.props.label === 'Texture / Material'),
+    false,
+  );
   console.log(
     'PASS all Bottoms values, unrestricted cut/length combinations, Upload/Edit visibility/order/save/type changes, filters/details, legacy compatibility, Skirt fitted persistence, AI context, and unchanged non-Bottoms options.',
   );
