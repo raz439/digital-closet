@@ -145,8 +145,9 @@ These commands are defined in `frontend/package.json` and run from the `frontend
 | `npm run format:check` | Check formatting without changing files |
 | `npm run check` | Run every check in order and stop at the first failure |
 
-Before you open a pull request, follow the steps in the "Before you open a
-pull request" section of `AGENTS.md`.
+Before you say a task is done or open a pull request, follow the steps in the
+"Frontend: before you say a task is done or open a pull request" section of
+`AGENTS.md`.
 
 To format automatically, turn on "format on save" in your editor with the
 Prettier extension.

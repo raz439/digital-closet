@@ -38,21 +38,18 @@ Run from `frontend/`, with Node 24 (see `frontend/.nvmrc`):
 | `npm run format:check` | Check formatting without changing files |
 | `npm run check` | Run every check in order and stop at the first failure |
 
-## Before you open a pull request
+## Frontend: before you say a task is done or open a pull request
 
-If your change touches `frontend/`, follow these steps before you open a pull
-request. Run the commands from `frontend/`. If a step fails, fix the problem
-and start again from step 2.
+Run every command from `frontend/`. If a step fails, fix it and start again
+from step 2.
 
-1. If `package.json` or `package-lock.json` changed (in your work or in a
-   pull), run `npm ci`.
-2. Run `npm run format`.
-3. Run `npm run check`. It runs format:check, lint (0 errors and 0 warnings),
-   typecheck, verify and build, and stops at the first failure.
-4. Start the app with `npm run dev` (or `npm start` if you changed the ML
-   features) and try the screens you changed. If you cannot use a browser,
-   write "Not tried in the browser" in the pull request.
-5. Commit, push your branch and open a pull request. Never push to `main`.
+1. `npm ci`
+2. `npm run format`
+3. `npm run check` (format:check, lint, typecheck, verify, build)
+4. `npm run dev`, then try the screens you changed at http://localhost:5173.
+   If you cannot open a browser, write "Not tried in the browser" instead.
+5. Commit, push your branch and open a pull request into `main`. In the pull
+   request, write what you tried in step 4.
 
 ## How we work
 
