@@ -141,15 +141,23 @@ These commands are defined in `frontend/package.json` and run from the `frontend
 | `npm run lint` | Run ESLint across the repository |
 | `npm run typecheck` | Run the TypeScript compiler without emitting files |
 | `npm run verify` | Run the taxonomy verification scripts in `frontend/scripts/` |
+| `npm run format` | Format all frontend files with Prettier |
+| `npm run format:check` | Check formatting without changing files |
 
-Before opening a pull request, run all four checks from `frontend/`:
+If your change touches `frontend/`, run these from `frontend/` before you open
+a pull request, in this order. If one fails, fix it and start again from the
+first command.
 
 ```bash
-npm run typecheck
+npm run format
 npm run lint
-npm run build
+npm run typecheck
 npm run verify
+npm run build
 ```
+
+To format automatically, turn on "format on save" in your editor with the
+Prettier extension.
 
 ## Current ML Status
 

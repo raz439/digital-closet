@@ -8,20 +8,8 @@
       "fit": []
     },
     "Jeans": {
-      "patterns": [
-        "solid",
-        "stripes",
-        "ripped",
-        "printed",
-        "other"
-      ],
-      "lengths": [
-        "short",
-        "knee length",
-        "3/4 length",
-        "ankle length",
-        "full length"
-      ],
+      "patterns": ["solid", "stripes", "ripped", "printed", "other"],
+      "lengths": ["short", "knee length", "3/4 length", "ankle length", "full length"],
       "sleeves": [],
       "hasSleeves": false,
       "fit": [
@@ -45,66 +33,24 @@
         "polka dots",
         "other"
       ],
-      "lengths": [
-        "short",
-        "knee length",
-        "3/4 length",
-        "ankle length",
-        "full length"
-      ],
+      "lengths": ["short", "knee length", "3/4 length", "ankle length", "full length"],
       "sleeves": [],
       "hasSleeves": false,
-      "fit": [
-        "slim",
-        "regular",
-        "loose",
-        "flowy",
-        "tailored"
-      ]
+      "fit": ["slim", "regular", "loose", "flowy", "tailored"]
     },
     "Sweatpants": {
-      "patterns": [
-        "solid",
-        "stripes",
-        "graphic / printed",
-        "other"
-      ],
-      "lengths": [
-        "short",
-        "knee length",
-        "3/4 length",
-        "ankle length",
-        "full length"
-      ],
+      "patterns": ["solid", "stripes", "graphic / printed", "other"],
+      "lengths": ["short", "knee length", "3/4 length", "ankle length", "full length"],
       "sleeves": [],
       "hasSleeves": false,
-      "fit": [
-        "slim",
-        "regular",
-        "baggy"
-      ]
+      "fit": ["slim", "regular", "baggy"]
     },
     "Leggings": {
-      "patterns": [
-        "solid",
-        "printed",
-        "stripes",
-        "animal print",
-        "other"
-      ],
-      "lengths": [
-        "short",
-        "knee length",
-        "3/4 length",
-        "ankle length",
-        "full length"
-      ],
+      "patterns": ["solid", "printed", "stripes", "animal print", "other"],
+      "lengths": ["short", "knee length", "3/4 length", "ankle length", "full length"],
       "sleeves": [],
       "hasSleeves": false,
-      "fit": [
-        "slim",
-        "flared"
-      ]
+      "fit": ["slim", "flared"]
     },
     "Skirt": {
       "patterns": [
@@ -118,18 +64,10 @@
         "sequins / glitter",
         "other"
       ],
-      "lengths": [
-        "mini",
-        "midi",
-        "maxi"
-      ],
+      "lengths": ["mini", "midi", "maxi"],
       "sleeves": [],
       "hasSleeves": false,
-      "fit": [
-        "slim",
-        "regular",
-        "flowy"
-      ]
+      "fit": ["slim", "regular", "flowy"]
     },
     "Other": {
       "patterns": [
@@ -194,23 +132,10 @@
         "sequins / glitter",
         "other"
       ],
-      "lengths": [
-        "mini",
-        "midi",
-        "maxi"
-      ],
-      "sleeves": [
-        "sleeveless",
-        "short sleeve",
-        "long sleeve"
-      ],
+      "lengths": ["mini", "midi", "maxi"],
+      "sleeves": ["sleeveless", "short sleeve", "long sleeve"],
       "hasSleeves": true,
-      "fit": [
-        "slim",
-        "regular",
-        "loose",
-        "flowy"
-      ]
+      "fit": ["slim", "regular", "loose", "flowy"]
     },
     "Jumpsuit": {
       "patterns": [
@@ -224,26 +149,10 @@
         "sequins / glitter",
         "other"
       ],
-      "lengths": [
-        "short",
-        "knee length",
-        "3/4 length",
-        "ankle length",
-        "full length"
-      ],
-      "sleeves": [
-        "sleeveless",
-        "short sleeve",
-        "long sleeve"
-      ],
+      "lengths": ["short", "knee length", "3/4 length", "ankle length", "full length"],
+      "sleeves": ["sleeveless", "short sleeve", "long sleeve"],
       "hasSleeves": true,
-      "fit": [
-        "slim",
-        "regular",
-        "loose",
-        "flowy",
-        "tailored"
-      ]
+      "fit": ["slim", "regular", "loose", "flowy", "tailored"]
     },
     "Other": {
       "patterns": [
@@ -267,19 +176,9 @@
         "ankle length",
         "full length"
       ],
-      "sleeves": [
-        "sleeveless",
-        "short sleeve",
-        "long sleeve"
-      ],
+      "sleeves": ["sleeveless", "short sleeve", "long sleeve"],
       "hasSleeves": true,
-      "fit": [
-        "slim",
-        "regular",
-        "loose",
-        "flowy",
-        "tailored"
-      ]
+      "fit": ["slim", "regular", "loose", "flowy", "tailored"]
     }
   },
   "knitwear": {
@@ -302,19 +201,10 @@
         "sequins / glitter",
         "other"
       ],
-      "lengths": [
-        "cropped",
-        "regular",
-        "long"
-      ],
+      "lengths": ["cropped", "regular", "long"],
       "sleeves": [],
       "hasSleeves": false,
-      "fit": [
-        "slim",
-        "regular",
-        "loose",
-        "oversized"
-      ]
+      "fit": ["slim", "regular", "loose", "oversized"]
     },
     "Sweatshirt": {
       "patterns": [
@@ -328,19 +218,10 @@
         "sequins / glitter",
         "other"
       ],
-      "lengths": [
-        "cropped",
-        "regular",
-        "long"
-      ],
+      "lengths": ["cropped", "regular", "long"],
       "sleeves": [],
       "hasSleeves": false,
-      "fit": [
-        "slim",
-        "regular",
-        "loose",
-        "oversized"
-      ]
+      "fit": ["slim", "regular", "loose", "oversized"]
     },
     "Hoodie": {
       "patterns": [
@@ -354,19 +235,10 @@
         "sequins / glitter",
         "other"
       ],
-      "lengths": [
-        "cropped",
-        "regular",
-        "long"
-      ],
+      "lengths": ["cropped", "regular", "long"],
       "sleeves": [],
       "hasSleeves": false,
-      "fit": [
-        "slim",
-        "regular",
-        "loose",
-        "oversized"
-      ]
+      "fit": ["slim", "regular", "loose", "oversized"]
     },
     "Cardigan": {
       "patterns": [
@@ -380,19 +252,10 @@
         "sequins / glitter",
         "other"
       ],
-      "lengths": [
-        "cropped",
-        "regular",
-        "long"
-      ],
+      "lengths": ["cropped", "regular", "long"],
       "sleeves": [],
       "hasSleeves": false,
-      "fit": [
-        "slim",
-        "regular",
-        "loose",
-        "oversized"
-      ]
+      "fit": ["slim", "regular", "loose", "oversized"]
     },
     "Knit Vest": {
       "patterns": [
@@ -406,19 +269,10 @@
         "sequins / glitter",
         "other"
       ],
-      "lengths": [
-        "cropped",
-        "regular",
-        "long"
-      ],
+      "lengths": ["cropped", "regular", "long"],
       "sleeves": [],
       "hasSleeves": false,
-      "fit": [
-        "slim",
-        "regular",
-        "loose",
-        "oversized"
-      ]
+      "fit": ["slim", "regular", "loose", "oversized"]
     },
     "Other": {
       "patterns": [
@@ -432,23 +286,10 @@
         "sequins / glitter",
         "other"
       ],
-      "lengths": [
-        "cropped",
-        "regular",
-        "long"
-      ],
-      "sleeves": [
-        "sleeveless",
-        "short sleeve",
-        "long sleeve"
-      ],
+      "lengths": ["cropped", "regular", "long"],
+      "sleeves": ["sleeveless", "short sleeve", "long sleeve"],
       "hasSleeves": true,
-      "fit": [
-        "slim",
-        "regular",
-        "loose",
-        "oversized"
-      ]
+      "fit": ["slim", "regular", "loose", "oversized"]
     }
   },
   "jackets-coats": {
@@ -471,20 +312,10 @@
         "sequins / glitter",
         "other"
       ],
-      "lengths": [
-        "cropped",
-        "regular",
-        "long"
-      ],
+      "lengths": ["cropped", "regular", "long"],
       "sleeves": [],
       "hasSleeves": false,
-      "fit": [
-        "slim",
-        "regular",
-        "loose",
-        "oversized",
-        "tailored"
-      ]
+      "fit": ["slim", "regular", "loose", "oversized", "tailored"]
     },
     "Coat": {
       "patterns": [
@@ -498,20 +329,10 @@
         "sequins / glitter",
         "other"
       ],
-      "lengths": [
-        "cropped",
-        "regular",
-        "long"
-      ],
+      "lengths": ["cropped", "regular", "long"],
       "sleeves": [],
       "hasSleeves": false,
-      "fit": [
-        "slim",
-        "regular",
-        "loose",
-        "oversized",
-        "tailored"
-      ]
+      "fit": ["slim", "regular", "loose", "oversized", "tailored"]
     },
     "Jacket": {
       "patterns": [
@@ -525,20 +346,10 @@
         "sequins / glitter",
         "other"
       ],
-      "lengths": [
-        "cropped",
-        "regular",
-        "long"
-      ],
+      "lengths": ["cropped", "regular", "long"],
       "sleeves": [],
       "hasSleeves": false,
-      "fit": [
-        "slim",
-        "regular",
-        "loose",
-        "oversized",
-        "tailored"
-      ]
+      "fit": ["slim", "regular", "loose", "oversized", "tailored"]
     },
     "Other": {
       "patterns": [
@@ -552,138 +363,78 @@
         "sequins / glitter",
         "other"
       ],
-      "lengths": [
-        "cropped",
-        "regular",
-        "long"
-      ],
+      "lengths": ["cropped", "regular", "long"],
       "sleeves": [],
       "hasSleeves": false,
-      "fit": [
-        "slim",
-        "regular",
-        "loose",
-        "oversized",
-        "tailored"
-      ]
+      "fit": ["slim", "regular", "loose", "oversized", "tailored"]
     }
   },
   "shoes": {
     "": {
-      "patterns": [
-        "solid",
-        "animal print",
-        "sequins / glitter",
-        "other"
-      ],
+      "patterns": ["solid", "animal print", "sequins / glitter", "other"],
       "lengths": [],
       "sleeves": [],
       "hasSleeves": false,
       "fit": []
     },
     "Sneakers": {
-      "patterns": [
-        "solid",
-        "animal print",
-        "sequins / glitter",
-        "other"
-      ],
+      "patterns": ["solid", "animal print", "sequins / glitter", "other"],
       "lengths": [],
       "sleeves": [],
       "hasSleeves": false,
       "fit": []
     },
     "Sandals": {
-      "patterns": [
-        "solid",
-        "animal print",
-        "sequins / glitter",
-        "other"
-      ],
+      "patterns": ["solid", "animal print", "sequins / glitter", "other"],
       "lengths": [],
       "sleeves": [],
       "hasSleeves": false,
       "fit": []
     },
     "Heels": {
-      "patterns": [
-        "solid",
-        "animal print",
-        "sequins / glitter",
-        "other"
-      ],
+      "patterns": ["solid", "animal print", "sequins / glitter", "other"],
       "lengths": [],
       "sleeves": [],
       "hasSleeves": false,
       "fit": []
     },
     "Ballet Flats": {
-      "patterns": [
-        "solid",
-        "animal print",
-        "sequins / glitter",
-        "other"
-      ],
+      "patterns": ["solid", "animal print", "sequins / glitter", "other"],
       "lengths": [],
       "sleeves": [],
       "hasSleeves": false,
       "fit": []
     },
     "Boots": {
-      "patterns": [
-        "solid",
-        "animal print",
-        "sequins / glitter",
-        "other"
-      ],
+      "patterns": ["solid", "animal print", "sequins / glitter", "other"],
       "lengths": [],
       "sleeves": [],
       "hasSleeves": false,
       "fit": []
     },
     "Loafers": {
-      "patterns": [
-        "solid",
-        "animal print",
-        "sequins / glitter",
-        "other"
-      ],
+      "patterns": ["solid", "animal print", "sequins / glitter", "other"],
       "lengths": [],
       "sleeves": [],
       "hasSleeves": false,
       "fit": []
     },
     "Flip Flops": {
-      "patterns": [
-        "solid",
-        "animal print",
-        "sequins / glitter",
-        "other"
-      ],
+      "patterns": ["solid", "animal print", "sequins / glitter", "other"],
       "lengths": [],
       "sleeves": [],
       "hasSleeves": false,
       "fit": []
     },
     "Mules": {
-      "patterns": [
-        "solid",
-        "animal print",
-        "sequins / glitter",
-        "other"
-      ],
+      "patterns": ["solid", "animal print", "sequins / glitter", "other"],
       "lengths": [],
       "sleeves": [],
       "hasSleeves": false,
       "fit": []
     },
     "Other": {
-      "patterns": [
-        "solid",
-        "animal print",
-        "sequins / glitter",
-        "other"
-      ],
+      "patterns": ["solid", "animal print", "sequins / glitter", "other"],
       "lengths": [],
       "sleeves": [],
       "hasSleeves": false,
@@ -692,60 +443,35 @@
   },
   "bags": {
     "": {
-      "patterns": [
-        "solid",
-        "animal print",
-        "sequins / glitter",
-        "other"
-      ],
+      "patterns": ["solid", "animal print", "sequins / glitter", "other"],
       "lengths": [],
       "sleeves": [],
       "hasSleeves": false,
       "fit": []
     },
     "Handbag / Shoulder Bag": {
-      "patterns": [
-        "solid",
-        "animal print",
-        "sequins / glitter",
-        "other"
-      ],
+      "patterns": ["solid", "animal print", "sequins / glitter", "other"],
       "lengths": [],
       "sleeves": [],
       "hasSleeves": false,
       "fit": []
     },
     "Clutch": {
-      "patterns": [
-        "solid",
-        "animal print",
-        "sequins / glitter",
-        "other"
-      ],
+      "patterns": ["solid", "animal print", "sequins / glitter", "other"],
       "lengths": [],
       "sleeves": [],
       "hasSleeves": false,
       "fit": []
     },
     "Backpack": {
-      "patterns": [
-        "solid",
-        "animal print",
-        "sequins / glitter",
-        "other"
-      ],
+      "patterns": ["solid", "animal print", "sequins / glitter", "other"],
       "lengths": [],
       "sleeves": [],
       "hasSleeves": false,
       "fit": []
     },
     "Other": {
-      "patterns": [
-        "solid",
-        "animal print",
-        "sequins / glitter",
-        "other"
-      ],
+      "patterns": ["solid", "animal print", "sequins / glitter", "other"],
       "lengths": [],
       "sleeves": [],
       "hasSleeves": false,
@@ -754,60 +480,35 @@
   },
   "accessories": {
     "": {
-      "patterns": [
-        "solid",
-        "animal print",
-        "sequins / glitter",
-        "other"
-      ],
+      "patterns": ["solid", "animal print", "sequins / glitter", "other"],
       "lengths": [],
       "sleeves": [],
       "hasSleeves": false,
       "fit": []
     },
     "Belt": {
-      "patterns": [
-        "solid",
-        "animal print",
-        "sequins / glitter",
-        "other"
-      ],
+      "patterns": ["solid", "animal print", "sequins / glitter", "other"],
       "lengths": [],
       "sleeves": [],
       "hasSleeves": false,
       "fit": []
     },
     "Scarf": {
-      "patterns": [
-        "solid",
-        "animal print",
-        "sequins / glitter",
-        "other"
-      ],
+      "patterns": ["solid", "animal print", "sequins / glitter", "other"],
       "lengths": [],
       "sleeves": [],
       "hasSleeves": false,
       "fit": []
     },
     "Hat": {
-      "patterns": [
-        "solid",
-        "animal print",
-        "sequins / glitter",
-        "other"
-      ],
+      "patterns": ["solid", "animal print", "sequins / glitter", "other"],
       "lengths": [],
       "sleeves": [],
       "hasSleeves": false,
       "fit": []
     },
     "Sunglasses": {
-      "patterns": [
-        "solid",
-        "animal print",
-        "sequins / glitter",
-        "other"
-      ],
+      "patterns": ["solid", "animal print", "sequins / glitter", "other"],
       "lengths": [],
       "sleeves": [],
       "hasSleeves": false,
@@ -828,36 +529,21 @@
       "fit": []
     },
     "Hair Accessories": {
-      "patterns": [
-        "solid",
-        "animal print",
-        "sequins / glitter",
-        "other"
-      ],
+      "patterns": ["solid", "animal print", "sequins / glitter", "other"],
       "lengths": [],
       "sleeves": [],
       "hasSleeves": false,
       "fit": []
     },
     "Gloves & Socks": {
-      "patterns": [
-        "solid",
-        "animal print",
-        "sequins / glitter",
-        "other"
-      ],
+      "patterns": ["solid", "animal print", "sequins / glitter", "other"],
       "lengths": [],
       "sleeves": [],
       "hasSleeves": false,
       "fit": []
     },
     "Other": {
-      "patterns": [
-        "solid",
-        "animal print",
-        "sequins / glitter",
-        "other"
-      ],
+      "patterns": ["solid", "animal print", "sequins / glitter", "other"],
       "lengths": [],
       "sleeves": [],
       "hasSleeves": false,

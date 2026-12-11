@@ -10,7 +10,8 @@ function blobToDataUrl(blob: Blob): Promise<string> {
       if (typeof reader.result === 'string') resolve(reader.result);
       else reject(new Error('Background removal returned an unreadable image.'));
     };
-    reader.onerror = () => reject(reader.error ?? new Error('Could not read the background-removed image.'));
+    reader.onerror = () =>
+      reject(reader.error ?? new Error('Could not read the background-removed image.'));
     reader.onabort = () => reject(new Error('Reading the background-removed image was cancelled.'));
     reader.readAsDataURL(blob);
   });
@@ -21,13 +22,13 @@ async function runProvider(imageSource: string): Promise<Blob> {
     removeBackground(imageSource, {
       device: 'cpu',
       output: { format: 'image/png' },
-    })
+    }),
   );
   let timeoutId: number | undefined;
   const timeout = new Promise<never>((_, reject) => {
     timeoutId = window.setTimeout(
       () => reject(new Error('Background removal timed out.')),
-      BACKGROUND_REMOVAL_TIMEOUT_MS
+      BACKGROUND_REMOVAL_TIMEOUT_MS,
     );
   });
 
@@ -38,9 +39,7 @@ async function runProvider(imageSource: string): Promise<Blob> {
   }
 }
 
-export async function removeImageBackground(
-  imageSource: string
-): Promise<string> {
+export async function removeImageBackground(imageSource: string): Promise<string> {
   if (cachedRemoval && cachedImageSource === imageSource) return cachedRemoval;
 
   cachedImageSource = imageSource;

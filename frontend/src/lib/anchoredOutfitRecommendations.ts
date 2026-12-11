@@ -26,7 +26,8 @@ function constrainClosetToAnchor(items: ClothingItem[], anchor: ClothingItem): C
       return !['tops', 'knitwear', 'dresses'].includes(category);
     }
     if (anchorCategory === 'bottoms') return category !== 'bottoms' && category !== 'dresses';
-    if (anchorCategory === 'dresses') return !['tops', 'knitwear', 'bottoms', 'dresses'].includes(category);
+    if (anchorCategory === 'dresses')
+      return !['tops', 'knitwear', 'bottoms', 'dresses'].includes(category);
     return category !== anchorCategory;
   });
 }
@@ -39,14 +40,20 @@ function lockOptionalAnchor(outfit: RecommendedOutfit, anchor: ClothingItem): Re
     const companions = outfit.accessories.filter((item) => item.id !== anchor.id);
     return {
       ...outfit,
-      accessories: [anchor, ...companions.filter((item) => canAddAccessory([anchor], item))].slice(0, 2),
+      accessories: [anchor, ...companions.filter((item) => canAddAccessory([anchor], item))].slice(
+        0,
+        2,
+      ),
     };
   }
   return outfit;
 }
 
 export function anchoredOutfitCombinationKey(outfit: RecommendedOutfit): string {
-  return recommendationItems(outfit).map((item) => item.id).sort().join('|');
+  return recommendationItems(outfit)
+    .map((item) => item.id)
+    .sort()
+    .join('|');
 }
 
 /**
@@ -80,7 +87,11 @@ export function generateAnchoredOutfits(
       unique.add(key);
       return true;
     });
-  const fresh = candidates.filter((outfit) => !excludedCombinationKeys.has(anchoredOutfitCombinationKey(outfit)));
-  const repeats = candidates.filter((outfit) => excludedCombinationKeys.has(anchoredOutfitCombinationKey(outfit)));
+  const fresh = candidates.filter(
+    (outfit) => !excludedCombinationKeys.has(anchoredOutfitCombinationKey(outfit)),
+  );
+  const repeats = candidates.filter((outfit) =>
+    excludedCombinationKeys.has(anchoredOutfitCombinationKey(outfit)),
+  );
   return [...fresh, ...repeats].slice(0, limit);
 }

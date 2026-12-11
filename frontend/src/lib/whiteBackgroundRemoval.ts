@@ -22,7 +22,7 @@ const SPUR_MAX_CHROMA = 25;
 const SPUR_MAX_LOCAL_GRADIENT = 24;
 const SPUR_MAX_COMPONENT_FOREGROUND_RATIO = 0.0003;
 const SPUR_MAX_TOTAL_FOREGROUND_RATIO = 0.0005;
-const MIN_BACKGROUND_RATIO = 0.10;
+const MIN_BACKGROUND_RATIO = 0.1;
 const MAX_BACKGROUND_RATIO = 0.98;
 const MIN_EDGE_CHANNEL = 240;
 const MAX_EDGE_DISTANCE_P90 = 10;
@@ -118,7 +118,9 @@ function loadImageData(imageSource: string): Promise<ImageData> {
         context.drawImage(image, 0, 0);
         resolve(context.getImageData(0, 0, canvas.width, canvas.height));
       } catch (error) {
-        reject(error instanceof Error ? error : new Error('Could not inspect the image background.'));
+        reject(
+          error instanceof Error ? error : new Error('Could not inspect the image background.'),
+        );
       }
     };
     image.onerror = () => reject(new Error('Could not decode the image background.'));
@@ -128,7 +130,10 @@ function loadImageData(imageSource: string): Promise<ImageData> {
 
 function analyzeEdgeBackground(imageData: ImageData): EdgeBackgroundAnalysis {
   const { data, width, height } = imageData;
-  const depth = Math.max(1, Math.min(Math.ceil(Math.min(width, height) * 0.01), Math.ceil(Math.min(width, height) / 4)));
+  const depth = Math.max(
+    1,
+    Math.min(Math.ceil(Math.min(width, height) * 0.01), Math.ceil(Math.min(width, height) / 4)),
+  );
   const stride = Math.max(1, Math.floor(Math.min(width, height) / 400));
   const samples: Array<{ r: number; g: number; b: number }> = [];
   const sample = (x: number, y: number) => {
@@ -155,12 +160,12 @@ function analyzeEdgeBackground(imageData: ImageData): EdgeBackgroundAnalysis {
     b: median(samples.map((pixel) => pixel.b)),
   };
   const distances = samples.map((pixel) =>
-    Math.hypot(pixel.r - color.r, pixel.g - color.g, pixel.b - color.b)
+    Math.hypot(pixel.r - color.r, pixel.g - color.g, pixel.b - color.b),
   );
-  const nearWhiteRatio = samples.filter(
-    (pixel) => pixel.r >= 235 && pixel.g >= 235 && pixel.b >= 235
-  ).length / samples.length;
-  const distanceP90 = percentile(distances, 0.90);
+  const nearWhiteRatio =
+    samples.filter((pixel) => pixel.r >= 235 && pixel.g >= 235 && pixel.b >= 235).length /
+    samples.length;
+  const distanceP90 = percentile(distances, 0.9);
   const eligible =
     color.r >= MIN_EDGE_CHANNEL &&
     color.g >= MIN_EDGE_CHANNEL &&
@@ -180,7 +185,7 @@ function repairPreserveStripeChannels(
   source: Uint8ClampedArray,
   backgroundMask: Uint8Array,
   width: number,
-  height: number
+  height: number,
 ): { mask: Uint8Array; repairedPixels: number } {
   let minimumX = width;
   let minimumY = height;
@@ -205,11 +210,11 @@ function repairPreserveStripeChannels(
   const maximumRunWidth = Math.max(3, Math.round(STRIPE_CHANNEL_MAX_WIDTH_AT_1200 * scale));
   const maximumComponentArea = Math.max(
     maximumRunWidth * 2,
-    Math.round(STRIPE_CHANNEL_MAX_AREA_AT_1200 * scale * scale)
+    Math.round(STRIPE_CHANNEL_MAX_AREA_AT_1200 * scale * scale),
   );
   const minimumComponentLength = Math.max(
     maximumRunWidth + 2,
-    Math.round(STRIPE_CHANNEL_MIN_LENGTH_AT_1200 * scale)
+    Math.round(STRIPE_CHANNEL_MIN_LENGTH_AT_1200 * scale),
   );
   const centerX = (minimumX + maximumX) / 2;
   const candidate = new Uint8Array(width * height);
@@ -227,12 +232,10 @@ function repairPreserveStripeChannels(
   const isProtectedZone = (x: number, y: number) => {
     const relativeX = (x - minimumX) / foregroundWidth;
     const relativeY = (y - minimumY) / foregroundHeight;
-    const isCenterOpening =
-      Math.abs(x - centerX) <= foregroundWidth * 0.055 && relativeY <= 0.70;
-    const isCentralNeckline =
-      Math.abs(x - centerX) <= foregroundWidth * 0.10 && relativeY <= 0.24;
-    const isCuff = relativeY >= 0.60 && (relativeX <= 0.22 || relativeX >= 0.78);
-    const isHem = relativeY >= 0.90;
+    const isCenterOpening = Math.abs(x - centerX) <= foregroundWidth * 0.055 && relativeY <= 0.7;
+    const isCentralNeckline = Math.abs(x - centerX) <= foregroundWidth * 0.1 && relativeY <= 0.24;
+    const isCuff = relativeY >= 0.6 && (relativeX <= 0.22 || relativeX >= 0.78);
+    const isHem = relativeY >= 0.9;
     return isCenterOpening || isCentralNeckline || isCuff || isHem;
   };
 
@@ -262,7 +265,8 @@ function repairPreserveStripeChannels(
           properties.luminance < STRIPE_CHANNEL_MIN_LUMINANCE ||
           properties.chroma > STRIPE_CHANNEL_MAX_CHROMA ||
           isProtectedZone(x, y)
-        ) break;
+        )
+          break;
         x += 1;
       }
 
@@ -276,7 +280,8 @@ function repairPreserveStripeChannels(
       if (
         leftProperties.chroma < STRIPE_CHANNEL_SIDE_MIN_CHROMA ||
         rightProperties.chroma < STRIPE_CHANNEL_SIDE_MIN_CHROMA
-      ) continue;
+      )
+        continue;
       for (let runX = startX; runX < x; runX += 1) {
         candidate[y * width + runX] = 1;
       }
@@ -340,7 +345,8 @@ function repairPreserveStripeChannels(
     const count = componentPixels.length;
     const covarianceXY = sumXY - (sumX * sumY) / count;
     const varianceY = sumYY - (sumY * sumY) / count;
-    const angleFromVertical = Math.atan(Math.abs(covarianceXY) / Math.max(1, varianceY)) * 180 / Math.PI;
+    const angleFromVertical =
+      (Math.atan(Math.abs(covarianceXY) / Math.max(1, varianceY)) * 180) / Math.PI;
     const maximumDriftWidth = maximumRunWidth * 5;
     const terminalSupport = (terminalY: number, direction: number) => {
       const supportY = terminalY + direction;
@@ -359,11 +365,13 @@ function repairPreserveStripeChannels(
       componentHeight < componentWidth * 2 ||
       componentWidth > maximumDriftWidth ||
       angleFromVertical > STRIPE_CHANNEL_MAX_ANGLE_DEGREES
-    ) continue;
+    )
+      continue;
     if (
       terminalSupport(componentMinimumY, -1) < 0.35 &&
       terminalSupport(componentMaximumY, 1) < 0.35
-    ) continue;
+    )
+      continue;
 
     for (const pixelIndex of componentPixels) repairedMask[pixelIndex] = 0;
     repairedPixels += componentPixels.length;
@@ -385,7 +393,7 @@ async function applyPreserveHybridExteriorEvidence(
   width: number,
   height: number,
   background: EdgeBackgroundAnalysis['color'],
-  imageSource: string
+  imageSource: string,
 ): Promise<Uint8Array> {
   const imglyImageData = await loadImageData(await removeImageBackground(imageSource));
   if (imglyImageData.width !== width || imglyImageData.height !== height) {
@@ -425,8 +433,8 @@ async function applyPreserveHybridExteriorEvidence(
     PRESERVE_HYBRID_MIN_BOUNDARY_DEPTH,
     Math.min(
       PRESERVE_HYBRID_MAX_BOUNDARY_DEPTH,
-      Math.round(Math.min(width, height) * PRESERVE_HYBRID_BOUNDARY_BAND_RATIO)
-    )
+      Math.round(Math.min(width, height) * PRESERVE_HYBRID_BOUNDARY_BAND_RATIO),
+    ),
   );
   const depthFromExterior = new Uint8Array(pixelCount);
   depthFromExterior.fill(255);
@@ -466,11 +474,7 @@ async function applyPreserveHybridExteriorEvidence(
       blue,
       luminance: 0.2126 * red + 0.7152 * green + 0.0722 * blue,
       chroma: Math.max(red, green, blue) - Math.min(red, green, blue),
-      backgroundDistance: Math.hypot(
-        red - background.r,
-        green - background.g,
-        blue - background.b
-      ),
+      backgroundDistance: Math.hypot(red - background.r, green - background.g, blue - background.b),
     };
   };
   const localGradient = (pixelIndex: number) => {
@@ -485,8 +489,8 @@ async function applyPreserveHybridExteriorEvidence(
         Math.hypot(
           properties.red - neighbor.red,
           properties.green - neighbor.green,
-          properties.blue - neighbor.blue
-        )
+          properties.blue - neighbor.blue,
+        ),
       );
     };
     if (x > 0) inspect(pixelIndex - 1);
@@ -531,10 +535,7 @@ async function applyPreserveHybridExteriorEvidence(
       }
       return false;
     };
-    return (
-      (supported(-1, 0) && supported(1, 0)) ||
-      (supported(0, -1) && supported(0, 1))
-    );
+    return (supported(-1, 0) && supported(1, 0)) || (supported(0, -1) && supported(0, 1));
   };
 
   const ambiguousCandidate = new Uint8Array(pixelCount);
@@ -548,7 +549,8 @@ async function applyPreserveHybridExteriorEvidence(
       depthFromExterior[pixelIndex] > boundaryDepth ||
       imglyPixels[pixelIndex * 4 + 3] > PRESERVE_HYBRID_MAX_IMGLY_ALPHA ||
       hasOpposingGarmentSupport(pixelIndex)
-    ) continue;
+    )
+      continue;
     const properties = sourceProperties(pixelIndex);
     if (
       properties.luminance >= PRESERVE_HYBRID_MIN_LUMINANCE &&
@@ -580,7 +582,8 @@ async function applyPreserveHybridExteriorEvidence(
       (x + 1 < width && exteriorBackground[pixelIndex + 1]) ||
       (y > 0 && exteriorBackground[pixelIndex - width]) ||
       (y + 1 < height && exteriorBackground[pixelIndex + width])
-    ) enqueueRemoval(pixelIndex);
+    )
+      enqueueRemoval(pixelIndex);
   }
   while (removalQueueStart < removalQueueEnd) {
     const pixelIndex = removalQueue[removalQueueStart++];
@@ -592,10 +595,15 @@ async function applyPreserveHybridExteriorEvidence(
     if (y + 1 < height) enqueueRemoval(pixelIndex + width);
   }
 
-  const maximumRemoval = Math.max(1, Math.floor(Math.min(
-    pixelCount * PRESERVE_HYBRID_MAX_IMAGE_RATIO,
-    preserveForegroundCount * PRESERVE_HYBRID_MAX_FOREGROUND_RATIO
-  )));
+  const maximumRemoval = Math.max(
+    1,
+    Math.floor(
+      Math.min(
+        pixelCount * PRESERVE_HYBRID_MAX_IMAGE_RATIO,
+        preserveForegroundCount * PRESERVE_HYBRID_MAX_FOREGROUND_RATIO,
+      ),
+    ),
+  );
   if (removalQueueEnd === 0 || removalQueueEnd > maximumRemoval) {
     return preserveBackgroundMask;
   }
@@ -612,7 +620,10 @@ async function applyPreserveHybridExteriorEvidence(
  * foreground. Fully transparent pixels and the silhouette boundary are never
  * changed, so this cannot grow the cutout or restore an exterior shadow.
  */
-async function repairLightKnitInteriorAlpha(imageSource: string, cutoutDataUrl: string): Promise<string> {
+async function repairLightKnitInteriorAlpha(
+  imageSource: string,
+  cutoutDataUrl: string,
+): Promise<string> {
   const [source, cutout] = await Promise.all([
     loadImageData(imageSource),
     loadImageData(cutoutDataUrl),
@@ -641,7 +652,11 @@ async function repairLightKnitInteriorAlpha(imageSource: string, cutoutDataUrl: 
       const x = pixelIndex % width;
       const y = Math.floor(pixelIndex / width);
       const visit = (neighborIndex: number) => {
-        if (labels[neighborIndex] || cutout.data[neighborIndex * 4 + 3] < INTERIOR_REPAIR_FOREGROUND_ALPHA) return;
+        if (
+          labels[neighborIndex] ||
+          cutout.data[neighborIndex * 4 + 3] < INTERIOR_REPAIR_FOREGROUND_ALPHA
+        )
+          return;
         labels[neighborIndex] = componentId;
         queue[queueEnd++] = neighborIndex;
       };
@@ -723,14 +738,16 @@ async function repairLightKnitInteriorAlpha(imageSource: string, cutoutDataUrl: 
       red < green ||
       green < blue ||
       red - blue < INTERIOR_REPAIR_MIN_WARMTH
-    ) continue;
+    )
+      continue;
     const x = pixelIndex % width;
     const y = Math.floor(pixelIndex / width);
     if (confidentRatioAround(x, y) < INTERIOR_REPAIR_MIN_CONFIDENT_RATIO) continue;
     repairCandidates.push(pixelIndex);
   }
 
-  if (repairCandidates.length < largestComponentSize * INTERIOR_REPAIR_MIN_COMPONENT_RATIO) return cutoutDataUrl;
+  if (repairCandidates.length < largestComponentSize * INTERIOR_REPAIR_MIN_COMPONENT_RATIO)
+    return cutoutDataUrl;
   const output = new Uint8ClampedArray(cutout.data);
   for (const pixelIndex of repairCandidates) {
     output[pixelIndex * 4 + 3] = Math.max(output[pixelIndex * 4 + 3], INTERIOR_REPAIR_ALPHA);
@@ -760,7 +777,7 @@ function buildProtectedNearWhiteGarmentMask(
   data: Uint8ClampedArray,
   width: number,
   height: number,
-  background: EdgeBackgroundAnalysis['color']
+  background: EdgeBackgroundAnalysis['color'],
 ): Uint8Array {
   const pixelCount = width * height;
   const candidate = new Uint8Array(pixelCount);
@@ -768,7 +785,7 @@ function buildProtectedNearWhiteGarmentMask(
   const labels = new Int32Array(pixelCount);
   const minimumComponentArea = Math.max(
     64,
-    Math.floor(pixelCount * NEAR_WHITE_PROTECTION_MIN_COMPONENT_RATIO)
+    Math.floor(pixelCount * NEAR_WHITE_PROTECTION_MIN_COMPONENT_RATIO),
   );
 
   const tintDirection = (red: number, green: number, blue: number) => {
@@ -792,7 +809,7 @@ function buildProtectedNearWhiteGarmentMask(
     const backgroundDistance = Math.hypot(
       red - background.r,
       green - background.g,
-      blue - background.b
+      blue - background.b,
     );
     if (
       luminance < NEAR_WHITE_PROTECTION_MIN_LUMINANCE ||
@@ -802,7 +819,8 @@ function buildProtectedNearWhiteGarmentMask(
       backgroundDistance < NEAR_WHITE_PROTECTION_MIN_DISTANCE ||
       backgroundDistance > NEAR_WHITE_PROTECTION_MAX_DISTANCE ||
       !tintDirection(red, green, blue)
-    ) continue;
+    )
+      continue;
     candidate[pixelIndex] = 1;
     if (backgroundDistance >= NEAR_WHITE_PROTECTION_ANCHOR_DISTANCE) anchor[pixelIndex] = 1;
   }
@@ -871,7 +889,8 @@ function buildProtectedNearWhiteGarmentMask(
       componentWidth < minimumSpan ||
       componentHeight < minimumSpan ||
       area / (componentWidth * componentHeight) < 0.08
-    ) continue;
+    )
+      continue;
 
     const rowMinimum = new Int32Array(componentHeight);
     const rowMaximum = new Int32Array(componentHeight);
@@ -950,7 +969,8 @@ function buildProtectedNearWhiteGarmentMask(
   if (
     protectedRatio < NEAR_WHITE_PROTECTION_MIN_TOTAL_RATIO ||
     protectedRatio > NEAR_WHITE_PROTECTION_MAX_TOTAL_RATIO
-  ) return new Uint8Array(pixelCount);
+  )
+    return new Uint8Array(pixelCount);
 
   const protectedMask = new Uint8Array(pixelCount);
   for (let pixelIndex = 0; pixelIndex < pixelCount; pixelIndex += 1) {
@@ -963,7 +983,7 @@ async function strictWhiteBackgroundRemoval(
   imageData: ImageData,
   background: EdgeBackgroundAnalysis['color'],
   imageSource: string,
-  useHybridBoundaryReconstruction = true
+  useHybridBoundaryReconstruction = true,
 ): Promise<string> {
   const { data, width, height } = imageData;
   const pixelCount = width * height;
@@ -971,7 +991,7 @@ async function strictWhiteBackgroundRemoval(
     data,
     width,
     height,
-    background
+    background,
   );
   const backgroundMask = new Uint8Array(pixelCount);
   const queue = new Int32Array(pixelCount);
@@ -984,11 +1004,7 @@ async function strictWhiteBackgroundRemoval(
     const red = data[offset];
     const green = data[offset + 1];
     const blue = data[offset + 2];
-    const distance = Math.hypot(
-      red - background.r,
-      green - background.g,
-      blue - background.b
-    );
+    const distance = Math.hypot(red - background.r, green - background.g, blue - background.b);
     if (data[offset + 3] !== 0 && distance > STRICT_BACKGROUND_THRESHOLD) {
       const luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue;
       const chroma = Math.max(red, green, blue) - Math.min(red, green, blue);
@@ -1025,18 +1041,28 @@ async function strictWhiteBackgroundRemoval(
 
   const backgroundRatio = queueEnd / pixelCount;
   if (backgroundRatio < MIN_BACKGROUND_RATIO || backgroundRatio > MAX_BACKGROUND_RATIO) {
-    throw new Error(`Strict white-background removal produced an implausible background ratio (${backgroundRatio.toFixed(3)}).`);
+    throw new Error(
+      `Strict white-background removal produced an implausible background ratio (${backgroundRatio.toFixed(3)}).`,
+    );
   }
 
   const baseForegroundCount = pixelCount - queueEnd;
   const maxBandDepth = Math.max(
     2,
-    Math.min(EXTERIOR_SHADOW_MAX_BAND_DEPTH, Math.round(Math.min(width, height) * EXTERIOR_SHADOW_BAND_RATIO))
+    Math.min(
+      EXTERIOR_SHADOW_MAX_BAND_DEPTH,
+      Math.round(Math.min(width, height) * EXTERIOR_SHADOW_BAND_RATIO),
+    ),
   );
-  const maxAdditionalBackground = Math.max(1, Math.floor(Math.min(
-    pixelCount * EXTERIOR_SHADOW_MAX_IMAGE_RATIO,
-    baseForegroundCount * EXTERIOR_SHADOW_MAX_FOREGROUND_RATIO
-  )));
+  const maxAdditionalBackground = Math.max(
+    1,
+    Math.floor(
+      Math.min(
+        pixelCount * EXTERIOR_SHADOW_MAX_IMAGE_RATIO,
+        baseForegroundCount * EXTERIOR_SHADOW_MAX_FOREGROUND_RATIO,
+      ),
+    ),
+  );
   const expandedBackgroundMask = new Uint8Array(backgroundMask);
   const shadowQueue = new Int32Array(pixelCount);
   const shadowDepth = new Uint8Array(pixelCount);
@@ -1045,35 +1071,37 @@ async function strictWhiteBackgroundRemoval(
   let additionalBackgroundCount = 0;
   let unsafeShadowExpansion = false;
 
-  const enqueueExteriorShadow = (pixelIndex: number, fromPixelIndex: number, depth: number): boolean => {
+  const enqueueExteriorShadow = (
+    pixelIndex: number,
+    fromPixelIndex: number,
+    depth: number,
+  ): boolean => {
     if (
       depth > maxBandDepth ||
       expandedBackgroundMask[pixelIndex] ||
       protectedNearWhiteGarment[pixelIndex]
-    ) return false;
+    )
+      return false;
     const offset = pixelIndex * 4;
     const fromOffset = fromPixelIndex * 4;
     const red = data[offset];
     const green = data[offset + 1];
     const blue = data[offset + 2];
-    const distance = Math.hypot(
-      red - background.r,
-      green - background.g,
-      blue - background.b
-    );
+    const distance = Math.hypot(red - background.r, green - background.g, blue - background.b);
     const luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue;
     const chroma = Math.max(red, green, blue) - Math.min(red, green, blue);
     const localGradient = Math.hypot(
       red - data[fromOffset],
       green - data[fromOffset + 1],
-      blue - data[fromOffset + 2]
+      blue - data[fromOffset + 2],
     );
     if (
       distance > EXTERIOR_SHADOW_BACKGROUND_THRESHOLD ||
       luminance < EXTERIOR_SHADOW_MIN_LUMINANCE ||
       chroma > EXTERIOR_SHADOW_MAX_CHROMA ||
       localGradient > EXTERIOR_SHADOW_MAX_LOCAL_GRADIENT
-    ) return false;
+    )
+      return false;
 
     expandedBackgroundMask[pixelIndex] = 1;
     shadowQueue[shadowQueueEnd] = pixelIndex;
@@ -1097,8 +1125,12 @@ async function strictWhiteBackgroundRemoval(
         y + 1 < height ? pixelIndex + width : -1,
       ];
       for (const neighborIndex of backgroundNeighbors) {
-        if (neighborIndex >= 0 && backgroundMask[neighborIndex] &&
-            enqueueExteriorShadow(pixelIndex, neighborIndex, 1)) break;
+        if (
+          neighborIndex >= 0 &&
+          backgroundMask[neighborIndex] &&
+          enqueueExteriorShadow(pixelIndex, neighborIndex, 1)
+        )
+          break;
       }
     }
   }
@@ -1120,226 +1152,241 @@ async function strictWhiteBackgroundRemoval(
 
   if (useHybridBoundaryReconstruction) {
     try {
-    const imglyImageData = await loadImageData(await removeImageBackground(imageSource));
-    if (imglyImageData.width !== width || imglyImageData.height !== height) {
-      throw new Error('Hybrid background-removal masks have incompatible dimensions.');
-    }
-
-    const boundaryDepth = Math.max(
-      HYBRID_BOUNDARY_MIN_DEPTH,
-      Math.min(HYBRID_BOUNDARY_MAX_DEPTH, Math.round(Math.min(width, height) * HYBRID_BOUNDARY_BAND_RATIO))
-    );
-    const depthFromBackground = new Uint8Array(pixelCount);
-    depthFromBackground.fill(255);
-    const depthQueue = new Int32Array(pixelCount);
-    let depthQueueStart = 0;
-    let depthQueueEnd = 0;
-
-    for (let pixelIndex = 0; pixelIndex < pixelCount; pixelIndex += 1) {
-      if (!strictBackgroundMask[pixelIndex]) continue;
-      depthFromBackground[pixelIndex] = 0;
-      depthQueue[depthQueueEnd] = pixelIndex;
-      depthQueueEnd += 1;
-    }
-
-    while (depthQueueStart < depthQueueEnd) {
-      const pixelIndex = depthQueue[depthQueueStart];
-      depthQueueStart += 1;
-      const depth = depthFromBackground[pixelIndex];
-      if (depth >= boundaryDepth) continue;
-      const x = pixelIndex % width;
-      const y = Math.floor(pixelIndex / width);
-      const nextDepth = depth + 1;
-      const visit = (neighborIndex: number) => {
-        if (strictBackgroundMask[neighborIndex] || depthFromBackground[neighborIndex] !== 255) return;
-        depthFromBackground[neighborIndex] = nextDepth;
-        depthQueue[depthQueueEnd] = neighborIndex;
-        depthQueueEnd += 1;
-      };
-      if (x > 0) visit(pixelIndex - 1);
-      if (x + 1 < width) visit(pixelIndex + 1);
-      if (y > 0) visit(pixelIndex - width);
-      if (y + 1 < height) visit(pixelIndex + width);
-    }
-
-    const retainedForeground = new Uint8Array(pixelCount);
-    const reconstructionQueue = new Int32Array(pixelCount);
-    let reconstructionQueueStart = 0;
-    let reconstructionQueueEnd = 0;
-    for (let pixelIndex = 0; pixelIndex < pixelCount; pixelIndex += 1) {
-      if (!strictBackgroundMask[pixelIndex] && depthFromBackground[pixelIndex] === 255) {
-        retainedForeground[pixelIndex] = 1;
-        reconstructionQueue[reconstructionQueueEnd] = pixelIndex;
-        reconstructionQueueEnd += 1;
+      const imglyImageData = await loadImageData(await removeImageBackground(imageSource));
+      if (imglyImageData.width !== width || imglyImageData.height !== height) {
+        throw new Error('Hybrid background-removal masks have incompatible dimensions.');
       }
-    }
 
-    const imglyPixels = imglyImageData.data;
-    const reconstructBoundary = (minimumAlpha: number, requireOutwardProgress: boolean) => {
-      reconstructionQueueStart = 0;
-      while (reconstructionQueueStart < reconstructionQueueEnd) {
-        const pixelIndex = reconstructionQueue[reconstructionQueueStart];
-        reconstructionQueueStart += 1;
+      const boundaryDepth = Math.max(
+        HYBRID_BOUNDARY_MIN_DEPTH,
+        Math.min(
+          HYBRID_BOUNDARY_MAX_DEPTH,
+          Math.round(Math.min(width, height) * HYBRID_BOUNDARY_BAND_RATIO),
+        ),
+      );
+      const depthFromBackground = new Uint8Array(pixelCount);
+      depthFromBackground.fill(255);
+      const depthQueue = new Int32Array(pixelCount);
+      let depthQueueStart = 0;
+      let depthQueueEnd = 0;
+
+      for (let pixelIndex = 0; pixelIndex < pixelCount; pixelIndex += 1) {
+        if (!strictBackgroundMask[pixelIndex]) continue;
+        depthFromBackground[pixelIndex] = 0;
+        depthQueue[depthQueueEnd] = pixelIndex;
+        depthQueueEnd += 1;
+      }
+
+      while (depthQueueStart < depthQueueEnd) {
+        const pixelIndex = depthQueue[depthQueueStart];
+        depthQueueStart += 1;
+        const depth = depthFromBackground[pixelIndex];
+        if (depth >= boundaryDepth) continue;
         const x = pixelIndex % width;
         const y = Math.floor(pixelIndex / width);
-        const currentDepth = depthFromBackground[pixelIndex] === 255
-          ? boundaryDepth + 1
-          : depthFromBackground[pixelIndex];
+        const nextDepth = depth + 1;
         const visit = (neighborIndex: number) => {
-          if (strictBackgroundMask[neighborIndex] || retainedForeground[neighborIndex]) return;
-          if (imglyPixels[neighborIndex * 4 + 3] < minimumAlpha) return;
-          if (requireOutwardProgress && depthFromBackground[neighborIndex] > currentDepth) return;
-          retainedForeground[neighborIndex] = 1;
-          reconstructionQueue[reconstructionQueueEnd] = neighborIndex;
-          reconstructionQueueEnd += 1;
+          if (strictBackgroundMask[neighborIndex] || depthFromBackground[neighborIndex] !== 255)
+            return;
+          depthFromBackground[neighborIndex] = nextDepth;
+          depthQueue[depthQueueEnd] = neighborIndex;
+          depthQueueEnd += 1;
         };
         if (x > 0) visit(pixelIndex - 1);
         if (x + 1 < width) visit(pixelIndex + 1);
         if (y > 0) visit(pixelIndex - width);
         if (y + 1 < height) visit(pixelIndex + width);
       }
-    };
 
-    // Rebuild the ordinary boundary from confident IMG.LY foreground while moving
-    // outward from the protected core. Then allow only very-high-confidence pixels
-    // to extend connected thin structures such as straps or lace.
-    reconstructBoundary(HYBRID_FOREGROUND_ALPHA, true);
-    reconstructBoundary(HYBRID_THIN_DETAIL_ALPHA, false);
-
-    const hybridBackgroundMask = new Uint8Array(pixelCount);
-    let hybridForegroundCount = 0;
-    for (let pixelIndex = 0; pixelIndex < pixelCount; pixelIndex += 1) {
-      hybridBackgroundMask[pixelIndex] = retainedForeground[pixelIndex] ? 0 : 1;
-      if (retainedForeground[pixelIndex]) hybridForegroundCount += 1;
-    }
-
-    const spurCandidate = new Uint8Array(pixelCount);
-    for (let pixelIndex = 0; pixelIndex < pixelCount; pixelIndex += 1) {
-      if (
-        hybridBackgroundMask[pixelIndex] ||
-        depthFromBackground[pixelIndex] === 255 ||
-        depthFromBackground[pixelIndex] > boundaryDepth
-      ) continue;
-      const offset = pixelIndex * 4;
-      const imglyAlpha = imglyPixels[offset + 3];
-      if (imglyAlpha < HYBRID_FOREGROUND_ALPHA || imglyAlpha >= HYBRID_THIN_DETAIL_ALPHA) continue;
-      const red = data[offset];
-      const green = data[offset + 1];
-      const blue = data[offset + 2];
-      const luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue;
-      const chroma = Math.max(red, green, blue) - Math.min(red, green, blue);
-      if (luminance >= SPUR_MIN_LUMINANCE && chroma <= SPUR_MAX_CHROMA) {
-        spurCandidate[pixelIndex] = 1;
-      }
-    }
-
-    const maximumComponentArea = Math.max(
-      1,
-      Math.floor(hybridForegroundCount * SPUR_MAX_COMPONENT_FOREGROUND_RATIO)
-    );
-    const maximumTotalRemoval = Math.max(
-      1,
-      Math.floor(hybridForegroundCount * SPUR_MAX_TOTAL_FOREGROUND_RATIO)
-    );
-    const visitedSpur = new Uint8Array(pixelCount);
-    const spurQueue = new Int32Array(pixelCount);
-    const removableSpurPixels: number[] = [];
-    let pruningUnsafe = false;
-
-    const sourceGradient = (firstPixelIndex: number, secondPixelIndex: number) => {
-      const firstOffset = firstPixelIndex * 4;
-      const secondOffset = secondPixelIndex * 4;
-      return Math.hypot(
-        data[firstOffset] - data[secondOffset],
-        data[firstOffset + 1] - data[secondOffset + 1],
-        data[firstOffset + 2] - data[secondOffset + 2]
-      );
-    };
-
-    for (let startPixelIndex = 0; startPixelIndex < pixelCount && !pruningUnsafe; startPixelIndex += 1) {
-      if (!spurCandidate[startPixelIndex] || visitedSpur[startPixelIndex]) continue;
-      let spurQueueStart = 0;
-      let spurQueueEnd = 0;
-      const componentPixels: number[] = [];
-      let touchesBackground = false;
-      let attachesToProtectedGarment = false;
-      let attachmentPixels = 0;
-      let minimumX = width;
-      let maximumX = 0;
-      let minimumY = height;
-      let maximumY = 0;
-      visitedSpur[startPixelIndex] = 1;
-      spurQueue[spurQueueEnd] = startPixelIndex;
-      spurQueueEnd += 1;
-
-      while (spurQueueStart < spurQueueEnd) {
-        const pixelIndex = spurQueue[spurQueueStart];
-        spurQueueStart += 1;
-        componentPixels.push(pixelIndex);
-        const x = pixelIndex % width;
-        const y = Math.floor(pixelIndex / width);
-        minimumX = Math.min(minimumX, x);
-        maximumX = Math.max(maximumX, x);
-        minimumY = Math.min(minimumY, y);
-        maximumY = Math.max(maximumY, y);
-        let isAttachmentPixel = false;
-        const inspectNeighbor = (neighborIndex: number) => {
-          if (hybridBackgroundMask[neighborIndex]) {
-            touchesBackground = true;
-            return;
-          }
-          if (!spurCandidate[neighborIndex]) {
-            isAttachmentPixel = true;
-            if (
-              depthFromBackground[neighborIndex] === 255 ||
-              imglyPixels[neighborIndex * 4 + 3] >= HYBRID_THIN_DETAIL_ALPHA
-            ) attachesToProtectedGarment = true;
-            return;
-          }
-          if (
-            !visitedSpur[neighborIndex] &&
-            sourceGradient(pixelIndex, neighborIndex) <= SPUR_MAX_LOCAL_GRADIENT
-          ) {
-            visitedSpur[neighborIndex] = 1;
-            spurQueue[spurQueueEnd] = neighborIndex;
-            spurQueueEnd += 1;
-          }
-        };
-        if (x > 0) inspectNeighbor(pixelIndex - 1);
-        if (x + 1 < width) inspectNeighbor(pixelIndex + 1);
-        if (y > 0) inspectNeighbor(pixelIndex - width);
-        if (y + 1 < height) inspectNeighbor(pixelIndex + width);
-        if (isAttachmentPixel) attachmentPixels += 1;
+      const retainedForeground = new Uint8Array(pixelCount);
+      const reconstructionQueue = new Int32Array(pixelCount);
+      let reconstructionQueueStart = 0;
+      let reconstructionQueueEnd = 0;
+      for (let pixelIndex = 0; pixelIndex < pixelCount; pixelIndex += 1) {
+        if (!strictBackgroundMask[pixelIndex] && depthFromBackground[pixelIndex] === 255) {
+          retainedForeground[pixelIndex] = 1;
+          reconstructionQueue[reconstructionQueueEnd] = pixelIndex;
+          reconstructionQueueEnd += 1;
+        }
       }
 
-      const componentWidth = maximumX - minimumX + 1;
-      const componentHeight = maximumY - minimumY + 1;
-      const maximumNeckWidth = Math.max(
-        2,
-        Math.min(boundaryDepth * 2, Math.ceil(Math.sqrt(componentPixels.length)))
+      const imglyPixels = imglyImageData.data;
+      const reconstructBoundary = (minimumAlpha: number, requireOutwardProgress: boolean) => {
+        reconstructionQueueStart = 0;
+        while (reconstructionQueueStart < reconstructionQueueEnd) {
+          const pixelIndex = reconstructionQueue[reconstructionQueueStart];
+          reconstructionQueueStart += 1;
+          const x = pixelIndex % width;
+          const y = Math.floor(pixelIndex / width);
+          const currentDepth =
+            depthFromBackground[pixelIndex] === 255
+              ? boundaryDepth + 1
+              : depthFromBackground[pixelIndex];
+          const visit = (neighborIndex: number) => {
+            if (strictBackgroundMask[neighborIndex] || retainedForeground[neighborIndex]) return;
+            if (imglyPixels[neighborIndex * 4 + 3] < minimumAlpha) return;
+            if (requireOutwardProgress && depthFromBackground[neighborIndex] > currentDepth) return;
+            retainedForeground[neighborIndex] = 1;
+            reconstructionQueue[reconstructionQueueEnd] = neighborIndex;
+            reconstructionQueueEnd += 1;
+          };
+          if (x > 0) visit(pixelIndex - 1);
+          if (x + 1 < width) visit(pixelIndex + 1);
+          if (y > 0) visit(pixelIndex - width);
+          if (y + 1 < height) visit(pixelIndex + width);
+        }
+      };
+
+      // Rebuild the ordinary boundary from confident IMG.LY foreground while moving
+      // outward from the protected core. Then allow only very-high-confidence pixels
+      // to extend connected thin structures such as straps or lace.
+      reconstructBoundary(HYBRID_FOREGROUND_ALPHA, true);
+      reconstructBoundary(HYBRID_THIN_DETAIL_ALPHA, false);
+
+      const hybridBackgroundMask = new Uint8Array(pixelCount);
+      let hybridForegroundCount = 0;
+      for (let pixelIndex = 0; pixelIndex < pixelCount; pixelIndex += 1) {
+        hybridBackgroundMask[pixelIndex] = retainedForeground[pixelIndex] ? 0 : 1;
+        if (retainedForeground[pixelIndex]) hybridForegroundCount += 1;
+      }
+
+      const spurCandidate = new Uint8Array(pixelCount);
+      for (let pixelIndex = 0; pixelIndex < pixelCount; pixelIndex += 1) {
+        if (
+          hybridBackgroundMask[pixelIndex] ||
+          depthFromBackground[pixelIndex] === 255 ||
+          depthFromBackground[pixelIndex] > boundaryDepth
+        )
+          continue;
+        const offset = pixelIndex * 4;
+        const imglyAlpha = imglyPixels[offset + 3];
+        if (imglyAlpha < HYBRID_FOREGROUND_ALPHA || imglyAlpha >= HYBRID_THIN_DETAIL_ALPHA)
+          continue;
+        const red = data[offset];
+        const green = data[offset + 1];
+        const blue = data[offset + 2];
+        const luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+        const chroma = Math.max(red, green, blue) - Math.min(red, green, blue);
+        if (luminance >= SPUR_MIN_LUMINANCE && chroma <= SPUR_MAX_CHROMA) {
+          spurCandidate[pixelIndex] = 1;
+        }
+      }
+
+      const maximumComponentArea = Math.max(
+        1,
+        Math.floor(hybridForegroundCount * SPUR_MAX_COMPONENT_FOREGROUND_RATIO),
       );
-      const isThinBoundarySpur = Math.min(componentWidth, componentHeight) <= boundaryDepth * 2;
-      if (
-        componentPixels.length <= maximumComponentArea &&
-        attachmentPixels <= maximumNeckWidth &&
-        touchesBackground &&
-        attachesToProtectedGarment &&
-        isThinBoundarySpur
+      const maximumTotalRemoval = Math.max(
+        1,
+        Math.floor(hybridForegroundCount * SPUR_MAX_TOTAL_FOREGROUND_RATIO),
+      );
+      const visitedSpur = new Uint8Array(pixelCount);
+      const spurQueue = new Int32Array(pixelCount);
+      const removableSpurPixels: number[] = [];
+      let pruningUnsafe = false;
+
+      const sourceGradient = (firstPixelIndex: number, secondPixelIndex: number) => {
+        const firstOffset = firstPixelIndex * 4;
+        const secondOffset = secondPixelIndex * 4;
+        return Math.hypot(
+          data[firstOffset] - data[secondOffset],
+          data[firstOffset + 1] - data[secondOffset + 1],
+          data[firstOffset + 2] - data[secondOffset + 2],
+        );
+      };
+
+      for (
+        let startPixelIndex = 0;
+        startPixelIndex < pixelCount && !pruningUnsafe;
+        startPixelIndex += 1
       ) {
-        removableSpurPixels.push(...componentPixels);
-        if (removableSpurPixels.length > maximumTotalRemoval) pruningUnsafe = true;
-      }
-    }
+        if (!spurCandidate[startPixelIndex] || visitedSpur[startPixelIndex]) continue;
+        let spurQueueStart = 0;
+        let spurQueueEnd = 0;
+        const componentPixels: number[] = [];
+        let touchesBackground = false;
+        let attachesToProtectedGarment = false;
+        let attachmentPixels = 0;
+        let minimumX = width;
+        let maximumX = 0;
+        let minimumY = height;
+        let maximumY = 0;
+        visitedSpur[startPixelIndex] = 1;
+        spurQueue[spurQueueEnd] = startPixelIndex;
+        spurQueueEnd += 1;
 
-    if (!pruningUnsafe && removableSpurPixels.length > 0) {
-      const prunedBackgroundMask = new Uint8Array(hybridBackgroundMask);
-      for (const pixelIndex of removableSpurPixels) prunedBackgroundMask[pixelIndex] = 1;
-      finalBackgroundMask = prunedBackgroundMask;
-    } else {
-      finalBackgroundMask = hybridBackgroundMask;
-    }
+        while (spurQueueStart < spurQueueEnd) {
+          const pixelIndex = spurQueue[spurQueueStart];
+          spurQueueStart += 1;
+          componentPixels.push(pixelIndex);
+          const x = pixelIndex % width;
+          const y = Math.floor(pixelIndex / width);
+          minimumX = Math.min(minimumX, x);
+          maximumX = Math.max(maximumX, x);
+          minimumY = Math.min(minimumY, y);
+          maximumY = Math.max(maximumY, y);
+          let isAttachmentPixel = false;
+          const inspectNeighbor = (neighborIndex: number) => {
+            if (hybridBackgroundMask[neighborIndex]) {
+              touchesBackground = true;
+              return;
+            }
+            if (!spurCandidate[neighborIndex]) {
+              isAttachmentPixel = true;
+              if (
+                depthFromBackground[neighborIndex] === 255 ||
+                imglyPixels[neighborIndex * 4 + 3] >= HYBRID_THIN_DETAIL_ALPHA
+              )
+                attachesToProtectedGarment = true;
+              return;
+            }
+            if (
+              !visitedSpur[neighborIndex] &&
+              sourceGradient(pixelIndex, neighborIndex) <= SPUR_MAX_LOCAL_GRADIENT
+            ) {
+              visitedSpur[neighborIndex] = 1;
+              spurQueue[spurQueueEnd] = neighborIndex;
+              spurQueueEnd += 1;
+            }
+          };
+          if (x > 0) inspectNeighbor(pixelIndex - 1);
+          if (x + 1 < width) inspectNeighbor(pixelIndex + 1);
+          if (y > 0) inspectNeighbor(pixelIndex - width);
+          if (y + 1 < height) inspectNeighbor(pixelIndex + width);
+          if (isAttachmentPixel) attachmentPixels += 1;
+        }
+
+        const componentWidth = maximumX - minimumX + 1;
+        const componentHeight = maximumY - minimumY + 1;
+        const maximumNeckWidth = Math.max(
+          2,
+          Math.min(boundaryDepth * 2, Math.ceil(Math.sqrt(componentPixels.length))),
+        );
+        const isThinBoundarySpur = Math.min(componentWidth, componentHeight) <= boundaryDepth * 2;
+        if (
+          componentPixels.length <= maximumComponentArea &&
+          attachmentPixels <= maximumNeckWidth &&
+          touchesBackground &&
+          attachesToProtectedGarment &&
+          isThinBoundarySpur
+        ) {
+          removableSpurPixels.push(...componentPixels);
+          if (removableSpurPixels.length > maximumTotalRemoval) pruningUnsafe = true;
+        }
+      }
+
+      if (!pruningUnsafe && removableSpurPixels.length > 0) {
+        const prunedBackgroundMask = new Uint8Array(hybridBackgroundMask);
+        for (const pixelIndex of removableSpurPixels) prunedBackgroundMask[pixelIndex] = 1;
+        finalBackgroundMask = prunedBackgroundMask;
+      } else {
+        finalBackgroundMask = hybridBackgroundMask;
+      }
     } catch (error) {
-      console.warn('Hybrid shadow cleanup was not usable; keeping the strict white-background result.', error);
+      console.warn(
+        'Hybrid shadow cleanup was not usable; keeping the strict white-background result.',
+        error,
+      );
     }
   }
 
@@ -1348,7 +1395,7 @@ async function strictWhiteBackgroundRemoval(
       data,
       finalBackgroundMask,
       width,
-      height
+      height,
     );
     finalBackgroundMask = stripeChannelRepair.mask;
     try {
@@ -1358,12 +1405,12 @@ async function strictWhiteBackgroundRemoval(
         width,
         height,
         background,
-        imageSource
+        imageSource,
       );
     } catch (error) {
       console.warn(
         'Preserve hybrid exterior cleanup was not usable; keeping the source-supported Preserve mask.',
-        error
+        error,
       );
     }
   }
@@ -1402,15 +1449,16 @@ async function strictWhiteBackgroundRemoval(
   if (!context) throw new Error('Could not export the strict white-background result.');
   context.putImageData(new ImageData(output, width, height), 0, 0);
   const dataUrl = canvas.toDataURL('image/png');
-  if (!dataUrl.startsWith('data:image/png')) throw new Error('Strict white-background removal returned an invalid image.');
+  if (!dataUrl.startsWith('data:image/png'))
+    throw new Error('Strict white-background removal returned an invalid image.');
   return dataUrl;
 }
 
 async function runRoutedRemoval(imageSource: string): Promise<RoutedBackgroundRemovalResult> {
   try {
     const imageData = await loadImageData(imageSource);
-      const analysis = analyzeEdgeBackground(imageData);
-      if (analysis.eligible) {
+    const analysis = analyzeEdgeBackground(imageData);
+    if (analysis.eligible) {
       return {
         // Preserve Texture owns garment membership. IMG.LY may only corroborate
         // removal of ambiguous, exterior-connected shadow/halo pixels.
@@ -1419,7 +1467,10 @@ async function runRoutedRemoval(imageSource: string): Promise<RoutedBackgroundRe
       };
     }
   } catch (error) {
-    console.warn('Strict white-background removal was not usable; falling back to the standard remover.', error);
+    console.warn(
+      'Strict white-background removal was not usable; falling back to the standard remover.',
+      error,
+    );
   }
 
   return runImglyRemoval(imageSource);
@@ -1430,16 +1481,20 @@ async function runImglyRemoval(imageSource: string): Promise<RoutedBackgroundRem
   try {
     return { dataUrl: await repairLightKnitInteriorAlpha(imageSource, dataUrl), method: 'imgly' };
   } catch (error) {
-    console.warn('Interior alpha repair was not usable; keeping the original IMG.LY result.', error);
+    console.warn(
+      'Interior alpha repair was not usable; keeping the original IMG.LY result.',
+      error,
+    );
     return { dataUrl, method: 'imgly' };
   }
 }
 
 export function removeImageBackgroundForItem(
   imageSource: string,
-  isWhite: boolean
+  isWhite: boolean,
 ): Promise<RoutedBackgroundRemovalResult> {
-  if (cachedRemoval && cachedSource === imageSource && cachedWhiteEligibility === isWhite) return cachedRemoval;
+  if (cachedRemoval && cachedSource === imageSource && cachedWhiteEligibility === isWhite)
+    return cachedRemoval;
   cachedSource = imageSource;
   cachedWhiteEligibility = isWhite;
   cachedRemoval = runRoutedRemoval(imageSource).catch((error) => {
@@ -1451,7 +1506,7 @@ export function removeImageBackgroundForItem(
 
 export function removeImageBackgroundByMode(
   imageSource: string,
-  mode: BackgroundRemovalMode = 'standard'
+  mode: BackgroundRemovalMode = 'standard',
 ): Promise<RoutedBackgroundRemovalResult> {
   if (mode === 'preserve_texture') {
     return removeImageBackgroundForItem(imageSource, false);

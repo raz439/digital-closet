@@ -1,4 +1,12 @@
-import { Category, Style, Season, COLOR_OPTIONS, STYLE_OPTIONS, getCategoryLabel, getTypeOptions } from '../lib/supabase';
+import {
+  Category,
+  Style,
+  Season,
+  COLOR_OPTIONS,
+  STYLE_OPTIONS,
+  getCategoryLabel,
+  getTypeOptions,
+} from '../lib/supabase';
 import { SelectDropdown } from './SelectDropdown';
 
 export interface Filters {
@@ -27,10 +35,7 @@ const categories: { value: Category | 'all'; label: string }[] = [
   { value: 'accessories', label: 'Accessories' },
 ];
 
-const colors = [
-  { value: '', label: 'All', hex: '' },
-  ...COLOR_OPTIONS,
-];
+const colors = [{ value: '', label: 'All', hex: '' }, ...COLOR_OPTIONS];
 
 const styles: { value: Style | 'all'; label: string }[] = [
   { value: 'all', label: 'Any Style' },
@@ -66,10 +71,10 @@ export function FilterBar({ filters, onChange }: FilterBarProps) {
           <button
             key={cat.value}
             onClick={() => handleCategoryChange(cat.value)}
-            className={`text-[10px] tracking-[0.14em] uppercase px-3 py-1.5 transition-all duration-200 ${
+            className={`px-3 py-1.5 text-[10px] uppercase tracking-[0.14em] transition-all duration-200 ${
               filters.category === cat.value
                 ? 'bg-stone-800 text-white'
-                : 'text-stone-400 hover:text-stone-700 hover:bg-stone-50'
+                : 'text-stone-400 hover:bg-stone-50 hover:text-stone-700'
             }`}
           >
             {cat.value === 'all' ? cat.label : getCategoryLabel(cat.value)}
@@ -89,7 +94,7 @@ export function FilterBar({ filters, onChange }: FilterBarProps) {
               ...typeOptions.map((type) => ({ value: type, label: type })),
             ]}
             ariaLabel="Filter by type"
-            className="text-[10px] tracking-[0.12em] uppercase"
+            className="text-[10px] uppercase tracking-[0.12em]"
           />
         )}
 
@@ -99,13 +104,13 @@ export function FilterBar({ filters, onChange }: FilterBarProps) {
           onChange={(color) => onChange({ ...filters, color })}
           options={colors.map(({ value, label }) => ({ value, label }))}
           ariaLabel="Filter by color"
-          className="text-[10px] tracking-[0.12em] uppercase"
+          className="text-[10px] uppercase tracking-[0.12em]"
           renderOption={(option) => {
             const color = colors.find((candidate) => candidate.value === option.value);
             return (
               <span className="flex items-center gap-2">
                 <span
-                  className={`w-3 h-3 shrink-0 rounded-full border border-stone-200 ${
+                  className={`h-3 w-3 shrink-0 rounded-full border border-stone-200 ${
                     color?.hex ? '' : 'bg-gradient-to-br from-stone-200 to-stone-400'
                   }`}
                   style={color?.hex ? { backgroundColor: color.hex } : {}}
@@ -124,7 +129,7 @@ export function FilterBar({ filters, onChange }: FilterBarProps) {
           onChange={(style) => onChange({ ...filters, style: style as Style | 'all' })}
           options={styles}
           ariaLabel="Filter by style"
-          className="text-[10px] tracking-[0.12em] uppercase"
+          className="text-[10px] uppercase tracking-[0.12em]"
         />
 
         {/* Season */}
@@ -133,7 +138,7 @@ export function FilterBar({ filters, onChange }: FilterBarProps) {
           onChange={(season) => onChange({ ...filters, season: season as Season | 'all' })}
           options={seasons}
           ariaLabel="Filter by season"
-          className="text-[10px] tracking-[0.12em] uppercase"
+          className="text-[10px] uppercase tracking-[0.12em]"
         />
 
         {/* Search */}
@@ -143,7 +148,7 @@ export function FilterBar({ filters, onChange }: FilterBarProps) {
             placeholder="Search..."
             value={filters.search}
             onChange={(e) => onChange({ ...filters, search: e.target.value })}
-            className="text-[10px] text-stone-500 placeholder-stone-300 border-0 border-b border-stone-200 bg-transparent pb-0.5 w-32 focus:outline-none focus:border-stone-500 tracking-wide"
+            className="w-32 border-0 border-b border-stone-200 bg-transparent pb-0.5 text-[10px] tracking-wide text-stone-500 placeholder-stone-300 focus:border-stone-500 focus:outline-none"
           />
         </div>
       </div>

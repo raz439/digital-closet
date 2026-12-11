@@ -11,19 +11,25 @@ interface NavigationProps {
   onImportClick: (file: File) => void;
 }
 
-export function Navigation({ activeView, onViewChange, onUploadClick, onExportClick, onImportClick }: NavigationProps) {
+export function Navigation({
+  activeView,
+  onViewChange,
+  onUploadClick,
+  onExportClick,
+  onImportClick,
+}: NavigationProps) {
   const importInputRef = useRef<HTMLInputElement>(null);
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-md border-b border-stone-100">
-      <div className="max-w-6xl mx-auto px-6 h-14 flex items-center justify-between">
+    <header className="fixed left-0 right-0 top-0 z-50 border-b border-stone-100 bg-white/90 backdrop-blur-md">
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-6">
         {/* Logo */}
-        <button
-          onClick={() => onViewChange('closet')}
-          className="flex items-center gap-2.5 group"
-        >
-          <Shirt className="w-4.5 h-4.5 text-stone-500 group-hover:text-stone-800 transition-colors" strokeWidth={1.5} />
-          <span className="text-[13px] font-light tracking-[0.25em] uppercase text-stone-600 group-hover:text-stone-800 transition-colors">
+        <button onClick={() => onViewChange('closet')} className="group flex items-center gap-2.5">
+          <Shirt
+            className="w-4.5 h-4.5 text-stone-500 transition-colors group-hover:text-stone-800"
+            strokeWidth={1.5}
+          />
+          <span className="text-[13px] font-light uppercase tracking-[0.25em] text-stone-600 transition-colors group-hover:text-stone-800">
             My Wardrobe
           </span>
         </button>
@@ -32,23 +38,19 @@ export function Navigation({ activeView, onViewChange, onUploadClick, onExportCl
         <nav className="flex items-center gap-6">
           <button
             onClick={() => onViewChange('closet')}
-            className={`text-[11px] tracking-[0.18em] uppercase transition-colors duration-200 ${
-              activeView === 'closet'
-                ? 'text-stone-800'
-                : 'text-stone-400 hover:text-stone-600'
+            className={`text-[11px] uppercase tracking-[0.18em] transition-colors duration-200 ${
+              activeView === 'closet' ? 'text-stone-800' : 'text-stone-400 hover:text-stone-600'
             }`}
           >
             Pieces
           </button>
           <button
             onClick={() => onViewChange('outfits')}
-            className={`text-[11px] tracking-[0.18em] uppercase transition-colors duration-200 flex items-center gap-1.5 ${
-              activeView === 'outfits'
-                ? 'text-stone-800'
-                : 'text-stone-400 hover:text-stone-600'
+            className={`flex items-center gap-1.5 text-[11px] uppercase tracking-[0.18em] transition-colors duration-200 ${
+              activeView === 'outfits' ? 'text-stone-800' : 'text-stone-400 hover:text-stone-600'
             }`}
           >
-            <Layers className="w-3 h-3" strokeWidth={1.5} />
+            <Layers className="h-3 w-3" strokeWidth={1.5} />
             Looks
           </button>
         </nav>
@@ -57,14 +59,14 @@ export function Navigation({ activeView, onViewChange, onUploadClick, onExportCl
           <button
             type="button"
             onClick={onExportClick}
-            className="text-[10px] tracking-[0.14em] uppercase text-stone-400 hover:text-stone-700 transition-colors duration-200"
+            className="text-[10px] uppercase tracking-[0.14em] text-stone-400 transition-colors duration-200 hover:text-stone-700"
           >
             Export
           </button>
           <button
             type="button"
             onClick={() => importInputRef.current?.click()}
-            className="text-[10px] tracking-[0.14em] uppercase text-stone-400 hover:text-stone-700 transition-colors duration-200"
+            className="text-[10px] uppercase tracking-[0.14em] text-stone-400 transition-colors duration-200 hover:text-stone-700"
           >
             Import
           </button>
@@ -81,9 +83,9 @@ export function Navigation({ activeView, onViewChange, onUploadClick, onExportCl
           />
           <button
             onClick={onUploadClick}
-            className="flex items-center gap-1.5 text-stone-500 hover:text-stone-800 text-[11px] tracking-[0.14em] uppercase transition-colors duration-200"
+            className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.14em] text-stone-500 transition-colors duration-200 hover:text-stone-800"
           >
-            <Plus className="w-3.5 h-3.5" strokeWidth={1.5} />
+            <Plus className="h-3.5 w-3.5" strokeWidth={1.5} />
             Add Piece
           </button>
         </div>

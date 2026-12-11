@@ -17,10 +17,23 @@ interface SharedSelectDropdownProps {
   renderOption?: (option: SelectDropdownOption) => ReactNode;
 }
 
-type SelectDropdownProps = SharedSelectDropdownProps & (
-  | { value: string | undefined; onChange: (value: string) => void; values?: never; onValuesChange?: never; placeholder?: never }
-  | { value?: never; onChange?: never; values: readonly string[]; onValuesChange: (values: string[]) => void; placeholder: string }
-);
+type SelectDropdownProps = SharedSelectDropdownProps &
+  (
+    | {
+        value: string | undefined;
+        onChange: (value: string) => void;
+        values?: never;
+        onValuesChange?: never;
+        placeholder?: never;
+      }
+    | {
+        value?: never;
+        onChange?: never;
+        values: readonly string[];
+        onValuesChange: (values: string[]) => void;
+        placeholder: string;
+      }
+  );
 
 interface MenuPosition {
   left: number;
@@ -49,12 +62,19 @@ export function SelectDropdown({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const listboxId = useId();
-  const selectedIndex = options.findIndex((option) => values !== undefined ? values.includes(option.value) : option.value === currentValue);
+  const selectedIndex = options.findIndex((option) =>
+    values !== undefined ? values.includes(option.value) : option.value === currentValue,
+  );
   const selectedOption = selectedIndex >= 0 ? options[selectedIndex] : options[0];
   // Preserve historical stored values while displaying the approved short labels.
   const optionLabel = (option: SelectDropdownOption) => {
     const labels: Record<string, Record<string, string>> = {
-      'Item length': { 'knee length': 'knee', '3/4 length': '3/4', 'ankle length': 'ankle', 'full length': 'full' },
+      'Item length': {
+        'knee length': 'knee',
+        '3/4 length': '3/4',
+        'ankle length': 'ankle',
+        'full length': 'full',
+      },
       'Sleeve length': { 'short sleeve': 'short', 'long sleeve': 'long' },
       Rise: { 'low rise': 'low', 'mid rise': 'mid', 'high rise': 'high' },
       'Heel height': { 'low heel': 'low', 'mid heel': 'mid', 'high heel': 'high' },
@@ -73,14 +93,13 @@ export function SelectDropdown({
       setMenuPosition({
         left: Math.min(rect.left, Math.max(8, window.innerWidth - rect.width - 8)),
         minWidth: rect.width,
-        ...(openAbove
-          ? { bottom: window.innerHeight - rect.top + 6 }
-          : { top: rect.bottom + 6 }),
+        ...(openAbove ? { bottom: window.innerHeight - rect.top + 6 } : { top: rect.bottom + 6 }),
       });
     };
     const handlePointerDown = (event: PointerEvent) => {
       const target = event.target as Node;
-      if (!triggerRef.current?.contains(target) && !menuRef.current?.contains(target)) setOpen(false);
+      if (!triggerRef.current?.contains(target) && !menuRef.current?.contains(target))
+        setOpen(false);
     };
 
     updatePosition();
@@ -116,9 +135,11 @@ export function SelectDropdown({
   const selectOption = (option: SelectDropdownOption) => {
     if (option.disabled) return;
     if (values !== undefined) {
-      onValuesChange(values.includes(option.value)
-        ? values.filter((value) => value !== option.value)
-        : [...values, option.value]);
+      onValuesChange(
+        values.includes(option.value)
+          ? values.filter((value) => value !== option.value)
+          : [...values, option.value],
+      );
     } else {
       onChange(option.value);
       setOpen(false);
@@ -172,8 +193,16 @@ export function SelectDropdown({
       >
         <span className={`min-w-0 truncate ${capitalizeOptions ? 'capitalize' : ''}`}>
           {values !== undefined
-            ? (values.length > 0 ? values.map((value) => options.find((option) => option.value === value)?.label ?? value).join(', ') : placeholder)
-            : selectedOption ? (renderOption ? renderOption(selectedOption) : optionLabel(selectedOption)) : ''}
+            ? values.length > 0
+              ? values
+                  .map((value) => options.find((option) => option.value === value)?.label ?? value)
+                  .join(', ')
+              : placeholder
+            : selectedOption
+              ? renderOption
+                ? renderOption(selectedOption)
+                : optionLabel(selectedOption)
+              : ''}
         </span>
         <ChevronDown
           className={`h-3.5 w-3.5 shrink-0 text-stone-400 transition-transform ${open ? 'rotate-180' : ''}`}
@@ -181,46 +210,51 @@ export function SelectDropdown({
         />
       </button>
 
-      {open && menuPosition && createPortal(
-        <div
-          ref={menuRef}
-          id={listboxId}
-          role="listbox"
-          aria-multiselectable={values !== undefined ? true : undefined}
-          aria-label={ariaLabel}
-          className="fixed z-[500] max-h-60 w-max max-w-[calc(100vw-1rem)] overflow-y-auto rounded-[5px] border border-stone-200 bg-white py-1 shadow-[0_10px_30px_rgba(28,25,23,0.10)]"
-          style={menuPosition}
-        >
-          {options.map((option, index) => {
-            const selected = values !== undefined ? values.includes(option.value) : option.value === currentValue;
-            const active = index === activeIndex;
-            return (
-              <button
-                key={`${option.value}-${index}`}
-                type="button"
-                role="option"
-                aria-selected={selected}
-                disabled={option.disabled}
-                data-option-index={index}
-                onMouseEnter={() => setActiveIndex(index)}
-                onClick={() => selectOption(option)}
-                className={`flex w-full items-center gap-2.5 px-3 py-2 text-left text-[11px] tracking-wide text-stone-600 outline-none transition-colors disabled:opacity-40 ${
-                  active ? 'bg-stone-50' : 'bg-white'
-                } ${capitalizeOptions ? 'capitalize' : ''}`}
-              >
-                <span className="flex-1 whitespace-nowrap">
-                  {renderOption ? renderOption(option) : optionLabel(option)}
-                </span>
-                <Check
-                  className={`h-3.5 w-3.5 shrink-0 text-stone-700 ${selected ? 'opacity-100' : 'opacity-0'}`}
-                  strokeWidth={1.5}
-                />
-              </button>
-            );
-          })}
-        </div>,
-        document.body
-      )}
+      {open &&
+        menuPosition &&
+        createPortal(
+          <div
+            ref={menuRef}
+            id={listboxId}
+            role="listbox"
+            aria-multiselectable={values !== undefined ? true : undefined}
+            aria-label={ariaLabel}
+            className="fixed z-[500] max-h-60 w-max max-w-[calc(100vw-1rem)] overflow-y-auto rounded-[5px] border border-stone-200 bg-white py-1 shadow-[0_10px_30px_rgba(28,25,23,0.10)]"
+            style={menuPosition}
+          >
+            {options.map((option, index) => {
+              const selected =
+                values !== undefined
+                  ? values.includes(option.value)
+                  : option.value === currentValue;
+              const active = index === activeIndex;
+              return (
+                <button
+                  key={`${option.value}-${index}`}
+                  type="button"
+                  role="option"
+                  aria-selected={selected}
+                  disabled={option.disabled}
+                  data-option-index={index}
+                  onMouseEnter={() => setActiveIndex(index)}
+                  onClick={() => selectOption(option)}
+                  className={`flex w-full items-center gap-2.5 px-3 py-2 text-left text-[11px] tracking-wide text-stone-600 outline-none transition-colors disabled:opacity-40 ${
+                    active ? 'bg-stone-50' : 'bg-white'
+                  } ${capitalizeOptions ? 'capitalize' : ''}`}
+                >
+                  <span className="flex-1 whitespace-nowrap">
+                    {renderOption ? renderOption(option) : optionLabel(option)}
+                  </span>
+                  <Check
+                    className={`h-3.5 w-3.5 shrink-0 text-stone-700 ${selected ? 'opacity-100' : 'opacity-0'}`}
+                    strokeWidth={1.5}
+                  />
+                </button>
+              );
+            })}
+          </div>,
+          document.body,
+        )}
     </>
   );
 }

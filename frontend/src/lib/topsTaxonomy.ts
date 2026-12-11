@@ -1,9 +1,33 @@
-export const STANDARD_PATTERN_OPTIONS = ['solid', 'stripes', 'floral', 'plaid', 'animal print', 'graphic / printed', 'polka dots', 'sequins / glitter', 'other'];
+export const STANDARD_PATTERN_OPTIONS = [
+  'solid',
+  'stripes',
+  'floral',
+  'plaid',
+  'animal print',
+  'graphic / printed',
+  'polka dots',
+  'sequins / glitter',
+  'other',
+];
 export const STANDARD_TOP_LENGTHS = ['cropped', 'regular', 'long'];
-export const STANDARD_PANTS_LENGTHS = ['short', 'knee length', '3/4 length', 'ankle length', 'full length'];
+export const STANDARD_PANTS_LENGTHS = [
+  'short',
+  'knee length',
+  '3/4 length',
+  'ankle length',
+  'full length',
+];
 export const STANDARD_RISES = ['low rise', 'mid rise', 'high rise'];
 export const STANDARD_SLEEVES = ['sleeveless', 'short sleeve', 'long sleeve'];
-export const TOP_TYPES = ['T-Shirt', 'Tank Top', 'Button-Up Shirt', 'Long Sleeve Top', 'Bodysuit', 'Strapless', 'Other'];
+export const TOP_TYPES = [
+  'T-Shirt',
+  'Tank Top',
+  'Button-Up Shirt',
+  'Long Sleeve Top',
+  'Bodysuit',
+  'Strapless',
+  'Other',
+];
 export const TOP_TYPE_DESCRIPTIONS: Record<string, string> = {
   'T-Shirt': 'A top with short or elbow-length sleeves.',
   'Tank Top': 'A top supported by straps, including halter and sleeveless one-shoulder tops.',
@@ -16,19 +40,61 @@ export const TOP_TYPE_DESCRIPTIONS: Record<string, string> = {
 export const TOP_PATTERN_OPTIONS = STANDARD_PATTERN_OPTIONS;
 // Kept only for compatibility with historical records; not an active attribute.
 export const TOP_TEXTURE_MATERIAL_OPTIONS: string[] = [];
-export interface TopTypeRules { sleeves: string[]; lengths: string[]; fits: string[]; shoulders: string[]; }
+export interface TopTypeRules {
+  sleeves: string[];
+  lengths: string[];
+  fits: string[];
+  shoulders: string[];
+}
 const BASIC = ['slim', 'regular', 'loose'];
 const TOP_RULES: Record<string, TopTypeRules> = {
-  't-shirt': { sleeves: [], lengths: STANDARD_TOP_LENGTHS, fits: [...BASIC, 'oversized'], shoulders: [] },
-  'tank top': { sleeves: [], lengths: STANDARD_TOP_LENGTHS, fits: [...BASIC, 'flowy'], shoulders: [] },
-  'button-up shirt': { sleeves: ['short sleeve', 'long sleeve'], lengths: STANDARD_TOP_LENGTHS, fits: [...BASIC, 'oversized'], shoulders: [] },
-  'long sleeve top': { sleeves: [], lengths: STANDARD_TOP_LENGTHS, fits: [...BASIC, 'oversized', 'flowy'], shoulders: [] },
-  bodysuit: { sleeves: STANDARD_SLEEVES, lengths: [], fits: ['slim', 'regular', 'flowy'], shoulders: [] },
-  strapless: { sleeves: [], lengths: STANDARD_TOP_LENGTHS, fits: [...BASIC, 'flowy'], shoulders: [] },
-  other: { sleeves: STANDARD_SLEEVES, lengths: STANDARD_TOP_LENGTHS, fits: [...BASIC, 'oversized', 'flowy'], shoulders: [] },
+  't-shirt': {
+    sleeves: [],
+    lengths: STANDARD_TOP_LENGTHS,
+    fits: [...BASIC, 'oversized'],
+    shoulders: [],
+  },
+  'tank top': {
+    sleeves: [],
+    lengths: STANDARD_TOP_LENGTHS,
+    fits: [...BASIC, 'flowy'],
+    shoulders: [],
+  },
+  'button-up shirt': {
+    sleeves: ['short sleeve', 'long sleeve'],
+    lengths: STANDARD_TOP_LENGTHS,
+    fits: [...BASIC, 'oversized'],
+    shoulders: [],
+  },
+  'long sleeve top': {
+    sleeves: [],
+    lengths: STANDARD_TOP_LENGTHS,
+    fits: [...BASIC, 'oversized', 'flowy'],
+    shoulders: [],
+  },
+  bodysuit: {
+    sleeves: STANDARD_SLEEVES,
+    lengths: [],
+    fits: ['slim', 'regular', 'flowy'],
+    shoulders: [],
+  },
+  strapless: {
+    sleeves: [],
+    lengths: STANDARD_TOP_LENGTHS,
+    fits: [...BASIC, 'flowy'],
+    shoulders: [],
+  },
+  other: {
+    sleeves: STANDARD_SLEEVES,
+    lengths: STANDARD_TOP_LENGTHS,
+    fits: [...BASIC, 'oversized', 'flowy'],
+    shoulders: [],
+  },
 };
 const EMPTY_RULES: TopTypeRules = { sleeves: [], lengths: [], fits: [], shoulders: [] };
-export function getTopTypeRules(type: string): TopTypeRules { return TOP_RULES[type.trim().toLowerCase()] ?? EMPTY_RULES; }
+export function getTopTypeRules(type: string): TopTypeRules {
+  return TOP_RULES[type.trim().toLowerCase()] ?? EMPTY_RULES;
+}
 
 export interface TopAttributes {
   category: string;
@@ -43,7 +109,8 @@ export interface TopAttributes {
   // This is additive and is never overwritten by later normalization passes.
   legacy_top_attributes?: Record<string, string>;
 }
-const valid = (options: string[], value?: string) => options.find(option => option === value?.trim().toLowerCase());
+const valid = (options: string[], value?: string) =>
+  options.find((option) => option === value?.trim().toLowerCase());
 
 /** Pure read adapter. It does not write storage or mutate the supplied item. */
 export function normalizeTopsItem<T extends TopAttributes>(item: T): T {
@@ -51,22 +118,52 @@ export function normalizeTopsItem<T extends TopAttributes>(item: T): T {
   const next = { ...item };
   const oldType = item.sub_category?.trim().toLowerCase();
   const sleeve = item.sleeve_length?.trim().toLowerCase();
-  next.sub_category = valid(TOP_TYPES.map(type => type.toLowerCase()), oldType)
-    ? TOP_TYPES.find(type => type.toLowerCase() === oldType) : item.sub_category;
+  next.sub_category = valid(
+    TOP_TYPES.map((type) => type.toLowerCase()),
+    oldType,
+  )
+    ? TOP_TYPES.find((type) => type.toLowerCase() === oldType)
+    : item.sub_category;
   if (oldType === 'halter' || oldType === 'halter top') next.sub_category = 'Tank Top';
-  if (oldType === 't-shirt' && ['long', 'long sleeve', '3/4', '3/4 sleeve'].includes(sleeve ?? '')) next.sub_category = 'Long Sleeve Top';
+  if (oldType === 't-shirt' && ['long', 'long sleeve', '3/4', '3/4 sleeve'].includes(sleeve ?? ''))
+    next.sub_category = 'Long Sleeve Top';
   const rules = getTopTypeRules(next.sub_category ?? '');
-  next.sleeve_length = valid(rules.sleeves, ({ long: 'long sleeve', short: 'short sleeve', half: 'short sleeve', 'half sleeve': 'short sleeve', '3/4': 'long sleeve', '3/4 sleeve': 'long sleeve' } as Record<string, string>)[sleeve ?? ''] ?? sleeve);
+  next.sleeve_length = valid(
+    rules.sleeves,
+    (
+      {
+        long: 'long sleeve',
+        short: 'short sleeve',
+        half: 'short sleeve',
+        'half sleeve': 'short sleeve',
+        '3/4': 'long sleeve',
+        '3/4 sleeve': 'long sleeve',
+      } as Record<string, string>
+    )[sleeve ?? ''] ?? sleeve,
+  );
   next.item_length = valid(rules.lengths, item.item_length);
   next.fit = valid(rules.fits, item.fit?.toLowerCase() === 'fitted' ? 'slim' : item.fit);
   const textures = [...(item.texture_material ?? [])];
   const pattern = item.pattern?.trim().toLowerCase();
   if (pattern === 'knit / ribbed') textures.push('knit', 'ribbed');
   else if (['lace', 'denim'].includes(pattern ?? '')) textures.push(pattern!);
-  const aliases: Record<string, string> = { striped: 'stripes', dots: 'polka dots', geometric: 'graphic / printed', graphic: 'graphic / printed', printed: 'graphic / printed' };
+  const aliases: Record<string, string> = {
+    striped: 'stripes',
+    dots: 'polka dots',
+    geometric: 'graphic / printed',
+    graphic: 'graphic / printed',
+    printed: 'graphic / printed',
+  };
   next.pattern = valid(TOP_PATTERN_OPTIONS, aliases[pattern ?? ''] ?? pattern);
   const legacy = { ...item.legacy_top_attributes };
-  for (const key of ['sub_category', 'pattern', 'fit', 'sleeve_length', 'item_length', 'shoulder_neck_style'] as const) {
+  for (const key of [
+    'sub_category',
+    'pattern',
+    'fit',
+    'sleeve_length',
+    'item_length',
+    'shoulder_neck_style',
+  ] as const) {
     const original = item[key];
     if (original && next[key] !== original && !(key in legacy)) legacy[key] = original;
   }

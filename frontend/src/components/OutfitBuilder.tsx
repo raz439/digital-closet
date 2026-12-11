@@ -1,7 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { ArrowDown, ArrowUp, Check, RotateCw, Save, Sparkles, X } from 'lucide-react';
-import { Category, ClothingItem, Occasion, Outfit, Season, normalizeCategory } from '../lib/supabase';
+import {
+  Category,
+  ClothingItem,
+  Occasion,
+  Outfit,
+  Season,
+  normalizeCategory,
+} from '../lib/supabase';
 import { FULL_IMAGE_BOUNDS, getVisibleImageBounds, StoredImage } from '../lib/imageStorage';
 import type { VisibleImageBounds } from '../lib/imageStorage';
 import { hasWhiteColor, LookImage } from '../lib/lookImageRendering';
@@ -22,7 +29,7 @@ interface OutfitBuilderProps {
     occasion: Occasion,
     season: Season,
     itemIds: string[],
-    layouts?: Record<string, OutfitCanvasLayout>
+    layouts?: Record<string, OutfitCanvasLayout>,
   ) => Promise<void>;
   onClose: () => void;
   existingOutfit?: Outfit | null;
@@ -49,9 +56,10 @@ const CONTROL_PADDING_PX = 8;
 function mapBoundsToRenderedImage(
   bounds: VisibleImageBounds,
   outerWidth: number,
-  outerHeight: number
+  outerHeight: number,
 ): VisibleImageBounds {
-  if (!bounds.sourceWidth || !bounds.sourceHeight || outerWidth <= 0 || outerHeight <= 0) return bounds;
+  if (!bounds.sourceWidth || !bounds.sourceHeight || outerWidth <= 0 || outerHeight <= 0)
+    return bounds;
 
   const containScale = Math.min(outerWidth / bounds.sourceWidth, outerHeight / bounds.sourceHeight);
   const renderedWidth = bounds.sourceWidth * containScale;
@@ -62,11 +70,11 @@ function mapBoundsToRenderedImage(
   const top = Math.max(0, offsetY + bounds.y * renderedHeight - CONTROL_PADDING_PX);
   const right = Math.min(
     outerWidth,
-    offsetX + (bounds.x + bounds.width) * renderedWidth + CONTROL_PADDING_PX
+    offsetX + (bounds.x + bounds.width) * renderedWidth + CONTROL_PADDING_PX,
   );
   const bottom = Math.min(
     outerHeight,
-    offsetY + (bounds.y + bounds.height) * renderedHeight + CONTROL_PADDING_PX
+    offsetY + (bounds.y + bounds.height) * renderedHeight + CONTROL_PADDING_PX,
   );
 
   return {
@@ -79,7 +87,7 @@ function mapBoundsToRenderedImage(
 
 function normalizeLayerOrder(
   currentLayouts: Record<string, OutfitCanvasLayout>,
-  itemIds: string[]
+  itemIds: string[],
 ): Record<string, OutfitCanvasLayout> {
   const orderedIds = [...itemIds].sort((a, b) => {
     const difference = currentLayouts[a].zIndex - currentLayouts[b].zIndex;
@@ -88,16 +96,27 @@ function normalizeLayerOrder(
 
   return orderedIds.reduce<Record<string, OutfitCanvasLayout>>(
     (next, id, zIndex) => ({ ...next, [id]: { ...currentLayouts[id], zIndex } }),
-    { ...currentLayouts }
+    { ...currentLayouts },
   );
 }
 
-export function OutfitBuilder({ allItems, onSave, onClose, existingOutfit, initialItemId, initialItemIds = [], initialLayouts = {} }: OutfitBuilderProps) {
-  const initialOutfitItems = [...(existingOutfit?.outfit_items ?? [])].sort((a, b) => a.position - b.position);
+export function OutfitBuilder({
+  allItems,
+  onSave,
+  onClose,
+  existingOutfit,
+  initialItemId,
+  initialItemIds = [],
+  initialLayouts = {},
+}: OutfitBuilderProps) {
+  const initialOutfitItems = [...(existingOutfit?.outfit_items ?? [])].sort(
+    (a, b) => a.position - b.position,
+  );
   const savedInitialIds = initialOutfitItems
-    .filter((outfitItem) =>
-      allItems.some((item) => item.id === outfitItem.clothing_item_id) ||
-      Boolean(outfitItem.snapshot_image_ref && outfitItem.snapshot_category)
+    .filter(
+      (outfitItem) =>
+        allItems.some((item) => item.id === outfitItem.clothing_item_id) ||
+        Boolean(outfitItem.snapshot_image_ref && outfitItem.snapshot_category),
     )
     .map((outfitItem) => outfitItem.clothing_item_id);
   const validSuggestedIds = initialItemIds.filter((id) => allItems.some((item) => item.id === id));
@@ -109,27 +128,33 @@ export function OutfitBuilder({ allItems, onSave, onClose, existingOutfit, initi
         : []
     : savedInitialIds;
   const defaultInitialLayouts = createDefaultLookLayouts(
-    initialIds.map((id) => allItems.find((item) => item.id === id)).filter((item): item is ClothingItem => Boolean(item))
+    initialIds
+      .map((id) => allItems.find((item) => item.id === id))
+      .filter((item): item is ClothingItem => Boolean(item)),
   );
   const [selectedIds, setSelectedIds] = useState<string[]>(initialIds);
   const [layouts, setLayouts] = useState<Record<string, OutfitCanvasLayout>>(() =>
-    initialOutfitItems.reduce<Record<string, OutfitCanvasLayout>>((current, outfitItem, index) => {
-      if (!initialIds.includes(outfitItem.clothing_item_id)) return current;
-      const liveItem = allItems.find((item) => item.id === outfitItem.clothing_item_id);
-      const category = liveItem?.category ?? outfitItem.snapshot_category!;
-      const fallback = getDefaultOutfitLayoutForCategory(category, index);
-      current[outfitItem.clothing_item_id] = {
-        x: Number.isFinite(outfitItem.x) ? outfitItem.x! : fallback.x,
-        y: Number.isFinite(outfitItem.y) ? outfitItem.y! : fallback.y,
-        scale: Number.isFinite(outfitItem.scale) ? outfitItem.scale! : fallback.scale,
-        rotation: Number.isFinite(outfitItem.rotation) ? outfitItem.rotation! : fallback.rotation,
-        zIndex: Number.isFinite(outfitItem.zIndex) ? outfitItem.zIndex! : fallback.zIndex,
-      };
-      return current;
-    }, initialIds.reduce<Record<string, OutfitCanvasLayout>>((current, id) => {
-      if (defaultInitialLayouts[id]) current[id] = initialLayouts[id] ?? defaultInitialLayouts[id];
-      return current;
-    }, {}))
+    initialOutfitItems.reduce<Record<string, OutfitCanvasLayout>>(
+      (current, outfitItem, index) => {
+        if (!initialIds.includes(outfitItem.clothing_item_id)) return current;
+        const liveItem = allItems.find((item) => item.id === outfitItem.clothing_item_id);
+        const category = liveItem?.category ?? outfitItem.snapshot_category!;
+        const fallback = getDefaultOutfitLayoutForCategory(category, index);
+        current[outfitItem.clothing_item_id] = {
+          x: Number.isFinite(outfitItem.x) ? outfitItem.x! : fallback.x,
+          y: Number.isFinite(outfitItem.y) ? outfitItem.y! : fallback.y,
+          scale: Number.isFinite(outfitItem.scale) ? outfitItem.scale! : fallback.scale,
+          rotation: Number.isFinite(outfitItem.rotation) ? outfitItem.rotation! : fallback.rotation,
+          zIndex: Number.isFinite(outfitItem.zIndex) ? outfitItem.zIndex! : fallback.zIndex,
+        };
+        return current;
+      },
+      initialIds.reduce<Record<string, OutfitCanvasLayout>>((current, id) => {
+        if (defaultInitialLayouts[id])
+          current[id] = initialLayouts[id] ?? defaultInitialLayouts[id];
+        return current;
+      }, {}),
+    ),
   );
   const [activeCanvasId, setActiveCanvasId] = useState<string | null>(initialIds[0] ?? null);
   const [name, setName] = useState(existingOutfit?.name ?? '');
@@ -144,8 +169,24 @@ export function OutfitBuilder({ allItems, onSave, onClose, existingOutfit, initi
   const [canvasDimensions, setCanvasDimensions] = useState({ width: 0, height: 0 });
   const dragRef = useRef<{ id: string; pointerId: number } | null>(null);
   const transformRef = useRef<
-    | { kind: 'resize'; id: string; pointerId: number; centerX: number; centerY: number; startDistance: number; startScale: number }
-    | { kind: 'rotate'; id: string; pointerId: number; centerX: number; centerY: number; startAngle: number; startRotation: number }
+    | {
+        kind: 'resize';
+        id: string;
+        pointerId: number;
+        centerX: number;
+        centerY: number;
+        startDistance: number;
+        startScale: number;
+      }
+    | {
+        kind: 'rotate';
+        id: string;
+        pointerId: number;
+        centerX: number;
+        centerY: number;
+        startAngle: number;
+        startRotation: number;
+      }
     | null
   >(null);
 
@@ -215,7 +256,17 @@ export function OutfitBuilder({ allItems, onSave, onClose, existingOutfit, initi
       return null;
     })
     .filter(
-      (piece): piece is { id: string; name: string; imageUrl: string; fallbackImageUrl: string | undefined; category: Category; sub_category: string | undefined; isWhite: boolean } => piece !== null
+      (
+        piece,
+      ): piece is {
+        id: string;
+        name: string;
+        imageUrl: string;
+        fallbackImageUrl: string | undefined;
+        category: Category;
+        sub_category: string | undefined;
+        isWhite: boolean;
+      } => piece !== null,
     );
   const [visibleBounds, setVisibleBounds] = useState<Record<string, VisibleImageBounds>>({});
 
@@ -242,7 +293,11 @@ export function OutfitBuilder({ allItems, onSave, onClose, existingOutfit, initi
     return () => {
       active = false;
     };
-  }, [selectedPieces.map((piece) => `${piece.id}:${piece.imageUrl}:${piece.fallbackImageUrl ?? ''}`).join('|')]);
+  }, [
+    selectedPieces
+      .map((piece) => `${piece.id}:${piece.imageUrl}:${piece.fallbackImageUrl ?? ''}`)
+      .join('|'),
+  ]);
 
   const removeSelected = (itemId: string) => {
     setSelectedIds((prev) => prev.filter((id) => id !== itemId));
@@ -286,7 +341,7 @@ export function OutfitBuilder({ allItems, onSave, onClose, existingOutfit, initi
   const handleResizeStart = (
     event: ReactPointerEvent<HTMLButtonElement>,
     itemId: string,
-    itemElement: HTMLDivElement
+    itemElement: HTMLDivElement,
   ) => {
     event.preventDefault();
     event.stopPropagation();
@@ -308,7 +363,7 @@ export function OutfitBuilder({ allItems, onSave, onClose, existingOutfit, initi
   const handleRotateStart = (
     event: ReactPointerEvent<HTMLButtonElement>,
     itemId: string,
-    itemElement: HTMLDivElement
+    itemElement: HTMLDivElement,
   ) => {
     event.preventDefault();
     event.stopPropagation();
@@ -332,7 +387,10 @@ export function OutfitBuilder({ allItems, onSave, onClose, existingOutfit, initi
     if (!interaction || interaction.pointerId !== event.pointerId) return;
 
     if (interaction.kind === 'resize') {
-      const distance = Math.hypot(event.clientX - interaction.centerX, event.clientY - interaction.centerY);
+      const distance = Math.hypot(
+        event.clientX - interaction.centerX,
+        event.clientY - interaction.centerY,
+      );
       const scale = interaction.startScale * (distance / interaction.startDistance);
       setLayouts((prev) => ({
         ...prev,
@@ -341,9 +399,13 @@ export function OutfitBuilder({ allItems, onSave, onClose, existingOutfit, initi
       return;
     }
 
-    const angle = Math.atan2(event.clientY - interaction.centerY, event.clientX - interaction.centerX);
-    const rawRotation = interaction.startRotation + ((angle - interaction.startAngle) * 180) / Math.PI;
-    const rotation = ((rawRotation + 180) % 360 + 360) % 360 - 180;
+    const angle = Math.atan2(
+      event.clientY - interaction.centerY,
+      event.clientX - interaction.centerX,
+    );
+    const rawRotation =
+      interaction.startRotation + ((angle - interaction.startAngle) * 180) / Math.PI;
+    const rotation = ((((rawRotation + 180) % 360) + 360) % 360) - 180;
     setLayouts((prev) => ({
       ...prev,
       [interaction.id]: { ...prev[interaction.id], rotation },
@@ -361,24 +423,32 @@ export function OutfitBuilder({ allItems, onSave, onClose, existingOutfit, initi
   const moveLayer = (itemId: string, direction: 'forward' | 'backward') => {
     setLayouts((prev) => {
       const normalized = normalizeLayerOrder(prev, selectedIds);
-      const orderedIds = [...selectedIds].sort((a, b) => normalized[a].zIndex - normalized[b].zIndex);
+      const orderedIds = [...selectedIds].sort(
+        (a, b) => normalized[a].zIndex - normalized[b].zIndex,
+      );
       const currentIndex = orderedIds.indexOf(itemId);
       const targetIndex = direction === 'forward' ? currentIndex + 1 : currentIndex - 1;
       if (currentIndex < 0 || targetIndex < 0 || targetIndex >= orderedIds.length) return prev;
 
-      [orderedIds[currentIndex], orderedIds[targetIndex]] = [orderedIds[targetIndex], orderedIds[currentIndex]];
+      [orderedIds[currentIndex], orderedIds[targetIndex]] = [
+        orderedIds[targetIndex],
+        orderedIds[currentIndex],
+      ];
       return orderedIds.reduce<Record<string, OutfitCanvasLayout>>(
         (next, id, zIndex) => ({
           ...next,
           [id]: { ...normalized[id], zIndex },
         }),
-        { ...normalized }
+        { ...normalized },
       );
     });
   };
 
   const handleSave = async () => {
-    if (selectedIds.length === 0) { setError('Pick at least one piece.'); return; }
+    if (selectedIds.length === 0) {
+      setError('Pick at least one piece.');
+      return;
+    }
     setSaving(true);
     setError('');
     try {
@@ -396,18 +466,21 @@ export function OutfitBuilder({ allItems, onSave, onClose, existingOutfit, initi
 
       <div className="relative flex h-full w-full flex-col overflow-hidden bg-white">
         {/* Header */}
-        <div className="flex items-center justify-between px-7 py-4 border-b border-stone-100 flex-shrink-0">
+        <div className="flex flex-shrink-0 items-center justify-between border-b border-stone-100 px-7 py-4">
           <div className="flex items-center gap-2.5">
-            <Sparkles className="w-3.5 h-3.5 text-stone-400" strokeWidth={1.5} />
+            <Sparkles className="h-3.5 w-3.5 text-stone-400" strokeWidth={1.5} />
             <div>
-              <h2 className="text-[13px] font-light tracking-[0.22em] uppercase text-stone-700">
+              <h2 className="text-[13px] font-light uppercase tracking-[0.22em] text-stone-700">
                 {existingOutfit ? 'Edit Look' : 'Create a Look'}
               </h2>
-              <p className="text-[10px] text-stone-400 mt-0.5">Pick pieces from your wardrobe</p>
+              <p className="mt-0.5 text-[10px] text-stone-400">Pick pieces from your wardrobe</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-stone-300 hover:text-stone-600 transition-colors">
-            <X className="w-4 h-4" strokeWidth={1.5} />
+          <button
+            onClick={onClose}
+            className="text-stone-300 transition-colors hover:text-stone-600"
+          >
+            <X className="h-4 w-4" strokeWidth={1.5} />
           </button>
         </div>
 
@@ -416,17 +489,19 @@ export function OutfitBuilder({ allItems, onSave, onClose, existingOutfit, initi
           <section className="border-b border-stone-100 p-5 sm:p-7 lg:min-w-0 lg:overflow-y-auto lg:border-b-0 lg:border-r">
             <div className="mb-5 flex items-end justify-between gap-4">
               <div>
-                <p className="text-[10px] tracking-[0.18em] uppercase text-stone-500">Wardrobe</p>
-                <p className="mt-1 text-[10px] text-stone-300">Select pieces to add them to the canvas</p>
+                <p className="text-[10px] uppercase tracking-[0.18em] text-stone-500">Wardrobe</p>
+                <p className="mt-1 text-[10px] text-stone-300">
+                  Select pieces to add them to the canvas
+                </p>
               </div>
-              <p className="whitespace-nowrap text-[9px] tracking-[0.12em] uppercase text-stone-400">
+              <p className="whitespace-nowrap text-[9px] uppercase tracking-[0.12em] text-stone-400">
                 {selectedIds.length > 0 ? `${selectedIds.length} selected` : 'Tap to select'}
               </p>
             </div>
             <div className="min-w-0 space-y-8">
               {WARDROBE_CATEGORIES.map((category) => {
                 const categoryItems = allItems.filter(
-                  (item) => normalizeCategory(item.category) === category.value
+                  (item) => normalizeCategory(item.category) === category.value,
                 );
                 if (categoryItems.length === 0) return null;
 
@@ -436,9 +511,11 @@ export function OutfitBuilder({ allItems, onSave, onClose, existingOutfit, initi
                       <h3 className="text-[9px] font-medium uppercase tracking-[0.18em] text-stone-500">
                         {category.label}
                       </h3>
-                      <span className="text-[8px] tabular-nums text-stone-300">{categoryItems.length}</span>
+                      <span className="text-[8px] tabular-nums text-stone-300">
+                        {categoryItems.length}
+                      </span>
                     </div>
-                    <div className="flex max-w-full snap-x snap-proximity gap-3 overflow-x-auto overscroll-x-contain pb-3 scroll-smooth [scrollbar-color:#d6d3d1_transparent] [scrollbar-width:thin]">
+                    <div className="flex max-w-full snap-x snap-proximity gap-3 overflow-x-auto overscroll-x-contain scroll-smooth pb-3 [scrollbar-color:#d6d3d1_transparent] [scrollbar-width:thin]">
                       {categoryItems.map((item) => {
                         const selected = selectedIds.includes(item.id);
                         return (
@@ -475,7 +552,10 @@ export function OutfitBuilder({ allItems, onSave, onClose, existingOutfit, initi
                                 </div>
                               )}
                             </div>
-                            <p className="mt-2 truncate text-[9px] tracking-[0.03em] text-stone-600" title={item.name}>
+                            <p
+                              className="mt-2 truncate text-[9px] tracking-[0.03em] text-stone-600"
+                              title={item.name}
+                            >
                               {item.name}
                             </p>
                           </button>
@@ -491,9 +571,9 @@ export function OutfitBuilder({ allItems, onSave, onClose, existingOutfit, initi
           {/* Editorial look canvas */}
           <section className="flex min-h-[660px] flex-col border-b border-stone-100 bg-stone-50/40 p-4 sm:p-5 lg:min-h-0 lg:border-b-0 lg:border-r">
             <div className="mb-4 flex items-center justify-between">
-              <p className="text-[10px] tracking-[0.2em] uppercase text-stone-500">Your Look</p>
+              <p className="text-[10px] uppercase tracking-[0.2em] text-stone-500">Your Look</p>
               {selectedPieces.length > 0 && (
-                <p className="text-[9px] tracking-[0.1em] uppercase text-stone-300">
+                <p className="text-[9px] uppercase tracking-[0.1em] text-stone-300">
                   Select · drag · resize
                 </p>
               )}
@@ -507,175 +587,215 @@ export function OutfitBuilder({ allItems, onSave, onClose, existingOutfit, initi
                 }}
                 className="relative aspect-[3/4] w-full max-w-[760px] flex-none touch-none overflow-hidden border border-stone-100 bg-white shadow-[0_18px_50px_rgba(87,83,78,0.05)] lg:h-full lg:max-h-full lg:w-auto lg:max-w-full"
               >
-              {selectedPieces.length === 0 ? (
-                <div className="absolute inset-0 flex items-center justify-center px-10 text-center">
-                  <p className="max-w-[210px] text-[10px] leading-5 tracking-[0.14em] uppercase text-stone-300">
-                    Select pieces from your closet to build a look
-                  </p>
-                </div>
-              ) : (
-                <>
-                {selectedPieces.map((item) => {
-                  const category = item.category;
-                  const categoryIndex = selectedPieces
-                    .filter((candidate) => candidate.category === category)
-                    .findIndex((candidate) => candidate.id === item.id);
+                {selectedPieces.length === 0 ? (
+                  <div className="absolute inset-0 flex items-center justify-center px-10 text-center">
+                    <p className="max-w-[210px] text-[10px] uppercase leading-5 tracking-[0.14em] text-stone-300">
+                      Select pieces from your closet to build a look
+                    </p>
+                  </div>
+                ) : (
+                  <>
+                    {selectedPieces.map((item) => {
+                      const category = item.category;
+                      const categoryIndex = selectedPieces
+                        .filter((candidate) => candidate.category === category)
+                        .findIndex((candidate) => candidate.id === item.id);
 
-                  const layout = layouts[item.id] ?? getDefaultOutfitLayoutForCategory(category, categoryIndex);
-                  const canvasSize = getOutfitCanvasSizeForCategory(category);
-                  const sourceBounds = visibleBounds[item.id] ?? FULL_IMAGE_BOUNDS;
-                  const bounds = mapBoundsToRenderedImage(
-                    sourceBounds,
-                    (canvasDimensions.width * canvasSize.width * layout.scale) / 100,
-                    (canvasDimensions.height * canvasSize.height * layout.scale) / 100
-                  );
+                      const layout =
+                        layouts[item.id] ??
+                        getDefaultOutfitLayoutForCategory(category, categoryIndex);
+                      const canvasSize = getOutfitCanvasSizeForCategory(category);
+                      const sourceBounds = visibleBounds[item.id] ?? FULL_IMAGE_BOUNDS;
+                      const bounds = mapBoundsToRenderedImage(
+                        sourceBounds,
+                        (canvasDimensions.width * canvasSize.width * layout.scale) / 100,
+                        (canvasDimensions.height * canvasSize.height * layout.scale) / 100,
+                      );
 
-                  return (
-                    <div
-                      key={item.id}
-                      className="pointer-events-none absolute"
-                      style={{
-                        left: `${layout.x * 100}%`,
-                        top: `${layout.y * 100}%`,
-                        width: `${canvasSize.width * layout.scale}%`,
-                        height: `${canvasSize.height * layout.scale}%`,
-                        transform: 'translate(-50%, -50%)',
-                        zIndex: 20 + layout.zIndex,
-                      }}
-                    >
-                      <div
-                        className="relative h-full w-full"
-                        style={{ transform: `rotate(${layout.rotation}deg)` }}
-                      >
-                        <LookImage
-                          storedUrl={item.imageUrl}
-                          fallbackStoredUrl={item.fallbackImageUrl}
-                          isWhite={item.isWhite}
-                          alt={item.name}
-                          draggable={false}
-                          className={`pointer-events-none absolute inset-0 h-full w-full select-none object-contain object-center ${item.isWhite ? 'drop-shadow-[0_2px_2px_rgba(68,64,60,0.14)]' : 'drop-shadow-[0_12px_12px_rgba(68,64,60,0.10)]'}`}
-                        />
-                        <button
-                          type="button"
-                          onPointerDown={(event) => handlePointerDown(event, item.id)}
-                          onPointerMove={handlePointerMove}
-                          onPointerUp={handlePointerEnd}
-                          onPointerCancel={handlePointerEnd}
-                          aria-label={`Move ${item.name}`}
-                          className="pointer-events-auto absolute touch-none cursor-grab bg-transparent focus:outline-none active:cursor-grabbing"
-                          style={{
-                            left: `${bounds.x * 100}%`,
-                            top: `${bounds.y * 100}%`,
-                            width: `${bounds.width * 100}%`,
-                            height: `${bounds.height * 100}%`,
-                          }}
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
-                {activeCanvasId && (() => {
-                  const item = selectedPieces.find((candidate) => candidate.id === activeCanvasId);
-                  if (!item) return null;
-                  const categoryIndex = selectedPieces
-                    .filter((candidate) => candidate.category === item.category)
-                    .findIndex((candidate) => candidate.id === item.id);
-                  const layout = layouts[item.id] ?? getDefaultOutfitLayoutForCategory(item.category, categoryIndex);
-                  const canvasSize = getOutfitCanvasSizeForCategory(item.category);
-                  const sourceBounds = visibleBounds[item.id] ?? FULL_IMAGE_BOUNDS;
-                  const bounds = mapBoundsToRenderedImage(
-                    sourceBounds,
-                    (canvasDimensions.width * canvasSize.width * layout.scale) / 100,
-                    (canvasDimensions.height * canvasSize.height * layout.scale) / 100
-                  );
-                  const orderedIds = [...selectedIds].sort(
-                    (a, b) => (layouts[a]?.zIndex ?? 0) - (layouts[b]?.zIndex ?? 0)
-                  );
-                  const layerPosition = orderedIds.indexOf(item.id);
-
-                  return (
-                    <div
-                      className="pointer-events-none absolute z-[1000]"
-                      style={{
-                        left: `${layout.x * 100}%`,
-                        top: `${layout.y * 100}%`,
-                        width: `${canvasSize.width * layout.scale}%`,
-                        height: `${canvasSize.height * layout.scale}%`,
-                        transform: 'translate(-50%, -50%)',
-                      }}
-                    >
-                      <div className="relative h-full w-full" style={{ transform: `rotate(${layout.rotation}deg)` }}>
+                      return (
                         <div
-                          data-control-box
-                          className="pointer-events-none absolute border border-stone-400/70 ring-1 ring-white/80"
+                          key={item.id}
+                          className="pointer-events-none absolute"
                           style={{
-                            left: `${bounds.x * 100}%`,
-                            top: `${bounds.y * 100}%`,
-                            width: `${bounds.width * 100}%`,
-                            height: `${bounds.height * 100}%`,
+                            left: `${layout.x * 100}%`,
+                            top: `${layout.y * 100}%`,
+                            width: `${canvasSize.width * layout.scale}%`,
+                            height: `${canvasSize.height * layout.scale}%`,
+                            transform: 'translate(-50%, -50%)',
+                            zIndex: 20 + layout.zIndex,
                           }}
                         >
-                          {[
-                            ['left-0 top-0 -translate-x-1/2 -translate-y-1/2', 'nwse-resize'],
-                            ['right-0 top-0 translate-x-1/2 -translate-y-1/2', 'nesw-resize'],
-                            ['bottom-0 left-0 -translate-x-1/2 translate-y-1/2', 'nesw-resize'],
-                            ['bottom-0 right-0 translate-x-1/2 translate-y-1/2', 'nwse-resize'],
-                          ].map(([position, cursor]) => (
-                            <button
-                              key={position}
-                              type="button"
-                              onPointerDown={(event) => {
-                                event.stopPropagation();
-                                const controlBox = event.currentTarget.closest('[data-control-box]');
-                                if (controlBox instanceof HTMLDivElement) handleResizeStart(event, item.id, controlBox);
-                              }}
-                              onPointerMove={handleTransformMove}
-                              onPointerUp={handleTransformEnd}
-                              onPointerCancel={handleTransformEnd}
-                              aria-label={`Resize ${item.name}`}
-                              className={`pointer-events-auto absolute z-20 h-3 w-3 touch-none rounded-full border border-stone-500 bg-white shadow-sm ${position}`}
-                              style={{ cursor }}
-                            />
-                          ))}
-                          <div className="absolute left-1/2 top-0 h-7 w-px -translate-x-1/2 -translate-y-full bg-stone-400/70" />
-                          <button
-                            type="button"
-                            onPointerDown={(event) => {
-                              event.stopPropagation();
-                              const controlBox = event.currentTarget.closest('[data-control-box]');
-                              if (controlBox instanceof HTMLDivElement) handleRotateStart(event, item.id, controlBox);
-                            }}
-                            onPointerMove={handleTransformMove}
-                            onPointerUp={handleTransformEnd}
-                            onPointerCancel={handleTransformEnd}
-                            aria-label={`Rotate ${item.name}`}
-                            title="Rotate"
-                            className="pointer-events-auto absolute left-1/2 top-0 z-20 flex h-6 w-6 -translate-x-1/2 -translate-y-[calc(100%+26px)] touch-none items-center justify-center rounded-full border border-stone-300 bg-white text-stone-500 shadow-sm cursor-grab active:cursor-grabbing"
-                          >
-                            <RotateCw className="h-3 w-3" strokeWidth={1.5} />
-                          </button>
                           <div
-                            className="pointer-events-auto absolute left-1/2 top-full z-30 mt-2 flex -translate-x-1/2 items-center rounded-full border border-stone-200 bg-white px-1 shadow-md"
-                            onPointerDown={(event) => event.stopPropagation()}
+                            className="relative h-full w-full"
+                            style={{ transform: `rotate(${layout.rotation}deg)` }}
                           >
-                            <button type="button" onClick={() => moveLayer(item.id, 'backward')} disabled={layerPosition <= 0} title="Send backward" aria-label={`Send ${item.name} backward`} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-stone-500 transition-colors hover:bg-stone-100 hover:text-stone-800 disabled:cursor-not-allowed disabled:text-stone-300 disabled:opacity-60">
-                              <ArrowDown className="h-3.5 w-3.5" strokeWidth={1.75} />
-                            </button>
-                            <button type="button" onClick={() => moveLayer(item.id, 'forward')} disabled={layerPosition >= orderedIds.length - 1} title="Bring forward" aria-label={`Bring ${item.name} forward`} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-stone-500 transition-colors hover:bg-stone-100 hover:text-stone-800 disabled:cursor-not-allowed disabled:text-stone-300 disabled:opacity-60">
-                              <ArrowUp className="h-3.5 w-3.5" strokeWidth={1.75} />
-                            </button>
-                            <div className="mx-1 h-4 w-px bg-stone-200" />
-                            <button type="button" onClick={() => removeSelected(item.id)} title={`Remove ${item.name} from this look`} aria-label={`Remove ${item.name} from this look`} className="flex h-8 w-8 items-center justify-center rounded-full text-stone-400 transition-colors hover:bg-stone-100 hover:text-stone-800">
-                              <X className="h-3.5 w-3.5" strokeWidth={1.5} />
-                            </button>
+                            <LookImage
+                              storedUrl={item.imageUrl}
+                              fallbackStoredUrl={item.fallbackImageUrl}
+                              isWhite={item.isWhite}
+                              alt={item.name}
+                              draggable={false}
+                              className={`pointer-events-none absolute inset-0 h-full w-full select-none object-contain object-center ${item.isWhite ? 'drop-shadow-[0_2px_2px_rgba(68,64,60,0.14)]' : 'drop-shadow-[0_12px_12px_rgba(68,64,60,0.10)]'}`}
+                            />
+                            <button
+                              type="button"
+                              onPointerDown={(event) => handlePointerDown(event, item.id)}
+                              onPointerMove={handlePointerMove}
+                              onPointerUp={handlePointerEnd}
+                              onPointerCancel={handlePointerEnd}
+                              aria-label={`Move ${item.name}`}
+                              className="pointer-events-auto absolute cursor-grab touch-none bg-transparent focus:outline-none active:cursor-grabbing"
+                              style={{
+                                left: `${bounds.x * 100}%`,
+                                top: `${bounds.y * 100}%`,
+                                width: `${bounds.width * 100}%`,
+                                height: `${bounds.height * 100}%`,
+                              }}
+                            />
                           </div>
                         </div>
-                      </div>
-                    </div>
-                  );
-                })()}
-                </>
-              )}
+                      );
+                    })}
+                    {activeCanvasId &&
+                      (() => {
+                        const item = selectedPieces.find(
+                          (candidate) => candidate.id === activeCanvasId,
+                        );
+                        if (!item) return null;
+                        const categoryIndex = selectedPieces
+                          .filter((candidate) => candidate.category === item.category)
+                          .findIndex((candidate) => candidate.id === item.id);
+                        const layout =
+                          layouts[item.id] ??
+                          getDefaultOutfitLayoutForCategory(item.category, categoryIndex);
+                        const canvasSize = getOutfitCanvasSizeForCategory(item.category);
+                        const sourceBounds = visibleBounds[item.id] ?? FULL_IMAGE_BOUNDS;
+                        const bounds = mapBoundsToRenderedImage(
+                          sourceBounds,
+                          (canvasDimensions.width * canvasSize.width * layout.scale) / 100,
+                          (canvasDimensions.height * canvasSize.height * layout.scale) / 100,
+                        );
+                        const orderedIds = [...selectedIds].sort(
+                          (a, b) => (layouts[a]?.zIndex ?? 0) - (layouts[b]?.zIndex ?? 0),
+                        );
+                        const layerPosition = orderedIds.indexOf(item.id);
+
+                        return (
+                          <div
+                            className="pointer-events-none absolute z-[1000]"
+                            style={{
+                              left: `${layout.x * 100}%`,
+                              top: `${layout.y * 100}%`,
+                              width: `${canvasSize.width * layout.scale}%`,
+                              height: `${canvasSize.height * layout.scale}%`,
+                              transform: 'translate(-50%, -50%)',
+                            }}
+                          >
+                            <div
+                              className="relative h-full w-full"
+                              style={{ transform: `rotate(${layout.rotation}deg)` }}
+                            >
+                              <div
+                                data-control-box
+                                className="pointer-events-none absolute border border-stone-400/70 ring-1 ring-white/80"
+                                style={{
+                                  left: `${bounds.x * 100}%`,
+                                  top: `${bounds.y * 100}%`,
+                                  width: `${bounds.width * 100}%`,
+                                  height: `${bounds.height * 100}%`,
+                                }}
+                              >
+                                {[
+                                  ['left-0 top-0 -translate-x-1/2 -translate-y-1/2', 'nwse-resize'],
+                                  ['right-0 top-0 translate-x-1/2 -translate-y-1/2', 'nesw-resize'],
+                                  [
+                                    'bottom-0 left-0 -translate-x-1/2 translate-y-1/2',
+                                    'nesw-resize',
+                                  ],
+                                  [
+                                    'bottom-0 right-0 translate-x-1/2 translate-y-1/2',
+                                    'nwse-resize',
+                                  ],
+                                ].map(([position, cursor]) => (
+                                  <button
+                                    key={position}
+                                    type="button"
+                                    onPointerDown={(event) => {
+                                      event.stopPropagation();
+                                      const controlBox =
+                                        event.currentTarget.closest('[data-control-box]');
+                                      if (controlBox instanceof HTMLDivElement)
+                                        handleResizeStart(event, item.id, controlBox);
+                                    }}
+                                    onPointerMove={handleTransformMove}
+                                    onPointerUp={handleTransformEnd}
+                                    onPointerCancel={handleTransformEnd}
+                                    aria-label={`Resize ${item.name}`}
+                                    className={`pointer-events-auto absolute z-20 h-3 w-3 touch-none rounded-full border border-stone-500 bg-white shadow-sm ${position}`}
+                                    style={{ cursor }}
+                                  />
+                                ))}
+                                <div className="absolute left-1/2 top-0 h-7 w-px -translate-x-1/2 -translate-y-full bg-stone-400/70" />
+                                <button
+                                  type="button"
+                                  onPointerDown={(event) => {
+                                    event.stopPropagation();
+                                    const controlBox =
+                                      event.currentTarget.closest('[data-control-box]');
+                                    if (controlBox instanceof HTMLDivElement)
+                                      handleRotateStart(event, item.id, controlBox);
+                                  }}
+                                  onPointerMove={handleTransformMove}
+                                  onPointerUp={handleTransformEnd}
+                                  onPointerCancel={handleTransformEnd}
+                                  aria-label={`Rotate ${item.name}`}
+                                  title="Rotate"
+                                  className="pointer-events-auto absolute left-1/2 top-0 z-20 flex h-6 w-6 -translate-x-1/2 -translate-y-[calc(100%+26px)] cursor-grab touch-none items-center justify-center rounded-full border border-stone-300 bg-white text-stone-500 shadow-sm active:cursor-grabbing"
+                                >
+                                  <RotateCw className="h-3 w-3" strokeWidth={1.5} />
+                                </button>
+                                <div
+                                  className="pointer-events-auto absolute left-1/2 top-full z-30 mt-2 flex -translate-x-1/2 items-center rounded-full border border-stone-200 bg-white px-1 shadow-md"
+                                  onPointerDown={(event) => event.stopPropagation()}
+                                >
+                                  <button
+                                    type="button"
+                                    onClick={() => moveLayer(item.id, 'backward')}
+                                    disabled={layerPosition <= 0}
+                                    title="Send backward"
+                                    aria-label={`Send ${item.name} backward`}
+                                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-stone-500 transition-colors hover:bg-stone-100 hover:text-stone-800 disabled:cursor-not-allowed disabled:text-stone-300 disabled:opacity-60"
+                                  >
+                                    <ArrowDown className="h-3.5 w-3.5" strokeWidth={1.75} />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => moveLayer(item.id, 'forward')}
+                                    disabled={layerPosition >= orderedIds.length - 1}
+                                    title="Bring forward"
+                                    aria-label={`Bring ${item.name} forward`}
+                                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-stone-500 transition-colors hover:bg-stone-100 hover:text-stone-800 disabled:cursor-not-allowed disabled:text-stone-300 disabled:opacity-60"
+                                  >
+                                    <ArrowUp className="h-3.5 w-3.5" strokeWidth={1.75} />
+                                  </button>
+                                  <div className="mx-1 h-4 w-px bg-stone-200" />
+                                  <button
+                                    type="button"
+                                    onClick={() => removeSelected(item.id)}
+                                    title={`Remove ${item.name} from this look`}
+                                    aria-label={`Remove ${item.name} from this look`}
+                                    className="flex h-8 w-8 items-center justify-center rounded-full text-stone-400 transition-colors hover:bg-stone-100 hover:text-stone-800"
+                                  >
+                                    <X className="h-3.5 w-3.5" strokeWidth={1.5} />
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })()}
+                  </>
+                )}
               </div>
             </div>
           </section>
@@ -684,13 +804,16 @@ export function OutfitBuilder({ allItems, onSave, onClose, existingOutfit, initi
           <section className="flex min-h-[430px] flex-col lg:min-h-0">
             <div className="flex-1 space-y-5 p-5 sm:p-7 lg:overflow-y-auto">
               <div>
-                <p className="text-[10px] tracking-[0.2em] uppercase text-stone-500">Look Details</p>
+                <p className="text-[10px] uppercase tracking-[0.2em] text-stone-500">
+                  Look Details
+                </p>
                 <p className="mt-1 text-[10px] text-stone-300">Give your edit a finishing touch</p>
               </div>
 
               <div>
-                <label className="block text-[10px] tracking-[0.16em] uppercase text-stone-400 mb-1.5">
-                  Look Name <span className="normal-case tracking-normal text-stone-300">optional</span>
+                <label className="mb-1.5 block text-[10px] uppercase tracking-[0.16em] text-stone-400">
+                  Look Name{' '}
+                  <span className="normal-case tracking-normal text-stone-300">optional</span>
                 </label>
                 <input
                   type="text"
@@ -701,7 +824,10 @@ export function OutfitBuilder({ allItems, onSave, onClose, existingOutfit, initi
                 />
               </div>
               <div>
-                <label className="block text-[10px] tracking-[0.16em] uppercase text-stone-400 mb-1.5">Occasion <span className="normal-case tracking-normal text-stone-300">optional</span></label>
+                <label className="mb-1.5 block text-[10px] uppercase tracking-[0.16em] text-stone-400">
+                  Occasion{' '}
+                  <span className="normal-case tracking-normal text-stone-300">optional</span>
+                </label>
                 <SelectDropdown
                   value={occasion}
                   onChange={(value) => setOccasion(value as Occasion)}
@@ -712,7 +838,10 @@ export function OutfitBuilder({ allItems, onSave, onClose, existingOutfit, initi
                 />
               </div>
               <div>
-                <label className="block text-[10px] tracking-[0.16em] uppercase text-stone-400 mb-1.5">Season <span className="normal-case tracking-normal text-stone-300">optional</span></label>
+                <label className="mb-1.5 block text-[10px] uppercase tracking-[0.16em] text-stone-400">
+                  Season{' '}
+                  <span className="normal-case tracking-normal text-stone-300">optional</span>
+                </label>
                 <SelectDropdown
                   value={season}
                   onChange={(value) => setSeason(value as Season)}
@@ -727,22 +856,24 @@ export function OutfitBuilder({ allItems, onSave, onClose, existingOutfit, initi
                 <p className="text-[10px] tracking-[0.1em] text-stone-400">
                   {selectedPieces.length} piece{selectedPieces.length !== 1 ? 's' : ''} selected
                 </p>
-                <p className="mt-1 text-[9px] leading-4 text-stone-300">Select a canvas piece to resize it or remove it with the × control.</p>
+                <p className="mt-1 text-[9px] leading-4 text-stone-300">
+                  Select a canvas piece to resize it or remove it with the × control.
+                </p>
               </div>
             </div>
 
             {/* Save */}
             <div className="border-t border-stone-100 p-5 sm:px-7">
-              {error && <p className="text-[10px] text-rose-500 mb-2">{error}</p>}
+              {error && <p className="mb-2 text-[10px] text-rose-500">{error}</p>}
               <button
                 onClick={handleSave}
                 disabled={saving}
-                className="w-full flex items-center justify-center gap-2 bg-stone-800 py-3 text-[10px] tracking-[0.16em] uppercase text-white transition-colors hover:bg-stone-700 disabled:opacity-50"
+                className="flex w-full items-center justify-center gap-2 bg-stone-800 py-3 text-[10px] uppercase tracking-[0.16em] text-white transition-colors hover:bg-stone-700 disabled:opacity-50"
               >
                 {saving ? (
-                  <span className="w-2.5 h-2.5 border border-white/30 border-t-white rounded-full animate-spin" />
+                  <span className="h-2.5 w-2.5 animate-spin rounded-full border border-white/30 border-t-white" />
                 ) : (
-                  <Save className="w-3 h-3" strokeWidth={1.5} />
+                  <Save className="h-3 w-3" strokeWidth={1.5} />
                 )}
                 {existingOutfit ? 'Save Changes' : 'Save Look'}
               </button>

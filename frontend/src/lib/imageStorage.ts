@@ -1,4 +1,11 @@
-import { createElement, ImgHTMLAttributes, ReactNode, SyntheticEvent, useEffect, useState } from 'react';
+import {
+  createElement,
+  ImgHTMLAttributes,
+  ReactNode,
+  SyntheticEvent,
+  useEffect,
+  useState,
+} from 'react';
 import type { ClothingItem } from './supabase';
 
 const DATABASE_NAME = 'digital-closet';
@@ -40,7 +47,10 @@ function openDatabase(): Promise<IDBDatabase> {
   });
 }
 
-function runRequest<T>(mode: IDBTransactionMode, action: (store: IDBObjectStore) => IDBRequest<T>): Promise<T> {
+function runRequest<T>(
+  mode: IDBTransactionMode,
+  action: (store: IDBObjectStore) => IDBRequest<T>,
+): Promise<T> {
   return openDatabase().then(
     (database) =>
       new Promise<T>((resolve, reject) => {
@@ -51,7 +61,8 @@ function runRequest<T>(mode: IDBTransactionMode, action: (store: IDBObjectStore)
         request.onsuccess = () => {
           result = request.result;
         };
-        request.onerror = () => reject(request.error ?? new Error('Image storage operation failed.'));
+        request.onerror = () =>
+          reject(request.error ?? new Error('Image storage operation failed.'));
         transaction.oncomplete = () => {
           database.close();
           resolve(result);
@@ -64,7 +75,7 @@ function runRequest<T>(mode: IDBTransactionMode, action: (store: IDBObjectStore)
           database.close();
           reject(transaction.error ?? new Error('Image storage transaction was cancelled.'));
         };
-      })
+      }),
   );
 }
 
@@ -94,12 +105,14 @@ export function saveImages(images: Record<string, string>): Promise<void> {
           database.close();
           reject(transaction.error ?? new Error('Image restore was cancelled.'));
         };
-      })
+      }),
   );
 }
 
 export function getImage(imageId: string): Promise<string | null> {
-  return runRequest<string | undefined>('readonly', (store) => store.get(imageId)).then((value) => value ?? null);
+  return runRequest<string | undefined>('readonly', (store) => store.get(imageId)).then(
+    (value) => value ?? null,
+  );
 }
 
 export function deleteImage(imageId: string): Promise<void> {
@@ -107,21 +120,17 @@ export function deleteImage(imageId: string): Promise<void> {
 }
 
 function getItemImageReferences(item: ClothingItem): string[] {
-  return [
-    item.image_url,
-    item.original_image_url ?? '',
-    item.high_quality_cutout_url ?? '',
-  ];
+  return [item.image_url, item.original_image_url ?? '', item.high_quality_cutout_url ?? ''];
 }
 
 export function getReferencedImageIds(
   items: ClothingItem[],
-  additionalReferences: string[] = []
+  additionalReferences: string[] = [],
 ): Set<string> {
   return new Set(
     [...items.flatMap(getItemImageReferences), ...additionalReferences]
       .map((reference) => getImageId(reference))
-      .filter((imageId): imageId is string => Boolean(imageId))
+      .filter((imageId): imageId is string => Boolean(imageId)),
   );
 }
 
@@ -132,7 +141,7 @@ export function getReferencedImageIds(
  */
 export async function cleanupOrphanedImages(
   items: ClothingItem[],
-  additionalReferences: string[] = []
+  additionalReferences: string[] = [],
 ): Promise<{ deletedCount: number; keptCount: number }> {
   const referencedImageIds = getReferencedImageIds(items, additionalReferences);
 
@@ -171,10 +180,10 @@ export async function cleanupOrphanedImages(
           reject(
             transaction.error ??
               keysRequest.error ??
-              new Error('Wardrobe image cleanup was cancelled.')
+              new Error('Wardrobe image cleanup was cancelled.'),
           );
         };
-      })
+      }),
   );
 }
 
@@ -190,7 +199,10 @@ export function createLookSnapshotReference(clothingItemId: string): string {
   return createImageReference(getLookSnapshotImageId(clothingItemId));
 }
 
-export async function resolveImageDataForSnapshot(storedUrl: string, fallbackStoredUrl = ''): Promise<string> {
+export async function resolveImageDataForSnapshot(
+  storedUrl: string,
+  fallbackStoredUrl = '',
+): Promise<string> {
   try {
     const imageId = getImageId(storedUrl);
     if (imageId) {
@@ -205,7 +217,8 @@ export async function resolveImageDataForSnapshot(storedUrl: string, fallbackSto
     const response = await fetch(storedUrl);
     if (!response.ok) throw new Error(`Could not load the wardrobe image (${response.status}).`);
     const blob = await response.blob();
-    if (!blob.type.startsWith('image/')) throw new Error('The wardrobe image source did not return an image.');
+    if (!blob.type.startsWith('image/'))
+      throw new Error('The wardrobe image source did not return an image.');
 
     return await new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -213,7 +226,8 @@ export async function resolveImageDataForSnapshot(storedUrl: string, fallbackSto
         if (typeof reader.result === 'string') resolve(reader.result);
         else reject(new Error('Could not read the wardrobe image.'));
       };
-      reader.onerror = () => reject(reader.error ?? new Error('Could not read the wardrobe image.'));
+      reader.onerror = () =>
+        reject(reader.error ?? new Error('Could not read the wardrobe image.'));
       reader.readAsDataURL(blob);
     });
   } catch (error) {
@@ -224,52 +238,61 @@ export async function resolveImageDataForSnapshot(storedUrl: string, fallbackSto
   }
 }
 
-export function getVisibleImageBounds(storedUrl: string, fallbackStoredUrl = ''): Promise<VisibleImageBounds> {
+export function getVisibleImageBounds(
+  storedUrl: string,
+  fallbackStoredUrl = '',
+): Promise<VisibleImageBounds> {
   const cacheKey = `${storedUrl}\u0000${fallbackStoredUrl}`;
   const cached = visibleBoundsCache.get(cacheKey);
   if (cached) return cached;
 
-  const calculation = resolveImageDataForSnapshot(storedUrl, fallbackStoredUrl).then(async (resolvedUrl) => {
-    const image = new Image();
-    image.src = resolvedUrl;
-    await image.decode();
-    const canvas = document.createElement('canvas');
-    canvas.width = image.naturalWidth;
-    canvas.height = image.naturalHeight;
-    const context = canvas.getContext('2d', { willReadFrequently: true });
-    if (!context || canvas.width === 0 || canvas.height === 0) {
-      return { ...FULL_IMAGE_BOUNDS, sourceWidth: image.naturalWidth, sourceHeight: image.naturalHeight };
-    }
-    context.drawImage(image, 0, 0);
-    const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
-    let minX = canvas.width;
-    let minY = canvas.height;
-    let maxX = -1;
-    let maxY = -1;
-    for (let y = 0; y < canvas.height; y += 1) {
-      for (let x = 0; x < canvas.width; x += 1) {
-        if (pixels[(y * canvas.width + x) * 4 + 3] <= ALPHA_THRESHOLD) continue;
-        minX = Math.min(minX, x);
-        minY = Math.min(minY, y);
-        maxX = Math.max(maxX, x);
-        maxY = Math.max(maxY, y);
+  const calculation = resolveImageDataForSnapshot(storedUrl, fallbackStoredUrl)
+    .then(async (resolvedUrl) => {
+      const image = new Image();
+      image.src = resolvedUrl;
+      await image.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = image.naturalWidth;
+      canvas.height = image.naturalHeight;
+      const context = canvas.getContext('2d', { willReadFrequently: true });
+      if (!context || canvas.width === 0 || canvas.height === 0) {
+        return {
+          ...FULL_IMAGE_BOUNDS,
+          sourceWidth: image.naturalWidth,
+          sourceHeight: image.naturalHeight,
+        };
       }
-    }
-    if (maxX < minX || maxY < minY) {
-      return { ...FULL_IMAGE_BOUNDS, sourceWidth: canvas.width, sourceHeight: canvas.height };
-    }
-    return {
-      x: minX / canvas.width,
-      y: minY / canvas.height,
-      width: (maxX + 1 - minX) / canvas.width,
-      height: (maxY + 1 - minY) / canvas.height,
-      sourceWidth: canvas.width,
-      sourceHeight: canvas.height,
-    };
-  }).catch((error) => {
-    console.warn('Could not calculate visible image bounds; using the full image bounds.', error);
-    return FULL_IMAGE_BOUNDS;
-  });
+      context.drawImage(image, 0, 0);
+      const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+      let minX = canvas.width;
+      let minY = canvas.height;
+      let maxX = -1;
+      let maxY = -1;
+      for (let y = 0; y < canvas.height; y += 1) {
+        for (let x = 0; x < canvas.width; x += 1) {
+          if (pixels[(y * canvas.width + x) * 4 + 3] <= ALPHA_THRESHOLD) continue;
+          minX = Math.min(minX, x);
+          minY = Math.min(minY, y);
+          maxX = Math.max(maxX, x);
+          maxY = Math.max(maxY, y);
+        }
+      }
+      if (maxX < minX || maxY < minY) {
+        return { ...FULL_IMAGE_BOUNDS, sourceWidth: canvas.width, sourceHeight: canvas.height };
+      }
+      return {
+        x: minX / canvas.width,
+        y: minY / canvas.height,
+        width: (maxX + 1 - minX) / canvas.width,
+        height: (maxY + 1 - minY) / canvas.height,
+        sourceWidth: canvas.width,
+        sourceHeight: canvas.height,
+      };
+    })
+    .catch((error) => {
+      console.warn('Could not calculate visible image bounds; using the full image bounds.', error);
+      return FULL_IMAGE_BOUNDS;
+    });
   visibleBoundsCache.set(cacheKey, calculation);
   return calculation;
 }
@@ -279,7 +302,7 @@ export function hasMigratableLegacyImages(items: ClothingItem[]): boolean {
 }
 
 export async function migrateLegacyBase64Images(
-  items: ClothingItem[]
+  items: ClothingItem[],
 ): Promise<{ items: ClothingItem[]; migratedCount: number; failedCount: number }> {
   let migratedCount = 0;
   let failedCount = 0;
@@ -298,14 +321,16 @@ export async function migrateLegacyBase64Images(
         console.error(`Error migrating legacy image for item ${item.id}:`, error);
         return item;
       }
-    })
+    }),
   );
 
   return { items: migratedItems, migratedCount, failedCount };
 }
 
 export function getImageId(reference: string): string | null {
-  return reference.startsWith(REFERENCE_PREFIX) ? reference.slice(REFERENCE_PREFIX.length) || null : null;
+  return reference.startsWith(REFERENCE_PREFIX)
+    ? reference.slice(REFERENCE_PREFIX.length) || null
+    : null;
 }
 
 export function useResolvedImageUrl(storedUrl: string, fallbackStoredUrl = ''): string {
@@ -321,7 +346,9 @@ export function useResolvedImageUrl(storedUrl: string, fallbackStoredUrl = ''): 
 
     if (getImageId(storedUrl)) setResolvedUrl('');
     resolveStoredUrl(storedUrl)
-      .then(async (image) => image || (fallbackStoredUrl ? resolveStoredUrl(fallbackStoredUrl) : ''))
+      .then(
+        async (image) => image || (fallbackStoredUrl ? resolveStoredUrl(fallbackStoredUrl) : ''),
+      )
       .then((image) => {
         if (active) setResolvedUrl(image);
       })
@@ -333,7 +360,9 @@ export function useResolvedImageUrl(storedUrl: string, fallbackStoredUrl = ''): 
           return;
         }
         resolveStoredUrl(fallbackStoredUrl)
-          .then((image) => { if (active) setResolvedUrl(image); })
+          .then((image) => {
+            if (active) setResolvedUrl(image);
+          })
           .catch((fallbackError) => {
             console.error('Error loading fallback wardrobe image:', fallbackError);
             if (active) setResolvedUrl('');
@@ -354,7 +383,12 @@ interface StoredImageProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, 'sr
   fallback?: ReactNode;
 }
 
-export function StoredImage({ storedUrl, fallbackStoredUrl = '', fallback = null, ...props }: StoredImageProps) {
+export function StoredImage({
+  storedUrl,
+  fallbackStoredUrl = '',
+  fallback = null,
+  ...props
+}: StoredImageProps) {
   const resolvedUrl = useResolvedImageUrl(storedUrl, fallbackStoredUrl);
   const resolvedFallbackUrl = useResolvedImageUrl(fallbackStoredUrl);
   const [failedUrl, setFailedUrl] = useState('');
@@ -363,12 +397,14 @@ export function StoredImage({ storedUrl, fallbackStoredUrl = '', fallback = null
 
   useEffect(() => setFailedUrl(''), [storedUrl, fallbackStoredUrl]);
 
-  return displayedUrl ? createElement('img', {
-    ...imageProps,
-    src: displayedUrl,
-    onError: (event: SyntheticEvent<HTMLImageElement>) => {
-      if (displayedUrl !== resolvedFallbackUrl) setFailedUrl(displayedUrl);
-      onError?.(event);
-    },
-  }) : fallback;
+  return displayedUrl
+    ? createElement('img', {
+        ...imageProps,
+        src: displayedUrl,
+        onError: (event: SyntheticEvent<HTMLImageElement>) => {
+          if (displayedUrl !== resolvedFallbackUrl) setFailedUrl(displayedUrl);
+          onError?.(event);
+        },
+      })
+    : fallback;
 }

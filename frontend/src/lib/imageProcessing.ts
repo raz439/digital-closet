@@ -1,7 +1,6 @@
 // Image processing utilities for product-style fashion images
 // Isolates clothing items from backgrounds and models
 
-
 export interface ImageEditState {
   zoom: number;
   offsetX: number;
@@ -163,7 +162,11 @@ export function resizeImageToMaxDimension(
         context.drawImage(image, 0, 0, width, height);
         resolve(canvas.toDataURL('image/png'));
       } catch (error) {
-        reject(error instanceof Error ? error : new Error('Could not resize the high-quality cutout source.'));
+        reject(
+          error instanceof Error
+            ? error
+            : new Error('Could not resize the high-quality cutout source.'),
+        );
       }
     };
 
@@ -176,7 +179,7 @@ export function resizeImageToMaxDimension(
 function findItemBounds(
   ctx: CanvasRenderingContext2D,
   width: number,
-  height: number
+  height: number,
 ): { minX: number; minY: number; maxX: number; maxY: number } {
   const imageData = ctx.getImageData(0, 0, width, height);
   const data = imageData.data;
@@ -265,7 +268,7 @@ export async function processToCatalogImage(
           0,
           0,
           sourceWidth,
-          sourceHeight
+          sourceHeight,
         );
 
         // Create final catalog canvas
@@ -297,10 +300,11 @@ export async function processToCatalogImage(
 
         // Calculate scale to fit item with padding and zoom
         const padding = 0.1; // 10% padding on each side
-        const scale = Math.min(
-          (outputSize.width * (1 - padding * 2)) / itemWidth,
-          (outputSize.height * (1 - padding * 2)) / itemHeight
-        ) * zoom;
+        const scale =
+          Math.min(
+            (outputSize.width * (1 - padding * 2)) / itemWidth,
+            (outputSize.height * (1 - padding * 2)) / itemHeight,
+          ) * zoom;
 
         // Center position
         const centerX = outputSize.width / 2 + offsetX;
@@ -311,8 +315,8 @@ export async function processToCatalogImage(
         catalogCtx.translate(centerX, centerY);
         catalogCtx.rotate((rotation * Math.PI) / 180);
 
-        const drawX = -itemWidth * scale / 2;
-        const drawY = -itemHeight * scale / 2;
+        const drawX = (-itemWidth * scale) / 2;
+        const drawY = (-itemHeight * scale) / 2;
         const drawW = itemWidth * scale;
         const drawH = itemHeight * scale;
 
@@ -325,7 +329,7 @@ export async function processToCatalogImage(
           drawX,
           drawY,
           drawW,
-          drawH
+          drawH,
         );
 
         catalogCtx.restore();
@@ -360,7 +364,9 @@ export async function processToHighQualityCutout(imageSource: string): Promise<P
 }
 
 // Load image and get dimensions
-export async function loadImage(source: string): Promise<{ width: number; height: number; element: HTMLImageElement }> {
+export async function loadImage(
+  source: string,
+): Promise<{ width: number; height: number; element: HTMLImageElement }> {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.crossOrigin = 'anonymous';
@@ -375,7 +381,7 @@ export async function generateEditPreview(
   imageSource: string,
   displayWidth: number,
   displayHeight: number,
-  options: ImageEditState = { zoom: 1, offsetX: 0, offsetY: 0, rotation: 0 }
+  options: ImageEditState = { zoom: 1, offsetX: 0, offsetY: 0, rotation: 0 },
 ): Promise<ImagePreview> {
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -416,10 +422,7 @@ export async function generateEditPreview(
         const rotation = options.rotation || 0;
 
         // Calculate scale to fit container
-        const maxScale = Math.min(
-          displayWidth / sourceWidth,
-          displayHeight / sourceHeight
-        );
+        const maxScale = Math.min(displayWidth / sourceWidth, displayHeight / sourceHeight);
 
         const scale = maxScale * zoom;
         const scaledWidth = sourceWidth * scale;
@@ -444,7 +447,7 @@ export async function generateEditPreview(
           centerX,
           centerY,
           scaledWidth,
-          scaledHeight
+          scaledHeight,
         );
 
         ctx.restore();

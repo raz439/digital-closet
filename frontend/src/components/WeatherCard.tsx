@@ -31,9 +31,15 @@ function WeatherIcon({ code, isDay }: { code: number; isDay: boolean }) {
   if ([51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82].includes(code)) {
     return <CloudRain className={iconClass} strokeWidth={1.3} />;
   }
-  if ([71, 73, 75, 77, 85, 86].includes(code)) return <Snowflake className={iconClass} strokeWidth={1.3} />;
-  if ([95, 96, 99].includes(code)) return <CloudLightning className={iconClass} strokeWidth={1.3} />;
-  return isDay ? <Sun className={iconClass} strokeWidth={1.3} /> : <Cloud className={iconClass} strokeWidth={1.3} />;
+  if ([71, 73, 75, 77, 85, 86].includes(code))
+    return <Snowflake className={iconClass} strokeWidth={1.3} />;
+  if ([95, 96, 99].includes(code))
+    return <CloudLightning className={iconClass} strokeWidth={1.3} />;
+  return isDay ? (
+    <Sun className={iconClass} strokeWidth={1.3} />
+  ) : (
+    <Cloud className={iconClass} strokeWidth={1.3} />
+  );
 }
 
 export function WeatherCard() {
@@ -53,12 +59,14 @@ export function WeatherCard() {
     automaticLocationRequest.current = controller;
     const updateLocation = (event: Event) => {
       const next = (event as CustomEvent<WeatherLocation>).detail;
-      setLocation((current) => JSON.stringify(current) === JSON.stringify(next) ? current : next);
+      setLocation((current) => (JSON.stringify(current) === JSON.stringify(next) ? current : next));
     };
     window.addEventListener('weather-location-changed', updateLocation);
     void refreshWeatherLocation(controller.signal).then((next) => {
       if (!controller.signal.aborted) {
-        setLocation((current) => JSON.stringify(current) === JSON.stringify(next) ? current : next);
+        setLocation((current) =>
+          JSON.stringify(current) === JSON.stringify(next) ? current : next,
+        );
       }
     });
     return () => {
@@ -104,7 +112,9 @@ export function WeatherCard() {
 
   const selectLocation = (nextLocation: WeatherLocation) => {
     automaticLocationRequest.current?.abort();
-    try { saveWeatherLocation(nextLocation); } catch (error) {
+    try {
+      saveWeatherLocation(nextLocation);
+    } catch (error) {
       console.warn('Could not persist the weather location:', error);
     }
     setLocation(nextLocation);
@@ -133,22 +143,40 @@ export function WeatherCard() {
         const { latitude, longitude } = position.coords;
         setLocationNote('Finding your city...');
         void reverseGeocodeWeatherLocation(latitude, longitude, controller.signal)
-          .then((next) => { if (!controller.signal.aborted) selectLocation({ ...next, source: 'current', accuracyMeters: position.coords.accuracy }); })
+          .then((next) => {
+            if (!controller.signal.aborted)
+              selectLocation({
+                ...next,
+                source: 'current',
+                accuracyMeters: position.coords.accuracy,
+              });
+          })
           .catch((error) => {
             if (controller.signal.aborted) return;
             console.warn('Could not resolve the current city; using coordinates only:', error);
-            selectLocation({ source: 'current', name: 'Current location', latitude, longitude, accuracyMeters: position.coords.accuracy });
+            selectLocation({
+              source: 'current',
+              name: 'Current location',
+              latitude,
+              longitude,
+              accuracyMeters: position.coords.accuracy,
+            });
           });
       },
-      () => { if (!controller.signal.aborted) setLocationNote(`Using ${location.name}.`); },
-      { enableHighAccuracy: true, timeout: 12_000, maximumAge: 0 }
+      () => {
+        if (!controller.signal.aborted) setLocationNote(`Using ${location.name}.`);
+      },
+      { enableHighAccuracy: true, timeout: 12_000, maximumAge: 0 },
     );
   };
 
   const displayLocation = [location.name, location.country].filter(Boolean).join(', ');
 
   return (
-    <aside className="relative w-full max-w-[330px] border border-stone-100 bg-[#fffefa] px-4 py-3.5" aria-label="Local weather">
+    <aside
+      className="relative w-full max-w-[330px] border border-stone-100 bg-[#fffefa] px-4 py-3.5"
+      aria-label="Local weather"
+    >
       <div className="flex items-start justify-between gap-5">
         <div className="min-w-0">
           <button
@@ -174,7 +202,9 @@ export function WeatherCard() {
           ) : weather ? (
             <>
               <div className="mt-2 flex items-baseline gap-2">
-                <span className="text-2xl font-light tabular-nums text-stone-800">{Math.round(weather.temperature)}°</span>
+                <span className="text-2xl font-light tabular-nums text-stone-800">
+                  {Math.round(weather.temperature)}°
+                </span>
                 <span className="text-[10px] text-stone-500">{weather.condition}</span>
               </div>
               <p className="mt-1 text-[9px] tracking-[0.06em] text-stone-400">
@@ -186,7 +216,13 @@ export function WeatherCard() {
         </div>
 
         <div className="pt-1">
-          {loading ? <Loader2 className="h-5 w-5 animate-spin text-stone-300" strokeWidth={1.3} /> : weather ? <WeatherIcon code={weather.weatherCode} isDay={weather.isDay} /> : <Cloud className="h-5 w-5 text-stone-300" strokeWidth={1.3} />}
+          {loading ? (
+            <Loader2 className="h-5 w-5 animate-spin text-stone-300" strokeWidth={1.3} />
+          ) : weather ? (
+            <WeatherIcon code={weather.weatherCode} isDay={weather.isDay} />
+          ) : (
+            <Cloud className="h-5 w-5 text-stone-300" strokeWidth={1.3} />
+          )}
         </div>
       </div>
 
@@ -225,7 +261,11 @@ export function WeatherCard() {
               aria-label="Search"
               className="flex h-7 w-7 items-center justify-center text-stone-400 transition-colors hover:text-stone-700 disabled:text-stone-200"
             >
-              {searching ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Search className="h-3.5 w-3.5" strokeWidth={1.5} />}
+              {searching ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Search className="h-3.5 w-3.5" strokeWidth={1.5} />
+              )}
             </button>
           </form>
           {searchResults.length > 0 && (
@@ -248,7 +288,9 @@ export function WeatherCard() {
           {locationNote && <p className="mt-2 text-[8px] text-stone-400">{locationNote}</p>}
         </div>
       )}
-      {!editingCity && locationNote && <p className="mt-2 text-[8px] text-stone-400">{locationNote}</p>}
+      {!editingCity && locationNote && (
+        <p className="mt-2 text-[8px] text-stone-400">{locationNote}</p>
+      )}
     </aside>
   );
 }

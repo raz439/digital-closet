@@ -34,7 +34,20 @@ import { StyleWithAIModal } from './components/StyleWithAIModal';
 import { WeatherCard } from './components/WeatherCard';
 import { OutfitBuilder } from './components/OutfitBuilder';
 import { OutfitsPage } from './components/OutfitsPage';
-import { cleanupOrphanedImages, createImageReference, createLookSnapshotReference, deleteImage, getImage, getImageId, getLookSnapshotImageId, hasMigratableLegacyImages, migrateLegacyBase64Images, resolveImageDataForSnapshot, saveImage, saveImages } from './lib/imageStorage';
+import {
+  cleanupOrphanedImages,
+  createImageReference,
+  createLookSnapshotReference,
+  deleteImage,
+  getImage,
+  getImageId,
+  getLookSnapshotImageId,
+  hasMigratableLegacyImages,
+  migrateLegacyBase64Images,
+  resolveImageDataForSnapshot,
+  saveImage,
+  saveImages,
+} from './lib/imageStorage';
 import type { OutfitCanvasLayout } from './lib/outfitLayout';
 
 type View = 'closet' | 'outfits';
@@ -54,8 +67,8 @@ const IMAGE_CLEANUP_MARKER = 'wardrobe_image_cleanup_v1';
 function getSavedLookImageReferences(outfits: Outfit[]): string[] {
   return outfits.flatMap((outfit) =>
     (outfit.outfit_items ?? []).flatMap((outfitItem) =>
-      outfitItem.snapshot_image_ref ? [outfitItem.snapshot_image_ref] : []
-    )
+      outfitItem.snapshot_image_ref ? [outfitItem.snapshot_image_ref] : [],
+    ),
   );
 }
 
@@ -90,20 +103,30 @@ export default function App() {
   const [showBuilder, setShowBuilder] = useState(false);
   const [builderInitialItemId, setBuilderInitialItemId] = useState<string | null>(null);
   const [builderInitialItemIds, setBuilderInitialItemIds] = useState<string[]>([]);
-  const [builderInitialLayouts, setBuilderInitialLayouts] = useState<Record<string, OutfitCanvasLayout>>({});
+  const [builderInitialLayouts, setBuilderInitialLayouts] = useState<
+    Record<string, OutfitCanvasLayout>
+  >({});
   const [editingOutfit, setEditingOutfit] = useState<Outfit | null>(null);
   const [editingItem, setEditingItem] = useState<ClothingItem | null>(null);
   const [detailsItem, setDetailsItem] = useState<ClothingItem | null>(null);
   const [styleWithAIItem, setStyleWithAIItem] = useState<ClothingItem | null>(null);
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const pageContentRef = useRef<HTMLDivElement>(null);
-  const foregroundModalOpen = showUpload || Boolean(editingItem) || Boolean(detailsItem) || Boolean(styleWithAIItem) || Boolean(pendingDeleteId) || showBuilder;
+  const foregroundModalOpen =
+    showUpload ||
+    Boolean(editingItem) ||
+    Boolean(detailsItem) ||
+    Boolean(styleWithAIItem) ||
+    Boolean(pendingDeleteId) ||
+    showBuilder;
 
   useEffect(() => {
     const pageContent = pageContentRef.current;
     if (!pageContent) return;
     pageContent.inert = foregroundModalOpen;
-    return () => { pageContent.inert = false; };
+    return () => {
+      pageContent.inert = false;
+    };
   }, [foregroundModalOpen]);
 
   useEffect(() => {
@@ -126,7 +149,6 @@ export default function App() {
           } else {
             localStorage.removeItem(IMAGE_MIGRATION_MARKER);
           }
-
         }
 
         if (localStorage.getItem(IMAGE_CLEANUP_MARKER) !== 'complete') {
@@ -135,12 +157,12 @@ export default function App() {
             const storedOutfits = getStoredOutfitsForImageCleanup();
             const result = await cleanupOrphanedImages(
               loadedItems,
-              getSavedLookImageReferences(storedOutfits)
+              getSavedLookImageReferences(storedOutfits),
             );
             localStorage.setItem(IMAGE_CLEANUP_MARKER, 'complete');
             if (import.meta.env.DEV) {
               console.info(
-                `[image storage] One-time cleanup deleted ${result.deletedCount} orphaned image(s); kept ${result.keptCount}.`
+                `[image storage] One-time cleanup deleted ${result.deletedCount} orphaned image(s); kept ${result.keptCount}.`,
               );
             }
           } catch (cleanupError) {
@@ -190,13 +212,21 @@ export default function App() {
   const filteredItems = items.filter((item) => {
     if (favoritesOnly && !item.favorite) return false;
     const itemCategory = normalizeCategory(item.category);
-    if (filters.category !== 'all' && itemCategory !== normalizeCategory(filters.category)) return false;
+    if (filters.category !== 'all' && itemCategory !== normalizeCategory(filters.category))
+      return false;
     if (filters.type) {
-      const view = normalizeJacketsItem(normalizeKnitwearItem(normalizeBagsItem(normalizeShoesItem(normalizeDressesItem(normalizeBottomsItem(normalizeTopsItem(item)))))));
+      const view = normalizeJacketsItem(
+        normalizeKnitwearItem(
+          normalizeBagsItem(
+            normalizeShoesItem(normalizeDressesItem(normalizeBottomsItem(normalizeTopsItem(item)))),
+          ),
+        ),
+      );
       if (view.sub_category?.toLowerCase() !== filters.type.toLowerCase()) return false;
     }
     if (filters.color) {
-      const itemColors = item.colors && item.colors.length > 0 ? item.colors : (item.color ? [item.color] : []);
+      const itemColors =
+        item.colors && item.colors.length > 0 ? item.colors : item.color ? [item.color] : [];
       if (!itemColors.includes(filters.color)) return false;
     }
     if (filters.style !== 'all') {
@@ -205,7 +235,7 @@ export default function App() {
     }
     if (filters.season !== 'all') {
       const itemSeasons = (Array.isArray(item.season) ? item.season : [item.season]).map((season) =>
-        season.toLowerCase()
+        season.toLowerCase(),
       );
       const selectedSeason = filters.season.toLowerCase();
       const matchesAllYear = selectedSeason !== 'all year' && itemSeasons.includes('all year');
@@ -235,20 +265,28 @@ export default function App() {
         itemToSave = { ...item, image_url: createImageReference(imageId) };
       }
       if (item.original_image_url?.startsWith('data:image/')) {
-        originalImageId = crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        originalImageId =
+          crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
         await saveImage(originalImageId, item.original_image_url);
         itemToSave = { ...itemToSave, original_image_url: createImageReference(originalImageId) };
       }
       if (item.high_quality_cutout_url?.startsWith('data:image/')) {
-        highQualityCutoutId = crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        highQualityCutoutId =
+          crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
         try {
           await saveImage(highQualityCutoutId, item.high_quality_cutout_url);
-          itemToSave = { ...itemToSave, high_quality_cutout_url: createImageReference(highQualityCutoutId) };
+          itemToSave = {
+            ...itemToSave,
+            high_quality_cutout_url: createImageReference(highQualityCutoutId),
+          };
         } catch (highQualityStorageError) {
           await deleteImage(highQualityCutoutId).catch(() => undefined);
           highQualityCutoutId = null;
           itemToSave = { ...itemToSave, high_quality_cutout_url: undefined };
-          console.warn('Could not store the high-quality cutout; using the catalog image.', highQualityStorageError);
+          console.warn(
+            'Could not store the high-quality cutout; using the catalog image.',
+            highQualityStorageError,
+          );
         }
       }
 
@@ -258,7 +296,9 @@ export default function App() {
       if (imageId) await deleteImage(imageId).catch(() => undefined);
       if (originalImageId) await deleteImage(originalImageId).catch(() => undefined);
       if (highQualityCutoutId) await deleteImage(highQualityCutoutId).catch(() => undefined);
-      await cleanupOrphanedImages(items, getSavedLookImageReferences(outfits)).catch(() => undefined);
+      await cleanupOrphanedImages(items, getSavedLookImageReferences(outfits)).catch(
+        () => undefined,
+      );
       console.error('Error adding item:', error);
       throw error;
     }
@@ -292,14 +332,16 @@ export default function App() {
       if (!item) return;
 
       const isUsedBySavedLook = outfits.some((outfit) =>
-        outfit.outfit_items?.some((outfitItem) => outfitItem.clothing_item_id === id)
+        outfit.outfit_items?.some((outfitItem) => outfitItem.clothing_item_id === id),
       );
       if (isUsedBySavedLook) {
         try {
           await saveAndVerifyLookSnapshot(item);
         } catch (error) {
           console.error('Error preserving saved-look image before item deletion:', error);
-          window.alert('This item could not be deleted because its image could not be preserved for saved looks.');
+          window.alert(
+            'This item could not be deleted because its image could not be preserved for saved looks.',
+          );
           return;
         }
       }
@@ -309,10 +351,9 @@ export default function App() {
       }
       const remainingItems = items.filter((candidate) => candidate.id !== id);
       setItems(remainingItems);
-      await cleanupOrphanedImages(
-        remainingItems,
-        getSavedLookImageReferences(outfits)
-      ).catch((error) => console.error('Error cleaning up images after item deletion:', error));
+      await cleanupOrphanedImages(remainingItems, getSavedLookImageReferences(outfits)).catch(
+        (error) => console.error('Error cleaning up images after item deletion:', error),
+      );
     } catch (error) {
       console.error('Error deleting item:', error);
     }
@@ -329,25 +370,37 @@ export default function App() {
     try {
       let itemToSave = updatedItem;
       if (updatedItem.has_image && updatedItem.image_url.startsWith('data:image/')) {
-        replacementImageId = crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        replacementImageId =
+          crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
         await saveImage(replacementImageId, updatedItem.image_url);
         itemToSave = { ...updatedItem, image_url: createImageReference(replacementImageId) };
       }
       if (updatedItem.original_image_url?.startsWith('data:image/')) {
-        replacementOriginalImageId = crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        replacementOriginalImageId =
+          crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
         await saveImage(replacementOriginalImageId, updatedItem.original_image_url);
-        itemToSave = { ...itemToSave, original_image_url: createImageReference(replacementOriginalImageId) };
+        itemToSave = {
+          ...itemToSave,
+          original_image_url: createImageReference(replacementOriginalImageId),
+        };
       }
       if (updatedItem.high_quality_cutout_url?.startsWith('data:image/')) {
-        replacementHighQualityCutoutId = crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        replacementHighQualityCutoutId =
+          crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
         try {
           await saveImage(replacementHighQualityCutoutId, updatedItem.high_quality_cutout_url);
-          itemToSave = { ...itemToSave, high_quality_cutout_url: createImageReference(replacementHighQualityCutoutId) };
+          itemToSave = {
+            ...itemToSave,
+            high_quality_cutout_url: createImageReference(replacementHighQualityCutoutId),
+          };
         } catch (highQualityStorageError) {
           await deleteImage(replacementHighQualityCutoutId).catch(() => undefined);
           replacementHighQualityCutoutId = null;
           itemToSave = { ...itemToSave, high_quality_cutout_url: undefined };
-          console.warn('Could not store the high-quality cutout; using the catalog image.', highQualityStorageError);
+          console.warn(
+            'Could not store the high-quality cutout; using the catalog image.',
+            highQualityStorageError,
+          );
         }
       }
 
@@ -356,16 +409,21 @@ export default function App() {
       setItems((prev) => prev.map((i) => (i.id === persistedItem.id ? persistedItem : i)));
       setEditingItem(null);
 
-      const persistedItems = items.map((item) => (item.id === persistedItem.id ? persistedItem : item));
-      await cleanupOrphanedImages(
-        persistedItems,
-        getSavedLookImageReferences(outfits)
-      ).catch((error) => console.error('Error cleaning up images after item replacement:', error));
+      const persistedItems = items.map((item) =>
+        item.id === persistedItem.id ? persistedItem : item,
+      );
+      await cleanupOrphanedImages(persistedItems, getSavedLookImageReferences(outfits)).catch(
+        (error) => console.error('Error cleaning up images after item replacement:', error),
+      );
     } catch (error) {
       if (replacementImageId) await deleteImage(replacementImageId).catch(() => undefined);
-      if (replacementOriginalImageId) await deleteImage(replacementOriginalImageId).catch(() => undefined);
-      if (replacementHighQualityCutoutId) await deleteImage(replacementHighQualityCutoutId).catch(() => undefined);
-      await cleanupOrphanedImages(items, getSavedLookImageReferences(outfits)).catch(() => undefined);
+      if (replacementOriginalImageId)
+        await deleteImage(replacementOriginalImageId).catch(() => undefined);
+      if (replacementHighQualityCutoutId)
+        await deleteImage(replacementHighQualityCutoutId).catch(() => undefined);
+      await cleanupOrphanedImages(items, getSavedLookImageReferences(outfits)).catch(
+        () => undefined,
+      );
       console.error('Error updating item:', error);
       throw error;
     }
@@ -376,26 +434,32 @@ export default function App() {
     occasion: Occasion,
     season: Season,
     itemIds: string[],
-    layouts: Record<string, OutfitCanvasLayout> = {}
+    layouts: Record<string, OutfitCanvasLayout> = {},
   ) => {
     try {
       const snapshots: Record<string, Awaited<ReturnType<typeof saveAndVerifyLookSnapshot>>> = {};
       for (const itemId of itemIds) {
         const item = items.find((candidate) => candidate.id === itemId);
-        if (!item) throw new Error('A selected wardrobe item is no longer available. Please reopen the look builder.');
+        if (!item)
+          throw new Error(
+            'A selected wardrobe item is no longer available. Please reopen the look builder.',
+          );
         try {
           snapshots[itemId] = await saveAndVerifyLookSnapshot(item);
         } catch (error) {
           console.error(`Error protecting image for ${item.name}:`, error);
-          throw new Error(`Could not save this look because ${item.name}'s image could not be preserved.`);
+          throw new Error(
+            `Could not save this look because ${item.name}'s image could not be preserved.`,
+          );
         }
       }
 
       const newOutfit = addLocalOutfit(name, occasion, season, itemIds, layouts, snapshots);
       setOutfits((prev) => [newOutfit, ...prev]);
     } catch (error) {
-      await cleanupOrphanedImages(items, getSavedLookImageReferences(outfits)).catch((cleanupError) =>
-        console.error('Error cleaning up images after failed look save:', cleanupError)
+      await cleanupOrphanedImages(items, getSavedLookImageReferences(outfits)).catch(
+        (cleanupError) =>
+          console.error('Error cleaning up images after failed look save:', cleanupError),
       );
       console.error('Error saving outfit:', error);
       throw error;
@@ -408,14 +472,17 @@ export default function App() {
     occasion: Occasion,
     season: Season,
     itemIds: string[],
-    layouts: Record<string, OutfitCanvasLayout> = {}
+    layouts: Record<string, OutfitCanvasLayout> = {},
   ) => {
     try {
       const existingOutfit = outfits.find((outfit) => outfit.id === outfitId);
       if (!existingOutfit) throw new Error('This saved look is no longer available.');
 
       const existingItems = new Map(
-        (existingOutfit.outfit_items ?? []).map((outfitItem) => [outfitItem.clothing_item_id, outfitItem])
+        (existingOutfit.outfit_items ?? []).map((outfitItem) => [
+          outfitItem.clothing_item_id,
+          outfitItem,
+        ]),
       );
       const snapshots: Record<string, Awaited<ReturnType<typeof saveAndVerifyLookSnapshot>>> = {};
 
@@ -426,18 +493,24 @@ export default function App() {
             snapshots[itemId] = await saveAndVerifyLookSnapshot(liveItem);
           } catch (error) {
             console.error(`Error protecting image for ${liveItem.name}:`, error);
-            throw new Error(`Could not save changes because ${liveItem.name}'s image could not be preserved.`);
+            throw new Error(
+              `Could not save changes because ${liveItem.name}'s image could not be preserved.`,
+            );
           }
           continue;
         }
 
         const previous = existingItems.get(itemId);
         if (!previous?.snapshot_image_ref || !previous.snapshot_category) {
-          throw new Error('A deleted piece no longer has a usable saved image. Remove it before saving changes.');
+          throw new Error(
+            'A deleted piece no longer has a usable saved image. Remove it before saving changes.',
+          );
         }
         const snapshotImageId = getImageId(previous.snapshot_image_ref);
         if (!snapshotImageId || !(await getImage(snapshotImageId))) {
-          throw new Error('A deleted piece\'s saved image is unavailable. Remove it before saving changes.');
+          throw new Error(
+            "A deleted piece's saved image is unavailable. Remove it before saving changes.",
+          );
         }
         snapshots[itemId] = {
           imageRef: previous.snapshot_image_ref,
@@ -452,17 +525,20 @@ export default function App() {
         season,
         itemIds,
         layouts,
-        snapshots
+        snapshots,
       );
       if (!updatedOutfit) throw new Error('This saved look could not be updated.');
-      const updatedOutfits = outfits.map((outfit) => (outfit.id === outfitId ? updatedOutfit : outfit));
+      const updatedOutfits = outfits.map((outfit) =>
+        outfit.id === outfitId ? updatedOutfit : outfit,
+      );
       setOutfits(updatedOutfits);
-      await cleanupOrphanedImages(items, getSavedLookImageReferences(updatedOutfits)).catch((error) =>
-        console.error('Error cleaning up images after updating look:', error)
+      await cleanupOrphanedImages(items, getSavedLookImageReferences(updatedOutfits)).catch(
+        (error) => console.error('Error cleaning up images after updating look:', error),
       );
     } catch (error) {
-      await cleanupOrphanedImages(items, getSavedLookImageReferences(outfits)).catch((cleanupError) =>
-        console.error('Error cleaning up images after failed look update:', cleanupError)
+      await cleanupOrphanedImages(items, getSavedLookImageReferences(outfits)).catch(
+        (cleanupError) =>
+          console.error('Error cleaning up images after failed look update:', cleanupError),
       );
       throw error;
     }
@@ -482,13 +558,18 @@ export default function App() {
   const handleExportWardrobe = async () => {
     const images: Record<string, string> = {};
     const missingImageIds: string[] = [];
-    const imageIds = [...new Set(items.flatMap((item) => [
-      item.image_url,
-      item.original_image_url ?? '',
-      item.high_quality_cutout_url ?? '',
-    ])
-      .map((reference) => getImageId(reference))
-      .filter((id): id is string => Boolean(id)))];
+    const imageIds = [
+      ...new Set(
+        items
+          .flatMap((item) => [
+            item.image_url,
+            item.original_image_url ?? '',
+            item.high_quality_cutout_url ?? '',
+          ])
+          .map((reference) => getImageId(reference))
+          .filter((id): id is string => Boolean(id)),
+      ),
+    ];
 
     await Promise.all(
       imageIds.map(async (imageId) => {
@@ -500,7 +581,7 @@ export default function App() {
           console.error(`Error exporting image ${imageId}:`, error);
           missingImageIds.push(imageId);
         }
-      })
+      }),
     );
 
     const backup = {
@@ -522,7 +603,7 @@ export default function App() {
 
     if (missingImageIds.length > 0) {
       window.alert(
-        `Backup exported, but ${missingImageIds.length} IndexedDB image${missingImageIds.length === 1 ? '' : 's'} could not be included: ${missingImageIds.join(', ')}`
+        `Backup exported, but ${missingImageIds.length} IndexedDB image${missingImageIds.length === 1 ? '' : 's'} could not be included: ${missingImageIds.join(', ')}`,
       );
     }
   };
@@ -569,24 +650,27 @@ export default function App() {
             ((item as ClothingItem).original_image_url === undefined ||
               typeof (item as ClothingItem).original_image_url === 'string') &&
             ((item as ClothingItem).high_quality_cutout_url === undefined ||
-              typeof (item as ClothingItem).high_quality_cutout_url === 'string')
+              typeof (item as ClothingItem).high_quality_cutout_url === 'string'),
         )
       ) {
         throw new Error('Invalid wardrobe backup structure.');
       }
 
-      const requiredImageIds = backupVersion === 2 ? [
-        ...new Set(
-          (importedItems as ClothingItem[])
-            .flatMap((item) => [
-              item.image_url,
-              item.original_image_url ?? '',
-              item.high_quality_cutout_url ?? '',
-            ])
-            .map((reference) => getImageId(reference))
-            .filter((id): id is string => Boolean(id))
-        ),
-      ] : [];
+      const requiredImageIds =
+        backupVersion === 2
+          ? [
+              ...new Set(
+                (importedItems as ClothingItem[])
+                  .flatMap((item) => [
+                    item.image_url,
+                    item.original_image_url ?? '',
+                    item.high_quality_cutout_url ?? '',
+                  ])
+                  .map((reference) => getImageId(reference))
+                  .filter((id): id is string => Boolean(id)),
+              ),
+            ]
+          : [];
       const imagesToRestore: Record<string, string> = {};
       const invalidImageIds: string[] = [];
 
@@ -613,13 +697,35 @@ export default function App() {
         throw new Error(`Backup is missing valid image data for: ${invalidImageIds.join(', ')}`);
       }
 
-      if (!window.confirm('Importing this backup will replace your current wardrobe. Continue?')) return;
+      if (!window.confirm('Importing this backup will replace your current wardrobe. Continue?'))
+        return;
 
-      const normalizedItems = (importedItems as ClothingItem[]).map((item) => normalizeJacketsItem(normalizeKnitwearItem(normalizeBagsItem(normalizeShoesItem(normalizeDressesItem(normalizeBottomsItem({
-        ...item,
-        category: normalizeCategory(item.category),
-        fit: ['bottoms', 'dresses', 'shoes', 'bags', 'knitwear', 'jackets-coats'].includes(normalizeCategory(item.category)) ? item.fit : normalizeFit(item.fit),
-      })))))));
+      const normalizedItems = (importedItems as ClothingItem[]).map((item) =>
+        normalizeJacketsItem(
+          normalizeKnitwearItem(
+            normalizeBagsItem(
+              normalizeShoesItem(
+                normalizeDressesItem(
+                  normalizeBottomsItem({
+                    ...item,
+                    category: normalizeCategory(item.category),
+                    fit: [
+                      'bottoms',
+                      'dresses',
+                      'shoes',
+                      'bags',
+                      'knitwear',
+                      'jackets-coats',
+                    ].includes(normalizeCategory(item.category))
+                      ? item.fit
+                      : normalizeFit(item.fit),
+                  }),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
       await saveImages(imagesToRestore);
       restoredImagesDuringImport = Object.keys(imagesToRestore).length > 0;
       saveLocalItems(normalizedItems);
@@ -627,24 +733,27 @@ export default function App() {
       try {
         const cleanupResult = await cleanupOrphanedImages(
           normalizedItems,
-          getSavedLookImageReferences(outfits)
+          getSavedLookImageReferences(outfits),
         );
         if (import.meta.env.DEV) {
           console.info(
-            `[image storage] Post-import cleanup deleted ${cleanupResult.deletedCount} orphaned image(s); kept ${cleanupResult.keptCount}.`
+            `[image storage] Post-import cleanup deleted ${cleanupResult.deletedCount} orphaned image(s); kept ${cleanupResult.keptCount}.`,
           );
         }
       } catch (cleanupError) {
-        console.error('Wardrobe imported, but orphaned image cleanup could not finish:', cleanupError);
+        console.error(
+          'Wardrobe imported, but orphaned image cleanup could not finish:',
+          cleanupError,
+        );
       }
       window.alert('Wardrobe imported successfully.');
     } catch (error) {
       if (restoredImagesDuringImport) {
         await cleanupOrphanedImages(
           getLocalItems(),
-          getSavedLookImageReferences(getStoredOutfitsForImageCleanup())
+          getSavedLookImageReferences(getStoredOutfitsForImageCleanup()),
         ).catch((cleanupError) =>
-          console.error('Error cleaning up images after failed import:', cleanupError)
+          console.error('Error cleaning up images after failed import:', cleanupError),
         );
       }
       console.error('Error importing wardrobe:', error);
@@ -673,118 +782,117 @@ export default function App() {
           onImportClick={handleImportWardrobe}
         />
 
-        <main className="max-w-6xl mx-auto px-6 pt-24 pb-16">
-        {/* Page header */}
-        <div className="mb-8">
-          {view === 'closet' ? (
-            <div className="flex items-end justify-between">
-              <div>
-                <h1 className="text-2xl font-light text-stone-800 tracking-wide mb-1">My Pieces</h1>
-                <p className="text-[10px] text-stone-400 tracking-[0.14em] uppercase">
-                  {loadingItems
-                    ? 'Loading...'
-                    : `${items.length} piece${items.length !== 1 ? 's' : ''}${
-                        filteredItems.length !== items.length
-                          ? ` · ${filteredItems.length} shown`
-                          : ''
-                      }`}
-                  {activeCount > 0 && (
+        <main className="mx-auto max-w-6xl px-6 pb-16 pt-24">
+          {/* Page header */}
+          <div className="mb-8">
+            {view === 'closet' ? (
+              <div className="flex items-end justify-between">
+                <div>
+                  <h1 className="mb-1 text-2xl font-light tracking-wide text-stone-800">
+                    My Pieces
+                  </h1>
+                  <p className="text-[10px] uppercase tracking-[0.14em] text-stone-400">
+                    {loadingItems
+                      ? 'Loading...'
+                      : `${items.length} piece${items.length !== 1 ? 's' : ''}${
+                          filteredItems.length !== items.length
+                            ? ` · ${filteredItems.length} shown`
+                            : ''
+                        }`}
+                    {activeCount > 0 && (
+                      <button
+                        onClick={() => setFilters(DEFAULT_FILTERS)}
+                        className="ml-2 text-stone-500 underline underline-offset-2 transition-colors hover:text-stone-700"
+                      >
+                        clear
+                      </button>
+                    )}
                     <button
-                      onClick={() => setFilters(DEFAULT_FILTERS)}
-                      className="ml-2 text-stone-500 underline underline-offset-2 hover:text-stone-700 transition-colors"
+                      type="button"
+                      onClick={() => setFavoritesOnly((current) => !current)}
+                      className={`ml-4 transition-colors ${
+                        favoritesOnly ? 'text-stone-700' : 'text-stone-400 hover:text-stone-600'
+                      }`}
                     >
-                      clear
+                      ♡ Favorites
                     </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => setFavoritesOnly((current) => !current)}
-                    className={`ml-4 transition-colors ${
-                      favoritesOnly ? 'text-stone-700' : 'text-stone-400 hover:text-stone-600'
-                    }`}
-                  >
-                    ♡ Favorites
-                  </button>
-                </p>
+                  </p>
+                </div>
               </div>
-            </div>
-          ) : (
-            <div className="flex flex-col items-start justify-between gap-5 sm:flex-row sm:gap-8">
-              <div className="pt-1">
-                <h1 className="text-2xl font-light text-stone-800 tracking-wide mb-1">My Looks</h1>
-                <p className="text-[10px] text-stone-400 tracking-[0.14em] uppercase">
-                  {loadingOutfits
-                    ? 'Loading...'
-                    : `${outfits.length} look${outfits.length !== 1 ? 's' : ''} saved`}
-                </p>
+            ) : (
+              <div className="flex flex-col items-start justify-between gap-5 sm:flex-row sm:gap-8">
+                <div className="pt-1">
+                  <h1 className="mb-1 text-2xl font-light tracking-wide text-stone-800">
+                    My Looks
+                  </h1>
+                  <p className="text-[10px] uppercase tracking-[0.14em] text-stone-400">
+                    {loadingOutfits
+                      ? 'Loading...'
+                      : `${outfits.length} look${outfits.length !== 1 ? 's' : ''} saved`}
+                  </p>
+                </div>
+                <WeatherCard />
               </div>
-              <WeatherCard />
-            </div>
+            )}
+          </div>
+
+          {/* Closet view */}
+          {view === 'closet' && (
+            <>
+              <div className="mb-8 border-b border-stone-100 pb-6">
+                <FilterBar filters={filters} onChange={setFilters} />
+              </div>
+              <ClosetGrid
+                items={filteredItems}
+                loading={loadingItems}
+                onToggleFavorite={handleToggleFavorite}
+                onDelete={setPendingDeleteId}
+                onViewDetails={setDetailsItem}
+                onAddItem={() => setShowUpload(true)}
+                hasActiveFilters={activeCount > 0}
+              />
+            </>
           )}
-        </div>
 
-        {/* Closet view */}
-        {view === 'closet' && (
-          <>
-            <div className="mb-8 pb-6 border-b border-stone-100">
-              <FilterBar filters={filters} onChange={setFilters} />
-            </div>
-            <ClosetGrid
-              items={filteredItems}
-              loading={loadingItems}
-              onToggleFavorite={handleToggleFavorite}
-              onDelete={setPendingDeleteId}
-              onViewDetails={setDetailsItem}
-              onAddItem={() => setShowUpload(true)}
-              hasActiveFilters={activeCount > 0}
+          {/* Outfits view */}
+          {view === 'outfits' && (
+            <OutfitsPage
+              outfits={outfits}
+              allItems={items}
+              loading={loadingOutfits}
+              onBuildOutfit={() => {
+                setEditingOutfit(null);
+                setBuilderInitialItemId(null);
+                setBuilderInitialItemIds([]);
+                setBuilderInitialLayouts({});
+                setShowBuilder(true);
+              }}
+              onEditOutfit={(outfit) => {
+                setEditingOutfit(outfit);
+                setBuilderInitialItemId(null);
+                setBuilderInitialItemIds([]);
+                setBuilderInitialLayouts({});
+                setShowBuilder(true);
+              }}
+              onEditRecommendation={(outfitItems, layouts) => {
+                setEditingOutfit(null);
+                setBuilderInitialItemId(null);
+                setBuilderInitialItemIds(outfitItems.map((item) => item.id));
+                setBuilderInitialLayouts(layouts);
+                setShowBuilder(true);
+              }}
+              onDeleteOutfit={handleDeleteOutfit}
+              onSaveOutfitFromItems={async (outfitItems, name, occasion, season, layouts) => {
+                const itemIds = outfitItems.map((i) => i.id);
+                await handleSaveOutfit(name, occasion as Occasion, season, itemIds, layouts);
+              }}
             />
-          </>
-        )}
-
-        {/* Outfits view */}
-        {view === 'outfits' && (
-          <OutfitsPage
-            outfits={outfits}
-            allItems={items}
-            loading={loadingOutfits}
-            onBuildOutfit={() => {
-              setEditingOutfit(null);
-              setBuilderInitialItemId(null);
-              setBuilderInitialItemIds([]);
-              setBuilderInitialLayouts({});
-              setShowBuilder(true);
-            }}
-            onEditOutfit={(outfit) => {
-              setEditingOutfit(outfit);
-              setBuilderInitialItemId(null);
-              setBuilderInitialItemIds([]);
-              setBuilderInitialLayouts({});
-              setShowBuilder(true);
-            }}
-            onEditRecommendation={(outfitItems, layouts) => {
-              setEditingOutfit(null);
-              setBuilderInitialItemId(null);
-              setBuilderInitialItemIds(outfitItems.map((item) => item.id));
-              setBuilderInitialLayouts(layouts);
-              setShowBuilder(true);
-            }}
-            onDeleteOutfit={handleDeleteOutfit}
-            onSaveOutfitFromItems={async (outfitItems, name, occasion, season, layouts) => {
-              const itemIds = outfitItems.map((i) => i.id);
-              await handleSaveOutfit(name, occasion as Occasion, season, itemIds, layouts);
-            }}
-          />
-        )}
+          )}
         </main>
       </div>
 
       {/* Modals */}
-      {showUpload && (
-        <UploadModal
-          onClose={() => setShowUpload(false)}
-          onSave={handleAddItem}
-        />
-      )}
+      {showUpload && <UploadModal onClose={() => setShowUpload(false)} onSave={handleAddItem} />}
 
       {editingItem && (
         <EditItemModal
@@ -840,13 +948,23 @@ export default function App() {
             const season: Season = seasons.includes('all year')
               ? 'all year'
               : (seasons[0] as Season) || 'all year';
-            await handleSaveOutfit(name, 'casual', season, outfitItems.map((item) => item.id), layouts);
+            await handleSaveOutfit(
+              name,
+              'casual',
+              season,
+              outfitItems.map((item) => item.id),
+              layouts,
+            );
           }}
         />
       )}
 
       {pendingDeleteId && (
-        <div className="fixed inset-0 z-[300] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4" role="dialog" aria-modal="true">
+        <div
+          className="fixed inset-0 z-[300] flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+        >
           <div className="w-full max-w-sm bg-white p-7 shadow-2xl">
             <p className="text-[12px] leading-relaxed text-stone-600">
               Are you sure you want to delete this item?
