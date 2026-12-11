@@ -143,18 +143,10 @@ These commands are defined in `frontend/package.json` and run from the `frontend
 | `npm run verify` | Run the taxonomy verification scripts in `frontend/scripts/` |
 | `npm run format` | Format all frontend files with Prettier |
 | `npm run format:check` | Check formatting without changing files |
+| `npm run check` | Run every check in order and stop at the first failure |
 
-If your change touches `frontend/`, run these from `frontend/` before you open
-a pull request, in this order. If one fails, fix it and start again from the
-first command.
-
-```bash
-npm run format
-npm run lint
-npm run typecheck
-npm run verify
-npm run build
-```
+Before you open a pull request, follow the steps in the "Before you open a
+pull request" section of `AGENTS.md`.
 
 To format automatically, turn on "format on save" in your editor with the
 Prettier extension.

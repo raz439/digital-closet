@@ -36,15 +36,23 @@ Run from `frontend/`, with Node 24 (see `frontend/.nvmrc`):
 | `npm run verify` | Run the taxonomy check scripts |
 | `npm run format` | Format the code with Prettier |
 | `npm run format:check` | Check formatting without changing files |
+| `npm run check` | Run every check in order and stop at the first failure |
 
-If your change touches `frontend/`, run these from `frontend/` before you open
-a pull request, in this order. If one fails, fix it and start again from step 1.
+## Before you open a pull request
 
-1. `npm run format`
-2. `npm run lint` (must show 0 errors and 0 warnings)
-3. `npm run typecheck`
-4. `npm run verify`
-5. `npm run build`
+If your change touches `frontend/`, follow these steps before you open a pull
+request. Run the commands from `frontend/`. If a step fails, fix the problem
+and start again from step 2.
+
+1. If `package.json` or `package-lock.json` changed (in your work or in a
+   pull), run `npm ci`.
+2. Run `npm run format`.
+3. Run `npm run check`. It runs format:check, lint (0 errors and 0 warnings),
+   typecheck, verify and build, and stops at the first failure.
+4. Start the app with `npm run dev` (or `npm start` if you changed the ML
+   features) and try the screens you changed. If you cannot use a browser,
+   write "Not tried in the browser" in the pull request.
+5. Commit, push your branch and open a pull request. Never push to `main`.
 
 ## How we work
 
