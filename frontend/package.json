@@ -18,7 +18,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
     "verify": "node --test \"scripts/verify-*.cjs\"",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm run verify && npm run build"
   },
   "dependencies": {
     "@imgly/background-removal": "^1.7.0",

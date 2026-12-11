@@ -36,15 +36,20 @@ Run from `frontend/`, with Node 24 (see `frontend/.nvmrc`):
 | `npm run verify` | Run the taxonomy check scripts |
 | `npm run format` | Format the code with Prettier |
 | `npm run format:check` | Check formatting without changing files |
+| `npm run check` | Run every check in order and stop at the first failure |
 
-If your change touches `frontend/`, run these from `frontend/` before you open
-a pull request, in this order. If one fails, fix it and start again from step 1.
+## Frontend: before you say a task is done or open a pull request
 
-1. `npm run format`
-2. `npm run lint` (must show 0 errors and 0 warnings)
-3. `npm run typecheck`
-4. `npm run verify`
-5. `npm run build`
+Run every command from `frontend/`. If a step fails, fix it and start again
+from step 2.
+
+1. `npm ci`
+2. `npm run format`
+3. `npm run check` (format:check, lint, typecheck, verify, build)
+4. `npm run dev`, then try the screens you changed at http://localhost:5173.
+   If you cannot open a browser, write "Not tried in the browser" instead.
+5. Commit, push your branch and open a pull request into `main`. In the pull
+   request, write what you tried in step 4.
 
 ## How we work
 
