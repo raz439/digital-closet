@@ -2,7 +2,10 @@
 
 ## Project Overview
 
-Digital Closet is a personal digital wardrobe application inspired by *Clueless*-style wardrobe tools and fashion catalog interfaces. It is designed to make a real wardrobe easier to browse, organize, and style.
+Digital Closet is the academic project and repository. Its application and website,
+Armoire, help people browse, organize and style their wardrobe, inspired by
+*Clueless*-style wardrobe tools and fashion catalog interfaces. Existing technical
+identifiers, database names and folders retain their current names.
 
 Current features include:
 
@@ -19,6 +22,7 @@ ML predictions are suggestions only. Users can review and change generated tags 
 ## Current Architecture
 
 - **Frontend:** React, Vite, and TypeScript under `frontend/`
+- **BE-1 skeleton:** Independent FastAPI service under `backend/`, with email/password JWT authentication, PostgreSQL 18 from the pgvector image, a worker and Caddy in root Docker Compose
 - **Item and outfit metadata:** Browser `localStorage`
 - **Wardrobe images:** Browser IndexedDB
 - **Image processing:** Runs primarily in the browser, including compression, cutout processing, and background removal
@@ -28,6 +32,12 @@ ML predictions are suggestions only. Users can review and change generated tags 
 
 The Vite development server proxies category and color prediction requests to the local Python backend on port `8000`.
 
+The BE-1 backend is not yet connected to the frontend or ML pipeline. The agreed
+job architecture is a PostgreSQL jobs table and a separate worker, without Redis
+or Celery. The current worker only logs; the jobs table and execution are future work.
+Deployment to the university VM is planned, with Supabase only as a fallback if
+the VM is unavailable. Neither deployment nor the fallback is implemented here.
+
 ## Repository Structure
 
 ```text
@@ -36,7 +46,16 @@ The Vite development server proxies category and color prediction requests to th
 │   ├── src/components/   UI components, modals, closet, looks, and recommendations
 │   ├── src/lib/          Storage, image processing, recommendations, weather, and ML clients
 │   └── scripts/          Taxonomy verification scripts and their baselines
+├── backend/             FastAPI backend; Python 3.14 and its own uv environment
+│   ├── app/             API routes, schemas/models, authentication, migrations and worker
+│   ├── tests/           Backend API, database and startup tests
+│   ├── scripts/         Startup, quality checks and test wrappers
+│   ├── pyproject.toml   Backend dependencies and tool configuration
+│   ├── uv.lock          Reproducible backend dependency versions
+│   └── Dockerfile       Backend and worker image
 ├── scripts/              Cross-stack local development scripts (ML backend launcher)
+├── docker-compose.yml   Local database, backend, worker and Caddy services
+├── Caddyfile            API reverse proxy configuration
 └── ml/
     ├── dataset/          Canonical labels, dataset metadata, and local image locations
     ├── experiments/      Frozen evaluation sets and experiment artifacts
@@ -46,13 +65,158 @@ The Vite development server proxies category and color prediction requests to th
 
 Additional ML-specific guidance is available in [`ml/README.md`](ml/README.md).
 
+## BE-1 Backend Skeleton
+
+`backend/` is a separate FastAPI service adapted from the official full-stack FastAPI
+template at commit `a79cf1c`; its original [LICENSE](backend/LICENSE) is unchanged.
+It provides user registration, JWT login and user management. It does not yet connect
+the wardrobe frontend or ML service to PostgreSQL. Browser data stays where it is.
+
+### Local Docker setup (Windows, macOS and Linux)
+
+Use Docker Desktop on Windows/macOS (Linux containers on Windows), or Docker Engine
+with Compose on Linux. Run the following commands from the repository root. Python
+3.14 is included in the backend image; local Python is not required for Docker setup.
+
+If a root `.env` exists, **do not copy `.env.example` over it.** Merge only the BE-1
+settings that are missing, preserving existing entries.
+Replace the example password/secret placeholders; the backend rejects placeholders.
+For a new clone only, create `.env` from the example if no `.env` exists.
+
+Windows PowerShell:
+
+```powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+notepad .env
+# After filling in the settings below:
+docker compose config --quiet
+docker compose up --build -d --wait --wait-timeout 120
+docker compose ps
+Invoke-RestMethod http://localhost:8000/api/health
+Invoke-RestMethod http://localhost:8080/api/health
+docker compose logs --tail=20 worker
+```
+
+macOS/Linux terminal:
+
+```sh
+[ -f .env ] || cp .env.example .env
+nano .env
+# After filling in the settings below:
+docker compose config --quiet
+docker compose up --build -d --wait --wait-timeout 120
+docker compose ps
+curl --fail http://localhost:8000/api/health
+curl --fail http://localhost:8080/api/health
+docker compose logs --tail=20 worker
+```
+
+Both health requests return `{"status":"ok"}`. API documentation is at
+http://localhost:8000/docs. Caddy listens on localhost:8080 and forwards `/api` and
+`/api/*` unchanged to the backend; other paths return 404. There is no frontend
+container. The worker uses the backend image and logs `waiting for jobs` every five
+seconds. It has no queue, database access or processing logic yet.
+
+The database uses `pgvector/pgvector:0.8.7-pg18`, has no published host port, and stores
+data in the `postgres_data` named volume mounted at `/var/lib/postgresql` (the PG18
+volume location). Backend startup waits for the database health check, applies
+migrations and creates the initial admin. Caddy and the worker wait for backend
+health. The health endpoint is a liveness check, not continuous database readiness.
+
+Stop the stack with `docker compose down`; this keeps the database volume. Do not
+add `--volumes` unless you explicitly intend to delete database data.
+
+**Port conflict:** the existing ML server also uses port 8000. Stop that server
+before starting BE-1. To run the frontend alongside BE-1, run the existing
+`npm run dev` from `frontend/`. Do not run the combined `npm start` at the same time.
+BE-1 does not provide ML prediction routes. Existing frontend commands are unchanged;
+simultaneous ML/backend routing is a later team decision.
+
+### Environment variables
+
+Real `.env` files and their variants are ignored. `.env.example` contains only sample
+values. Do not paste secrets into logs or issue descriptions; `docker compose config
+--quiet` validates configuration without printing resolved credentials.
+
+| Variable | Purpose / default |
+| --- | --- |
+| `SECRET_KEY` | Required random JWT signing secret, at least 32 characters |
+| `FIRST_SUPERUSER` | Required initial administrator email |
+| `FIRST_SUPERUSER_PASSWORD` | Required initial admin password, 8-128 characters |
+| `POSTGRES_PASSWORD` | Required database password |
+| `POSTGRES_USER` | Database login, defaults to `digital_closet` |
+| `POSTGRES_DB` | Database name, defaults to `digital_closet` |
+| `PROJECT_NAME` | API title, defaults to `Digital Closet` |
+| `FRONTEND_HOST` | Allowed CORS origin, defaults to `http://localhost:5173` |
+| `ACCESS_TOKEN_EXPIRE_MINUTES` | Positive token lifetime, defaults to `11520` |
+| `POSTGRES_SERVER`, `POSTGRES_PORT` | Compose fixes these to `db` and `5432`; used by direct Python runs too |
+| `DATABASE_URL` | Optional PostgreSQL URL for direct Python/Alembic runs; overrides separate database fields. Compose deliberately ignores it |
+| `TEST_DATABASE_URL` | Required only for tests; points to a disposable PostgreSQL database ending in `_test` |
+
+Use a password manager or `python -c "import secrets; print(secrets.token_urlsafe(32))"`
+to generate each secret separately. Use single quotes around secret values in `.env`
+if they contain `$` to prevent interpolation. Compose supplies database fields
+separately, so the application constructs and escapes its connection URL. For a
+manually supplied `DATABASE_URL`, URL-encode special characters in credentials.
+Changing `.env` does not rotate an existing database password or existing admin
+password; these values bootstrap a fresh installation.
+
+### Authentication and user routes
+
+All routes below are under `/api/v1`:
+
+- `POST /users/signup`: public registration (always a regular user).
+- `POST /login/access-token`: form-encoded `username` (email) and `password`; returns a bearer JWT.
+- `POST /login/test-token` and `GET /users/me`: authenticate the current user.
+- `PATCH /users/me`, `PATCH /users/me/password`, `DELETE /users/me`: manage the current account; password changes require the current password.
+- `GET /users/`, `POST /users/`, `PATCH /users/{user_id}`, `DELETE /users/{user_id}`: administrator-only user management.
+- `GET /users/{user_id}`: own account or administrator access.
+
+Email sending, password recovery/reset links, the template's private test endpoint,
+and example item routes are removed. No email verification or refresh-token flow is
+implemented. The inherited JWT lifetime remains configurable.
+
+### Backend checks and disposable test database
+
+From the repository root, build the current image and start the database. Create a
+separate disposable test database before running pytest. The inner single quotes
+below work in both PowerShell and macOS/Linux shells:
+
+```sh
+docker compose build backend worker
+docker compose up -d --wait db
+# Create once; reuse only if this is already a disposable test database.
+docker compose exec db sh -c 'createdb -U "$POSTGRES_USER" digital_closet_test'
+docker compose run --rm backend bash scripts/tests-start.sh
+docker compose run --rm backend bash scripts/lint.sh
+# After tests pass, validate startup against the development database:
+docker compose up --build -d --wait --wait-timeout 120
+docker compose exec backend alembic current
+docker compose exec backend alembic check
+```
+
+Create `digital_closet_test` only once; if it already exists, reuse it only as a
+disposable test database. Confirm that it is different from the development
+database; the `_test` suffix alone does not establish isolation. The test command
+passes the connection URL internally and does not print it. Test fixtures refuse
+to run without `TEST_DATABASE_URL` or when its database name does not end in `_test`.
+Tests apply migrations and delete users in that test database. The separate test
+container uses the rebuilt code before the updated development backend starts.
+
+For host-side Python development/checks, use Python 3.14 and `uv sync --locked` from
+`backend/`. Do not reuse the ML virtual environment. See [backend/README.md](backend/README.md)
+for direct check commands. PostgreSQL remains private to Compose; run DB-dependent
+commands in the backend container unless you have a separate local test database.
+
 ## Prerequisites
 
-Install the following before starting:
+Choose the tools for the part you are running:
 
 - Node.js 24 (pinned in `frontend/.nvmrc`; with nvm, run `nvm use` inside `frontend/`)
 - npm
-- Python 3.12
+- Python 3.12 for the local ML service, in the root `.venv-type-v2/` environment
+- Python 3.14 and uv for host-side BE-1 development, in `backend/.venv/`
+- Docker with Compose for the BE-1 stack; its image includes Python 3.14
 - Git
 
 ## Frontend Setup
@@ -73,9 +237,11 @@ npm run dev
 
 This opens the Vite frontend on port `5173`. Local ML suggestions will not work unless the Python backend is also running.
 
-## Full App / ML Backend Setup
+## Frontend and ML Setup (Python 3.12)
 
-The normal full-development command expects a Python virtual environment named `.venv-type-v2` at the repository root.
+The combined frontend/ML command expects `.venv-type-v2` at the repository root.
+This is separate from the BE-1 environment in `backend/.venv/`; do not share their
+dependencies. In the following commands, `python` must resolve to Python 3.12.
 
 Create and prepare it in Windows PowerShell:
 
@@ -88,13 +254,16 @@ pip install -r ml\requirements.txt
 
 > **Current limitation:** `ml/requirements.txt` is being cleaned up and may not yet include every package required by the active category/color backend. Coordinate with the project owner if installation reports a missing Python dependency.
 
-After installing the Python environment and obtaining the required model artifacts, start the complete application with:
+After installing the ML environment and obtaining the required model artifacts,
+start the frontend and local ML service with:
 
 ```bash
 npm start
 ```
 
-`npm start` launches both processes with separate `FRONTEND` and `BACKEND` log prefixes. No second terminal or manual environment activation is required after the environment has been created.
+`npm start` launches both processes with separate `FRONTEND` and `BACKEND` log
+prefixes. Here `BACKEND` means the ML service, not BE-1. No second terminal or manual
+environment activation is required after the environment has been created.
 
 ## Local ML Artifacts
 
@@ -194,7 +363,9 @@ Before committing, review `git status` and verify that canonical workbooks or ma
 - Some historical ML names still use `v2`, `current`, `final`, or experiment-specific naming even when parts of those files support the current pipeline.
 - Raw and held-out image datasets require a separate authorized handoff because they are not stored in normal Git.
 
-## First-Time Checklist
+## First-Time Frontend and ML Checklist
+
+For BE-1, use the separate Docker setup and backend checks above.
 
 - [ ] Clone the repository.
 - [ ] Run `npm ci` inside `frontend/`.

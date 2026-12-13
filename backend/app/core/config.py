@@ -1,0 +1,80 @@
+from pathlib import Path
+from typing import Self
+from urllib.parse import quote
+
+from pydantic import (
+    EmailStr,
+    Field,
+    PostgresDsn,
+    computed_field,
+    field_validator,
+    model_validator,
+)
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=Path(__file__).resolve().parents[3] / ".env",
+        env_ignore_empty=True,
+        extra="ignore",
+        hide_input_in_errors=True,
+    )
+    API_V1_STR: str = "/api/v1"
+    PROJECT_NAME: str = "Digital Closet"
+    SECRET_KEY: str = Field(min_length=32)
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = Field(default=60 * 24 * 8, gt=0)
+    FRONTEND_HOST: str = "http://localhost:5173"
+
+    # Compose supplies separate fields, so passwords do not need URL escaping.
+    POSTGRES_SERVER: str = "db"
+    POSTGRES_PORT: int = 5432
+    POSTGRES_USER: str = "digital_closet"
+    POSTGRES_PASSWORD: str = ""
+    POSTGRES_DB: str = "digital_closet"
+    DATABASE_URL: PostgresDsn | None = None
+
+    FIRST_SUPERUSER: EmailStr
+    FIRST_SUPERUSER_PASSWORD: str = Field(min_length=8, max_length=128)
+
+    @field_validator("DATABASE_URL", mode="before")
+    @classmethod
+    def _use_psycopg_driver(cls, value: str | PostgresDsn | None) -> str | None:
+        if value is None:
+            return None
+        database_url = str(value)
+        for scheme in ("postgres://", "postgresql://"):
+            if database_url.startswith(scheme):
+                return database_url.replace(scheme, "postgresql+psycopg://", 1)
+        return database_url
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def database_uri(self) -> PostgresDsn:
+        if self.DATABASE_URL is not None:
+            return self.DATABASE_URL
+        return PostgresDsn.build(
+            scheme="postgresql+psycopg",
+            username=quote(self.POSTGRES_USER, safe=""),
+            password=quote(self.POSTGRES_PASSWORD, safe=""),
+            host=self.POSTGRES_SERVER,
+            port=self.POSTGRES_PORT,
+            path=self.POSTGRES_DB,
+        )
+
+    @model_validator(mode="after")
+    def _reject_placeholder_secrets(self) -> Self:
+        values = [self.SECRET_KEY, self.FIRST_SUPERUSER_PASSWORD]
+        if self.DATABASE_URL is None:
+            values.append(self.POSTGRES_PASSWORD)
+        else:
+            values.extend(host["password"] or "" for host in self.DATABASE_URL.hosts())
+        if any(
+            not value or value == "changethis" or value.startswith("replace-")
+            for value in values
+        ):
+            raise ValueError("Replace placeholder secrets before starting the backend")
+        return self
+
+
+settings = Settings()  # type: ignore # ty: ignore[unused-ignore-comment]
