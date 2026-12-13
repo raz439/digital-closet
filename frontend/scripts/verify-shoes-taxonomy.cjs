@@ -26,7 +26,12 @@ function load(file, overrides = {}) {
   );
   return module.exports;
 }
-const t = load('src/lib/supabase.ts');
+const t = load('src/lib/wardrobe.ts');
+const shoeRules = load('src/lib/shoesTaxonomy.ts');
+assert.deepEqual(shoeRules.BOOT_LENGTH_OPTIONS, ['ankle', 'mid calf', 'knee high', 'over the knee']);
+assert.deepEqual(shoeRules.getShoeBootLengthOptions('Boots'), shoeRules.BOOT_LENGTH_OPTIONS);
+assert.deepEqual(shoeRules.getShoeBootLengthOptions('Heels'), []);
+
 const full = ['flat', 'low heel', 'mid heel', 'high heel', 'platform'];
 const expected = {
   Sneakers: ['flat', 'platform'],
@@ -44,6 +49,7 @@ assert.deepEqual(t.getTypeOptions('shoes'), Object.keys(expected));
 assert.equal(t.getTypeOptions('shoes').includes('Platform'), false);
 assert.deepEqual(t.HEEL_HEIGHT_OPTIONS, full);
 for (const [type, heels] of Object.entries(expected)) {
+  assert.deepEqual(shoeRules.SHOE_RULES[type.toLowerCase()], { patterns, heels, bootLengths: type === 'Boots' ? ['ankle', 'mid calf', 'knee high', 'over the knee'] : [] });
   assert.deepEqual(t.getHeelHeightOptions('shoes', type), heels);
   assert.deepEqual(
     t.getBootLengthOptions('shoes', type),
@@ -246,7 +252,7 @@ const hooks = {
 const noop = () => null;
 const deps = {
   react: hooks,
-  '../lib/supabase': t,
+  '../lib/wardrobe': t,
   'lucide-react': new Proxy({}, { get: () => noop }),
   './BrandAutocomplete': { BrandAutocomplete: noop },
   './SelectDropdown': { SelectDropdown: noop },

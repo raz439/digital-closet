@@ -1,4 +1,4 @@
-import { COLOR_OPTIONS } from './supabase';
+import { COLOR_OPTIONS } from './wardrobe';
 
 const COLOR_PREDICTION_ENDPOINT = '/api/color-prediction';
 const COLOR_PREDICTION_TIMEOUT_MS = 45_000;

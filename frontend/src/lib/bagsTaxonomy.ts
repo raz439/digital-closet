@@ -1,5 +1,18 @@
 export const BAG_TYPES = ['Handbag / Shoulder Bag', 'Clutch', 'Backpack', 'Other'];
 export const BAG_PATTERN_OPTIONS = ['solid', 'animal print', 'sequins / glitter', 'other'];
+export function getBagPatternOptions(): string[] {
+  return BAG_PATTERN_OPTIONS;
+}
+export const BAG_SIZE_OPTIONS = ['small', 'medium', 'large'];
+export const BAG_RULES: Record<string, { patterns: string[]; sizes: string[] }> = {
+  'handbag / shoulder bag': { patterns: BAG_PATTERN_OPTIONS, sizes: BAG_SIZE_OPTIONS },
+  clutch: { patterns: BAG_PATTERN_OPTIONS, sizes: [] },
+  backpack: { patterns: BAG_PATTERN_OPTIONS, sizes: [] },
+  other: { patterns: BAG_PATTERN_OPTIONS, sizes: [] },
+};
+export function getBagTypeSizeOptions(type: string): string[] {
+  return type === 'Handbag / Shoulder Bag' ? BAG_RULES['handbag / shoulder bag'].sizes : [];
+}
 const REGULAR_BAG_ALIASES = new Set([
   'handbag',
   'handbags',
@@ -48,7 +61,7 @@ export function normalizeBagsItem<T extends BagAttributes>(item: T): T {
       next.sub_category = 'Backpack';
     else next.sub_category = 'Other';
   }
-  next.pattern = BAG_PATTERN_OPTIONS.find((value) => value === item.pattern?.trim().toLowerCase());
+  next.pattern = getBagPatternOptions().find((value) => value === item.pattern?.trim().toLowerCase());
   const legacy = { ...item.legacy_bag_attributes };
   for (const key of ['sub_category', 'pattern'] as const) {
     const original = item[key];

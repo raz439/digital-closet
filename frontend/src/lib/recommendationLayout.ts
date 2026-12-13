@@ -1,5 +1,5 @@
-import { ClothingItem, normalizeCategory } from './supabase';
-import type { Category } from './supabase';
+import { ClothingItem, normalizeCategory } from './wardrobe';
+import type { Category } from './wardrobe';
 import type { VisibleImageBounds } from './imageStorage';
 import { getOutfitCanvasSizeForCategory } from './outfitLayout';
 import type { OutfitCanvasLayout } from './outfitLayout';

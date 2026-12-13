@@ -1,4 +1,4 @@
-import { ClothingItem } from '../lib/supabase';
+import { ClothingItem } from '../lib/wardrobe';
 import { ClothingCard } from './ClothingCard';
 import { Plus, Shirt } from 'lucide-react';
 

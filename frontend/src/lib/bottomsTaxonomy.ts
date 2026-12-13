@@ -1,4 +1,5 @@
-import { STANDARD_PANTS_LENGTHS, STANDARD_RISES } from './topsTaxonomy';
+export const STANDARD_PANTS_LENGTHS = ['short', 'knee length', '3/4 length', 'ankle length', 'full length'];
+export const STANDARD_RISES = ['low rise', 'mid rise', 'high rise'];
 export const BOTTOM_TYPES = ['Jeans', 'Pants', 'Sweatpants', 'Leggings', 'Skirt', 'Other'];
 export interface BottomTypeRules {
   fits: string[];
@@ -18,7 +19,7 @@ const jeans = [
 ];
 const pants = ['slim', 'regular', 'loose', 'flowy', 'tailored'];
 const skirtLengths = ['mini', 'midi', 'maxi'];
-const BOTTOM_RULES: Record<string, BottomTypeRules> = {
+export const BOTTOM_RULES: Record<string, BottomTypeRules> = {
   jeans: {
     fits: jeans,
     lengths: STANDARD_PANTS_LENGTHS,
@@ -93,6 +94,7 @@ const BOTTOM_RULES: Record<string, BottomTypeRules> = {
     textures: [],
   },
 };
+
 const EMPTY_RULES: BottomTypeRules = {
   fits: [],
   lengths: [],

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Check, Loader2, Pencil, RefreshCw, Save, Sparkles, X } from 'lucide-react';
-import { ClothingItem, getLocalItems, normalizeCategory } from '../lib/supabase';
+import { ClothingItem, getLocalItems, normalizeCategory } from '../lib/wardrobe';
 import type { OutfitCanvasLayout } from '../lib/outfitLayout';
 import {
   generateOutfits,

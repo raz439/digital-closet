@@ -4,7 +4,7 @@ import {
   STYLE_OPTIONS,
   normalizeCategory,
   normalizeHeelHeight,
-} from './supabase';
+} from './wardrobe';
 
 export interface RecommendationContext {
   rawOccasion?: string;

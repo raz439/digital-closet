@@ -6,7 +6,7 @@ import {
   useEffect,
   useState,
 } from 'react';
-import type { ClothingItem } from './supabase';
+import type { ClothingItem } from './wardrobe';
 
 const DATABASE_NAME = 'digital-closet';
 const DATABASE_VERSION = 1;

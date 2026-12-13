@@ -1,4 +1,6 @@
-import { STANDARD_PATTERN_OPTIONS, STANDARD_PANTS_LENGTHS, STANDARD_SLEEVES } from './topsTaxonomy';
+export const STANDARD_PATTERN_OPTIONS = ['solid', 'stripes', 'floral', 'plaid', 'animal print', 'graphic / printed', 'polka dots', 'sequins / glitter', 'other'];
+export const STANDARD_PANTS_LENGTHS = ['short', 'knee length', '3/4 length', 'ankle length', 'full length'];
+export const STANDARD_SLEEVES = ['sleeveless', 'short sleeve', 'long sleeve'];
 export const DRESS_TYPES = ['Dress', 'Jumpsuit', 'Other'];
 export interface DressTypeRules {
   fits: string[];
@@ -14,7 +16,7 @@ const common = {
   patterns: STANDARD_PATTERN_OPTIONS,
   textures: [],
 };
-const DRESS_RULES: Record<string, DressTypeRules> = {
+export const DRESS_RULES: Record<string, DressTypeRules> = {
   dress: {
     ...common,
     fits: ['slim', 'regular', 'loose', 'flowy'],
@@ -31,6 +33,7 @@ const DRESS_RULES: Record<string, DressTypeRules> = {
     lengths: ['mini', 'midi', 'maxi', ...STANDARD_PANTS_LENGTHS],
   },
 };
+
 const EMPTY_RULES: DressTypeRules = {
   fits: [],
   lengths: [],

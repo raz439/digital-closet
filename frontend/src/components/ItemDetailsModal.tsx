@@ -19,7 +19,7 @@ import {
   getBagSizeOptions,
   getCategoryLabel,
   normalizeCategory,
-} from '../lib/supabase';
+} from '../lib/wardrobe';
 import { useResolvedImageUrl } from '../lib/imageStorage';
 
 interface ItemDetailsModalProps {

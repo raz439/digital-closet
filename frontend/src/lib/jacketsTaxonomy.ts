@@ -1,4 +1,5 @@
-import { STANDARD_PATTERN_OPTIONS, STANDARD_TOP_LENGTHS } from './topsTaxonomy';
+export const STANDARD_PATTERN_OPTIONS = ['solid', 'stripes', 'floral', 'plaid', 'animal print', 'graphic / printed', 'polka dots', 'sequins / glitter', 'other'];
+export const STANDARD_TOP_LENGTHS = ['cropped', 'regular', 'long'];
 export const JACKETS_TYPES = ['Blazer', 'Coat', 'Jacket', 'Other'];
 const FITS = ['slim', 'regular', 'loose', 'oversized', 'tailored'];
 export interface JacketsTypeRules {
@@ -7,7 +8,7 @@ export interface JacketsTypeRules {
   sleeves: string[];
   patterns: string[];
 }
-const JACKETS_RULES: Record<string, JacketsTypeRules> = {
+export const JACKETS_RULES: Record<string, JacketsTypeRules> = {
   blazer: {
     fits: FITS,
     lengths: STANDARD_TOP_LENGTHS,
@@ -33,6 +34,7 @@ const JACKETS_RULES: Record<string, JacketsTypeRules> = {
     patterns: STANDARD_PATTERN_OPTIONS,
   },
 };
+
 const EMPTY_RULES: JacketsTypeRules = { fits: [], lengths: [], sleeves: [], patterns: [] };
 export function getJacketsTypeRules(type: string): JacketsTypeRules {
   return JACKETS_RULES[type.trim().toLowerCase()] ?? EMPTY_RULES;

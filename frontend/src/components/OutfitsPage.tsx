@@ -17,7 +17,7 @@ import {
   Season,
   normalizeCategory,
   Category,
-} from '../lib/supabase';
+} from '../lib/wardrobe';
 import type { OutfitCanvasLayout } from '../lib/outfitLayout';
 import { OutfitRecommendations } from './OutfitRecommendations';
 import { LookbookComposition } from './LookbookComposition';

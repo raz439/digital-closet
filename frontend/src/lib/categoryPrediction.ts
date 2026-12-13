@@ -1,4 +1,4 @@
-import { CATEGORY_OPTIONS, normalizeCategory, type Category } from './supabase';
+import { CATEGORY_OPTIONS, normalizeCategory, type Category } from './wardrobe';
 
 const CATEGORY_PREDICTION_ENDPOINT = '/api/category-prediction';
 // The TensorFlow model can need a noticeably longer first inference on a

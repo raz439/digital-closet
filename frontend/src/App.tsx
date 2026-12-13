@@ -23,7 +23,7 @@ import {
   addLocalOutfit,
   updateLocalOutfit,
   deleteLocalOutfit,
-} from './lib/supabase';
+} from './lib/wardrobe';
 import { Navigation } from './components/Navigation';
 import { FilterBar, Filters } from './components/FilterBar';
 import { ClosetGrid } from './components/ClosetGrid';

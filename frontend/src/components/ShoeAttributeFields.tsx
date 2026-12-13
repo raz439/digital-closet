@@ -3,7 +3,7 @@ import {
   getBootLengthOptions,
   getHeelHeightOptions,
   getPatternOptions,
-} from '../lib/supabase';
+} from '../lib/wardrobe';
 import { SelectDropdown } from './SelectDropdown';
 
 interface ShoeAttributeFieldsProps {

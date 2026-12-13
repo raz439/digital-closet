@@ -38,7 +38,7 @@ import {
   itemTypeHasSleeveLength,
   getSleeveOptions,
   getValidSleeveLength,
-} from '../lib/supabase';
+} from '../lib/wardrobe';
 import { KnitwearAttributeFields } from './KnitwearAttributeFields';
 import { ShoeAttributeFields } from './ShoeAttributeFields';
 import { DressAttributeFields } from './DressAttributeFields';

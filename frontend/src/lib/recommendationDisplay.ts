@@ -6,8 +6,8 @@ import type { OutfitCanvasLayout } from './outfitLayout';
 import type { RecommendationContext, RecommendedOutfit } from './outfitRecommendations';
 import { createRecommendationCoreLayouts } from './recommendationLayout';
 import type { RecommendationLayoutItem } from './recommendationLayout';
-import { normalizeCategory } from './supabase';
-import type { ClothingItem } from './supabase';
+import { normalizeCategory } from './wardrobe';
+import type { ClothingItem } from './wardrobe';
 
 // Helpers that turn a recommended outfit into what the screens show:
 // its pieces, their layout on the canvas, and a short label.

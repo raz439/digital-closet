@@ -23,8 +23,15 @@ function load(file, overrides = {}) {
   new Function('require', 'module', 'exports', code)(resolve, module, module.exports);
   return module.exports;
 }
-const t = load('src/lib/supabase.ts');
+const t = load('src/lib/wardrobe.ts');
 const rules = load('src/lib/topsTaxonomy.ts');
+const accessoryRules = load('src/lib/accessoriesTaxonomy.ts');
+assert.deepEqual(accessoryRules.ACCESSORY_TYPES, ['Belt', 'Scarf', 'Hat', 'Sunglasses', 'Jewelry', 'Watch', 'Hair Accessories', 'Gloves & Socks', 'Other']);
+for (const type of accessoryRules.ACCESSORY_TYPES) {
+  assert.deepEqual(accessoryRules.ACCESSORY_RULES[type.toLowerCase()].patterns, ['Jewelry', 'Watch'].includes(type) ? [] : ['solid', 'animal print', 'sequins / glitter', 'other']);
+  assert.deepEqual(t.getPatternOptions('accessories', type), ['Jewelry', 'Watch'].includes(type) ? [] : ['solid', 'animal print', 'sequins / glitter', 'other']);
+}
+
 const expected = {
   'T-Shirt': {
     sleeves: [],
@@ -71,6 +78,9 @@ const expected = {
 };
 assert.deepEqual(t.getTypeOptions('tops'), Object.keys(expected));
 for (const [type, e] of Object.entries(expected)) {
+  const { patterns, ...direct } = rules.getTopTypeRules(type);
+  assert.deepEqual(direct, e);
+  assert.deepEqual(patterns, ['solid', 'stripes', 'floral', 'plaid', 'animal print', 'graphic / printed', 'polka dots', 'sequins / glitter', 'other']);
   assert.deepEqual(t.getSleeveOptions('tops', type), e.sleeves);
   assert.equal(t.itemTypeHasSleeveLength('tops', type), e.sleeves.length > 0);
   assert.deepEqual(t.getItemLengthOptions('tops', type), e.lengths);
@@ -211,7 +221,7 @@ const hooks = {
 const noop = () => null;
 const deps = {
   react: hooks,
-  '../lib/supabase': t,
+  '../lib/wardrobe': t,
   '../lib/topsTaxonomy': rules,
   'lucide-react': new Proxy({}, { get: () => noop }),
   './BrandAutocomplete': { BrandAutocomplete: noop },
