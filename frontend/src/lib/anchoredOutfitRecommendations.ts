@@ -1,4 +1,4 @@
-import { ClothingItem, normalizeCategory } from './supabase';
+import { ClothingItem, normalizeCategory } from './wardrobe';
 import { canAddAccessory, generateOutfits } from './outfitRecommendations';
 import type { RecommendedOutfit, RecommendationContext } from './outfitRecommendations';
 

@@ -1,34 +1,65 @@
-import { JACKETS_TYPES, getJacketsTypeRules, normalizeJacketsItem } from './jacketsTaxonomy';
-export { normalizeJacketsItem } from './jacketsTaxonomy';
-import { KNITWEAR_TYPES, getKnitwearTypeRules, normalizeKnitwearItem } from './knitwearTaxonomy';
-export { normalizeKnitwearItem } from './knitwearTaxonomy';
-import { BAG_TYPES, BAG_PATTERN_OPTIONS, normalizeBagsItem } from './bagsTaxonomy';
-export { normalizeBagsItem } from './bagsTaxonomy';
+import {
+  JACKETS_TYPES,
+  getJacketsTypeRules as getJacketsTypeRulesWithOptions,
+  normalizeJacketsItem as normalizeJacketsItemWithOptions,
+} from './jacketsTaxonomy';
+import {
+  KNITWEAR_TYPES,
+  getKnitwearTypeRules as getKnitwearTypeRulesWithOptions,
+  normalizeKnitwearItem as normalizeKnitwearItemWithOptions,
+} from './knitwearTaxonomy';
+import {
+  BAG_TYPES,
+  getBagPatternOptions,
+  getBagTypeSizeOptions,
+  normalizeBagsItem as normalizeBagsItemWithOptions,
+} from './bagsTaxonomy';
+import { ACCESSORY_TYPES, getAccessoryPatternOptions } from './accessoriesTaxonomy';
+export { BAG_SIZE_OPTIONS } from './bagsTaxonomy';
+export { BOOT_LENGTH_OPTIONS } from './shoesTaxonomy';
 import {
   SHOE_TYPES,
-  SHOE_PATTERN_OPTIONS,
+  getShoePatternOptions,
+  getShoeBootLengthOptions,
   GENERAL_SHOE_HEEL_HEIGHT_OPTIONS,
   getShoeHeelHeightOptions,
   getValidShoeHeelHeight,
   normalizeShoeHeelHeight,
-  normalizeShoesItem,
+  normalizeShoesItem as normalizeShoesItemWithOptions,
 } from './shoesTaxonomy';
-export { normalizeShoesItem } from './shoesTaxonomy';
-import { DRESS_TYPES, getDressTypeRules, normalizeDressesItem } from './dressesTaxonomy';
-export { normalizeDressesItem } from './dressesTaxonomy';
-import { BOTTOM_TYPES, getBottomTypeRules, normalizeBottomsItem } from './bottomsTaxonomy';
-export { normalizeBottomsItem } from './bottomsTaxonomy';
+import {
+  DRESS_TYPES,
+  getDressTypeRules as getDressTypeRulesWithOptions,
+  normalizeDressesItem as normalizeDressesItemWithOptions,
+} from './dressesTaxonomy';
+import {
+  BOTTOM_TYPES,
+  getBottomTypeRules as getBottomTypeRulesWithOptions,
+  normalizeBottomsItem as normalizeBottomsItemWithOptions,
+} from './bottomsTaxonomy';
 import {
   TOP_TYPES,
-  TOP_PATTERN_OPTIONS,
+  getTopPatternOptions,
   TOP_TEXTURE_MATERIAL_OPTIONS,
-  getTopTypeRules,
-  normalizeTopsItem,
+  getTopTypeRules as getTopTypeRulesWithOptions,
+  normalizeTopsItem as normalizeTopsItemWithOptions,
 } from './topsTaxonomy';
-export { normalizeTopsItem } from './topsTaxonomy';
+
+const getTopTypeRules = getTopTypeRulesWithOptions;
+const getBottomTypeRules = getBottomTypeRulesWithOptions;
+const getDressTypeRules = getDressTypeRulesWithOptions;
+const getKnitwearTypeRules = getKnitwearTypeRulesWithOptions;
+const getJacketsTypeRules = getJacketsTypeRulesWithOptions;
+export const normalizeTopsItem = normalizeTopsItemWithOptions;
+export const normalizeBottomsItem = normalizeBottomsItemWithOptions;
+export const normalizeDressesItem = normalizeDressesItemWithOptions;
+export const normalizeKnitwearItem = normalizeKnitwearItemWithOptions;
+export const normalizeJacketsItem = normalizeJacketsItemWithOptions;
+export const normalizeBagsItem = normalizeBagsItemWithOptions;
+export const normalizeShoesItem = normalizeShoesItemWithOptions;
 
 // Types for wardrobe application
-// Note: Using localStorage instead of Supabase for local persistence
+// Browser persistence uses localStorage.
 
 export type Category =
   | 'tops'
@@ -116,17 +147,7 @@ const TYPE_OPTIONS_BY_CATEGORY: Record<string, string[]> = {
   'jackets-coats': JACKETS_TYPES,
   shoes: SHOE_TYPES,
   bags: BAG_TYPES,
-  accessories: [
-    'Belt',
-    'Scarf',
-    'Hat',
-    'Sunglasses',
-    'Jewelry',
-    'Watch',
-    'Hair Accessories',
-    'Gloves & Socks',
-    'Other',
-  ],
+  accessories: ACCESSORY_TYPES,
 };
 
 export function getTypeOptions(category: Category | ''): string[] {
@@ -153,24 +174,19 @@ export const SLEEVE_OPTIONS = [
 ];
 export const HEEL_HEIGHT_OPTIONS = GENERAL_SHOE_HEEL_HEIGHT_OPTIONS;
 
-const SIMPLE_PATTERN_OPTIONS = ['solid', 'animal print', 'sequins / glitter', 'other'];
-
 function normalizeOption(value: string): string {
   return value.trim().toLowerCase();
 }
 
 export function getPatternOptions(category: Category | '', subCategory: string): string[] {
-  if (category === 'tops') return TOP_PATTERN_OPTIONS;
+  if (category === 'tops') return getTopPatternOptions();
   if (category === 'bottoms') return getBottomTypeRules(subCategory).patterns;
   if (category === 'dresses') return getDressTypeRules(subCategory).patterns;
   if (category === 'knitwear') return getKnitwearTypeRules(subCategory).patterns;
   if (category === 'jackets-coats') return getJacketsTypeRules(subCategory).patterns;
-  if (category === 'shoes') return SHOE_PATTERN_OPTIONS;
-  if (category === 'bags') return BAG_PATTERN_OPTIONS;
-  if (category === 'accessories')
-    return ['jewelry', 'watch'].includes(subCategory.trim().toLowerCase())
-      ? []
-      : SIMPLE_PATTERN_OPTIONS;
+  if (category === 'shoes') return getShoePatternOptions();
+  if (category === 'bags') return getBagPatternOptions();
+  if (category === 'accessories') return getAccessoryPatternOptions(subCategory);
   return [];
 }
 
@@ -313,13 +329,11 @@ export function getValidHeelHeight(
   return category === 'shoes' ? getValidShoeHeelHeight(subCategory, height) : '';
 }
 
-export const BOOT_LENGTH_OPTIONS = ['ankle', 'mid calf', 'knee high', 'over the knee'];
-export const BAG_SIZE_OPTIONS = ['small', 'medium', 'large'];
 export function getBootLengthOptions(category: Category | '', subCategory: string): string[] {
-  return category === 'shoes' && subCategory === 'Boots' ? BOOT_LENGTH_OPTIONS : [];
+  return category === 'shoes' ? getShoeBootLengthOptions(subCategory) : [];
 }
 export function getBagSizeOptions(category: Category | '', subCategory: string): string[] {
-  return category === 'bags' && subCategory === 'Handbag / Shoulder Bag' ? BAG_SIZE_OPTIONS : [];
+  return category === 'bags' ? getBagTypeSizeOptions(subCategory) : [];
 }
 export function getValidBootLength(
   category: Category | '',

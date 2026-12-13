@@ -8,7 +8,7 @@ import {
   Outfit,
   Season,
   normalizeCategory,
-} from '../lib/supabase';
+} from '../lib/wardrobe';
 import { FULL_IMAGE_BOUNDS, getVisibleImageBounds, StoredImage } from '../lib/imageStorage';
 import type { VisibleImageBounds } from '../lib/imageStorage';
 import { hasWhiteColor, LookImage } from '../lib/lookImageRendering';

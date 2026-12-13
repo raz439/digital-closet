@@ -1,5 +1,5 @@
 import { RecommendationContext } from './outfitRecommendations';
-import { STYLE_OPTIONS } from './supabase';
+import { STYLE_OPTIONS } from './wardrobe';
 
 const includesAny = (text: string, terms: string[]) => terms.some((term) => text.includes(term));
 

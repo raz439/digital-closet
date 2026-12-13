@@ -1,4 +1,4 @@
-import { Category, ClothingItem, normalizeCategory } from './supabase';
+import { Category, ClothingItem, normalizeCategory } from './wardrobe';
 import type { VisibleImageBounds } from './imageStorage';
 
 export interface OutfitCanvasLayout {

@@ -26,7 +26,7 @@ function load(file, dependencies = {}) {
   );
   return module.exports;
 }
-const vocabulary = load('src/lib/supabase.ts', {
+const vocabulary = load('src/lib/wardrobe.ts', {
   './topsTaxonomy': load('src/lib/topsTaxonomy.ts'),
   './bottomsTaxonomy': load('src/lib/bottomsTaxonomy.ts'),
   './dressesTaxonomy': load('src/lib/dressesTaxonomy.ts'),
@@ -35,7 +35,7 @@ const vocabulary = load('src/lib/supabase.ts', {
   './jacketsTaxonomy': load('src/lib/jacketsTaxonomy.ts'),
   './knitwearTaxonomy': load('src/lib/knitwearTaxonomy.ts'),
 });
-const parser = load('src/lib/recommendationContextParser.ts', { './supabase': vocabulary });
+const parser = load('src/lib/recommendationContextParser.ts', { './wardrobe': vocabulary });
 const examples = [
   ['work', 'Work', 'professional'],
   ['university', 'University', 'study'],
@@ -74,7 +74,7 @@ const modal = load('src/components/StyleWithAIModal.tsx', {
       icon,
     ]),
   ),
-  '../lib/supabase': vocabulary,
+  '../lib/wardrobe': vocabulary,
   '../lib/anchoredOutfitRecommendations': {
     anchoredOutfitCombinationKey: () => 'anchor|shoe',
     generateAnchoredOutfits(items, mandatory, count, context, excluded) {

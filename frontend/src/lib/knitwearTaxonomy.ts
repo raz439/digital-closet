@@ -1,4 +1,16 @@
-import { STANDARD_PATTERN_OPTIONS, STANDARD_TOP_LENGTHS, STANDARD_SLEEVES } from './topsTaxonomy';
+export const STANDARD_PATTERN_OPTIONS = [
+  'solid',
+  'stripes',
+  'floral',
+  'plaid',
+  'animal print',
+  'graphic / printed',
+  'polka dots',
+  'sequins / glitter',
+  'other',
+];
+export const STANDARD_TOP_LENGTHS = ['cropped', 'regular', 'long'];
+export const STANDARD_SLEEVES = ['sleeveless', 'short sleeve', 'long sleeve'];
 export const KNITWEAR_TYPES = ['Sweater', 'Sweatshirt', 'Hoodie', 'Cardigan', 'Knit Vest', 'Other'];
 const FITS = ['slim', 'regular', 'loose', 'oversized'];
 export interface KnitwearTypeRules {
@@ -7,7 +19,7 @@ export interface KnitwearTypeRules {
   sleeves: string[];
   patterns: string[];
 }
-const KNITWEAR_RULES: Record<string, KnitwearTypeRules> = {
+export const KNITWEAR_RULES: Record<string, KnitwearTypeRules> = {
   sweater: {
     fits: FITS,
     lengths: STANDARD_TOP_LENGTHS,
@@ -45,6 +57,7 @@ const KNITWEAR_RULES: Record<string, KnitwearTypeRules> = {
     patterns: STANDARD_PATTERN_OPTIONS,
   },
 };
+
 const EMPTY_RULES: KnitwearTypeRules = { fits: [], lengths: [], sleeves: [], patterns: [] };
 export function getKnitwearTypeRules(type: string): KnitwearTypeRules {
   return KNITWEAR_RULES[type.trim().toLowerCase()] ?? EMPTY_RULES;

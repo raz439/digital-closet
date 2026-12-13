@@ -1,5 +1,5 @@
 import { Heart, Trash2, ImagePlus } from 'lucide-react';
-import { ClothingItem } from '../lib/supabase';
+import { ClothingItem } from '../lib/wardrobe';
 import { useResolvedImageUrl } from '../lib/imageStorage';
 
 interface ClothingCardProps {

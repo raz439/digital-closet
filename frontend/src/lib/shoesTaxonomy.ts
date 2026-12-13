@@ -10,6 +10,9 @@ export const SHOE_TYPES = [
   'Other',
 ];
 export const SHOE_PATTERN_OPTIONS = ['solid', 'animal print', 'sequins / glitter', 'other'];
+export function getShoePatternOptions(): string[] {
+  return SHOE_PATTERN_OPTIONS;
+}
 export const GENERAL_SHOE_HEEL_HEIGHT_OPTIONS = [
   'flat',
   'low heel',
@@ -17,21 +20,39 @@ export const GENERAL_SHOE_HEEL_HEIGHT_OPTIONS = [
   'high heel',
   'platform',
 ];
+export const BOOT_LENGTH_OPTIONS = ['ankle', 'mid calf', 'knee high', 'over the knee'];
 const PLATFORM_ONLY = ['flat', 'platform'];
-const SHOE_HEELS: Record<string, string[]> = {
-  sneakers: PLATFORM_ONLY,
-  sandals: PLATFORM_ONLY,
-  heels: ['low heel', 'mid heel', 'high heel'],
-  'ballet flats': [],
-  boots: GENERAL_SHOE_HEEL_HEIGHT_OPTIONS,
-  loafers: PLATFORM_ONLY,
-  'flip flops': PLATFORM_ONLY,
-  mules: PLATFORM_ONLY,
-  // Preserve the previous general list for legacy Other shoes.
-  other: GENERAL_SHOE_HEEL_HEIGHT_OPTIONS,
+export const SHOE_RULES: Record<
+  string,
+  { patterns: string[]; heels: string[]; bootLengths: string[] }
+> = {
+  sneakers: { patterns: SHOE_PATTERN_OPTIONS, heels: PLATFORM_ONLY, bootLengths: [] },
+  sandals: { patterns: SHOE_PATTERN_OPTIONS, heels: PLATFORM_ONLY, bootLengths: [] },
+  heels: {
+    patterns: SHOE_PATTERN_OPTIONS,
+    heels: ['low heel', 'mid heel', 'high heel'],
+    bootLengths: [],
+  },
+  'ballet flats': { patterns: SHOE_PATTERN_OPTIONS, heels: [], bootLengths: [] },
+  boots: {
+    patterns: SHOE_PATTERN_OPTIONS,
+    heels: GENERAL_SHOE_HEEL_HEIGHT_OPTIONS,
+    bootLengths: BOOT_LENGTH_OPTIONS,
+  },
+  loafers: { patterns: SHOE_PATTERN_OPTIONS, heels: PLATFORM_ONLY, bootLengths: [] },
+  'flip flops': { patterns: SHOE_PATTERN_OPTIONS, heels: PLATFORM_ONLY, bootLengths: [] },
+  mules: { patterns: SHOE_PATTERN_OPTIONS, heels: PLATFORM_ONLY, bootLengths: [] },
+  other: {
+    patterns: SHOE_PATTERN_OPTIONS,
+    heels: GENERAL_SHOE_HEEL_HEIGHT_OPTIONS,
+    bootLengths: [],
+  },
 };
+export function getShoeBootLengthOptions(type: string): string[] {
+  return type === 'Boots' ? SHOE_RULES.boots.bootLengths : [];
+}
 export function getShoeHeelHeightOptions(type: string): string[] {
-  return SHOE_HEELS[type.trim().toLowerCase()] ?? [];
+  return SHOE_RULES[type.trim().toLowerCase()]?.heels ?? [];
 }
 
 /** General legacy normalization keeps the existing recommendation helper's behavior. */
@@ -107,7 +128,7 @@ export function normalizeShoesItem<T extends ShoeAttributes>(item: T): T {
     next.sub_category = 'Heels';
   next.heel_height = getValidShoeHeelHeight(next.sub_category ?? '', height) || undefined;
   const pattern = item.pattern?.trim().toLowerCase();
-  next.pattern = SHOE_PATTERN_OPTIONS.find((option) => option === pattern);
+  next.pattern = getShoePatternOptions().find((option) => option === pattern);
   const legacy = { ...item.legacy_shoe_attributes };
   for (const key of ['sub_category', 'shoe_type', 'heel_height', 'pattern'] as const) {
     const original = item[key];

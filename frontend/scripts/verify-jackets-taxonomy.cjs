@@ -26,7 +26,8 @@ function load(file, overrides = {}) {
   );
   return module.exports;
 }
-const t = load('src/lib/supabase.ts');
+const t = load('src/lib/wardrobe.ts');
+const categoryRules = load('src/lib/jacketsTaxonomy.ts');
 const fits = ['slim', 'regular', 'loose', 'oversized', 'tailored'];
 const lengths = ['cropped', 'regular', 'long'];
 const sleeves = [];
@@ -49,6 +50,7 @@ const expected = {
 };
 assert.deepEqual(t.getTypeOptions('jackets-coats'), Object.keys(expected));
 for (const [type, e] of Object.entries(expected)) {
+  assert.deepEqual(categoryRules.getJacketsTypeRules(type), { ...e, lengths });
   assert.deepEqual(t.getFitOptions('jackets-coats', type), e.fits);
   assert.deepEqual(t.getItemLengthOptions('jackets-coats', type), lengths);
   assert.deepEqual(t.getSleeveOptions('jackets-coats', type), e.sleeves);
@@ -242,7 +244,7 @@ const hooks = {
 const noop = () => null;
 const deps = {
   react: hooks,
-  '../lib/supabase': t,
+  '../lib/wardrobe': t,
   'lucide-react': new Proxy({}, { get: () => noop }),
   './BrandAutocomplete': { BrandAutocomplete: noop },
   './SelectDropdown': { SelectDropdown: noop },

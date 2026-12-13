@@ -4,7 +4,7 @@ import {
   getItemLengthOptions,
   getPatternOptions,
   getRiseOptions,
-} from '../lib/supabase';
+} from '../lib/wardrobe';
 import { SelectDropdown } from './SelectDropdown';
 
 interface BottomAttributeFieldsProps {

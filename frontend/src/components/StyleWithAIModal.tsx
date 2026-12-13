@@ -1,7 +1,7 @@
 import type { FormEvent } from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Check, Loader2, Pencil, RefreshCw, Save, X } from 'lucide-react';
-import { ClothingItem, getCategoryLabel, normalizeCategory } from '../lib/supabase';
+import { ClothingItem, getCategoryLabel, normalizeCategory } from '../lib/wardrobe';
 import type { OutfitCanvasLayout } from '../lib/outfitLayout';
 import {
   anchoredOutfitCombinationKey,

@@ -10,14 +10,6 @@ export const STANDARD_PATTERN_OPTIONS = [
   'other',
 ];
 export const STANDARD_TOP_LENGTHS = ['cropped', 'regular', 'long'];
-export const STANDARD_PANTS_LENGTHS = [
-  'short',
-  'knee length',
-  '3/4 length',
-  'ankle length',
-  'full length',
-];
-export const STANDARD_RISES = ['low rise', 'mid rise', 'high rise'];
 export const STANDARD_SLEEVES = ['sleeveless', 'short sleeve', 'long sleeve'];
 export const TOP_TYPES = [
   'T-Shirt',
@@ -37,7 +29,14 @@ export const TOP_TYPE_DESCRIPTIONS: Record<string, string> = {
   Strapless: 'A top without straps or sleeves.',
   Other: 'A top that does not match the other types.',
 };
-export const TOP_PATTERN_OPTIONS = STANDARD_PATTERN_OPTIONS;
+export const TOP_CLASSIFICATION_RULES = {
+  precedenceOverSleeveTypes: ['Bodysuit', 'Button-Up Shirt'],
+  shortSleeveLengths: ['short', 'elbow'],
+  longSleeveLengths: ['3/4', 'long'],
+};
+export function getTopPatternOptions(): string[] {
+  return STANDARD_PATTERN_OPTIONS;
+}
 // Kept only for compatibility with historical records; not an active attribute.
 export const TOP_TEXTURE_MATERIAL_OPTIONS: string[] = [];
 export interface TopTypeRules {
@@ -45,53 +44,68 @@ export interface TopTypeRules {
   lengths: string[];
   fits: string[];
   shoulders: string[];
+  patterns: string[];
 }
 const BASIC = ['slim', 'regular', 'loose'];
-const TOP_RULES: Record<string, TopTypeRules> = {
+export const TOP_RULES: Record<string, TopTypeRules> = {
   't-shirt': {
     sleeves: [],
     lengths: STANDARD_TOP_LENGTHS,
     fits: [...BASIC, 'oversized'],
     shoulders: [],
+    patterns: STANDARD_PATTERN_OPTIONS,
   },
   'tank top': {
     sleeves: [],
     lengths: STANDARD_TOP_LENGTHS,
     fits: [...BASIC, 'flowy'],
     shoulders: [],
+    patterns: STANDARD_PATTERN_OPTIONS,
   },
   'button-up shirt': {
     sleeves: ['short sleeve', 'long sleeve'],
     lengths: STANDARD_TOP_LENGTHS,
     fits: [...BASIC, 'oversized'],
     shoulders: [],
+    patterns: STANDARD_PATTERN_OPTIONS,
   },
   'long sleeve top': {
     sleeves: [],
     lengths: STANDARD_TOP_LENGTHS,
     fits: [...BASIC, 'oversized', 'flowy'],
     shoulders: [],
+    patterns: STANDARD_PATTERN_OPTIONS,
   },
   bodysuit: {
     sleeves: STANDARD_SLEEVES,
     lengths: [],
     fits: ['slim', 'regular', 'flowy'],
     shoulders: [],
+    patterns: STANDARD_PATTERN_OPTIONS,
   },
   strapless: {
     sleeves: [],
     lengths: STANDARD_TOP_LENGTHS,
     fits: [...BASIC, 'flowy'],
     shoulders: [],
+    patterns: STANDARD_PATTERN_OPTIONS,
   },
   other: {
     sleeves: STANDARD_SLEEVES,
     lengths: STANDARD_TOP_LENGTHS,
     fits: [...BASIC, 'oversized', 'flowy'],
     shoulders: [],
+    patterns: STANDARD_PATTERN_OPTIONS,
   },
 };
-const EMPTY_RULES: TopTypeRules = { sleeves: [], lengths: [], fits: [], shoulders: [] };
+
+const EMPTY_RULES: TopTypeRules = {
+  sleeves: [],
+  lengths: [],
+  fits: [],
+  shoulders: [],
+  patterns: [],
+};
 export function getTopTypeRules(type: string): TopTypeRules {
   return TOP_RULES[type.trim().toLowerCase()] ?? EMPTY_RULES;
 }
@@ -154,7 +168,7 @@ export function normalizeTopsItem<T extends TopAttributes>(item: T): T {
     graphic: 'graphic / printed',
     printed: 'graphic / printed',
   };
-  next.pattern = valid(TOP_PATTERN_OPTIONS, aliases[pattern ?? ''] ?? pattern);
+  next.pattern = valid(getTopPatternOptions(), aliases[pattern ?? ''] ?? pattern);
   const legacy = { ...item.legacy_top_attributes };
   for (const key of [
     'sub_category',

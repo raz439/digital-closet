@@ -6,7 +6,7 @@ import {
   STYLE_OPTIONS,
   getCategoryLabel,
   getTypeOptions,
-} from '../lib/supabase';
+} from '../lib/wardrobe';
 import { SelectDropdown } from './SelectDropdown';
 
 export interface Filters {

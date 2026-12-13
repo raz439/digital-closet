@@ -26,11 +26,24 @@ function load(file, overrides = {}) {
   );
   return module.exports;
 }
-const t = load('src/lib/supabase.ts');
+const t = load('src/lib/wardrobe.ts');
+const bagRules = load('src/lib/bagsTaxonomy.ts');
+assert.deepEqual(bagRules.BAG_SIZE_OPTIONS, ['small', 'medium', 'large']);
+for (const type of ['Handbag / Shoulder Bag', 'Clutch', 'Backpack', 'Other']) {
+  assert.deepEqual(
+    bagRules.getBagTypeSizeOptions(type),
+    type === 'Handbag / Shoulder Bag' ? bagRules.BAG_SIZE_OPTIONS : [],
+  );
+}
+
 const types = ['Handbag / Shoulder Bag', 'Clutch', 'Backpack', 'Other'];
 const patterns = ['solid', 'animal print', 'sequins / glitter', 'other'];
 assert.deepEqual(t.getTypeOptions('bags'), types);
 for (const type of types) {
+  assert.deepEqual(bagRules.BAG_RULES[type.toLowerCase()], {
+    patterns,
+    sizes: type === 'Handbag / Shoulder Bag' ? ['small', 'medium', 'large'] : [],
+  });
   assert.deepEqual(t.getPatternOptions('bags', type), patterns);
   assert.deepEqual(
     t.getBagSizeOptions('bags', type),
@@ -175,7 +188,7 @@ const hooks = {
 const noop = () => null;
 const deps = {
   react: hooks,
-  '../lib/supabase': t,
+  '../lib/wardrobe': t,
   'lucide-react': new Proxy({}, { get: () => noop }),
   './BrandAutocomplete': { BrandAutocomplete: noop },
   './SelectDropdown': { SelectDropdown: noop },

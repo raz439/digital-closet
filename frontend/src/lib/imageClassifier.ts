@@ -1,4 +1,4 @@
-import type { AITags } from './supabase';
+import type { AITags } from './wardrobe';
 
 type RGB = {
   r: number;
