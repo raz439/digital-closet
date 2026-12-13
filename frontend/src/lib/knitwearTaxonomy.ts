@@ -1,4 +1,14 @@
-export const STANDARD_PATTERN_OPTIONS = ['solid', 'stripes', 'floral', 'plaid', 'animal print', 'graphic / printed', 'polka dots', 'sequins / glitter', 'other'];
+export const STANDARD_PATTERN_OPTIONS = [
+  'solid',
+  'stripes',
+  'floral',
+  'plaid',
+  'animal print',
+  'graphic / printed',
+  'polka dots',
+  'sequins / glitter',
+  'other',
+];
 export const STANDARD_TOP_LENGTHS = ['cropped', 'regular', 'long'];
 export const STANDARD_SLEEVES = ['sleeveless', 'short sleeve', 'long sleeve'];
 export const KNITWEAR_TYPES = ['Sweater', 'Sweatshirt', 'Hoodie', 'Cardigan', 'Knit Vest', 'Other'];

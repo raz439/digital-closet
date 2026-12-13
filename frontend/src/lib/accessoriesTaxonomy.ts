@@ -1,5 +1,13 @@
 export const ACCESSORY_TYPES = [
-  'Belt', 'Scarf', 'Hat', 'Sunglasses', 'Jewelry', 'Watch', 'Hair Accessories', 'Gloves & Socks', 'Other',
+  'Belt',
+  'Scarf',
+  'Hat',
+  'Sunglasses',
+  'Jewelry',
+  'Watch',
+  'Hair Accessories',
+  'Gloves & Socks',
+  'Other',
 ];
 export const ACCESSORY_PATTERN_OPTIONS = ['solid', 'animal print', 'sequins / glitter', 'other'];
 export const ACCESSORY_RULES: Record<string, { patterns: string[] }> = {

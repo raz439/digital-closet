@@ -1,4 +1,14 @@
-export const STANDARD_PATTERN_OPTIONS = ['solid', 'stripes', 'floral', 'plaid', 'animal print', 'graphic / printed', 'polka dots', 'sequins / glitter', 'other'];
+export const STANDARD_PATTERN_OPTIONS = [
+  'solid',
+  'stripes',
+  'floral',
+  'plaid',
+  'animal print',
+  'graphic / printed',
+  'polka dots',
+  'sequins / glitter',
+  'other',
+];
 export const STANDARD_TOP_LENGTHS = ['cropped', 'regular', 'long'];
 export const JACKETS_TYPES = ['Blazer', 'Coat', 'Jacket', 'Other'];
 const FITS = ['slim', 'regular', 'loose', 'oversized', 'tailored'];

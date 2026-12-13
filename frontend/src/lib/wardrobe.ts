@@ -1,6 +1,19 @@
-import { JACKETS_TYPES, getJacketsTypeRules as getJacketsTypeRulesWithOptions, normalizeJacketsItem as normalizeJacketsItemWithOptions } from './jacketsTaxonomy';
-import { KNITWEAR_TYPES, getKnitwearTypeRules as getKnitwearTypeRulesWithOptions, normalizeKnitwearItem as normalizeKnitwearItemWithOptions } from './knitwearTaxonomy';
-import { BAG_TYPES, getBagPatternOptions, getBagTypeSizeOptions, normalizeBagsItem as normalizeBagsItemWithOptions } from './bagsTaxonomy';
+import {
+  JACKETS_TYPES,
+  getJacketsTypeRules as getJacketsTypeRulesWithOptions,
+  normalizeJacketsItem as normalizeJacketsItemWithOptions,
+} from './jacketsTaxonomy';
+import {
+  KNITWEAR_TYPES,
+  getKnitwearTypeRules as getKnitwearTypeRulesWithOptions,
+  normalizeKnitwearItem as normalizeKnitwearItemWithOptions,
+} from './knitwearTaxonomy';
+import {
+  BAG_TYPES,
+  getBagPatternOptions,
+  getBagTypeSizeOptions,
+  normalizeBagsItem as normalizeBagsItemWithOptions,
+} from './bagsTaxonomy';
 import { ACCESSORY_TYPES, getAccessoryPatternOptions } from './accessoriesTaxonomy';
 export { BAG_SIZE_OPTIONS } from './bagsTaxonomy';
 export { BOOT_LENGTH_OPTIONS } from './shoesTaxonomy';
@@ -14,8 +27,16 @@ import {
   normalizeShoeHeelHeight,
   normalizeShoesItem as normalizeShoesItemWithOptions,
 } from './shoesTaxonomy';
-import { DRESS_TYPES, getDressTypeRules as getDressTypeRulesWithOptions, normalizeDressesItem as normalizeDressesItemWithOptions } from './dressesTaxonomy';
-import { BOTTOM_TYPES, getBottomTypeRules as getBottomTypeRulesWithOptions, normalizeBottomsItem as normalizeBottomsItemWithOptions } from './bottomsTaxonomy';
+import {
+  DRESS_TYPES,
+  getDressTypeRules as getDressTypeRulesWithOptions,
+  normalizeDressesItem as normalizeDressesItemWithOptions,
+} from './dressesTaxonomy';
+import {
+  BOTTOM_TYPES,
+  getBottomTypeRules as getBottomTypeRulesWithOptions,
+  normalizeBottomsItem as normalizeBottomsItemWithOptions,
+} from './bottomsTaxonomy';
 import {
   TOP_TYPES,
   getTopPatternOptions,

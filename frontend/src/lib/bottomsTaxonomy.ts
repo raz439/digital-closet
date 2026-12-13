@@ -1,4 +1,10 @@
-export const STANDARD_PANTS_LENGTHS = ['short', 'knee length', '3/4 length', 'ankle length', 'full length'];
+export const STANDARD_PANTS_LENGTHS = [
+  'short',
+  'knee length',
+  '3/4 length',
+  'ankle length',
+  'full length',
+];
 export const STANDARD_RISES = ['low rise', 'mid rise', 'high rise'];
 export const BOTTOM_TYPES = ['Jeans', 'Pants', 'Sweatpants', 'Leggings', 'Skirt', 'Other'];
 export interface BottomTypeRules {

@@ -28,7 +28,12 @@ function load(file, overrides = {}) {
 }
 const t = load('src/lib/wardrobe.ts');
 const shoeRules = load('src/lib/shoesTaxonomy.ts');
-assert.deepEqual(shoeRules.BOOT_LENGTH_OPTIONS, ['ankle', 'mid calf', 'knee high', 'over the knee']);
+assert.deepEqual(shoeRules.BOOT_LENGTH_OPTIONS, [
+  'ankle',
+  'mid calf',
+  'knee high',
+  'over the knee',
+]);
 assert.deepEqual(shoeRules.getShoeBootLengthOptions('Boots'), shoeRules.BOOT_LENGTH_OPTIONS);
 assert.deepEqual(shoeRules.getShoeBootLengthOptions('Heels'), []);
 
@@ -49,7 +54,11 @@ assert.deepEqual(t.getTypeOptions('shoes'), Object.keys(expected));
 assert.equal(t.getTypeOptions('shoes').includes('Platform'), false);
 assert.deepEqual(t.HEEL_HEIGHT_OPTIONS, full);
 for (const [type, heels] of Object.entries(expected)) {
-  assert.deepEqual(shoeRules.SHOE_RULES[type.toLowerCase()], { patterns, heels, bootLengths: type === 'Boots' ? ['ankle', 'mid calf', 'knee high', 'over the knee'] : [] });
+  assert.deepEqual(shoeRules.SHOE_RULES[type.toLowerCase()], {
+    patterns,
+    heels,
+    bootLengths: type === 'Boots' ? ['ankle', 'mid calf', 'knee high', 'over the knee'] : [],
+  });
   assert.deepEqual(t.getHeelHeightOptions('shoes', type), heels);
   assert.deepEqual(
     t.getBootLengthOptions('shoes', type),

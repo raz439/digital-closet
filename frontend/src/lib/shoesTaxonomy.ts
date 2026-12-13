@@ -22,16 +22,31 @@ export const GENERAL_SHOE_HEEL_HEIGHT_OPTIONS = [
 ];
 export const BOOT_LENGTH_OPTIONS = ['ankle', 'mid calf', 'knee high', 'over the knee'];
 const PLATFORM_ONLY = ['flat', 'platform'];
-export const SHOE_RULES: Record<string, { patterns: string[]; heels: string[]; bootLengths: string[] }> = {
+export const SHOE_RULES: Record<
+  string,
+  { patterns: string[]; heels: string[]; bootLengths: string[] }
+> = {
   sneakers: { patterns: SHOE_PATTERN_OPTIONS, heels: PLATFORM_ONLY, bootLengths: [] },
   sandals: { patterns: SHOE_PATTERN_OPTIONS, heels: PLATFORM_ONLY, bootLengths: [] },
-  heels: { patterns: SHOE_PATTERN_OPTIONS, heels: ['low heel', 'mid heel', 'high heel'], bootLengths: [] },
+  heels: {
+    patterns: SHOE_PATTERN_OPTIONS,
+    heels: ['low heel', 'mid heel', 'high heel'],
+    bootLengths: [],
+  },
   'ballet flats': { patterns: SHOE_PATTERN_OPTIONS, heels: [], bootLengths: [] },
-  boots: { patterns: SHOE_PATTERN_OPTIONS, heels: GENERAL_SHOE_HEEL_HEIGHT_OPTIONS, bootLengths: BOOT_LENGTH_OPTIONS },
+  boots: {
+    patterns: SHOE_PATTERN_OPTIONS,
+    heels: GENERAL_SHOE_HEEL_HEIGHT_OPTIONS,
+    bootLengths: BOOT_LENGTH_OPTIONS,
+  },
   loafers: { patterns: SHOE_PATTERN_OPTIONS, heels: PLATFORM_ONLY, bootLengths: [] },
   'flip flops': { patterns: SHOE_PATTERN_OPTIONS, heels: PLATFORM_ONLY, bootLengths: [] },
   mules: { patterns: SHOE_PATTERN_OPTIONS, heels: PLATFORM_ONLY, bootLengths: [] },
-  other: { patterns: SHOE_PATTERN_OPTIONS, heels: GENERAL_SHOE_HEEL_HEIGHT_OPTIONS, bootLengths: [] },
+  other: {
+    patterns: SHOE_PATTERN_OPTIONS,
+    heels: GENERAL_SHOE_HEEL_HEIGHT_OPTIONS,
+    bootLengths: [],
+  },
 };
 export function getShoeBootLengthOptions(type: string): string[] {
   return type === 'Boots' ? SHOE_RULES.boots.bootLengths : [];

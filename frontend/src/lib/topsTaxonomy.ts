@@ -1,4 +1,14 @@
-export const STANDARD_PATTERN_OPTIONS = ['solid', 'stripes', 'floral', 'plaid', 'animal print', 'graphic / printed', 'polka dots', 'sequins / glitter', 'other'];
+export const STANDARD_PATTERN_OPTIONS = [
+  'solid',
+  'stripes',
+  'floral',
+  'plaid',
+  'animal print',
+  'graphic / printed',
+  'polka dots',
+  'sequins / glitter',
+  'other',
+];
 export const STANDARD_TOP_LENGTHS = ['cropped', 'regular', 'long'];
 export const STANDARD_SLEEVES = ['sleeveless', 'short sleeve', 'long sleeve'];
 export const TOP_TYPES = [
@@ -89,7 +99,13 @@ export const TOP_RULES: Record<string, TopTypeRules> = {
   },
 };
 
-const EMPTY_RULES: TopTypeRules = { sleeves: [], lengths: [], fits: [], shoulders: [], patterns: [] };
+const EMPTY_RULES: TopTypeRules = {
+  sleeves: [],
+  lengths: [],
+  fits: [],
+  shoulders: [],
+  patterns: [],
+};
 export function getTopTypeRules(type: string): TopTypeRules {
   return TOP_RULES[type.trim().toLowerCase()] ?? EMPTY_RULES;
 }

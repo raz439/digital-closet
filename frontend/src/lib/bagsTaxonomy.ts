@@ -61,7 +61,9 @@ export function normalizeBagsItem<T extends BagAttributes>(item: T): T {
       next.sub_category = 'Backpack';
     else next.sub_category = 'Other';
   }
-  next.pattern = getBagPatternOptions().find((value) => value === item.pattern?.trim().toLowerCase());
+  next.pattern = getBagPatternOptions().find(
+    (value) => value === item.pattern?.trim().toLowerCase(),
+  );
   const legacy = { ...item.legacy_bag_attributes };
   for (const key of ['sub_category', 'pattern'] as const) {
     const original = item[key];

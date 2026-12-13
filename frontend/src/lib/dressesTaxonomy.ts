@@ -1,5 +1,21 @@
-export const STANDARD_PATTERN_OPTIONS = ['solid', 'stripes', 'floral', 'plaid', 'animal print', 'graphic / printed', 'polka dots', 'sequins / glitter', 'other'];
-export const STANDARD_PANTS_LENGTHS = ['short', 'knee length', '3/4 length', 'ankle length', 'full length'];
+export const STANDARD_PATTERN_OPTIONS = [
+  'solid',
+  'stripes',
+  'floral',
+  'plaid',
+  'animal print',
+  'graphic / printed',
+  'polka dots',
+  'sequins / glitter',
+  'other',
+];
+export const STANDARD_PANTS_LENGTHS = [
+  'short',
+  'knee length',
+  '3/4 length',
+  'ankle length',
+  'full length',
+];
 export const STANDARD_SLEEVES = ['sleeveless', 'short sleeve', 'long sleeve'];
 export const DRESS_TYPES = ['Dress', 'Jumpsuit', 'Other'];
 export interface DressTypeRules {
