@@ -10,10 +10,12 @@ from sqlalchemy import (
     DateTime,
     ForeignKeyConstraint,
     Index,
+    Integer,
     PrimaryKeyConstraint,
     Text,
     UniqueConstraint,
     func,
+    text,
 )
 from sqlmodel import Field, SQLModel
 
@@ -110,6 +112,80 @@ class UploadPhoto(SQLModel, table=True):
         sa_column=Column(
             DateTime(timezone=True), nullable=False, server_default=func.now()
         ),
+    )
+
+
+class ProcessingJob(SQLModel, table=True):
+    __tablename__ = "processing_job"
+    __table_args__ = (
+        PrimaryKeyConstraint("id", name="pk_processing_job"),
+        ForeignKeyConstraint(
+            ["owner_id"],
+            ["user.id"],
+            name="fk_processing_job_owner_id_user",
+            ondelete="CASCADE",
+        ),
+        ForeignKeyConstraint(
+            ["upload_id", "owner_id"],
+            ["upload_photo.id", "upload_photo.owner_id"],
+            name="fk_processing_job_upload_owner_upload_photo",
+            ondelete="CASCADE",
+        ),
+        UniqueConstraint("upload_id", name="uq_processing_job_upload_id"),
+        CheckConstraint(
+            "status IN ('queued', 'processing', 'ready_for_review', 'failed')",
+            name="ck_processing_job_status",
+        ),
+        CheckConstraint(
+            "attempts BETWEEN 0 AND 3", name="ck_processing_job_attempts_range"
+        ),
+        # Three total executions: queued jobs must have another attempt available.
+        CheckConstraint(
+            "(status = 'queued' AND attempts < 3) OR "
+            "(status <> 'queued' AND attempts >= 1)",
+            name="ck_processing_job_attempts_status",
+        ),
+        CheckConstraint(
+            "(status = 'queued' AND started_at IS NULL AND finished_at IS NULL) OR "
+            "(status = 'processing' AND started_at IS NOT NULL AND finished_at IS NULL) OR "
+            "(status IN ('ready_for_review', 'failed') "
+            "AND started_at IS NOT NULL AND finished_at IS NOT NULL)",
+            name="ck_processing_job_timestamps_status",
+        ),
+        CheckConstraint(
+            "finished_at >= started_at", name="ck_processing_job_timestamp_order"
+        ),
+        Index("ix_processing_job_owner_status", "owner_id", "status"),
+        Index(
+            "ix_processing_job_queued_id",
+            "id",
+            postgresql_where=text("status = 'queued'"),
+        ),
+        Index(
+            "ix_processing_job_processing_started_id",
+            "started_at",
+            "id",
+            postgresql_where=text("status = 'processing'"),
+        ),
+    )
+
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    owner_id: uuid.UUID = Field(nullable=False)
+    upload_id: uuid.UUID = Field(nullable=False)
+    status: str = Field(
+        default="queued",
+        sa_column=Column(Text(), nullable=False, server_default="queued"),
+    )
+    step: str | None = Field(default=None, sa_column=Column(Text(), nullable=True))
+    attempts: int = Field(
+        default=0, sa_column=Column(Integer(), nullable=False, server_default="0")
+    )
+    error: str | None = Field(default=None, sa_column=Column(Text(), nullable=True))
+    started_at: datetime | None = Field(
+        default=None, sa_column=Column(DateTime(timezone=True), nullable=True)
+    )
+    finished_at: datetime | None = Field(
+        default=None, sa_column=Column(DateTime(timezone=True), nullable=True)
     )
 
 
