@@ -17,6 +17,7 @@ from sqlalchemy import (
     func,
     text,
 )
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlmodel import Field, SQLModel
 
 
@@ -186,6 +187,81 @@ class ProcessingJob(SQLModel, table=True):
     )
     finished_at: datetime | None = Field(
         default=None, sa_column=Column(DateTime(timezone=True), nullable=True)
+    )
+
+
+class DraftGarment(SQLModel, table=True):
+    __tablename__ = "draft_garment"
+    __table_args__ = (
+        PrimaryKeyConstraint("id", name="pk_draft_garment"),
+        ForeignKeyConstraint(
+            ["owner_id"],
+            ["user.id"],
+            name="fk_draft_garment_owner_id_user",
+            ondelete="CASCADE",
+        ),
+        ForeignKeyConstraint(
+            ["upload_id", "owner_id"],
+            ["upload_photo.id", "upload_photo.owner_id"],
+            name="fk_draft_garment_upload_owner_upload_photo",
+            ondelete="CASCADE",
+        ),
+        UniqueConstraint("id", "owner_id", name="uq_draft_garment_id_owner_id"),
+        CheckConstraint(
+            "review_state IN ('pending', 'approved', 'rejected')",
+            name="ck_draft_garment_review_state",
+        ),
+        CheckConstraint(
+            "jsonb_typeof(predicted) = 'object'",
+            name="ck_draft_garment_predicted_object",
+        ),
+        CheckConstraint(
+            "jsonb_typeof(edited_values) = 'object'",
+            name="ck_draft_garment_edited_values_object",
+        ),
+        CheckConstraint(
+            "model_version ~ '[^[:space:]]'",
+            name="ck_draft_garment_model_version_nonblank",
+        ),
+        CheckConstraint(
+            "cutout_path IS NULL OR cutout_path ~ '[^[:space:]]'",
+            name="ck_draft_garment_cutout_path_nonblank",
+        ),
+        Index("ix_draft_garment_upload_owner", "upload_id", "owner_id"),
+        Index(
+            "ix_draft_garment_owner_review_created_id",
+            "owner_id",
+            "review_state",
+            "created_at",
+            "id",
+        ),
+    )
+
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    upload_id: uuid.UUID = Field(nullable=False)
+    owner_id: uuid.UUID = Field(nullable=False)
+    predicted: dict[str, Any] = Field(
+        sa_column=Column(JSONB(none_as_null=True), nullable=False)
+    )
+    model_version: str = Field(sa_column=Column(Text(), nullable=False))
+    edited_values: dict[str, Any] = Field(
+        default_factory=dict,
+        sa_column=Column(
+            JSONB(none_as_null=True), nullable=False, server_default=text("'{}'::jsonb")
+        ),
+    )
+    cutout_path: str | None = Field(
+        default=None, sa_column=Column(Text(), nullable=True)
+    )
+    review_state: str = Field(
+        default="pending",
+        sa_column=Column(Text(), nullable=False, server_default="pending"),
+    )
+    created_at: datetime = Field(
+        default_factory=get_datetime_utc,
+        sa_column=Column(
+            DateTime(timezone=True), nullable=False, server_default=func.now()
+        ),
     )
 
 
