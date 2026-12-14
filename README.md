@@ -179,14 +179,13 @@ implemented. The inherited JWT lifetime remains configurable.
 ### Backend checks and disposable test database
 
 From the repository root, build the current image and start the database. Create a
-separate disposable test database before running pytest. The inner single quotes
-below work in both PowerShell and macOS/Linux shells:
+separate disposable test database before running pytest. These commands work in
+PowerShell and macOS/Linux shells:
 
 ```sh
 docker compose build backend worker
 docker compose up -d --wait db
-# Create once; reuse only if this is already a disposable test database.
-docker compose exec db sh -c 'createdb -U "$POSTGRES_USER" digital_closet_test'
+echo "SELECT 'CREATE DATABASE digital_closet_test' WHERE NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = 'digital_closet_test') \gexec" | docker compose exec -T db sh -c 'psql -X -U "$POSTGRES_USER" -d postgres -v ON_ERROR_STOP=1'
 docker compose run --rm backend bash scripts/tests-start.sh
 docker compose run --rm backend bash scripts/lint.sh
 # After tests pass, validate startup against the development database:
@@ -195,16 +194,33 @@ docker compose exec backend alembic current
 docker compose exec backend alembic check
 ```
 
-Create `digital_closet_test` only once; if it already exists, reuse it only as a
-disposable test database. Confirm that it is different from the development
-database; the `_test` suffix alone does not establish isolation. The test command
-passes the connection URL internally and does not print it. Test fixtures refuse
-to run without `TEST_DATABASE_URL` or when its database name does not end in `_test`.
-Tests apply migrations and delete users in that test database. The separate test
-container uses the rebuilt code before the updated development backend starts.
+The creation command checks PostgreSQL's database catalog and creates
+`digital_closet_test` only when absent. It leaves existing databases unchanged and
+stops on database errors. Reuse `digital_closet_test` only as a disposable test
+database; it must be separate from development, even if the development database
+name ends in `_test`.
 
-For host-side Python development/checks, use Python 3.14 and `uv sync --locked` from
-`backend/`. Do not reuse the ML virtual environment. See [backend/README.md](backend/README.md)
+The test wrapper supplies `TEST_DATABASE_URL` for `digital_closet_test` unless
+already set in the container, without printing credentials. Before database setup,
+the fixtures require the `_test` suffix and compare effective development and test
+targets, ignoring differences in credentials and URL formatting. Unsafe or
+ambiguous targets are rejected. Tests apply migrations and delete test users.
+Do not point them at development data.
+
+Compose copies source into the image; rebuild before checking changes. The
+separate test container uses the rebuilt code before the updated development
+backend starts. Windows host pytest skips the Bash startup tests, so use Docker
+for the complete suite. Shell scripts must use LF line endings; Docker builds and
+the regression tests run the existing line-ending checks.
+
+After startup, check both health URLs and worker logs using the setup commands
+above. Confirm migrations finish before user initialization and the backend is
+not restarting. Try the changed routes in Swagger, including authentication and
+access denial where applicable. Report unavailable checks as "Not run".
+
+For host-side Python development/checks, `backend/.python-version` pins Python 3.14.
+Run `uv sync --locked` from `backend/`. Do not reuse the ML virtual environment.
+See [backend/README.md](backend/README.md)
 for direct check commands. PostgreSQL remains private to Compose; run DB-dependent
 commands in the backend container unless you have a separate local test database.
 

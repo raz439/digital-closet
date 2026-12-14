@@ -26,9 +26,15 @@ vector columns, server-side wardrobe persistence and file storage are not implem
 
 ## Agreed architecture, not implemented yet
 
-Jobs will be stored in a PostgreSQL jobs table and handled by a separate worker.
-Do not add Redis or Celery. BE-1 has the worker process, but no jobs table or job
-execution yet.
+The final backend design document is the source of truth for backend decisions.
+
+Images will be stored as private files on the server disk and accessed through
+short-lived signed links.
+
+Background jobs will use a PostgreSQL jobs table. Workers will claim jobs using
+`FOR UPDATE SKIP LOCKED`. Jobs support up to 3 retries. When a worker starts, it
+will requeue jobs stuck in processing for over 10 minutes. Do not add Redis or
+Celery. BE-1 has the worker process, but no jobs table or job execution yet.
 
 Deployment to the university VM is planned. Supabase is only a fallback if the
 VM is unavailable; it is not part of the current implementation.
@@ -94,39 +100,9 @@ configured as described in `README.md`. Never overwrite an existing `.env`.
 | `docker compose exec backend alembic check` | Check that models and the migrated schema agree |
 | `docker compose down` | Stop the stack while keeping the database volume; do not add `--volumes` |
 
-Compose does not mount backend source files. Rebuild after code changes before
-running checks in the container. PostgreSQL has no published host port, so use
-the container for database checks unless you have a separate reachable database.
-
-For pytest in Compose, run these from the repository root. The separate test
-container uses the rebuilt image without starting the updated development backend:
-
-```sh
-docker compose build backend worker
-docker compose up -d --wait db
-# Create once; reuse only if this is already a disposable test database.
-docker compose exec db sh -c 'createdb -U "$POSTGRES_USER" digital_closet_test'
-docker compose run --rm backend bash scripts/tests-start.sh
-```
-
-The wrapper supplies `TEST_DATABASE_URL` for `digital_closet_test` unless it is
-already set in the container. Confirm it names a separate disposable database.
-Tests apply migrations and delete test users. Never run them against the
-development database, even if its name ends in `_test`.
-
-From the repository root, check both health endpoints in PowerShell:
-
-```powershell
-Invoke-RestMethod http://localhost:8000/api/health
-Invoke-RestMethod http://localhost:8080/api/health
-```
-
-On macOS/Linux, use `curl --fail` with each URL. Both return `{"status":"ok"}`.
-This is a liveness check, not a continuous database readiness check. Swagger UI
-is at http://localhost:8000/docs; Caddy does not proxy `/docs`.
-
-The ML server also uses port 8000. Stop it before starting BE-1. Use
-`npm run dev` from `frontend/` alongside BE-1, not the combined `npm start`.
+See [README.md](README.md#backend-checks-and-disposable-test-database) for
+cross-platform setup, test-database safety and runtime checks. Never run tests
+against the development database, even if its name ends in `_test`.
 
 ## Frontend: before you say a task is done or open a pull request
 
@@ -143,27 +119,23 @@ from step 2.
 
 ## Backend: before you say a task is done or open a pull request
 
-Run host commands from `backend/` and Compose commands from the repository root.
-If a step fails, fix it and start again from step 2.
+Run steps 1-5 from `backend/` and steps 6-10 from the repository root.
 
 1. `uv sync --locked`
-2. `uv run ruff check app tests --fix`, then `uv run ruff format app tests`.
-3. Run the Ruff lint/format checks, `uv run mypy app`, `uv run ty check app`
-   and the shell-script line-ending check listed above. Check any new Python
-   scripts outside `app/` and `tests/` explicitly with Ruff as well.
-4. Run the Compose pytest sequence above against the separate disposable database.
-   Host pytest is also available, but its Windows run skips Bash startup tests;
-   run those in Docker. Test schema changes there before applying them to
-   development data.
-5. Start the full stack with the Compose startup command above. Run
-   `alembic current` and `alembic check` in the backend container. Check service
-   health, both health URLs and worker logs. Confirm migrations finish before
-   user initialization and that the backend is not restarting.
-   When API behavior changes, manually try the affected routes in Swagger or an
-   API client, including authentication and access denial where applicable.
-6. Commit, push your branch and open a pull request into `main`. Report automated
-   results and what you tried in steps 4 and 5. Mark any unavailable check
-   "Not run" with the reason; never claim Docker validation passed without running it.
+2. `uv run ruff format app tests`
+3. `uv run ruff check app tests`
+4. `uv run mypy app`
+5. `uv run ty check app`
+6. `docker compose build backend worker`
+7. `docker compose up -d --wait db`
+8. `echo "SELECT 'CREATE DATABASE digital_closet_test' WHERE NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = 'digital_closet_test') \gexec" | docker compose exec -T db sh -c 'psql -X -U "$POSTGRES_USER" -d postgres -v ON_ERROR_STOP=1'`
+9. `docker compose run --rm backend bash scripts/tests-start.sh`
+10. `docker compose up --build -d --wait`, then try the change at http://localhost:8000/docs.
+11. Commit, push your branch and open a pull request into `main`, writing what
+    you tried in step 10.
+
+Report unavailable checks as "Not run" with the reason. Never claim Docker
+validation passed without running it.
 
 ## Backend development rules
 
@@ -203,10 +175,6 @@ If a step fails, fix it and start again from step 2.
 
 ## Not decided yet
 
-File storage, frontend/backend/ML integration contracts, job execution details
-(such as retries and concurrency), vector-search design and production deployment
-details still need team decisions. The PostgreSQL jobs table and separate worker
-are already agreed. Rules for ML models and evaluation, and the ML Python setup,
-remain separate from the settled backend setup. Add decisions here, or in a
-folder's own `AGENTS.md`, in the pull request that settles them. Ask the team
-instead of guessing, and do not start BE-2 or later work without an agreed scope.
+University VM details and access to the required models still need confirmation.
+Ask the team instead of guessing, and record confirmed decisions in the final
+backend design document.
