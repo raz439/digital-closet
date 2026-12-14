@@ -2,3 +2,6 @@
 # Prettier expects LF. Without this, Git on Windows can switch files to CRLF
 # and `npm run format:check` would then fail on every file.
 * text=auto eol=lf
+
+# Shell scripts must always be text with LF endings, including on Windows.
+*.sh text eol=lf
