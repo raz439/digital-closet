@@ -4,6 +4,17 @@ from typing import Annotated, Any
 
 from pydantic import BeforeValidator, EmailStr
 from pydantic_core import PydanticCustomError
+from sqlalchemy import (
+    CheckConstraint,
+    Column,
+    DateTime,
+    ForeignKeyConstraint,
+    Index,
+    PrimaryKeyConstraint,
+    Text,
+    UniqueConstraint,
+    func,
+)
 from sqlmodel import Field, SQLModel
 
 
@@ -66,6 +77,40 @@ class User(UserBase, table=True):
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
     hashed_password: str
     created_at: datetime | None = Field(default_factory=get_datetime_utc)
+
+
+class UploadPhoto(SQLModel, table=True):
+    __tablename__ = "upload_photo"
+    __table_args__ = (
+        PrimaryKeyConstraint("id", name="pk_upload_photo"),
+        ForeignKeyConstraint(
+            ["owner_id"],
+            ["user.id"],
+            name="fk_upload_photo_owner_id_user",
+            ondelete="CASCADE",
+        ),
+        UniqueConstraint("id", "owner_id", name="uq_upload_photo_id_owner_id"),
+        CheckConstraint(
+            "original_file_path ~ '[^[:space:]]'",
+            name="ck_upload_photo_original_file_path_nonblank",
+        ),
+        CheckConstraint(
+            "original_filename ~ '[^[:space:]]'",
+            name="ck_upload_photo_original_filename_nonblank",
+        ),
+        Index("ix_upload_photo_owner_created_id", "owner_id", "created_at", "id"),
+    )
+
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    owner_id: uuid.UUID = Field(nullable=False)
+    original_file_path: str = Field(sa_column=Column(Text(), nullable=False))
+    original_filename: str = Field(sa_column=Column(Text(), nullable=False))
+    created_at: datetime = Field(
+        default_factory=get_datetime_utc,
+        sa_column=Column(
+            DateTime(timezone=True), nullable=False, server_default=func.now()
+        ),
+    )
 
 
 # Properties to return via API, id is always required
