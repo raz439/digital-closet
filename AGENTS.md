@@ -12,9 +12,26 @@ Before changing anything in backend/, read backend/AGENTS.md.
 
 ## Current architecture
 
-The app runs locally. The frontend stores items and outfits in localStorage and
-images in IndexedDB; a separate Python ML server returns predictions. The FastAPI
-backend is not yet integrated with either. See [backend/AGENTS.md](backend/AGENTS.md)
+The app runs locally. Today the frontend stores items and outfits in localStorage
+and images in IndexedDB, and a separate Python ML server returns predictions. The
+FastAPI backend is not yet integrated with either.
+
+Browser storage is temporary. In the agreed design, items live in PostgreSQL and
+image files on the server disk, served through short-lived signed links, and the
+frontend switches to the backend API in the FE tasks. Saved looks and the calendar
+stay in the browser in Semester A. Importing old browser data waits for Semester B.
+
+## Local ports
+
+| Port | Service | Started by |
+| --- | --- | --- |
+| 5173 | Frontend (Vite) | `npm run dev` in `frontend/` |
+| 8000 | FastAPI backend | `docker compose up` |
+| 8001 | ML server (category and color predictions) | `npm run dev:ml` or `npm start` in `frontend/` |
+| 8080 | Caddy, forwards `/api` to the backend | `docker compose up` |
+
+The frontend reaches the ML server through the Vite proxy for
+`/api/category-prediction` and `/api/color-prediction`. See [backend/AGENTS.md](backend/AGENTS.md)
 for backend architecture, agreed plans, rules and the backend checklist.
 
 ## Repo map

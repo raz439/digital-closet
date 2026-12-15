@@ -23,14 +23,21 @@ ML predictions are suggestions only. Users can review and change generated tags 
 
 - **Frontend:** React, Vite, and TypeScript under `frontend/`
 - **BE-1 skeleton:** Independent FastAPI service under `backend/`, with email/password JWT authentication, PostgreSQL 18 from the pgvector image, a worker and Caddy in root Docker Compose
-- **Item and outfit metadata:** Browser `localStorage`
-- **Wardrobe images:** Browser IndexedDB
+- **Item and outfit metadata:** Browser `localStorage` (temporary, see below)
+- **Wardrobe images:** Browser IndexedDB (temporary, see below)
 - **Image processing:** Runs primarily in the browser, including compression, cutout processing, and background removal
 - **ML inference:** A local Python service provides category and color prediction endpoints
 - **Development orchestration:** `scripts/start-ml-backend.mjs` starts the Python service as part of the combined local workflow
 - **ML workspace:** `ml/` contains datasets, experiment definitions, model contracts, and Python scripts
 
-The Vite development server proxies category and color prediction requests to the local Python backend on port `8000`.
+The Vite development server proxies category and color prediction requests to the local ML server on port `8001`.
+The FastAPI backend uses port `8000`, so both can run at the same time. See the
+[port table](AGENTS.md#local-ports).
+
+Browser storage is temporary. In the agreed design, items live in PostgreSQL and image
+files on the server disk, served through short-lived signed links, and the frontend
+switches to the backend API in the FE tasks. Saved looks and the calendar stay in the
+browser in Semester A. Importing old browser data waits for Semester B.
 
 The BE-1 backend is not yet connected to the frontend or ML pipeline. The agreed
 job architecture is a PostgreSQL jobs table and a separate worker, without Redis
@@ -110,11 +117,8 @@ health. The health endpoint is a liveness check, not continuous database readine
 Stop the stack with `docker compose down`; this keeps the database volume. Do not
 add `--volumes`.
 
-**Port conflict:** the existing ML server also uses port 8000. Stop that server
-before starting BE-1. To run the frontend alongside BE-1, run the existing
-`npm run dev` from `frontend/`. Do not run the combined `npm start` at the same time.
-BE-1 does not provide ML prediction routes. Existing frontend commands are unchanged;
-simultaneous ML/backend routing is a later team decision.
+The ML server runs on port 8001, so `npm start` and this stack can run at the same
+time. The backend does not call the ML server yet.
 
 ### Environment variables
 
@@ -320,5 +324,5 @@ For BE-1, use the separate Docker setup and backend checks above.
 - [ ] Place the model binaries at their documented paths.
 - [ ] Run `npm start`.
 - [ ] Confirm the frontend opens on port `5173`.
-- [ ] Confirm the backend starts on port `8000`.
-- [ ] Verify that `/api/category-prediction` and `/api/color-prediction` requests reach the backend during an item upload.
+- [ ] Confirm the ML server starts on port `8001`.
+- [ ] Verify that `/api/category-prediction` and `/api/color-prediction` requests reach the ML server during an item upload.

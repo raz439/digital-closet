@@ -37,7 +37,7 @@ Verified runtime artifact hashes match ARTIFACTS.md:
 - Category: d66411acc99c4c44ee4499b3b2199c107f8390d8f3e13ec266758df5ef2db057 (9,762,712 bytes).
 - Color mapper: bc0c2e61707bd072477fa15b52dfbdd0a7eaa85c50575c7b4f2bbd9159571c70 (72,401 bytes).
 
-Startup: npm start -> npm run dev:all -> concurrently dev:frontend (Vite, port 5173) and dev:ml (node scripts/start-ml-backend.mjs). The launcher requires .venv-type-v2/Scripts/python.exe on Windows and runs ml/scripts/serve_category_model.py, binding 127.0.0.1:8000. npm run dev alone runs frontend only. build and preview do not start Python.
+Startup: npm start -> npm run dev:all -> concurrently dev:frontend (Vite, port 5173) and dev:backend (node scripts/start-ml-backend.mjs). The launcher requires .venv-type-v2/Scripts/python.exe on Windows and runs ml/scripts/serve_category_model.py, binding 127.0.0.1:8000. npm run dev alone runs frontend only. build and preview do not start Python.
 
 Frontend: src/lib/categoryPrediction.ts posts /api/category-prediction (90-second timeout), called by src/components/UploadModal.tsx. src/lib/colorPrediction.ts posts /api/color-prediction (45-second timeout), called by UploadModal.tsx and EditItemModal.tsx. vite.config.ts supplies server.proxy mappings to localhost:8000; preview has headers only, no proxy. src/lib/imageClassifier.ts is a browser-pixel heuristic with empty category/subCategory defaults, not a Type-model runtime.
 
