@@ -12,8 +12,8 @@ from tests.utils.user import create_random_user
 
 @pytest.fixture
 def upload_db(db: Session) -> Generator[Session]:
-    """Provision the unmigrated model only inside a rollback-only test schema."""
-    # The parent db fixture validates TEST_DATABASE_URL and applies BE-1 migrations.
+    """Test model structure in rollback-only schemas, without migration triggers."""
+    # The parent db fixture validates TEST_DATABASE_URL and applies migrations.
     # Copy its migrated user table so every write here stays inside this schema.
     schema = f"upload_photo_test_{uuid.uuid4().hex}"
     with db.get_bind().connect() as connection:
