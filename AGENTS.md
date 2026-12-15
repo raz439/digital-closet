@@ -84,22 +84,25 @@ from step 2.
 
 ## Backend: before you say a task is done or open a pull request
 
-Run steps 1-5 from `backend/` and steps 6-10 from the repository root, with
+Run steps 1-2 from `backend/` and steps 3-7 from the repository root, with
 Docker running and `.env` configured. If a step fails, fix it and start again
 from step 1.
 
 1. `uv sync --locked`
 2. `uv run ruff format app tests`
-3. `uv run ruff check app tests`
-4. `uv run mypy app`
-5. `uv run ty check app`
-6. `docker compose build backend worker`
-7. `docker compose up -d --wait db`
-8. `echo "SELECT 'CREATE DATABASE digital_closet_test' WHERE NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = 'digital_closet_test') \gexec" | docker compose exec -T db sh -c 'psql -X -U "$POSTGRES_USER" -d postgres -v ON_ERROR_STOP=1'`
-9. `docker compose run --rm backend bash scripts/tests-start.sh`
-10. `docker compose up --build -d --wait`, then try the change at http://localhost:8000/docs.
-11. Commit, push your branch and open a pull request into `main`. In the pull
-    request, write what you tried in step 10.
+3. `docker compose build backend worker`
+4. `docker compose up -d --wait db`
+5. `echo "SELECT 'CREATE DATABASE digital_closet_test' WHERE NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = 'digital_closet_test') \gexec" | docker compose exec -T db sh -c 'psql -X -U "$POSTGRES_USER" -d postgres -v ON_ERROR_STOP=1'`
+6. `docker compose run --rm backend bash scripts/check.sh`
+7. `docker compose up --build -d --wait`, then try the change at http://localhost:8000/docs.
+8. Commit, push your branch and open a pull request into `main`. In the pull
+   request, write what you tried in step 7.
+
+`scripts/check.sh` runs every backend check: line endings, Ruff lint and format,
+mypy, ty, and the tests, which also fail when a model change has no migration.
+GitHub Actions runs the same script on every pull request
+(`.github/workflows/backend-checks.yml`), and the frontend
+checklist's `npm run check` in `.github/workflows/frontend-checks.yml`.
 
 ## How we work
 
@@ -112,6 +115,8 @@ from step 1.
 
 ## Not decided yet
 
+- Linting for `ml/` Python. It is not linted yet; add Ruff for `ml/` once the
+  ML code settles.
 - University VM details and access to the required models.
 - ML model choice and evaluation rules: which models, metrics and pass thresholds.
 

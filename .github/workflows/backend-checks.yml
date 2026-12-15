@@ -1,0 +1,57 @@
+name: Backend checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    name: "Backend: format, lint, types, migrations, tests, health"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      db:
+        image: pgvector/pgvector:0.8.7-pg18
+        env:
+          POSTGRES_USER: digital_closet
+          POSTGRES_PASSWORD: ci-only-database-password
+          POSTGRES_DB: digital_closet
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U digital_closet"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      POSTGRES_SERVER: localhost
+      POSTGRES_USER: digital_closet
+      POSTGRES_PASSWORD: ci-only-database-password
+      POSTGRES_DB: digital_closet
+      FIRST_SUPERUSER: admin@example.com
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install uv and Python from backend/.python-version
+        uses: astral-sh/setup-uv@v10
+        with:
+          working-directory: backend
+      - name: Generate CI-only secrets
+        run: |
+          echo "SECRET_KEY=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+          echo "FIRST_SUPERUSER_PASSWORD=$(openssl rand -hex 16)" >> "$GITHUB_ENV"
+      - name: Install dependencies from uv.lock (uv sync --locked)
+        run: uv sync --locked
+      - name: Create the empty test database
+        run: PGPASSWORD="$POSTGRES_PASSWORD" psql -h localhost -U "$POSTGRES_USER" -d postgres -c "CREATE DATABASE digital_closet_test"
+      - name: Run every backend check (scripts/check.sh)
+        run: uv run bash scripts/check.sh
+      - name: Apply migrations and create the first admin (scripts/prestart.sh)
+        run: uv run bash scripts/prestart.sh
+      - name: Start the backend and call /api/health
+        run: |
+          uv run fastapi run app/main.py --port 8000 &
+          curl --fail --silent --retry 30 --retry-delay 1 --retry-all-errors http://localhost:8000/api/health

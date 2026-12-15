@@ -63,7 +63,7 @@ VM is unavailable; it is not part of the current implementation.
 - Never run tests against development data. Tests use the separate disposable
   `digital_closet_test` database; the test wrapper refuses any target that does
   not end in `_test` or that matches the development database.
-- On Windows, run tests through Docker (checklist step 9); running pytest
+- On Windows, run tests through Docker (checklist step 6); running pytest
   directly on Windows skips the Bash startup tests.
 - Never overwrite an existing `.env`. Changing `.env` does not reset existing
   database or administrator passwords.
