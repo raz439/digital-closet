@@ -36,7 +36,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Install uv and Python from backend/.python-version
-        uses: astral-sh/setup-uv@v10
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           working-directory: backend
       - name: Generate CI-only secrets
@@ -49,9 +49,13 @@ jobs:
         run: PGPASSWORD="$POSTGRES_PASSWORD" psql -h localhost -U "$POSTGRES_USER" -d postgres -c "CREATE DATABASE digital_closet_test"
       - name: Run every backend check (scripts/check.sh)
         run: uv run bash scripts/check.sh
-      - name: Apply migrations and create the first admin (scripts/prestart.sh)
-        run: uv run bash scripts/prestart.sh
-      - name: Start the backend and call /api/health
+      - name: Start the full stack (docker compose up) and call /api/health
+        working-directory: .
         run: |
-          uv run fastapi run app/main.py --port 8000 &
-          curl --fail --silent --retry 30 --retry-delay 1 --retry-all-errors http://localhost:8000/api/health
+          docker compose up --build -d --wait --wait-timeout 180
+          curl --fail --silent http://localhost:8000/api/health
+          curl --fail --silent http://localhost:8080/api/health
+      - name: Show container logs
+        if: failure()
+        working-directory: .
+        run: docker compose logs --tail=50
