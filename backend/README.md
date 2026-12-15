@@ -7,7 +7,7 @@ Adapted from `fastapi/full-stack-fastapi-template` commit `a79cf1c`.
 The original [LICENSE](LICENSE) is preserved unchanged.
 
 See the [root README](../README.md#be-1-backend-skeleton) for setup, environment
-variables, startup and the port 8000 limitation. Read [backend/AGENTS.md](AGENTS.md)
+variables and startup. Read [backend/AGENTS.md](AGENTS.md)
 for backend architecture, development commands, validation and safety rules.
 
 ## Folder structure
