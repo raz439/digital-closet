@@ -7,7 +7,7 @@ on:
 
 jobs:
   check:
-    name: "Backend: format, lint, types, migrations, tests, health"
+    name: backend-checks
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:

@@ -7,7 +7,7 @@ on:
 
 jobs:
   check:
-    name: "Frontend: format, lint, types, tests, build"
+    name: frontend-checks
     runs-on: ubuntu-latest
     defaults:
       run:
