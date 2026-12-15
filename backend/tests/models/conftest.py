@@ -53,3 +53,10 @@ def draft_db(upload_db: Session) -> Session:
     """Add DraftGarment within the same isolated schema and outer transaction."""
     SQLModel.metadata.tables["draft_garment"].create(upload_db.connection())
     return upload_db
+
+
+@pytest.fixture
+def item_db(draft_db: Session) -> Session:
+    """Add ClothingItem within the same isolated schema and outer transaction."""
+    SQLModel.metadata.tables["clothing_item"].create(draft_db.connection())
+    return draft_db

@@ -5,6 +5,7 @@ from typing import Annotated, Any
 from pydantic import BeforeValidator, EmailStr
 from pydantic_core import PydanticCustomError
 from sqlalchemy import (
+    Boolean,
     CheckConstraint,
     Column,
     DateTime,
@@ -14,10 +15,11 @@ from sqlalchemy import (
     PrimaryKeyConstraint,
     Text,
     UniqueConstraint,
+    false,
     func,
     text,
 )
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlmodel import Field, SQLModel
 
 
@@ -258,6 +260,112 @@ class DraftGarment(SQLModel, table=True):
         sa_column=Column(Text(), nullable=False, server_default="pending"),
     )
     created_at: datetime = Field(
+        default_factory=get_datetime_utc,
+        sa_column=Column(
+            DateTime(timezone=True), nullable=False, server_default=func.now()
+        ),
+    )
+
+
+class ClothingItem(SQLModel, table=True):
+    __tablename__ = "clothing_item"
+    __table_args__ = (
+        PrimaryKeyConstraint("id", name="pk_clothing_item"),
+        ForeignKeyConstraint(
+            ["owner_id"],
+            ["user.id"],
+            name="fk_clothing_item_owner_id_user",
+            ondelete="CASCADE",
+        ),
+        ForeignKeyConstraint(
+            ["source_draft_id", "owner_id"],
+            ["draft_garment.id", "draft_garment.owner_id"],
+            name="fk_clothing_item_source_draft_owner_draft_garment",
+            # Preserve ownership and the saved item when its source is deleted.
+            ondelete="SET NULL (source_draft_id)",
+        ),
+        UniqueConstraint("source_draft_id", name="uq_clothing_item_source_draft_id"),
+        CheckConstraint("name ~ '[^[:space:]]'", name="ck_clothing_item_name_nonblank"),
+        CheckConstraint(
+            "category ~ '[^[:space:]]'", name="ck_clothing_item_category_nonblank"
+        ),
+        CheckConstraint(
+            "type IS NULL OR type ~ '[^[:space:]]'",
+            name="ck_clothing_item_type_nonblank",
+        ),
+        CheckConstraint(
+            "jsonb_typeof(details) = 'object'", name="ck_clothing_item_details_object"
+        ),
+        CheckConstraint(
+            "jsonb_typeof(image_paths) = 'object'",
+            name="ck_clothing_item_image_paths_object",
+        ),
+        # CASE avoids calling array_position on unsupported multidimensional arrays.
+        *(
+            CheckConstraint(
+                f"CASE WHEN cardinality({column}) = 0 THEN true "
+                f"WHEN array_ndims({column}) = 1 "
+                f"THEN array_position({column}, NULL) IS NULL ELSE false END",
+                name=f"ck_clothing_item_{column}_array",
+            )
+            for column in ("colors", "styles", "seasons")
+        ),
+        CheckConstraint(
+            "updated_at >= created_at", name="ck_clothing_item_timestamp_order"
+        ),
+        Index("ix_clothing_item_owner_created_id", "owner_id", "created_at", "id"),
+        Index("ix_clothing_item_owner_category_type", "owner_id", "category", "type"),
+    )
+
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    owner_id: uuid.UUID = Field(nullable=False)
+    name: str = Field(sa_column=Column(Text(), nullable=False))
+    category: str = Field(sa_column=Column(Text(), nullable=False))
+    type: str | None = Field(default=None, sa_column=Column(Text(), nullable=True))
+    colors: list[str] = Field(
+        default_factory=list,
+        sa_column=Column(
+            ARRAY(Text()), nullable=False, server_default=text("'{}'::text[]")
+        ),
+    )
+    styles: list[str] = Field(
+        default_factory=list,
+        sa_column=Column(
+            ARRAY(Text()), nullable=False, server_default=text("'{}'::text[]")
+        ),
+    )
+    seasons: list[str] = Field(
+        default_factory=list,
+        sa_column=Column(
+            ARRAY(Text()), nullable=False, server_default=text("'{}'::text[]")
+        ),
+    )
+    details: dict[str, Any] = Field(
+        default_factory=dict,
+        sa_column=Column(
+            JSONB(none_as_null=True), nullable=False, server_default=text("'{}'::jsonb")
+        ),
+    )
+    favorite: bool = Field(
+        default=False,
+        sa_column=Column(Boolean(), nullable=False, server_default=false()),
+    )
+    brand: str | None = Field(default=None, sa_column=Column(Text(), nullable=True))
+    notes: str | None = Field(default=None, sa_column=Column(Text(), nullable=True))
+    image_paths: dict[str, Any] = Field(
+        default_factory=dict,
+        sa_column=Column(
+            JSONB(none_as_null=True), nullable=False, server_default=text("'{}'::jsonb")
+        ),
+    )
+    source_draft_id: uuid.UUID | None = Field(default=None, nullable=True)
+    created_at: datetime = Field(
+        default_factory=get_datetime_utc,
+        sa_column=Column(
+            DateTime(timezone=True), nullable=False, server_default=func.now()
+        ),
+    )
+    updated_at: datetime = Field(
         default_factory=get_datetime_utc,
         sa_column=Column(
             DateTime(timezone=True), nullable=False, server_default=func.now()
