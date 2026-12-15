@@ -68,8 +68,6 @@ for (const [type, heels] of Object.entries(expected)) {
   assert.deepEqual(t.getFitOptions('shoes', type), []);
   assert.deepEqual(t.getSleeveOptions('shoes', type), []);
   assert.deepEqual(t.getItemLengthOptions('shoes', type), []);
-  assert.deepEqual(t.getShoulderNeckOptions('shoes', type), []);
-  assert.deepEqual(t.getTextureMaterialOptions('shoes', type), []);
   assert.deepEqual(t.getRiseOptions('shoes', type), []);
   for (const height of full)
     assert.equal(t.getValidHeelHeight('shoes', type, height), heels.includes(height) ? height : '');
@@ -101,8 +99,6 @@ for (const [category, types] of Object.entries(baseline)) {
         lengths: t.getItemLengthOptions(category, type),
         fits: t.getFitOptions(category, type),
         sleeves: t.getSleeveOptions(category, type),
-        shoulders: t.getShoulderNeckOptions(category, type),
-        textures: t.getTextureMaterialOptions(category, type),
         rises: t.getRiseOptions(category, type),
         hasSleeves: t.itemTypeHasSleeveLength(category, type),
       },
@@ -189,9 +185,7 @@ for (const [input, output] of cases) {
     normalized = t.normalizeShoesItem(original);
   assert.equal(JSON.stringify(original), before);
   for (const [key, value] of Object.entries(output)) assert.deepEqual(normalized[key], value);
-  for (const key of ['sub_category', 'shoe_type', 'heel_height', 'pattern'])
-    if (original[key] && normalized[key] !== original[key])
-      assert.equal(normalized.legacy_shoe_attributes[key], original[key]);
+  assert.equal(normalized.legacy_shoe_attributes, undefined);
   assert.deepEqual(t.normalizeShoesItem(normalized), normalized);
 }
 for (const category of Object.keys(baseline)) {
@@ -215,19 +209,18 @@ global.localStorage = {
     writes++;
   },
 };
-const before = stored,
-  item = t.getLocalItems()[0];
-assert.equal(stored, before);
-assert.equal(writes, 0);
-assert.equal(item.fit, 'fitted');
-assert.equal(item.sub_category, undefined);
-assert.equal(item.shoe_type, 'Ballet Flats');
-assert.equal(item.heel_height, 'flat');
-assert.equal(t.normalizeShoesItem(item).sub_category, 'Ballet Flats');
+const item = t.getLocalItems()[0];
+assert.equal(writes, 1);
+assert.equal(item.fit, undefined);
+assert.equal(item.sub_category, 'Ballet Flats');
+assert.equal(item.shoe_type, undefined);
+assert.equal(item.heel_height, undefined); // Ballet Flats have no heel height.
+t.getLocalItems();
+assert.equal(writes, 1);
 t.updateLocalItem('shoe', { notes: 'Updated' });
 let persisted = JSON.parse(stored)[0];
-assert.equal(persisted.shoe_type, 'Ballet Flats');
-assert.equal(persisted.heel_height, 'flat');
+assert.equal(persisted.sub_category, 'Ballet Flats');
+assert.equal(persisted.heel_height, undefined);
 assert.equal(persisted.notes, 'Updated');
 const ai = t.normalizeAITags({
   category: 'shoes',
@@ -292,6 +285,47 @@ function nodes(root) {
     : [];
 }
 (async () => {
+  const Upload = load('src/components/UploadModal.tsx', deps).UploadModal;
+  for (const [subCategory, value, expectedValue] of [
+    ['ankle boots', ' MID CALF ', 'mid calf'],
+    ['Boots', 'invalid', ''],
+    ['Sneakers', 'ankle', ''],
+    ['Other', 'knee high', ''],
+  ]) {
+    states = [];
+    let saved;
+    const render = () => {
+      index = 0;
+      return Upload({
+        onClose() {},
+        onSave: async (item) => {
+          saved = item;
+        },
+      });
+    };
+    render();
+    states[0] = 'tagging';
+    states[1] = { ...states[1], ...base, boot_length: 'ankle', bag_size: 'small' };
+    states[3] = 'image';
+    states[11] = { ...ai, subCategory, bootLength: value, bagSize: 'invalid' };
+    states[12] = 'use';
+    nodes(render())
+      .find(
+        (n) =>
+          n.type === 'button' &&
+          React.Children.toArray(n.props.children).includes('Use These Tags'),
+      )
+      .props.onClick();
+    assert.equal(states[0], 'review');
+    assert.equal(states[1].boot_length, expectedValue);
+    assert.equal(states[1].bag_size, '');
+    await nodes(render())
+      .find((n) => n.type === 'form')
+      .props.onSubmit({ preventDefault() {} });
+    assert.ok(saved);
+    assert.equal(saved.boot_length, expectedValue || undefined);
+    assert.equal(saved.bag_size, undefined);
+  }
   for (const kind of ['Upload', 'Edit']) {
     const name = kind === 'Upload' ? 'UploadModal' : 'EditItemModal',
       Component = load(`src/components/${name}.tsx`, deps)[name];
@@ -399,8 +433,8 @@ function nodes(root) {
       );
       await controls.find((n) => n.type === 'form').props.onSubmit({ preventDefault() {} });
       assert.equal(saved.heel_height, undefined);
-      assert.equal(saved.legacy_shoe_attributes.heel_height, 'platform');
-      assert.equal(saved.legacy_shoe_attributes.shoe_type, 'Pumps');
+      assert.equal(saved.legacy_shoe_attributes, undefined);
+      assert.equal(saved.shoe_type, undefined);
     }
   }
   const { FilterBar } = load('src/components/FilterBar.tsx', deps);
@@ -455,7 +489,7 @@ function nodes(root) {
     ['Heel Height', 'Pattern'],
   );
   console.log(
-    'PASS all 9 Shoes Types, heel and pattern values, Add/Edit field order and visibility, save/type changes, filters/details, legacy shoe_type/type/height archival, non-writing reads, persistence and AI normalization.',
+    'PASS all 9 Shoes Types, heel and pattern values, Add/Edit field order and visibility, save/type changes, filters/details, legacy shoe_type/type/height mapping without archives, one-time cleanup on read, persistence and AI normalization.',
   );
   console.log(
     'PASS every non-Shoes option list matches its pre-change snapshot; general heel normalization retains its existing outputs.',

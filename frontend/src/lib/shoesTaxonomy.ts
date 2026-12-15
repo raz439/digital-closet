@@ -74,7 +74,6 @@ export interface ShoeAttributes {
   shoe_type?: string;
   heel_height?: string;
   pattern?: string;
-  legacy_shoe_attributes?: Record<string, string>;
 }
 function resolveShoeType(value?: string): { type: string; platform?: boolean } | undefined {
   const normalized = value?.trim().toLowerCase().replace(/[-_]+/g, ' ').replace(/\s+/g, ' ');
@@ -107,7 +106,7 @@ function resolveShoeType(value?: string): { type: string; platform?: boolean } |
   return undefined;
 }
 
-/** Pure compatibility view. Original fields survive in an additive legacy object. */
+/** Normalize approved aliases without mutating the supplied item. */
 export function normalizeShoesItem<T extends ShoeAttributes>(item: T): T {
   if (item.category.trim().toLowerCase() !== 'shoes') return item;
   const next = { ...item };
@@ -129,11 +128,5 @@ export function normalizeShoesItem<T extends ShoeAttributes>(item: T): T {
   next.heel_height = getValidShoeHeelHeight(next.sub_category ?? '', height) || undefined;
   const pattern = item.pattern?.trim().toLowerCase();
   next.pattern = getShoePatternOptions().find((option) => option === pattern);
-  const legacy = { ...item.legacy_shoe_attributes };
-  for (const key of ['sub_category', 'shoe_type', 'heel_height', 'pattern'] as const) {
-    const original = item[key];
-    if (original && next[key] !== original && !(key in legacy)) legacy[key] = original;
-  }
-  if (Object.keys(legacy).length) next.legacy_shoe_attributes = legacy;
   return next;
 }

@@ -14,12 +14,10 @@ interface BottomAttributeFieldsProps {
   itemLength: string;
   rise: string;
   pattern: string;
-  textureMaterial: string[];
   onFitChange: (value: string) => void;
   onLengthChange: (value: string) => void;
   onRiseChange: (value: string) => void;
   onPatternChange: (value: string) => void;
-  onTextureChange: (values: string[]) => void;
 }
 
 export function BottomAttributeFields({

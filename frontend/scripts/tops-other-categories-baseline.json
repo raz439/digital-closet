@@ -8,7 +8,7 @@
       "fit": []
     },
     "Jeans": {
-      "patterns": ["solid", "stripes", "ripped", "printed", "other"],
+      "patterns": ["solid", "stripes", "graphic / printed", "other"],
       "lengths": ["short", "knee length", "3/4 length", "ankle length", "full length"],
       "sleeves": [],
       "hasSleeves": false,
@@ -29,7 +29,7 @@
         "plaid",
         "floral",
         "animal print",
-        "printed",
+        "graphic / printed",
         "polka dots",
         "other"
       ],
@@ -46,7 +46,7 @@
       "fit": ["slim", "regular", "baggy"]
     },
     "Leggings": {
-      "patterns": ["solid", "printed", "stripes", "animal print", "other"],
+      "patterns": ["solid", "graphic / printed", "stripes", "animal print", "other"],
       "lengths": ["short", "knee length", "3/4 length", "ankle length", "full length"],
       "sleeves": [],
       "hasSleeves": false,
@@ -59,7 +59,7 @@
         "floral",
         "plaid",
         "animal print",
-        "printed",
+        "graphic / printed",
         "polka dots",
         "sequins / glitter",
         "other"
@@ -73,13 +73,11 @@
       "patterns": [
         "solid",
         "stripes",
-        "ripped",
-        "printed",
+        "graphic / printed",
         "plaid",
         "floral",
         "animal print",
         "polka dots",
-        "graphic / printed",
         "sequins / glitter",
         "other"
       ],
@@ -364,8 +362,8 @@
         "other"
       ],
       "lengths": ["cropped", "regular", "long"],
-      "sleeves": [],
-      "hasSleeves": false,
+      "sleeves": ["sleeveless", "short sleeve", "long sleeve"],
+      "hasSleeves": true,
       "fit": ["slim", "regular", "loose", "oversized", "tailored"]
     }
   },

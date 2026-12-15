@@ -53,8 +53,6 @@ for (const type of types) {
     t.getFitOptions,
     t.getItemLengthOptions,
     t.getSleeveOptions,
-    t.getShoulderNeckOptions,
-    t.getTextureMaterialOptions,
     t.getRiseOptions,
     t.getHeelHeightOptions,
   ])
@@ -72,8 +70,6 @@ for (const [category, entries] of Object.entries(baseline)) {
         lengths: t.getItemLengthOptions(category, type),
         fits: t.getFitOptions(category, type),
         sleeves: t.getSleeveOptions(category, type),
-        shoulders: t.getShoulderNeckOptions(category, type),
-        textures: t.getTextureMaterialOptions(category, type),
         rises: t.getRiseOptions(category, type),
         heels: t.getHeelHeightOptions(category, type),
         hasSleeves: t.itemTypeHasSleeveLength(category, type),
@@ -129,9 +125,7 @@ for (const [input, output] of cases) {
     normalized = t.normalizeBagsItem(original);
   assert.equal(JSON.stringify(original), before);
   for (const [key, value] of Object.entries(output)) assert.deepEqual(normalized[key], value);
-  for (const key of ['sub_category', 'pattern'])
-    if (original[key] && normalized[key] !== original[key])
-      assert.equal(normalized.legacy_bag_attributes[key], original[key]);
+  assert.equal(normalized.legacy_bag_attributes, undefined);
   assert.deepEqual(t.normalizeBagsItem(normalized), normalized);
 }
 for (const category of Object.keys(baseline)) {
@@ -147,16 +141,17 @@ global.localStorage = {
     writes++;
   },
 };
-const raw = stored,
-  read = t.getLocalItems()[0];
-assert.equal(stored, raw);
-assert.equal(writes, 0);
-assert.equal(read.sub_category, 'Crossbody Bag');
-assert.equal(read.fit, 'fitted');
-assert.equal(t.normalizeBagsItem(read).sub_category, types[0]);
+const read = t.getLocalItems()[0];
+assert.equal(writes, 1);
+assert.equal(read.sub_category, types[0]);
+assert.equal(read.fit, undefined);
+const cleanStored = stored;
+t.getLocalItems();
+assert.equal(writes, 1);
+assert.equal(stored, cleanStored);
 t.updateLocalItem('bag', { notes: 'Updated' });
 const persisted = JSON.parse(stored)[0];
-assert.equal(persisted.sub_category, 'Crossbody Bag');
+assert.equal(persisted.sub_category, types[0]);
 assert.equal(persisted.name, base.name);
 const ai = t.normalizeAITags({
   category: 'bags',
@@ -209,6 +204,48 @@ function nodes(root) {
     : [];
 }
 (async () => {
+  const Upload = load('src/components/UploadModal.tsx', deps).UploadModal;
+  for (const [subCategory, value, expectedValue] of [
+    ['Tote Bag', ' LARGE ', 'large'],
+    ['Handbag / Shoulder Bag', 'invalid', ''],
+    ['Clutch', 'small', ''],
+    ['Backpack', 'medium', ''],
+    ['Other', 'large', ''],
+  ]) {
+    states = [];
+    let saved;
+    const render = () => {
+      index = 0;
+      return Upload({
+        onClose() {},
+        onSave: async (item) => {
+          saved = item;
+        },
+      });
+    };
+    render();
+    states[0] = 'tagging';
+    states[1] = { ...states[1], ...base, boot_length: 'ankle', bag_size: 'small' };
+    states[3] = 'image';
+    states[11] = { ...ai, subCategory, bagSize: value, bootLength: 'invalid' };
+    states[12] = 'use';
+    nodes(render())
+      .find(
+        (n) =>
+          n.type === 'button' &&
+          React.Children.toArray(n.props.children).includes('Use These Tags'),
+      )
+      .props.onClick();
+    assert.equal(states[0], 'review');
+    assert.equal(states[1].bag_size, expectedValue);
+    assert.equal(states[1].boot_length, '');
+    await nodes(render())
+      .find((n) => n.type === 'form')
+      .props.onSubmit({ preventDefault() {} });
+    assert.ok(saved);
+    assert.equal(saved.bag_size, expectedValue || undefined);
+    assert.equal(saved.boot_length, undefined);
+  }
   for (const kind of ['Upload', 'Edit']) {
     const name = kind === 'Upload' ? 'UploadModal' : 'EditItemModal',
       Component = load(`src/components/${name}.tsx`, deps)[name];
@@ -326,8 +363,7 @@ function nodes(root) {
         );
         await controls.find((n) => n.type === 'form').props.onSubmit({ preventDefault() {} });
         assert.ok(types.includes(saved.sub_category));
-        if (saved.sub_category !== sub_category)
-          assert.equal(saved.legacy_bag_attributes.sub_category, sub_category);
+        assert.equal(saved.legacy_bag_attributes, undefined);
       }
     }
   }
@@ -367,7 +403,7 @@ function nodes(root) {
     ['Type', 'Pattern'],
   );
   console.log(
-    'PASS all 4 Bags Types and exact patterns, Add/Edit controls and saves, filters/details, legacy regular-bag grouping and unknown-type archival, read-only compatibility and persistence.',
+    'PASS all 4 Bags Types and exact patterns, Add/Edit controls and saves, filters/details, legacy regular-bag grouping, unknown types as Other, one-time cleanup on read and persistence.',
   );
   console.log(
     'PASS all non-Bags option lists match the pre-change snapshot, including Tops, Bottoms, Dresses & Jumpsuits and Shoes.',

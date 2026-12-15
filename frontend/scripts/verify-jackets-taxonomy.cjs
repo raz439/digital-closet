@@ -46,7 +46,7 @@ const expected = {
   Blazer: { fits, sleeves, patterns },
   Coat: { fits, sleeves, patterns },
   Jacket: { fits, sleeves, patterns },
-  Other: { fits, sleeves, patterns },
+  Other: { fits, sleeves: ['sleeveless', 'short sleeve', 'long sleeve'], patterns },
 };
 assert.deepEqual(t.getTypeOptions('jackets-coats'), Object.keys(expected));
 for (const [type, e] of Object.entries(expected)) {
@@ -56,12 +56,7 @@ for (const [type, e] of Object.entries(expected)) {
   assert.deepEqual(t.getSleeveOptions('jackets-coats', type), e.sleeves);
   assert.equal(t.itemTypeHasSleeveLength('jackets-coats', type), Boolean(e.sleeves.length));
   assert.deepEqual(t.getPatternOptions('jackets-coats', type), e.patterns);
-  for (const fn of [
-    t.getShoulderNeckOptions,
-    t.getTextureMaterialOptions,
-    t.getRiseOptions,
-    t.getHeelHeightOptions,
-  ])
+  for (const fn of [t.getRiseOptions, t.getHeelHeightOptions])
     assert.deepEqual(fn('jackets-coats', type), []);
   assert.equal(
     t.getValidSleeveLength('jackets-coats', 'sleeveless', type),
@@ -85,8 +80,6 @@ for (const [category, types] of Object.entries(baseline)) {
         lengths: t.getItemLengthOptions(category, type),
         fits: t.getFitOptions(category, type),
         sleeves: t.getSleeveOptions(category, type),
-        shoulders: t.getShoulderNeckOptions(category, type),
-        textures: t.getTextureMaterialOptions(category, type),
         rises: t.getRiseOptions(category, type),
         heels: t.getHeelHeightOptions(category, type),
         hasSleeves: t.itemTypeHasSleeveLength(category, type),
@@ -125,19 +118,37 @@ const aliases = {
   'Long Coat': 'Coat',
   'Cropped Puffer': 'Coat',
   Blazer: 'Blazer',
+  'Sleeveless Jacket': 'Other',
+  Vest: 'Other',
+  'Vest Jacket': 'Other',
+  'Vest Style Jacket': 'Other',
+  'Puffer Vest': 'Other',
+  'Non-knit outerwear vest': 'Other',
   Poncho: 'Other',
   Kimono: 'Other',
   'Unknown outerwear': 'Other',
 };
 const cases = [
+  ...Object.entries({
+    half: 'short sleeve',
+    'half sleeve': 'short sleeve',
+    '3/4': 'long sleeve',
+    '3/4 sleeve': 'long sleeve',
+  }).map(([sleeve_length, normalized]) => [
+    { sub_category: 'Other', sleeve_length },
+    { sleeve_length: normalized },
+  ]),
   ...Object.entries(aliases).map(([sub_category, normalized]) => [
     { sub_category },
     { sub_category: normalized },
   ]),
-  [{ sub_category: 'Other', sleeve_length: 'long sleeve' }, { sleeve_length: undefined }],
+  [{ sub_category: 'Other', sleeve_length: 'long sleeve' }, { sleeve_length: 'long sleeve' }],
   [{ sub_category: 'Coat', fit: 'slim' }, { fit: 'slim' }],
   [{ sub_category: 'Coat', item_length: 'cropped' }, { item_length: 'cropped' }],
-  [{ sub_category: 'Jacket', sleeve_length: 'sleeveless' }, { sleeve_length: undefined }],
+  [
+    { sub_category: 'Jacket', sleeve_length: 'sleeveless' },
+    { sub_category: 'Other', sleeve_length: 'sleeveless' },
+  ],
   [{ fit: 'fitted' }, { fit: 'slim' }],
   [{ fit: 'flowy' }, { fit: undefined }],
   [{ fit: 'tailored' }, { fit: 'tailored' }],
@@ -154,9 +165,7 @@ for (const [input, output] of cases) {
     normalized = t.normalizeJacketsItem(original);
   assert.equal(JSON.stringify(original), before);
   for (const [key, value] of Object.entries(output)) assert.deepEqual(normalized[key], value);
-  for (const key of ['sub_category', 'fit', 'item_length', 'sleeve_length', 'pattern'])
-    if (original[key] && normalized[key] !== original[key])
-      assert.equal(normalized.legacy_jackets_attributes[key], original[key]);
+  assert.equal(normalized.legacy_jackets_attributes, undefined);
   assert.deepEqual(t.normalizeJacketsItem(normalized), normalized);
   assert.equal(normalized.texture_material, undefined);
 }
@@ -181,37 +190,33 @@ global.localStorage = {
     writes++;
   },
 };
-const raw = stored,
-  read = t.getLocalItems()[0];
-assert.equal(writes, 0);
-assert.equal(stored, raw);
-assert.equal(read.sub_category, 'Leather Jacket');
-assert.equal(read.fit, 'fitted');
-const view = t.normalizeJacketsItem(read);
-assert.equal(view.sub_category, 'Jacket');
-assert.equal(view.fit, 'slim');
-assert.equal(view.legacy_jackets_attributes.sleeve_length, 'halter');
-assert.equal(view.legacy_jackets_attributes.pattern, 'denim');
+const read = t.getLocalItems()[0];
+assert.equal(writes, 1);
+assert.equal(read.sub_category, 'Jacket');
+assert.equal(read.fit, 'slim');
+assert.equal(read.sleeve_length, undefined);
+assert.equal(read.pattern, undefined);
+assert.equal(read.legacy_jackets_attributes, undefined);
+t.getLocalItems();
+assert.equal(writes, 1);
 for (const category of ['outerwear', 'jackets & coats', 'jackets and coats']) {
   const backup = stored;
   stored = JSON.stringify([{ ...base, category, sub_category: 'Puffer Jacket', fit: 'slim' }]);
-  const before = stored;
   writes = 0;
-  const rawView = t.getLocalItems()[0];
-  const normalized = t.normalizeJacketsItem(rawView);
-  assert.equal(writes, 0);
-  assert.equal(stored, before);
+  const normalized = t.getLocalItems()[0];
+  assert.equal(writes, 1);
+  assert.equal(JSON.parse(stored)[0].category, 'jackets-coats');
   assert.equal(normalized.category, 'jackets-coats');
   assert.equal(normalized.sub_category, 'Coat');
   assert.equal(normalized.fit, 'slim');
   stored = backup;
 }
 t.updateLocalItem('jacket', { notes: 'Updated' });
-assert.equal(JSON.parse(stored)[0].sub_category, 'Leather Jacket');
+assert.equal(JSON.parse(stored)[0].sub_category, 'Jacket');
 t.updateLocalItem('jacket', { fit: undefined });
 assert.equal(JSON.parse(stored)[0].fit, undefined);
 const added = t.addLocalItem({ ...base, sub_category: 'Coat', pattern: 'printed' });
-assert.equal(t.getLocalItems().find((item) => item.id === added.id).pattern, 'printed');
+assert.equal(t.getLocalItems().find((item) => item.id === added.id).pattern, 'graphic / printed');
 const ai = t.normalizeAITags({
   category: 'jackets-coats',
   subCategory: 'Puffer Jacket',
@@ -347,7 +352,7 @@ function nodes(root) {
       const changeType = controls.find((n) => n.props.ariaLabel === 'Type').props.onChange;
       states[formIndex].sleeve_length = 'long sleeve';
       changeType('Other');
-      assert.equal(states[formIndex].sleeve_length, '');
+      assert.equal(states[formIndex].sleeve_length, 'long sleeve');
       states[formIndex].fit = 'slim';
       states[formIndex].pattern = 'stripes';
       changeType('Coat');
@@ -375,8 +380,8 @@ function nodes(root) {
       await controls.find((n) => n.type === 'form').props.onSubmit({ preventDefault() {} });
       assert.equal(saved.sub_category, 'Jacket');
       assert.equal(saved.sleeve_length, undefined);
-      assert.equal(saved.legacy_jackets_attributes.sub_category, 'Denim Jacket');
-      assert.equal(saved.legacy_jackets_attributes.pattern, 'denim');
+      assert.equal(saved.legacy_jackets_attributes, undefined);
+      assert.equal(saved.pattern, undefined);
     }
   }
   const { FilterBar } = load('src/components/FilterBar.tsx', deps);
@@ -424,7 +429,7 @@ function nodes(root) {
     );
   }
   console.log(
-    'PASS all 4 Jackets & Coats Types, exact fit/length/sleeve/pattern lists, Add/Edit order/visibility/saves/type changes, filter/details, legacy aliases and displaced-value archival, non-writing reads, persistence and AI normalization.',
+    'PASS all 4 Jackets & Coats Types, exact fit/length/sleeve/pattern lists, Add/Edit order/visibility/saves/type changes, filter/details, legacy aliases without archives, one-time cleanup on read, persistence and AI normalization.',
   );
   console.log('PASS every other category matches the pre-change taxonomy snapshot.');
 })().catch((error) => {

@@ -2,13 +2,7 @@ import { useEffect, useState } from 'react';
 import { ImagePlus, X } from 'lucide-react';
 import {
   ClothingItem,
-  normalizeTopsItem,
-  normalizeBottomsItem,
-  normalizeDressesItem,
-  normalizeShoesItem,
-  normalizeBagsItem,
-  normalizeKnitwearItem,
-  normalizeJacketsItem,
+  cleanupWardrobeItem,
   itemTypeHasSleeveLength,
   getPatternOptions,
   getFitOptions,
@@ -54,15 +48,7 @@ export function ItemDetailsModal({
   onStyleWithAI,
   onStyle,
 }: ItemDetailsModalProps) {
-  const item = normalizeJacketsItem(
-    normalizeKnitwearItem(
-      normalizeBagsItem(
-        normalizeShoesItem(
-          normalizeDressesItem(normalizeBottomsItem(normalizeTopsItem(storedItem))),
-        ),
-      ),
-    ),
-  );
+  const item = cleanupWardrobeItem(storedItem);
   const legacyBlouse =
     normalizeCategory(storedItem.category) === 'tops' &&
     storedItem.sub_category?.toLowerCase() === 'blouse';

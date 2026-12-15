@@ -15,8 +15,6 @@
       "lengths": [],
       "fits": [],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "hasSleeves": false
     },
     "T-Shirt": {
@@ -34,8 +32,6 @@
       "lengths": ["cropped", "regular", "long"],
       "fits": ["slim", "regular", "loose", "oversized"],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "hasSleeves": false
     },
     "Tank Top": {
@@ -53,8 +49,6 @@
       "lengths": ["cropped", "regular", "long"],
       "fits": ["slim", "regular", "loose", "flowy"],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "hasSleeves": false
     },
     "Button-Up Shirt": {
@@ -72,8 +66,6 @@
       "lengths": ["cropped", "regular", "long"],
       "fits": ["slim", "regular", "loose", "oversized"],
       "sleeves": ["short sleeve", "long sleeve"],
-      "shoulders": [],
-      "textures": [],
       "hasSleeves": true
     },
     "Long Sleeve Top": {
@@ -91,8 +83,6 @@
       "lengths": ["cropped", "regular", "long"],
       "fits": ["slim", "regular", "loose", "oversized", "flowy"],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "hasSleeves": false
     },
     "Bodysuit": {
@@ -110,8 +100,6 @@
       "lengths": [],
       "fits": ["slim", "regular", "flowy"],
       "sleeves": ["sleeveless", "short sleeve", "long sleeve"],
-      "shoulders": [],
-      "textures": [],
       "hasSleeves": true
     },
     "Strapless": {
@@ -129,8 +117,6 @@
       "lengths": ["cropped", "regular", "long"],
       "fits": ["slim", "regular", "loose", "flowy"],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "hasSleeves": false
     },
     "Other": {
@@ -148,8 +134,6 @@
       "lengths": ["cropped", "regular", "long"],
       "fits": ["slim", "regular", "loose", "oversized", "flowy"],
       "sleeves": ["sleeveless", "short sleeve", "long sleeve"],
-      "shoulders": [],
-      "textures": [],
       "hasSleeves": true
     }
   },
@@ -159,8 +143,6 @@
       "lengths": [],
       "fits": [],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "hasSleeves": false
     },
     "Dress": {
@@ -178,8 +160,6 @@
       "lengths": ["mini", "midi", "maxi"],
       "fits": ["slim", "regular", "loose", "flowy"],
       "sleeves": ["sleeveless", "short sleeve", "long sleeve"],
-      "shoulders": [],
-      "textures": [],
       "hasSleeves": true
     },
     "Jumpsuit": {
@@ -197,8 +177,6 @@
       "lengths": ["short", "knee length", "3/4 length", "ankle length", "full length"],
       "fits": ["slim", "regular", "loose", "flowy", "tailored"],
       "sleeves": ["sleeveless", "short sleeve", "long sleeve"],
-      "shoulders": [],
-      "textures": [],
       "hasSleeves": true
     },
     "Other": {
@@ -225,8 +203,6 @@
       ],
       "fits": ["slim", "regular", "loose", "flowy", "tailored"],
       "sleeves": ["sleeveless", "short sleeve", "long sleeve"],
-      "shoulders": [],
-      "textures": [],
       "hasSleeves": true
     }
   },
@@ -236,8 +212,6 @@
       "lengths": [],
       "fits": [],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "hasSleeves": false
     },
     "Sweater": {
@@ -255,8 +229,6 @@
       "lengths": ["cropped", "regular", "long"],
       "fits": ["slim", "regular", "loose", "oversized"],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "hasSleeves": false
     },
     "Sweatshirt": {
@@ -274,8 +246,6 @@
       "lengths": ["cropped", "regular", "long"],
       "fits": ["slim", "regular", "loose", "oversized"],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "hasSleeves": false
     },
     "Hoodie": {
@@ -293,8 +263,6 @@
       "lengths": ["cropped", "regular", "long"],
       "fits": ["slim", "regular", "loose", "oversized"],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "hasSleeves": false
     },
     "Cardigan": {
@@ -312,8 +280,6 @@
       "lengths": ["cropped", "regular", "long"],
       "fits": ["slim", "regular", "loose", "oversized"],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "hasSleeves": false
     },
     "Knit Vest": {
@@ -331,8 +297,6 @@
       "lengths": ["cropped", "regular", "long"],
       "fits": ["slim", "regular", "loose", "oversized"],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "hasSleeves": false
     },
     "Other": {
@@ -350,8 +314,6 @@
       "lengths": ["cropped", "regular", "long"],
       "fits": ["slim", "regular", "loose", "oversized"],
       "sleeves": ["sleeveless", "short sleeve", "long sleeve"],
-      "shoulders": [],
-      "textures": [],
       "hasSleeves": true
     }
   },
@@ -361,8 +323,6 @@
       "lengths": [],
       "fits": [],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "hasSleeves": false
     },
     "Blazer": {
@@ -380,8 +340,6 @@
       "lengths": ["cropped", "regular", "long"],
       "fits": ["slim", "regular", "loose", "oversized", "tailored"],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "hasSleeves": false
     },
     "Coat": {
@@ -399,8 +357,6 @@
       "lengths": ["cropped", "regular", "long"],
       "fits": ["slim", "regular", "loose", "oversized", "tailored"],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "hasSleeves": false
     },
     "Jacket": {
@@ -418,8 +374,6 @@
       "lengths": ["cropped", "regular", "long"],
       "fits": ["slim", "regular", "loose", "oversized", "tailored"],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "hasSleeves": false
     },
     "Other": {
@@ -436,10 +390,8 @@
       ],
       "lengths": ["cropped", "regular", "long"],
       "fits": ["slim", "regular", "loose", "oversized", "tailored"],
-      "sleeves": [],
-      "shoulders": [],
-      "textures": [],
-      "hasSleeves": false
+      "sleeves": ["sleeveless", "short sleeve", "long sleeve"],
+      "hasSleeves": true
     }
   },
   "shoes": {
@@ -448,8 +400,6 @@
       "lengths": [],
       "fits": [],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "hasSleeves": false
     },
     "Sneakers": {
@@ -457,8 +407,6 @@
       "lengths": [],
       "fits": [],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "hasSleeves": false
     },
     "Sandals": {
@@ -466,8 +414,6 @@
       "lengths": [],
       "fits": [],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "hasSleeves": false
     },
     "Heels": {
@@ -475,8 +421,6 @@
       "lengths": [],
       "fits": [],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "hasSleeves": false
     },
     "Ballet Flats": {
@@ -484,8 +428,6 @@
       "lengths": [],
       "fits": [],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "hasSleeves": false
     },
     "Boots": {
@@ -493,8 +435,6 @@
       "lengths": [],
       "fits": [],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "hasSleeves": false
     },
     "Loafers": {
@@ -502,8 +442,6 @@
       "lengths": [],
       "fits": [],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "hasSleeves": false
     },
     "Flip Flops": {
@@ -511,8 +449,6 @@
       "lengths": [],
       "fits": [],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "hasSleeves": false
     },
     "Mules": {
@@ -520,8 +456,6 @@
       "lengths": [],
       "fits": [],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "hasSleeves": false
     },
     "Other": {
@@ -529,8 +463,6 @@
       "lengths": [],
       "fits": [],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "hasSleeves": false
     }
   },
@@ -540,8 +472,6 @@
       "lengths": [],
       "fits": [],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "hasSleeves": false
     },
     "Handbag / Shoulder Bag": {
@@ -549,8 +479,6 @@
       "lengths": [],
       "fits": [],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "hasSleeves": false
     },
     "Clutch": {
@@ -558,8 +486,6 @@
       "lengths": [],
       "fits": [],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "hasSleeves": false
     },
     "Backpack": {
@@ -567,8 +493,6 @@
       "lengths": [],
       "fits": [],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "hasSleeves": false
     },
     "Other": {
@@ -576,8 +500,6 @@
       "lengths": [],
       "fits": [],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "hasSleeves": false
     }
   },
@@ -587,8 +509,6 @@
       "lengths": [],
       "fits": [],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "hasSleeves": false
     },
     "Belt": {
@@ -596,8 +516,6 @@
       "lengths": [],
       "fits": [],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "hasSleeves": false
     },
     "Scarf": {
@@ -605,8 +523,6 @@
       "lengths": [],
       "fits": [],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "hasSleeves": false
     },
     "Hat": {
@@ -614,8 +530,6 @@
       "lengths": [],
       "fits": [],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "hasSleeves": false
     },
     "Sunglasses": {
@@ -623,8 +537,6 @@
       "lengths": [],
       "fits": [],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "hasSleeves": false
     },
     "Jewelry": {
@@ -632,8 +544,6 @@
       "lengths": [],
       "fits": [],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "hasSleeves": false
     },
     "Watch": {
@@ -641,8 +551,6 @@
       "lengths": [],
       "fits": [],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "hasSleeves": false
     },
     "Hair Accessories": {
@@ -650,8 +558,6 @@
       "lengths": [],
       "fits": [],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "hasSleeves": false
     },
     "Gloves & Socks": {
@@ -659,8 +565,6 @@
       "lengths": [],
       "fits": [],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "hasSleeves": false
     },
     "Other": {
@@ -668,8 +572,6 @@
       "lengths": [],
       "fits": [],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "hasSleeves": false
     }
   }

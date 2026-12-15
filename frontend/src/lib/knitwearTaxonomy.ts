@@ -70,7 +70,6 @@ export interface KnitwearAttributes {
   item_length?: string;
   sleeve_length?: string;
   pattern?: string;
-  legacy_knitwear_attributes?: Record<string, string>;
 }
 const valid = (options: string[], value?: string) =>
   options.find((option) => option === value?.trim().toLowerCase());
@@ -94,7 +93,7 @@ const TYPE_ALIASES: Record<string, string> = {
   'knitted vest': 'Knit Vest',
 };
 
-/** Pure compatibility view; originals are archived, never written to storage on read. */
+/** Normalize approved aliases without mutating the supplied item. */
 export function normalizeKnitwearItem<T extends KnitwearAttributes>(item: T): T {
   if (item.category.trim().toLowerCase() !== 'knitwear') return item;
   const next = { ...item };
@@ -113,8 +112,10 @@ export function normalizeKnitwearItem<T extends KnitwearAttributes>(item: T): T 
   const sleeve = item.sleeve_length?.trim().toLowerCase();
   const sleeveAliases: Record<string, string> = {
     short: 'short sleeve',
-    half: 'half sleeve',
-    '3/4': '3/4 sleeve',
+    half: 'short sleeve',
+    'half sleeve': 'short sleeve',
+    '3/4': 'long sleeve',
+    '3/4 sleeve': 'long sleeve',
     long: 'long sleeve',
   };
   next.sleeve_length = valid(rules.sleeves, sleeveAliases[sleeve ?? ''] ?? sleeve);
@@ -126,11 +127,5 @@ export function normalizeKnitwearItem<T extends KnitwearAttributes>(item: T): T 
     printed: 'graphic / printed',
   };
   next.pattern = valid(rules.patterns, patternAliases[pattern ?? ''] ?? pattern);
-  const legacy = { ...item.legacy_knitwear_attributes };
-  for (const key of ['sub_category', 'fit', 'item_length', 'sleeve_length', 'pattern'] as const) {
-    const original = item[key];
-    if (original && next[key] !== original && !(key in legacy)) legacy[key] = original;
-  }
-  if (Object.keys(legacy).length) next.legacy_knitwear_attributes = legacy;
   return next;
 }

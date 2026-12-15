@@ -40,10 +40,9 @@ export interface BagAttributes {
   category: string;
   sub_category?: string;
   pattern?: string;
-  legacy_bag_attributes?: Record<string, string>;
 }
 
-/** Read-only compatibility view. No item mutation or storage writes. */
+/** Normalize approved aliases without mutating the supplied item. */
 export function normalizeBagsItem<T extends BagAttributes>(item: T): T {
   if (item.category.trim().toLowerCase() !== 'bags') return item;
   const next = { ...item };
@@ -64,11 +63,5 @@ export function normalizeBagsItem<T extends BagAttributes>(item: T): T {
   next.pattern = getBagPatternOptions().find(
     (value) => value === item.pattern?.trim().toLowerCase(),
   );
-  const legacy = { ...item.legacy_bag_attributes };
-  for (const key of ['sub_category', 'pattern'] as const) {
-    const original = item[key];
-    if (original && next[key] !== original && !(key in legacy)) legacy[key] = original;
-  }
-  if (Object.keys(legacy).length) next.legacy_bag_attributes = legacy;
   return next;
 }
