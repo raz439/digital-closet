@@ -12,6 +12,8 @@ COPY tests ./tests
 COPY scripts ./scripts
 RUN python scripts/check_shell_scripts.py
 COPY alembic.ini LICENSE ./
+# Shared taxonomy from the repository root; Compose passes it as a named build context.
+COPY --from=taxonomy clothing.json /taxonomy/clothing.json
 RUN uv sync --frozen
 
 EXPOSE 8000

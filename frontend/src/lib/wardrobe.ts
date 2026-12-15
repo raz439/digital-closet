@@ -1,3 +1,4 @@
+import { CLOTHING_TAXONOMY } from './clothingTaxonomy';
 import {
   JACKETS_TYPES,
   getJacketsTypeRules as getJacketsTypeRulesWithOptions,
@@ -94,52 +95,34 @@ export type Style =
 export type Season = 'spring' | 'summer' | 'fall' | 'winter' | 'all year';
 export type Occasion = 'casual' | 'work' | 'party' | 'date' | 'travel';
 
-export const CATEGORY_OPTIONS: Category[] = [
-  'tops',
-  'bottoms',
-  'dresses',
-  'knitwear',
-  'jackets-coats',
-  'shoes',
-  'bags',
-  'accessories',
-];
-export const STYLE_OPTIONS: Style[] = [
-  'casual',
-  'basic',
-  'elegant',
-  'classic',
-  'sporty',
-  'streetwear',
-  'going out',
-  'girly',
-  'romantic',
-  'minimal',
-  'business',
-  'bohemian',
-  'edgy',
-  'cozy',
-  'beachy',
-];
-export const SEASON_OPTIONS: Season[] = ['spring', 'summer', 'fall', 'winter', 'all year'];
+export const CATEGORY_OPTIONS = CLOTHING_TAXONOMY.categories.map(({ id }) => id) as Category[];
+export const STYLE_OPTIONS = CLOTHING_TAXONOMY.styles as Style[];
+export const SEASON_OPTIONS = CLOTHING_TAXONOMY.seasons as Season[];
 
-export const COLOR_OPTIONS = [
-  { value: 'white', label: 'White', hex: '#F5F5F0' },
-  { value: 'beige', label: 'Beige', hex: '#D4C5B0' },
-  { value: 'brown', label: 'Brown', hex: '#4a3218' },
-  { value: 'black', label: 'Black', hex: '#1C1C1C' },
-  { value: 'gray', label: 'Gray', hex: '#9B9B9B' },
-  { value: 'blue', label: 'Blue', hex: '#216eb2' },
-  { value: 'green', label: 'Green', hex: '#0a9a22' },
-  { value: 'yellow', label: 'Yellow', hex: '#e0d539' },
-  { value: 'orange', label: 'Orange', hex: '#e28233' },
-  { value: 'red', label: 'Red', hex: '#aa1609' },
-  { value: 'pink', label: 'Pink', hex: '#f385b3' },
-  { value: 'purple', label: 'Purple', hex: '#6e1591' },
-  { value: 'burgundy', label: 'Burgundy', hex: '#3f0111' },
-  { value: 'gold', label: 'Gold', hex: '#C9A84C' },
-  { value: 'silver', label: 'Silver', hex: '#C0C0C0' },
-] as const;
+/** Display swatches for the shared taxonomy colors. */
+export const COLOR_HEX: Record<string, string> = {
+  white: '#F5F5F0',
+  beige: '#D4C5B0',
+  brown: '#4a3218',
+  black: '#1C1C1C',
+  gray: '#9B9B9B',
+  blue: '#216eb2',
+  green: '#0a9a22',
+  yellow: '#e0d539',
+  orange: '#e28233',
+  red: '#aa1609',
+  pink: '#f385b3',
+  purple: '#6e1591',
+  burgundy: '#3f0111',
+  gold: '#C9A84C',
+  silver: '#C0C0C0',
+};
+
+export const COLOR_OPTIONS = CLOTHING_TAXONOMY.colors.map((value) => ({
+  value,
+  label: value.charAt(0).toUpperCase() + value.slice(1),
+  hex: COLOR_HEX[value],
+}));
 
 export const COLOR_VALUES: string[] = COLOR_OPTIONS.map((color) => color.value);
 

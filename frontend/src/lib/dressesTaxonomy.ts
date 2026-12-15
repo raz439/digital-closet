@@ -1,50 +1,18 @@
-export const STANDARD_PATTERN_OPTIONS = [
-  'solid',
-  'stripes',
-  'floral',
-  'plaid',
-  'animal print',
-  'graphic / printed',
-  'polka dots',
-  'sequins / glitter',
-  'other',
-];
-export const STANDARD_PANTS_LENGTHS = [
-  'short',
-  'knee length',
-  '3/4 length',
-  'ankle length',
-  'full length',
-];
-export const STANDARD_SLEEVES = ['sleeveless', 'short sleeve', 'long sleeve'];
-export const DRESS_TYPES = ['Dress', 'Jumpsuit', 'Other'];
+import { buildTaxonomyTypeRules, getTaxonomyTypeNames } from './clothingTaxonomy';
+
+export const DRESS_TYPES = getTaxonomyTypeNames('dresses');
 export interface DressTypeRules {
   fits: string[];
   lengths: string[];
   sleeves: string[];
   patterns: string[];
 }
-const common = {
-  sleeves: STANDARD_SLEEVES,
-  patterns: STANDARD_PATTERN_OPTIONS,
-};
-export const DRESS_RULES: Record<string, DressTypeRules> = {
-  dress: {
-    ...common,
-    fits: ['slim', 'regular', 'loose', 'flowy'],
-    lengths: ['mini', 'midi', 'maxi'],
-  },
-  jumpsuit: {
-    ...common,
-    fits: ['slim', 'regular', 'loose', 'flowy', 'tailored'],
-    lengths: STANDARD_PANTS_LENGTHS,
-  },
-  other: {
-    ...common,
-    fits: ['slim', 'regular', 'loose', 'flowy', 'tailored'],
-    lengths: ['mini', 'midi', 'maxi', ...STANDARD_PANTS_LENGTHS],
-  },
-};
+export const DRESS_RULES: Record<string, DressTypeRules> = buildTaxonomyTypeRules('dresses', {
+  fits: 'fit',
+  lengths: 'item_length',
+  sleeves: 'sleeve_length',
+  patterns: 'pattern',
+});
 
 const EMPTY_RULES: DressTypeRules = {
   fits: [],

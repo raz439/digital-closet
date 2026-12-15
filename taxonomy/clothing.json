@@ -1,0 +1,780 @@
+{
+  "version": 1,
+  "colors": [
+    "white",
+    "beige",
+    "brown",
+    "black",
+    "gray",
+    "blue",
+    "green",
+    "yellow",
+    "orange",
+    "red",
+    "pink",
+    "purple",
+    "burgundy",
+    "gold",
+    "silver"
+  ],
+  "styles": [
+    "casual",
+    "basic",
+    "elegant",
+    "classic",
+    "sporty",
+    "streetwear",
+    "going out",
+    "girly",
+    "romantic",
+    "minimal",
+    "business",
+    "bohemian",
+    "edgy",
+    "cozy",
+    "beachy"
+  ],
+  "seasons": ["spring", "summer", "fall", "winter", "all year"],
+  "attributes": {
+    "pattern": "Pattern",
+    "fit": "Fit",
+    "item_length": "Item Length",
+    "sleeve_length": "Sleeve Length",
+    "rise": "Rise",
+    "heel_height": "Heel Height",
+    "boot_length": "Boot Length",
+    "bag_size": "Bag Size"
+  },
+  "categories": [
+    {
+      "id": "tops",
+      "label": "Tops",
+      "types": [
+        {
+          "name": "T-Shirt",
+          "description": "A top with short or elbow-length sleeves.",
+          "attributes": {
+            "pattern": [
+              "solid",
+              "stripes",
+              "floral",
+              "plaid",
+              "animal print",
+              "graphic / printed",
+              "polka dots",
+              "sequins / glitter",
+              "other"
+            ],
+            "fit": ["slim", "regular", "loose", "oversized"],
+            "item_length": ["cropped", "regular", "long"]
+          }
+        },
+        {
+          "name": "Tank Top",
+          "description": "A top supported by straps, including halter and sleeveless one-shoulder tops.",
+          "attributes": {
+            "pattern": [
+              "solid",
+              "stripes",
+              "floral",
+              "plaid",
+              "animal print",
+              "graphic / printed",
+              "polka dots",
+              "sequins / glitter",
+              "other"
+            ],
+            "fit": ["slim", "regular", "loose", "flowy"],
+            "item_length": ["cropped", "regular", "long"]
+          }
+        },
+        {
+          "name": "Button-Up Shirt",
+          "description": "A sleeved shirt with a full front button closure.",
+          "attributes": {
+            "pattern": [
+              "solid",
+              "stripes",
+              "floral",
+              "plaid",
+              "animal print",
+              "graphic / printed",
+              "polka dots",
+              "sequins / glitter",
+              "other"
+            ],
+            "fit": ["slim", "regular", "loose", "oversized"],
+            "item_length": ["cropped", "regular", "long"],
+            "sleeve_length": ["short sleeve", "long sleeve"]
+          }
+        },
+        {
+          "name": "Long Sleeve Top",
+          "description": "A top with 3/4 or long sleeves outside knitwear and outerwear.",
+          "attributes": {
+            "pattern": [
+              "solid",
+              "stripes",
+              "floral",
+              "plaid",
+              "animal print",
+              "graphic / printed",
+              "polka dots",
+              "sequins / glitter",
+              "other"
+            ],
+            "fit": ["slim", "regular", "loose", "oversized", "flowy"],
+            "item_length": ["cropped", "regular", "long"]
+          }
+        },
+        {
+          "name": "Bodysuit",
+          "description": "Any bodysuit, regardless of sleeve length or neckline.",
+          "attributes": {
+            "pattern": [
+              "solid",
+              "stripes",
+              "floral",
+              "plaid",
+              "animal print",
+              "graphic / printed",
+              "polka dots",
+              "sequins / glitter",
+              "other"
+            ],
+            "fit": ["slim", "regular", "flowy"],
+            "sleeve_length": ["sleeveless", "short sleeve", "long sleeve"]
+          }
+        },
+        {
+          "name": "Strapless",
+          "description": "A top without straps or sleeves.",
+          "attributes": {
+            "pattern": [
+              "solid",
+              "stripes",
+              "floral",
+              "plaid",
+              "animal print",
+              "graphic / printed",
+              "polka dots",
+              "sequins / glitter",
+              "other"
+            ],
+            "fit": ["slim", "regular", "loose", "flowy"],
+            "item_length": ["cropped", "regular", "long"]
+          }
+        },
+        {
+          "name": "Other",
+          "description": "A top that does not match the other types.",
+          "attributes": {
+            "pattern": [
+              "solid",
+              "stripes",
+              "floral",
+              "plaid",
+              "animal print",
+              "graphic / printed",
+              "polka dots",
+              "sequins / glitter",
+              "other"
+            ],
+            "fit": ["slim", "regular", "loose", "oversized", "flowy"],
+            "item_length": ["cropped", "regular", "long"],
+            "sleeve_length": ["sleeveless", "short sleeve", "long sleeve"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "bottoms",
+      "label": "Bottoms",
+      "types": [
+        {
+          "name": "Jeans",
+          "attributes": {
+            "pattern": ["solid", "stripes", "graphic / printed", "other"],
+            "fit": [
+              "skinny",
+              "straight",
+              "wide leg",
+              "flared / bootcut",
+              "baggy",
+              "balloon / barrel",
+              "mom"
+            ],
+            "item_length": [
+              "short",
+              "knee length",
+              "3/4 length",
+              "ankle length",
+              "full length"
+            ],
+            "rise": ["low rise", "mid rise", "high rise"]
+          }
+        },
+        {
+          "name": "Pants",
+          "attributes": {
+            "pattern": [
+              "solid",
+              "stripes",
+              "plaid",
+              "floral",
+              "animal print",
+              "graphic / printed",
+              "polka dots",
+              "other"
+            ],
+            "fit": ["slim", "regular", "loose", "flowy", "tailored"],
+            "item_length": [
+              "short",
+              "knee length",
+              "3/4 length",
+              "ankle length",
+              "full length"
+            ],
+            "rise": ["low rise", "mid rise", "high rise"]
+          }
+        },
+        {
+          "name": "Sweatpants",
+          "attributes": {
+            "pattern": ["solid", "stripes", "graphic / printed", "other"],
+            "fit": ["slim", "regular", "baggy"],
+            "item_length": [
+              "short",
+              "knee length",
+              "3/4 length",
+              "ankle length",
+              "full length"
+            ]
+          }
+        },
+        {
+          "name": "Leggings",
+          "attributes": {
+            "pattern": [
+              "solid",
+              "graphic / printed",
+              "stripes",
+              "animal print",
+              "other"
+            ],
+            "fit": ["slim", "flared"],
+            "item_length": [
+              "short",
+              "knee length",
+              "3/4 length",
+              "ankle length",
+              "full length"
+            ],
+            "rise": ["low rise", "mid rise", "high rise"]
+          }
+        },
+        {
+          "name": "Skirt",
+          "attributes": {
+            "pattern": [
+              "solid",
+              "stripes",
+              "floral",
+              "plaid",
+              "animal print",
+              "graphic / printed",
+              "polka dots",
+              "sequins / glitter",
+              "other"
+            ],
+            "fit": ["slim", "regular", "flowy"],
+            "item_length": ["mini", "midi", "maxi"],
+            "rise": ["low rise", "mid rise", "high rise"]
+          }
+        },
+        {
+          "name": "Other",
+          "attributes": {
+            "pattern": [
+              "solid",
+              "stripes",
+              "graphic / printed",
+              "plaid",
+              "floral",
+              "animal print",
+              "polka dots",
+              "sequins / glitter",
+              "other"
+            ],
+            "fit": [
+              "skinny",
+              "straight",
+              "wide leg",
+              "flared / bootcut",
+              "baggy",
+              "balloon / barrel",
+              "mom",
+              "slim",
+              "regular",
+              "loose",
+              "flowy",
+              "tailored",
+              "flared"
+            ],
+            "item_length": [
+              "short",
+              "knee length",
+              "3/4 length",
+              "ankle length",
+              "full length",
+              "mini",
+              "midi",
+              "maxi"
+            ],
+            "rise": ["low rise", "mid rise", "high rise"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "dresses",
+      "label": "Dresses & Jumpsuits",
+      "types": [
+        {
+          "name": "Dress",
+          "attributes": {
+            "pattern": [
+              "solid",
+              "stripes",
+              "floral",
+              "plaid",
+              "animal print",
+              "graphic / printed",
+              "polka dots",
+              "sequins / glitter",
+              "other"
+            ],
+            "fit": ["slim", "regular", "loose", "flowy"],
+            "item_length": ["mini", "midi", "maxi"],
+            "sleeve_length": ["sleeveless", "short sleeve", "long sleeve"]
+          }
+        },
+        {
+          "name": "Jumpsuit",
+          "attributes": {
+            "pattern": [
+              "solid",
+              "stripes",
+              "floral",
+              "plaid",
+              "animal print",
+              "graphic / printed",
+              "polka dots",
+              "sequins / glitter",
+              "other"
+            ],
+            "fit": ["slim", "regular", "loose", "flowy", "tailored"],
+            "item_length": [
+              "short",
+              "knee length",
+              "3/4 length",
+              "ankle length",
+              "full length"
+            ],
+            "sleeve_length": ["sleeveless", "short sleeve", "long sleeve"]
+          }
+        },
+        {
+          "name": "Other",
+          "attributes": {
+            "pattern": [
+              "solid",
+              "stripes",
+              "floral",
+              "plaid",
+              "animal print",
+              "graphic / printed",
+              "polka dots",
+              "sequins / glitter",
+              "other"
+            ],
+            "fit": ["slim", "regular", "loose", "flowy", "tailored"],
+            "item_length": [
+              "mini",
+              "midi",
+              "maxi",
+              "short",
+              "knee length",
+              "3/4 length",
+              "ankle length",
+              "full length"
+            ],
+            "sleeve_length": ["sleeveless", "short sleeve", "long sleeve"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "knitwear",
+      "label": "Knitwear & Sweatshirts",
+      "types": [
+        {
+          "name": "Sweater",
+          "attributes": {
+            "pattern": [
+              "solid",
+              "stripes",
+              "floral",
+              "plaid",
+              "animal print",
+              "graphic / printed",
+              "polka dots",
+              "sequins / glitter",
+              "other"
+            ],
+            "fit": ["slim", "regular", "loose", "oversized"],
+            "item_length": ["cropped", "regular", "long"]
+          }
+        },
+        {
+          "name": "Sweatshirt",
+          "attributes": {
+            "pattern": [
+              "solid",
+              "stripes",
+              "floral",
+              "plaid",
+              "animal print",
+              "graphic / printed",
+              "polka dots",
+              "sequins / glitter",
+              "other"
+            ],
+            "fit": ["slim", "regular", "loose", "oversized"],
+            "item_length": ["cropped", "regular", "long"]
+          }
+        },
+        {
+          "name": "Hoodie",
+          "attributes": {
+            "pattern": [
+              "solid",
+              "stripes",
+              "floral",
+              "plaid",
+              "animal print",
+              "graphic / printed",
+              "polka dots",
+              "sequins / glitter",
+              "other"
+            ],
+            "fit": ["slim", "regular", "loose", "oversized"],
+            "item_length": ["cropped", "regular", "long"]
+          }
+        },
+        {
+          "name": "Cardigan",
+          "attributes": {
+            "pattern": [
+              "solid",
+              "stripes",
+              "floral",
+              "plaid",
+              "animal print",
+              "graphic / printed",
+              "polka dots",
+              "sequins / glitter",
+              "other"
+            ],
+            "fit": ["slim", "regular", "loose", "oversized"],
+            "item_length": ["cropped", "regular", "long"]
+          }
+        },
+        {
+          "name": "Knit Vest",
+          "attributes": {
+            "pattern": [
+              "solid",
+              "stripes",
+              "floral",
+              "plaid",
+              "animal print",
+              "graphic / printed",
+              "polka dots",
+              "sequins / glitter",
+              "other"
+            ],
+            "fit": ["slim", "regular", "loose", "oversized"],
+            "item_length": ["cropped", "regular", "long"]
+          }
+        },
+        {
+          "name": "Other",
+          "attributes": {
+            "pattern": [
+              "solid",
+              "stripes",
+              "floral",
+              "plaid",
+              "animal print",
+              "graphic / printed",
+              "polka dots",
+              "sequins / glitter",
+              "other"
+            ],
+            "fit": ["slim", "regular", "loose", "oversized"],
+            "item_length": ["cropped", "regular", "long"],
+            "sleeve_length": ["sleeveless", "short sleeve", "long sleeve"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "jackets-coats",
+      "label": "Jackets & Coats",
+      "types": [
+        {
+          "name": "Blazer",
+          "attributes": {
+            "pattern": [
+              "solid",
+              "stripes",
+              "floral",
+              "plaid",
+              "animal print",
+              "graphic / printed",
+              "polka dots",
+              "sequins / glitter",
+              "other"
+            ],
+            "fit": ["slim", "regular", "loose", "oversized", "tailored"],
+            "item_length": ["cropped", "regular", "long"]
+          }
+        },
+        {
+          "name": "Coat",
+          "attributes": {
+            "pattern": [
+              "solid",
+              "stripes",
+              "floral",
+              "plaid",
+              "animal print",
+              "graphic / printed",
+              "polka dots",
+              "sequins / glitter",
+              "other"
+            ],
+            "fit": ["slim", "regular", "loose", "oversized", "tailored"],
+            "item_length": ["cropped", "regular", "long"]
+          }
+        },
+        {
+          "name": "Jacket",
+          "attributes": {
+            "pattern": [
+              "solid",
+              "stripes",
+              "floral",
+              "plaid",
+              "animal print",
+              "graphic / printed",
+              "polka dots",
+              "sequins / glitter",
+              "other"
+            ],
+            "fit": ["slim", "regular", "loose", "oversized", "tailored"],
+            "item_length": ["cropped", "regular", "long"]
+          }
+        },
+        {
+          "name": "Other",
+          "attributes": {
+            "pattern": [
+              "solid",
+              "stripes",
+              "floral",
+              "plaid",
+              "animal print",
+              "graphic / printed",
+              "polka dots",
+              "sequins / glitter",
+              "other"
+            ],
+            "fit": ["slim", "regular", "loose", "oversized", "tailored"],
+            "item_length": ["cropped", "regular", "long"],
+            "sleeve_length": ["sleeveless", "short sleeve", "long sleeve"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "shoes",
+      "label": "Shoes",
+      "types": [
+        {
+          "name": "Sneakers",
+          "attributes": {
+            "pattern": ["solid", "animal print", "sequins / glitter", "other"],
+            "heel_height": ["flat", "platform"]
+          }
+        },
+        {
+          "name": "Sandals",
+          "attributes": {
+            "pattern": ["solid", "animal print", "sequins / glitter", "other"],
+            "heel_height": ["flat", "platform"]
+          }
+        },
+        {
+          "name": "Heels",
+          "attributes": {
+            "pattern": ["solid", "animal print", "sequins / glitter", "other"],
+            "heel_height": ["low heel", "mid heel", "high heel"]
+          }
+        },
+        {
+          "name": "Ballet Flats",
+          "attributes": {
+            "pattern": ["solid", "animal print", "sequins / glitter", "other"]
+          }
+        },
+        {
+          "name": "Boots",
+          "attributes": {
+            "pattern": ["solid", "animal print", "sequins / glitter", "other"],
+            "heel_height": [
+              "flat",
+              "low heel",
+              "mid heel",
+              "high heel",
+              "platform"
+            ],
+            "boot_length": ["ankle", "mid calf", "knee high", "over the knee"]
+          }
+        },
+        {
+          "name": "Loafers",
+          "attributes": {
+            "pattern": ["solid", "animal print", "sequins / glitter", "other"],
+            "heel_height": ["flat", "platform"]
+          }
+        },
+        {
+          "name": "Flip Flops",
+          "attributes": {
+            "pattern": ["solid", "animal print", "sequins / glitter", "other"],
+            "heel_height": ["flat", "platform"]
+          }
+        },
+        {
+          "name": "Mules",
+          "attributes": {
+            "pattern": ["solid", "animal print", "sequins / glitter", "other"],
+            "heel_height": ["flat", "platform"]
+          }
+        },
+        {
+          "name": "Other",
+          "attributes": {
+            "pattern": ["solid", "animal print", "sequins / glitter", "other"],
+            "heel_height": [
+              "flat",
+              "low heel",
+              "mid heel",
+              "high heel",
+              "platform"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "bags",
+      "label": "Bags",
+      "types": [
+        {
+          "name": "Handbag / Shoulder Bag",
+          "attributes": {
+            "pattern": ["solid", "animal print", "sequins / glitter", "other"],
+            "bag_size": ["small", "medium", "large"]
+          }
+        },
+        {
+          "name": "Clutch",
+          "attributes": {
+            "pattern": ["solid", "animal print", "sequins / glitter", "other"]
+          }
+        },
+        {
+          "name": "Backpack",
+          "attributes": {
+            "pattern": ["solid", "animal print", "sequins / glitter", "other"]
+          }
+        },
+        {
+          "name": "Other",
+          "attributes": {
+            "pattern": ["solid", "animal print", "sequins / glitter", "other"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "accessories",
+      "label": "Accessories",
+      "types": [
+        {
+          "name": "Belt",
+          "attributes": {
+            "pattern": ["solid", "animal print", "sequins / glitter", "other"]
+          }
+        },
+        {
+          "name": "Scarf",
+          "attributes": {
+            "pattern": ["solid", "animal print", "sequins / glitter", "other"]
+          }
+        },
+        {
+          "name": "Hat",
+          "attributes": {
+            "pattern": ["solid", "animal print", "sequins / glitter", "other"]
+          }
+        },
+        {
+          "name": "Sunglasses",
+          "attributes": {
+            "pattern": ["solid", "animal print", "sequins / glitter", "other"]
+          }
+        },
+        {
+          "name": "Jewelry",
+          "attributes": {}
+        },
+        {
+          "name": "Watch",
+          "attributes": {}
+        },
+        {
+          "name": "Hair Accessories",
+          "attributes": {
+            "pattern": ["solid", "animal print", "sequins / glitter", "other"]
+          }
+        },
+        {
+          "name": "Gloves & Socks",
+          "attributes": {
+            "pattern": ["solid", "animal print", "sequins / glitter", "other"]
+          }
+        },
+        {
+          "name": "Other",
+          "attributes": {
+            "pattern": ["solid", "animal print", "sequins / glitter", "other"]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,96 +1,18 @@
-export const STANDARD_PANTS_LENGTHS = [
-  'short',
-  'knee length',
-  '3/4 length',
-  'ankle length',
-  'full length',
-];
-export const STANDARD_RISES = ['low rise', 'mid rise', 'high rise'];
-export const BOTTOM_TYPES = ['Jeans', 'Pants', 'Sweatpants', 'Leggings', 'Skirt', 'Other'];
+import { buildTaxonomyTypeRules, getTaxonomyTypeNames } from './clothingTaxonomy';
+
+export const BOTTOM_TYPES = getTaxonomyTypeNames('bottoms');
 export interface BottomTypeRules {
   fits: string[];
   lengths: string[];
   rises: string[];
   patterns: string[];
 }
-const jeans = [
-  'skinny',
-  'straight',
-  'wide leg',
-  'flared / bootcut',
-  'baggy',
-  'balloon / barrel',
-  'mom',
-];
-const pants = ['slim', 'regular', 'loose', 'flowy', 'tailored'];
-const skirtLengths = ['mini', 'midi', 'maxi'];
-export const BOTTOM_RULES: Record<string, BottomTypeRules> = {
-  jeans: {
-    fits: jeans,
-    lengths: STANDARD_PANTS_LENGTHS,
-    rises: STANDARD_RISES,
-    patterns: ['solid', 'stripes', 'graphic / printed', 'other'],
-  },
-  pants: {
-    fits: pants,
-    lengths: STANDARD_PANTS_LENGTHS,
-    rises: STANDARD_RISES,
-    patterns: [
-      'solid',
-      'stripes',
-      'plaid',
-      'floral',
-      'animal print',
-      'graphic / printed',
-      'polka dots',
-      'other',
-    ],
-  },
-  sweatpants: {
-    fits: ['slim', 'regular', 'baggy'],
-    lengths: STANDARD_PANTS_LENGTHS,
-    rises: [],
-    patterns: ['solid', 'stripes', 'graphic / printed', 'other'],
-  },
-  leggings: {
-    fits: ['slim', 'flared'],
-    lengths: STANDARD_PANTS_LENGTHS,
-    rises: STANDARD_RISES,
-    patterns: ['solid', 'graphic / printed', 'stripes', 'animal print', 'other'],
-  },
-  skirt: {
-    fits: ['slim', 'regular', 'flowy'],
-    lengths: skirtLengths,
-    rises: STANDARD_RISES,
-    patterns: [
-      'solid',
-      'stripes',
-      'floral',
-      'plaid',
-      'animal print',
-      'graphic / printed',
-      'polka dots',
-      'sequins / glitter',
-      'other',
-    ],
-  },
-  other: {
-    fits: [...new Set([...jeans, ...pants, 'flared'])],
-    lengths: [...STANDARD_PANTS_LENGTHS, ...skirtLengths],
-    rises: STANDARD_RISES,
-    patterns: [
-      'solid',
-      'stripes',
-      'graphic / printed',
-      'plaid',
-      'floral',
-      'animal print',
-      'polka dots',
-      'sequins / glitter',
-      'other',
-    ],
-  },
-};
+export const BOTTOM_RULES: Record<string, BottomTypeRules> = buildTaxonomyTypeRules('bottoms', {
+  fits: 'fit',
+  lengths: 'item_length',
+  rises: 'rise',
+  patterns: 'pattern',
+});
 
 const EMPTY_RULES: BottomTypeRules = {
   fits: [],

@@ -10,7 +10,12 @@ function load(file) {
     compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },
   }).outputText;
   new Function('require', 'module', 'exports', code)(
-    (id) => (id.startsWith('.') ? load(path.resolve(path.dirname(file), id + '.ts')) : require(id)),
+    (id) =>
+      id.endsWith('.json')
+        ? { __esModule: true, default: require(path.resolve(path.dirname(file), id)) }
+        : id.startsWith('.')
+          ? load(path.resolve(path.dirname(file), id + '.ts'))
+          : require(id),
     module,
     module.exports,
   );

@@ -18,9 +18,11 @@ function load(file, dependencies = {}) {
   new Function('require', 'module', 'exports', code)(
     (id) =>
       dependencies[id] ??
-      (id.startsWith('.')
-        ? load(path.resolve(path.dirname(file), id + '.ts'), dependencies)
-        : require(id)),
+      (id.endsWith('.json')
+        ? { __esModule: true, default: require(path.resolve(path.dirname(file), id)) }
+        : id.startsWith('.')
+          ? load(path.resolve(path.dirname(file), id + '.ts'), dependencies)
+          : require(id)),
     module,
     module.exports,
   );
