@@ -4,6 +4,22 @@ from typing import Annotated, Any
 
 from pydantic import BeforeValidator, EmailStr
 from pydantic_core import PydanticCustomError
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    Column,
+    DateTime,
+    ForeignKeyConstraint,
+    Index,
+    Integer,
+    PrimaryKeyConstraint,
+    Text,
+    UniqueConstraint,
+    false,
+    func,
+    text,
+)
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlmodel import Field, SQLModel
 
 
@@ -66,6 +82,298 @@ class User(UserBase, table=True):
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
     hashed_password: str
     created_at: datetime | None = Field(default_factory=get_datetime_utc)
+
+
+class UploadPhoto(SQLModel, table=True):
+    __tablename__ = "upload_photo"
+    __table_args__ = (
+        PrimaryKeyConstraint("id", name="pk_upload_photo"),
+        ForeignKeyConstraint(
+            ["owner_id"],
+            ["user.id"],
+            name="fk_upload_photo_owner_id_user",
+            ondelete="CASCADE",
+        ),
+        UniqueConstraint("id", "owner_id", name="uq_upload_photo_id_owner_id"),
+        CheckConstraint(
+            "original_file_path ~ '[^[:space:]]'",
+            name="ck_upload_photo_original_file_path_nonblank",
+        ),
+        CheckConstraint(
+            "original_filename ~ '[^[:space:]]'",
+            name="ck_upload_photo_original_filename_nonblank",
+        ),
+        Index("ix_upload_photo_owner_created_id", "owner_id", "created_at", "id"),
+    )
+
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    owner_id: uuid.UUID = Field(nullable=False)
+    original_file_path: str = Field(sa_column=Column(Text(), nullable=False))
+    original_filename: str = Field(sa_column=Column(Text(), nullable=False))
+    created_at: datetime = Field(
+        default_factory=get_datetime_utc,
+        sa_column=Column(
+            DateTime(timezone=True), nullable=False, server_default=func.now()
+        ),
+    )
+
+
+class ProcessingJob(SQLModel, table=True):
+    __tablename__ = "processing_job"
+    __table_args__ = (
+        PrimaryKeyConstraint("id", name="pk_processing_job"),
+        ForeignKeyConstraint(
+            ["owner_id"],
+            ["user.id"],
+            name="fk_processing_job_owner_id_user",
+            ondelete="CASCADE",
+        ),
+        ForeignKeyConstraint(
+            ["upload_id", "owner_id"],
+            ["upload_photo.id", "upload_photo.owner_id"],
+            name="fk_processing_job_upload_owner_upload_photo",
+            ondelete="CASCADE",
+        ),
+        UniqueConstraint("upload_id", name="uq_processing_job_upload_id"),
+        CheckConstraint(
+            "status IN ('queued', 'processing', 'ready_for_review', 'failed')",
+            name="ck_processing_job_status",
+        ),
+        CheckConstraint(
+            "attempts BETWEEN 0 AND 3", name="ck_processing_job_attempts_range"
+        ),
+        # Three total executions: queued jobs must have another attempt available.
+        CheckConstraint(
+            "(status = 'queued' AND attempts < 3) OR "
+            "(status <> 'queued' AND attempts >= 1)",
+            name="ck_processing_job_attempts_status",
+        ),
+        CheckConstraint(
+            "(status = 'queued' AND started_at IS NULL AND finished_at IS NULL) OR "
+            "(status = 'processing' AND started_at IS NOT NULL AND finished_at IS NULL) OR "
+            "(status IN ('ready_for_review', 'failed') "
+            "AND started_at IS NOT NULL AND finished_at IS NOT NULL)",
+            name="ck_processing_job_timestamps_status",
+        ),
+        CheckConstraint(
+            "finished_at >= started_at", name="ck_processing_job_timestamp_order"
+        ),
+        Index("ix_processing_job_owner_status", "owner_id", "status"),
+        Index(
+            "ix_processing_job_queued_id",
+            "id",
+            postgresql_where=text("status = 'queued'"),
+        ),
+        Index(
+            "ix_processing_job_processing_started_id",
+            "started_at",
+            "id",
+            postgresql_where=text("status = 'processing'"),
+        ),
+    )
+
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    owner_id: uuid.UUID = Field(nullable=False)
+    upload_id: uuid.UUID = Field(nullable=False)
+    status: str = Field(
+        default="queued",
+        sa_column=Column(Text(), nullable=False, server_default="queued"),
+    )
+    step: str | None = Field(default=None, sa_column=Column(Text(), nullable=True))
+    attempts: int = Field(
+        default=0, sa_column=Column(Integer(), nullable=False, server_default="0")
+    )
+    error: str | None = Field(default=None, sa_column=Column(Text(), nullable=True))
+    started_at: datetime | None = Field(
+        default=None, sa_column=Column(DateTime(timezone=True), nullable=True)
+    )
+    finished_at: datetime | None = Field(
+        default=None, sa_column=Column(DateTime(timezone=True), nullable=True)
+    )
+
+
+class DraftGarment(SQLModel, table=True):
+    __tablename__ = "draft_garment"
+    __table_args__ = (
+        PrimaryKeyConstraint("id", name="pk_draft_garment"),
+        ForeignKeyConstraint(
+            ["owner_id"],
+            ["user.id"],
+            name="fk_draft_garment_owner_id_user",
+            ondelete="CASCADE",
+        ),
+        ForeignKeyConstraint(
+            ["upload_id", "owner_id"],
+            ["upload_photo.id", "upload_photo.owner_id"],
+            name="fk_draft_garment_upload_owner_upload_photo",
+            ondelete="CASCADE",
+        ),
+        UniqueConstraint("id", "owner_id", name="uq_draft_garment_id_owner_id"),
+        CheckConstraint(
+            "review_state IN ('pending', 'approved', 'rejected')",
+            name="ck_draft_garment_review_state",
+        ),
+        CheckConstraint(
+            "jsonb_typeof(predicted) = 'object'",
+            name="ck_draft_garment_predicted_object",
+        ),
+        CheckConstraint(
+            "jsonb_typeof(edited_values) = 'object'",
+            name="ck_draft_garment_edited_values_object",
+        ),
+        CheckConstraint(
+            "model_version ~ '[^[:space:]]'",
+            name="ck_draft_garment_model_version_nonblank",
+        ),
+        CheckConstraint(
+            "cutout_path IS NULL OR cutout_path ~ '[^[:space:]]'",
+            name="ck_draft_garment_cutout_path_nonblank",
+        ),
+        Index("ix_draft_garment_upload_owner", "upload_id", "owner_id"),
+        Index(
+            "ix_draft_garment_owner_review_created_id",
+            "owner_id",
+            "review_state",
+            "created_at",
+            "id",
+        ),
+    )
+
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    upload_id: uuid.UUID = Field(nullable=False)
+    owner_id: uuid.UUID = Field(nullable=False)
+    predicted: dict[str, Any] = Field(
+        sa_column=Column(JSONB(none_as_null=True), nullable=False)
+    )
+    model_version: str = Field(sa_column=Column(Text(), nullable=False))
+    edited_values: dict[str, Any] = Field(
+        default_factory=dict,
+        sa_column=Column(
+            JSONB(none_as_null=True), nullable=False, server_default=text("'{}'::jsonb")
+        ),
+    )
+    cutout_path: str | None = Field(
+        default=None, sa_column=Column(Text(), nullable=True)
+    )
+    review_state: str = Field(
+        default="pending",
+        sa_column=Column(Text(), nullable=False, server_default="pending"),
+    )
+    created_at: datetime = Field(
+        default_factory=get_datetime_utc,
+        sa_column=Column(
+            DateTime(timezone=True), nullable=False, server_default=func.now()
+        ),
+    )
+
+
+class ClothingItem(SQLModel, table=True):
+    __tablename__ = "clothing_item"
+    __table_args__ = (
+        PrimaryKeyConstraint("id", name="pk_clothing_item"),
+        ForeignKeyConstraint(
+            ["owner_id"],
+            ["user.id"],
+            name="fk_clothing_item_owner_id_user",
+            ondelete="CASCADE",
+        ),
+        ForeignKeyConstraint(
+            ["source_draft_id", "owner_id"],
+            ["draft_garment.id", "draft_garment.owner_id"],
+            name="fk_clothing_item_source_draft_owner_draft_garment",
+            # Preserve ownership and the saved item when its source is deleted.
+            ondelete="SET NULL (source_draft_id)",
+        ),
+        UniqueConstraint("source_draft_id", name="uq_clothing_item_source_draft_id"),
+        CheckConstraint("name ~ '[^[:space:]]'", name="ck_clothing_item_name_nonblank"),
+        CheckConstraint(
+            "category ~ '[^[:space:]]'", name="ck_clothing_item_category_nonblank"
+        ),
+        CheckConstraint(
+            "type IS NULL OR type ~ '[^[:space:]]'",
+            name="ck_clothing_item_type_nonblank",
+        ),
+        CheckConstraint(
+            "jsonb_typeof(details) = 'object'", name="ck_clothing_item_details_object"
+        ),
+        CheckConstraint(
+            "jsonb_typeof(image_paths) = 'object'",
+            name="ck_clothing_item_image_paths_object",
+        ),
+        # CASE avoids calling array_position on unsupported multidimensional arrays.
+        *(
+            CheckConstraint(
+                f"CASE WHEN cardinality({column}) = 0 THEN true "
+                f"WHEN array_ndims({column}) = 1 "
+                f"THEN array_position({column}, NULL) IS NULL ELSE false END",
+                name=f"ck_clothing_item_{column}_array",
+            )
+            for column in ("colors", "styles", "seasons")
+        ),
+        CheckConstraint(
+            "updated_at >= created_at", name="ck_clothing_item_timestamp_order"
+        ),
+        Index("ix_clothing_item_owner_created_id", "owner_id", "created_at", "id"),
+        Index("ix_clothing_item_owner_category_type", "owner_id", "category", "type"),
+    )
+
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    owner_id: uuid.UUID = Field(nullable=False)
+    name: str = Field(sa_column=Column(Text(), nullable=False))
+    category: str = Field(sa_column=Column(Text(), nullable=False))
+    type: str | None = Field(default=None, sa_column=Column(Text(), nullable=True))
+    colors: list[str] = Field(
+        default_factory=list,
+        sa_column=Column(
+            ARRAY(Text()), nullable=False, server_default=text("'{}'::text[]")
+        ),
+    )
+    styles: list[str] = Field(
+        default_factory=list,
+        sa_column=Column(
+            ARRAY(Text()), nullable=False, server_default=text("'{}'::text[]")
+        ),
+    )
+    seasons: list[str] = Field(
+        default_factory=list,
+        sa_column=Column(
+            ARRAY(Text()), nullable=False, server_default=text("'{}'::text[]")
+        ),
+    )
+    details: dict[str, Any] = Field(
+        default_factory=dict,
+        sa_column=Column(
+            JSONB(none_as_null=True), nullable=False, server_default=text("'{}'::jsonb")
+        ),
+    )
+    favorite: bool = Field(
+        default=False,
+        sa_column=Column(Boolean(), nullable=False, server_default=false()),
+    )
+    brand: str | None = Field(default=None, sa_column=Column(Text(), nullable=True))
+    notes: str | None = Field(default=None, sa_column=Column(Text(), nullable=True))
+    image_paths: dict[str, Any] = Field(
+        default_factory=dict,
+        sa_column=Column(
+            JSONB(none_as_null=True), nullable=False, server_default=text("'{}'::jsonb")
+        ),
+    )
+    source_draft_id: uuid.UUID | None = Field(default=None, nullable=True)
+    created_at: datetime = Field(
+        default_factory=get_datetime_utc,
+        sa_column=Column(
+            DateTime(timezone=True), nullable=False, server_default=func.now()
+        ),
+    )
+    updated_at: datetime = Field(
+        default_factory=get_datetime_utc,
+        sa_column=Column(
+            DateTime(timezone=True),
+            nullable=False,
+            server_default=func.now(),
+            onupdate=get_datetime_utc,
+        ),
+    )
 
 
 # Properties to return via API, id is always required
