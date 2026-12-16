@@ -15,6 +15,8 @@ def test_database_fields_escape_password() -> None:
         FIRST_SUPERUSER=settings.FIRST_SUPERUSER,
         FIRST_SUPERUSER_PASSWORD=settings.FIRST_SUPERUSER_PASSWORD,
         DATABASE_URL=None,
+        POSTGRES_SERVER="db",
+        POSTGRES_DB="digital_closet",
         POSTGRES_PASSWORD=password,
     )
     uri = make_url(str(config.database_uri))
