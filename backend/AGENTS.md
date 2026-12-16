@@ -15,6 +15,19 @@ The backend is not yet integrated with the frontend or ML pipeline. The worker
 only logs "waiting for jobs"; it does not process jobs. The vector extension,
 vector columns, server-side wardrobe persistence and file storage are not implemented.
 
+## Current BE-2 status
+
+BE-2 adds the data model only: the `upload_photo`, `processing_job`,
+`draft_garment` and `clothing_item` SQLModel tables in `app/models.py`, and the
+Alembic migration `7b6e2f4a9c10` that creates them. The migration also adds
+database triggers: a draft starts `pending` and can move only once, to `approved`
+or `rejected`; a clothing item with a source draft must point to an approved draft
+of the same owner, and cannot change that source later. Migration and guard tests live in
+`tests/migrations/`.
+
+There are no API routes, upload handling, file storage or job execution for these
+tables yet. Every later table change needs its own migration in the same pull request.
+
 ## Agreed architecture, not implemented yet
 
 These decisions come from the team's final backend design (part 1). Record new
@@ -25,8 +38,8 @@ short-lived signed links.
 
 Workers will claim jobs from a PostgreSQL jobs table using `FOR UPDATE SKIP LOCKED`.
 Jobs allow up to 3 retries. On startup, each worker will requeue jobs stuck in
-processing for over 10 minutes. Do not add Redis or Celery. The table and execution
-are not implemented yet.
+processing for over 10 minutes. Do not add Redis or Celery. BE-2 adds the
+`processing_job` table; job claiming and execution are not implemented yet.
 
 Deployment to the university VM is planned. Supabase is only a fallback if the
 VM is unavailable; it is not part of the current implementation.
