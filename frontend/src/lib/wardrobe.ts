@@ -169,7 +169,11 @@ export const FIT_OPTIONS = ['slim', 'regular', 'loose', 'oversized', 'flowy', 't
 export const HEEL_HEIGHT_OPTIONS = GENERAL_SHOE_HEEL_HEIGHT_OPTIONS;
 
 function normalizeOption(value: string): string {
-  return value.trim().toLowerCase();
+  // "knee-high", "knee_high" and "Knee High" all match the option "knee high".
+  return value
+    .trim()
+    .toLowerCase()
+    .replace(/[-_\s]+/g, ' ');
 }
 
 export function getPatternOptions(category: Category | '', subCategory: string): string[] {
@@ -566,6 +570,9 @@ export function cleanupWardrobeItems(items: ClothingItem[]): {
 
 // LocalStorage keys
 const ITEMS_KEY = 'wardrobe_items';
+// Untouched copy of the wardrobe from before the first taxonomy cleanup.
+// Written once and never overwritten, so old values can still be recovered.
+const ITEMS_BEFORE_CLEANUP_KEY = 'wardrobe_items_before_cleanup';
 const OUTFITS_KEY = 'wardrobe_outfits';
 
 export function normalizeCategory(category: string): Category {
@@ -627,9 +634,11 @@ export function generateId(): string {
 
 // LocalStorage operations for items
 function getStoredItems(): ClothingItem[] {
+  let raw: string | null;
   let stored: ClothingItem[];
   try {
-    stored = JSON.parse(localStorage.getItem(ITEMS_KEY) || '[]') as ClothingItem[];
+    raw = localStorage.getItem(ITEMS_KEY);
+    stored = JSON.parse(raw || '[]') as ClothingItem[];
   } catch (error) {
     console.error('Error loading items from localStorage:', error);
     return [];
@@ -637,7 +646,18 @@ function getStoredItems(): ClothingItem[] {
   if (!Array.isArray(stored)) return [];
   const { items, changed } = cleanupWardrobeItems(stored);
   // Persist the cleanup once; later reads find nothing to change.
-  if (changed) saveLocalItems(items);
+  if (changed) {
+    try {
+      if (raw !== null && localStorage.getItem(ITEMS_BEFORE_CLEANUP_KEY) === null) {
+        localStorage.setItem(ITEMS_BEFORE_CLEANUP_KEY, raw);
+      }
+    } catch (error) {
+      // Without a backup, do not rewrite the stored wardrobe here.
+      console.error('Error backing up items before cleanup:', error);
+      return items;
+    }
+    saveLocalItems(items);
+  }
   return items;
 }
 

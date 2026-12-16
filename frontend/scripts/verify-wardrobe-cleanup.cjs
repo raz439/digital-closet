@@ -169,10 +169,19 @@ global.localStorage = {
     store[key] = value;
   },
 };
+const rawBefore = store.wardrobe_items;
 const otherKeysBefore = JSON.stringify({ ...store, wardrobe_items: undefined });
 const loaded = t.getLocalItems();
-assert.deepEqual(writes, ['wardrobe_items'], 'cleanup writes exactly once, only the items key');
-assert.equal(JSON.stringify({ ...store, wardrobe_items: undefined }), otherKeysBefore);
+assert.deepEqual(
+  writes,
+  ['wardrobe_items_before_cleanup', 'wardrobe_items'],
+  'cleanup backs up the raw wardrobe once, then writes the items key once',
+);
+assert.equal(store.wardrobe_items_before_cleanup, rawBefore, 'the backup is the untouched value');
+assert.equal(
+  JSON.stringify({ ...store, wardrobe_items: undefined, wardrobe_items_before_cleanup: undefined }),
+  otherKeysBefore,
+);
 const persisted = JSON.parse(store.wardrobe_items);
 assert.deepEqual(persisted, loaded);
 assert.equal(persisted.length, dirty.length + clean.length);
@@ -247,11 +256,25 @@ assert.deepEqual(
 assert.deepEqual(JSON.parse(store.wardrobe_outfits), outfits);
 assert.deepEqual(JSON.parse(store.wardrobe_look_calendar), calendar);
 
+assert.equal(
+  t.getValidBootLength('shoes', 'Boots', 'knee-high'),
+  'knee high',
+  'hyphenated lengths match their spaced option',
+);
+
 // --- Idempotency: a second read and a second cleanup change nothing.
 const cleanSnapshot = store.wardrobe_items;
 t.getLocalItems();
-assert.deepEqual(writes, ['wardrobe_items']);
+assert.deepEqual(writes, ['wardrobe_items_before_cleanup', 'wardrobe_items']);
 assert.equal(store.wardrobe_items, cleanSnapshot);
+
+// --- A later cleanup never overwrites the first backup.
+store.wardrobe_items = rawBefore;
+t.getLocalItems();
+assert.equal(store.wardrobe_items_before_cleanup, rawBefore);
+assert.deepEqual(writes, ['wardrobe_items_before_cleanup', 'wardrobe_items', 'wardrobe_items']);
+store.wardrobe_items = cleanSnapshot;
+writes.length = 2;
 const again = t.cleanupWardrobeItems(persisted);
 assert.equal(again.changed, false);
 assert.deepEqual(again.items, persisted);
