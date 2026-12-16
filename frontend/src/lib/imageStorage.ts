@@ -297,8 +297,13 @@ export function getVisibleImageBounds(
   return calculation;
 }
 
+// Old or hand-edited items may have no image_url at all.
+function isBase64Image(url: unknown): url is string {
+  return typeof url === 'string' && url.startsWith('data:image/');
+}
+
 export function hasMigratableLegacyImages(items: ClothingItem[]): boolean {
-  return items.some((item) => item.has_image !== false && item.image_url.startsWith('data:image/'));
+  return items.some((item) => item.has_image !== false && isBase64Image(item.image_url));
 }
 
 export async function migrateLegacyBase64Images(
@@ -309,7 +314,7 @@ export async function migrateLegacyBase64Images(
 
   const migratedItems = await Promise.all(
     items.map(async (item) => {
-      if (item.has_image === false || !item.image_url.startsWith('data:image/')) return item;
+      if (item.has_image === false || !isBase64Image(item.image_url)) return item;
 
       const imageId = `legacy-${item.id}`;
       try {

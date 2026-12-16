@@ -106,6 +106,9 @@ export default function App() {
   const [styleWithAIItem, setStyleWithAIItem] = useState<ClothingItem | null>(null);
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const pageContentRef = useRef<HTMLDivElement>(null);
+  // Set when the wardrobe could not be loaded. Saving then would overwrite the
+  // stored wardrobe with an empty list, so persistence stays off for the session.
+  const itemsLoadFailedRef = useRef(false);
   const foregroundModalOpen =
     showUpload ||
     Boolean(editingItem) ||
@@ -168,7 +171,15 @@ export default function App() {
         if (active) setItems(loadedItems);
       } catch (error) {
         console.error('Error loading or migrating items:', error);
-        if (active) setItems([]);
+        if (!active) return;
+        try {
+          // Show the stored wardrobe without the image migration.
+          setItems(getLocalItems());
+        } catch (fallbackError) {
+          console.error('Error loading items without migration:', fallbackError);
+          itemsLoadFailedRef.current = true;
+          setItems([]);
+        }
       } finally {
         if (active) setLoadingItems(false);
       }
@@ -194,7 +205,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (!loadingItems) {
+    if (!loadingItems && !itemsLoadFailedRef.current) {
       try {
         saveLocalItems(items);
       } catch (error) {
