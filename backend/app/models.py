@@ -368,7 +368,10 @@ class ClothingItem(SQLModel, table=True):
     updated_at: datetime = Field(
         default_factory=get_datetime_utc,
         sa_column=Column(
-            DateTime(timezone=True), nullable=False, server_default=func.now()
+            DateTime(timezone=True),
+            nullable=False,
+            server_default=func.now(),
+            onupdate=get_datetime_utc,
         ),
     )
 

@@ -284,6 +284,17 @@ def test_timestamp_order(item_db: Session, owner: User, seconds: int) -> None:
         assert item.created_at.tzinfo is not None and item.updated_at.tzinfo is not None
 
 
+def test_updated_at_changes_on_update(item_db: Session, owner: User) -> None:
+    item = make_item(owner.id)
+    item_db.add(item)
+    item_db.commit()
+    first_update = item.updated_at
+    item.name = "Renamed item"
+    item_db.commit()
+    assert item.updated_at > first_update
+    assert item.updated_at >= item.created_at
+
+
 @pytest.mark.parametrize("field", ["owner_id", "source_draft_id"])
 def test_nonexistent_references(item_db: Session, owner: User, field: str) -> None:
     item_db.add(make_item(owner.id, **{field: uuid.uuid4()}))

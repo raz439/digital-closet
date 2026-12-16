@@ -4,29 +4,27 @@ Read the shared [root instructions](../AGENTS.md) first. See the
 [backend README](README.md) for the folder map and template origin, and the
 [root README](../README.md#be-1-backend-skeleton) for setup and environment variables.
 
-## Current architecture
+## Current status
+
+Update this section in every pull request that finishes a backend phase.
 
 BE-1 uses FastAPI for registration, email/password JWT login and user management,
 with Alembic migrations. Compose runs PostgreSQL 18 (`pgvector/pgvector:0.8.7-pg18`),
 the backend, a worker and Caddy. Startup migrates before creating the first
 superuser; it does not reset existing credentials.
 
-The backend is not yet integrated with the frontend or ML pipeline. The worker
-only logs "waiting for jobs"; it does not process jobs. The vector extension,
-vector columns, server-side wardrobe persistence and file storage are not implemented.
-
-## Current BE-2 status
-
-BE-2 adds the data model only: the `upload_photo`, `processing_job`,
+BE-2 adds the wardrobe data model: the `upload_photo`, `processing_job`,
 `draft_garment` and `clothing_item` SQLModel tables in `app/models.py`, and the
 Alembic migration `7b6e2f4a9c10` that creates them. The migration also adds
 database triggers: a draft starts `pending` and can move only once, to `approved`
 or `rejected`; a clothing item with a source draft must point to an approved draft
-of the same owner, and cannot change that source later. Migration and guard tests live in
-`tests/migrations/`.
+of the same owner, and cannot change that source later. Migration and guard tests
+live in `tests/migrations/`.
 
-There are no API routes, upload handling, file storage or job execution for these
-tables yet. Every later table change needs its own migration in the same pull request.
+Not implemented yet: API routes for these tables, upload handling, file storage,
+job execution, the vector extension and vector columns. The backend is not yet
+integrated with the frontend or ML pipeline. The worker only logs
+"waiting for jobs"; it does not process jobs.
 
 ## Agreed architecture, not implemented yet
 
@@ -40,6 +38,10 @@ Workers will claim jobs from a PostgreSQL jobs table using `FOR UPDATE SKIP LOCK
 Jobs allow up to 3 retries. On startup, each worker will requeue jobs stuck in
 processing for over 10 minutes. Do not add Redis or Celery. BE-2 adds the
 `processing_job` table; job claiming and execution are not implemented yet.
+
+`processing_job.upload_id` is unique, so each photo has at most one job. Catalog
+image jobs and rerunning newer models on old photos (around BE-7) need a migration
+that adds a job kind column and replaces that unique rule.
 
 Deployment to the university VM is planned. Supabase is only a fallback if the
 VM is unavailable; it is not part of the current implementation.
@@ -58,6 +60,10 @@ VM is unavailable; it is not part of the current implementation.
 - Every database schema change needs an Alembic migration in
   `backend/app/alembic/versions/`, in the same pull request. Do not bypass
   migrations with table creation in application startup or tests.
+- Approving a draft: in one transaction, first set the draft's `review_state` to
+  `approved`, then insert the `ClothingItem` that points to it. The
+  `clothing_item` trigger rejects an item whose source draft is not yet approved,
+  so the reverse order in the design document fails.
 - Every new API route needs automated tests. User-owned resources also need
   cross-user isolation tests.
 - Never expose passwords, password hashes, secrets or authentication tokens in
