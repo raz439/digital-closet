@@ -26,6 +26,9 @@ const capImglyWasmThreads = () => ({
   },
 });
 
+// The local ML server; the FastAPI backend uses port 8000.
+const ML_SERVER_URL = 'http://127.0.0.1:8001';
+
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [react(), capImglyWasmThreads()],
@@ -33,11 +36,11 @@ export default defineConfig({
     headers: crossOriginIsolationHeaders,
     proxy: {
       '/api/category-prediction': {
-        target: 'http://127.0.0.1:8000',
+        target: ML_SERVER_URL,
         changeOrigin: true,
       },
       '/api/color-prediction': {
-        target: 'http://127.0.0.1:8000',
+        target: ML_SERVER_URL,
         changeOrigin: true,
       },
     },
