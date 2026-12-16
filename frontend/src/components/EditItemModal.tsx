@@ -7,13 +7,7 @@ import {
   Style,
   Season,
   getCategoryLabel,
-  normalizeTopsItem,
-  normalizeBottomsItem,
-  normalizeDressesItem,
-  normalizeShoesItem,
-  normalizeBagsItem,
-  normalizeKnitwearItem,
-  normalizeJacketsItem,
+  cleanupWardrobeItem,
   normalizeCategory,
   normalizeFit,
   normalizeHeelHeight,
@@ -22,8 +16,6 @@ import {
   STYLE_OPTIONS,
   getFitOptions,
   getValidFit,
-  getValidShoulderNeckStyle,
-  getValidTextureMaterials,
   getValidRise,
   getValidHeelHeight,
   getBagSizeOptions,
@@ -82,15 +74,7 @@ const readUploadedFile = (file: File): Promise<string> =>
   });
 
 export function EditItemModal({ item: storedItem, onClose, onSave }: EditItemModalProps) {
-  const item = normalizeJacketsItem(
-    normalizeKnitwearItem(
-      normalizeBagsItem(
-        normalizeShoesItem(
-          normalizeDressesItem(normalizeBottomsItem(normalizeTopsItem(storedItem))),
-        ),
-      ),
-    ),
-  );
+  const item = cleanupWardrobeItem(storedItem);
   const [form, setForm] = useState({
     name: item.name,
     category: normalizeCategory(item.category),
@@ -103,8 +87,6 @@ export function EditItemModal({ item: storedItem, onClose, onSave }: EditItemMod
     sub_category: item.sub_category || '',
     colors: item.colors && item.colors.length > 0 ? item.colors : item.color ? [item.color] : [],
     pattern: item.pattern || '',
-    shoulder_neck_style: item.shoulder_neck_style || '',
-    texture_material: item.texture_material || ([] as string[]),
     fit: normalizeFit(item.fit, normalizeCategory(item.category), item.sub_category),
     sleeve_length: item.sleeve_length === 'long' ? 'long sleeve' : item.sleeve_length || '',
     item_length: item.item_length || '',
@@ -145,11 +127,6 @@ export function EditItemModal({ item: storedItem, onClose, onSave }: EditItemMod
     : form.fit;
   const riseValue = getValidRise(form.category, form.sub_category, form.rise);
   const heelHeightValue = getValidHeelHeight(form.category, form.sub_category, form.heel_height);
-  const shoulderNeckValue = getValidShoulderNeckStyle(
-    form.category,
-    form.sub_category,
-    form.shoulder_neck_style,
-  );
   const sleeveOptions = getSleeveOptions(form.category, form.sub_category);
   const sleeveValue = hasSleeveLength
     ? getValidSleeveLength(form.category, form.sleeve_length, form.sub_category)
@@ -320,8 +297,6 @@ export function EditItemModal({ item: storedItem, onClose, onSave }: EditItemMod
         colors: form.colors,
         pattern: patternValue || undefined,
         fit: categoryHasFit(form.category) ? fitValue || undefined : undefined,
-        shoulder_neck_style: storedItem.shoulder_neck_style,
-        texture_material: storedItem.texture_material,
         rise: riseValue || undefined,
         sleeve_length: hasSleeveLength ? sleeveValue || undefined : undefined,
         item_length: itemLengthOptions.length > 0 ? itemLengthValue || undefined : undefined,
@@ -492,16 +467,6 @@ export function EditItemModal({ item: storedItem, onClose, onSave }: EditItemMod
                       getValidSubCategory(category, f.sub_category),
                       f.rise,
                     ),
-                    shoulder_neck_style: getValidShoulderNeckStyle(
-                      category,
-                      getValidSubCategory(category, f.sub_category),
-                      f.shoulder_neck_style,
-                    ),
-                    texture_material: getValidTextureMaterials(
-                      category,
-                      f.texture_material,
-                      getValidSubCategory(category, f.sub_category),
-                    ),
                     pattern: getValidPattern(
                       category,
                       getValidSubCategory(category, f.sub_category),
@@ -565,19 +530,11 @@ export function EditItemModal({ item: storedItem, onClose, onSave }: EditItemMod
                         ? getValidHeelHeight(f.category, subCategory, f.heel_height)
                         : f.heel_height,
                     rise: getValidRise(f.category, subCategory, f.rise),
-                    texture_material: ['bottoms', 'dresses'].includes(f.category)
-                      ? getValidTextureMaterials(f.category, f.texture_material, subCategory)
-                      : f.texture_material,
                     fit: ['tops', 'bottoms', 'dresses', 'knitwear', 'jackets-coats'].includes(
                       f.category,
                     )
                       ? getValidFit(f.category, subCategory, f.fit || '')
                       : f.fit,
-                    shoulder_neck_style: getValidShoulderNeckStyle(
-                      f.category,
-                      subCategory,
-                      f.shoulder_neck_style,
-                    ),
                     pattern: getValidPattern(f.category, subCategory, f.pattern),
                     sleeve_length: itemTypeHasSleeveLength(f.category, subCategory)
                       ? ['tops', 'dresses', 'knitwear', 'jackets-coats'].includes(f.category)
@@ -664,12 +621,6 @@ export function EditItemModal({ item: storedItem, onClose, onSave }: EditItemMod
               onLengthChange={(item_length) => setForm((f) => ({ ...f, item_length }))}
               onSleeveChange={(sleeve_length) => setForm((f) => ({ ...f, sleeve_length }))}
               onPatternChange={(pattern) => setForm((f) => ({ ...f, pattern }))}
-              shoulderNeckStyle={shoulderNeckValue}
-              textureMaterial={form.texture_material}
-              onShoulderChange={(shoulder_neck_style) =>
-                setForm((f) => ({ ...f, shoulder_neck_style }))
-              }
-              onTextureChange={(texture_material) => setForm((f) => ({ ...f, texture_material }))}
             />
           ) : form.category === 'bottoms' ? (
             <BottomAttributeFields
@@ -679,12 +630,10 @@ export function EditItemModal({ item: storedItem, onClose, onSave }: EditItemMod
               itemLength={itemLengthValue}
               rise={riseValue}
               pattern={patternValue}
-              textureMaterial={form.texture_material}
               onFitChange={(fit) => setForm((f) => ({ ...f, fit }))}
               onLengthChange={(item_length) => setForm((f) => ({ ...f, item_length }))}
               onRiseChange={(rise) => setForm((f) => ({ ...f, rise }))}
               onPatternChange={(pattern) => setForm((f) => ({ ...f, pattern }))}
-              onTextureChange={(texture_material) => setForm((f) => ({ ...f, texture_material }))}
             />
           ) : form.category === 'dresses' ? (
             <DressAttributeFields
@@ -698,12 +647,6 @@ export function EditItemModal({ item: storedItem, onClose, onSave }: EditItemMod
               onLengthChange={(item_length) => setForm((f) => ({ ...f, item_length }))}
               onSleeveChange={(sleeve_length) => setForm((f) => ({ ...f, sleeve_length }))}
               onPatternChange={(pattern) => setForm((f) => ({ ...f, pattern }))}
-              shoulderNeckStyle={shoulderNeckValue}
-              textureMaterial={form.texture_material}
-              onShoulderChange={(shoulder_neck_style) =>
-                setForm((f) => ({ ...f, shoulder_neck_style }))
-              }
-              onTextureChange={(texture_material) => setForm((f) => ({ ...f, texture_material }))}
             />
           ) : form.category === 'shoes' ? (
             <ShoeAttributeFields

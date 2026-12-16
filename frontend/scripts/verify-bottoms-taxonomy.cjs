@@ -43,8 +43,7 @@ const expected = {
     ],
     lengths,
     rises,
-    patterns: ['solid', 'stripes', 'ripped', 'printed', 'other'],
-    textures: [],
+    patterns: ['solid', 'stripes', 'graphic / printed', 'other'],
   },
   Pants: {
     fits: ['slim', 'regular', 'loose', 'flowy', 'tailored'],
@@ -56,25 +55,22 @@ const expected = {
       'plaid',
       'floral',
       'animal print',
-      'printed',
+      'graphic / printed',
       'polka dots',
       'other',
     ],
-    textures: [],
   },
   Sweatpants: {
     fits: ['slim', 'regular', 'baggy'],
     lengths,
     rises: [],
     patterns: ['solid', 'stripes', 'graphic / printed', 'other'],
-    textures: [],
   },
   Leggings: {
     fits: ['slim', 'flared'],
     lengths,
     rises,
-    patterns: ['solid', 'printed', 'stripes', 'animal print', 'other'],
-    textures: [],
+    patterns: ['solid', 'graphic / printed', 'stripes', 'animal print', 'other'],
   },
   Skirt: {
     fits: ['slim', 'regular', 'flowy'],
@@ -86,12 +82,11 @@ const expected = {
       'floral',
       'plaid',
       'animal print',
-      'printed',
+      'graphic / printed',
       'polka dots',
       'sequins / glitter',
       'other',
     ],
-    textures: [],
   },
   Other: {
     fits: [
@@ -114,17 +109,14 @@ const expected = {
     patterns: [
       'solid',
       'stripes',
-      'ripped',
-      'printed',
+      'graphic / printed',
       'plaid',
       'floral',
       'animal print',
       'polka dots',
-      'graphic / printed',
       'sequins / glitter',
       'other',
     ],
-    textures: [],
   },
 };
 assert.deepEqual(t.getTypeOptions('bottoms'), Object.keys(expected));
@@ -134,7 +126,6 @@ for (const [type, e] of Object.entries(expected)) {
   assert.deepEqual(t.getItemLengthOptions('bottoms', type), e.lengths);
   assert.deepEqual(t.getRiseOptions('bottoms', type), e.rises);
   assert.deepEqual(t.getPatternOptions('bottoms', type), e.patterns);
-  assert.deepEqual(t.getTextureMaterialOptions('bottoms', type), e.textures);
   assert.deepEqual(t.getSleeveOptions('bottoms', type), []);
   for (const fit of e.fits)
     for (const length of e.lengths) {
@@ -155,8 +146,6 @@ for (const [category, types] of Object.entries(baseline)) {
         lengths: t.getItemLengthOptions(category, type),
         fits: t.getFitOptions(category, type),
         sleeves: t.getSleeveOptions(category, type),
-        shoulders: t.getShoulderNeckOptions(category, type),
-        textures: t.getTextureMaterialOptions(category, type),
         hasSleeves: t.itemTypeHasSleeveLength(category, type),
       },
       e,
@@ -193,21 +182,12 @@ const cases = [
   [{ sub_category: 'Tailored Pants' }, { sub_category: 'Pants', fit: 'tailored' }],
   [{ sub_category: 'Skirt', fit: 'fitted' }, { fit: 'slim' }],
   [{ sub_category: 'Skirt', fit: 'slim' }, { fit: 'slim' }],
-  [
-    { sub_category: 'Skirt', pattern: 'denim', item_length: 'midi' },
-    { pattern: undefined, texture_material: undefined },
-  ],
-  [
-    { sub_category: 'Skirt', pattern: 'knit / ribbed' },
-    { pattern: undefined, texture_material: undefined },
-  ],
-  [{ sub_category: 'Pants', pattern: 'graphic' }, { pattern: 'printed' }],
+  [{ sub_category: 'Skirt', pattern: 'denim', item_length: 'midi' }, { pattern: undefined }],
+  [{ sub_category: 'Skirt', pattern: 'knit / ribbed' }, { pattern: undefined }],
+  [{ sub_category: 'Pants', pattern: 'graphic' }, { pattern: 'graphic / printed' }],
   [{ sub_category: 'Sweatpants', pattern: 'graphic' }, { pattern: 'graphic / printed' }],
   [{ sub_category: 'Jeans', fit: 'oversized' }, { fit: undefined }],
-  [
-    { sub_category: 'Leggings', texture_material: ['satin'], rise: 'high rise' },
-    { texture_material: ['satin'], rise: 'high rise' },
-  ],
+  [{ sub_category: 'Leggings', rise: 'high rise' }, { rise: 'high rise' }],
 ];
 for (const [input, output] of cases) {
   const original = { ...base, ...input },
@@ -215,9 +195,7 @@ for (const [input, output] of cases) {
   const migrated = t.normalizeBottomsItem(original);
   assert.equal(JSON.stringify(original), before);
   for (const [key, value] of Object.entries(output)) assert.deepEqual(migrated[key], value);
-  for (const key of ['sub_category', 'fit', 'item_length', 'rise', 'pattern', 'texture_material'])
-    if (original[key] && JSON.stringify(original[key]) !== JSON.stringify(migrated[key]))
-      assert.deepEqual(migrated.legacy_bottom_attributes[key], original[key]);
+  assert.equal(migrated.legacy_bottom_attributes, undefined);
   assert.deepEqual(t.normalizeBottomsItem(migrated), migrated);
 }
 assert.equal(t.normalizeBottomsItem({ ...base, category: 'tops' }).category, 'tops');
@@ -232,14 +210,16 @@ global.localStorage = {
     writes++;
   },
 };
+// Reading persists the canonical fit and drops the unmapped pattern exactly once.
 let item = t.getLocalItems()[0];
-assert.equal(item.fit, 'fitted');
-assert.equal(item.pattern, 'denim');
-assert.equal(t.normalizeBottomsItem(item).legacy_bottom_attributes.pattern, 'denim');
-assert.equal(writes, 0);
+assert.equal(item.fit, 'slim');
+assert.equal(item.pattern, undefined);
+assert.equal(writes, 1);
+t.getLocalItems();
+assert.equal(writes, 1);
 t.updateLocalItem('bottom', { notes: 'Updated' });
-assert.equal(JSON.parse(stored)[0].fit, 'fitted');
-assert.equal(JSON.parse(stored)[0].pattern, 'denim');
+assert.equal(JSON.parse(stored)[0].fit, 'slim');
+assert.equal(JSON.parse(stored)[0].notes, 'Updated');
 t.updateLocalItem('bottom', { fit: undefined });
 assert.equal(JSON.parse(stored)[0].fit, undefined);
 item = t.addLocalItem({ ...base, sub_category: 'Skirt', fit: 'fitted', item_length: 'midi' });
@@ -261,8 +241,8 @@ const ai = t.normalizeAITags({
 assert.equal(ai.subCategory, 'Pants');
 assert.equal(ai.fit, 'tailored');
 assert.equal(ai.rise, 'high rise');
-assert.equal(ai.pattern, 'printed');
-assert.deepEqual(ai.textureMaterial, ['linen']);
+assert.equal(ai.pattern, 'graphic / printed');
+assert.equal(ai.textureMaterial, undefined);
 let states, index;
 const hooks = {
   useState(initial) {
@@ -324,7 +304,6 @@ function nodes(root) {
         fit: e.fits[0],
         item_length: e.lengths[0],
         rise: e.rises[0],
-        texture_material: e.textures.length ? [e.textures[0]] : undefined,
       };
       const props = {
         item: data,
@@ -346,7 +325,6 @@ function nodes(root) {
           ...states[1],
           ...data,
           rise: data.rise || '',
-          texture_material: data.texture_material || [],
         };
       }
       const controls = nodes(render());
@@ -362,14 +340,13 @@ function nodes(root) {
         'Item length',
         ...(e.rises.length ? ['Rise'] : []),
         'Pattern',
-        ...(e.textures.length ? ['Texture / material'] : []),
       ]);
       for (const [aria, expectedOptions] of [
         ['Fit', e.fits],
         ['Item length', e.lengths],
         ['Rise', e.rises],
         ['Pattern', e.patterns],
-        ['Texture / material', e.textures],
+        ['Texture / material', []],
       ]) {
         const control = controls.find((n) => n.props.ariaLabel === aria);
         if (expectedOptions.length)
@@ -389,7 +366,7 @@ function nodes(root) {
       assert.deepEqual(saved.colors, data.colors);
       controls.find((n) => n.props.ariaLabel === 'Type').props.onChange('Leggings');
       assert.equal(states[formIndex].rise, e.rises[0] || '');
-      assert.deepEqual(states[formIndex].texture_material, []);
+      assert.equal(states[formIndex].texture_material, undefined);
     }
     states = [];
     let saved;
@@ -408,7 +385,7 @@ function nodes(root) {
         .props.onSubmit({ preventDefault() {} });
       assert.equal(saved.sub_category, 'Pants');
       assert.equal(saved.fit, 'tailored');
-      assert.equal(saved.legacy_bottom_attributes.sub_category, 'Tailored Pants');
+      assert.equal(saved.legacy_bottom_attributes, undefined);
     }
   }
   const { FilterBar } = load('src/components/FilterBar.tsx', deps);
@@ -449,7 +426,7 @@ function nodes(root) {
     false,
   );
   console.log(
-    'PASS all Bottoms values, unrestricted cut/length combinations, Upload/Edit visibility/order/save/type changes, filters/details, legacy compatibility, Skirt fitted persistence, AI context, and unchanged non-Bottoms options.',
+    'PASS all Bottoms values, unrestricted cut/length combinations, Upload/Edit visibility/order/save/type changes, filters/details, alias normalization without legacy archives, Skirt fitted persistence, AI context, and unchanged non-Bottoms options.',
   );
 })().catch((error) => {
   console.error(error);

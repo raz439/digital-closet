@@ -17,8 +17,6 @@ import {
   SEASON_OPTIONS,
   getFitOptions,
   getValidFit,
-  getValidShoulderNeckStyle,
-  getValidTextureMaterials,
   getValidRise,
   getValidHeelHeight,
   getBagSizeOptions,
@@ -136,8 +134,6 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
     sub_category: '',
     colors: [] as string[],
     pattern: '',
-    shoulder_neck_style: '',
-    texture_material: [] as string[],
     fit: '',
     sleeve_length: '',
     item_length: '',
@@ -186,11 +182,6 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
     : form.fit;
   const riseValue = getValidRise(form.category, form.sub_category, form.rise);
   const heelHeightValue = getValidHeelHeight(form.category, form.sub_category, form.heel_height);
-  const shoulderNeckValue = getValidShoulderNeckStyle(
-    form.category,
-    form.sub_category,
-    form.shoulder_neck_style,
-  );
   const sleeveOptions = getSleeveOptions(form.category, form.sub_category);
   const sleeveValue = hasSleeveLength
     ? getValidSleeveLength(form.category, form.sleeve_length, form.sub_category)
@@ -500,13 +491,13 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
       colors: validatedTags.colors,
       color: validatedTags.colors[0] || '',
       pattern: validatedTags.pattern,
-      shoulder_neck_style: validatedTags.shoulderNeckStyle || '',
-      texture_material: validatedTags.textureMaterial || [],
       fit: validatedTags.fit,
       sleeve_length: validatedTags.sleeveLength,
       item_length: validatedTags.itemLength,
       rise: validatedTags.rise || '',
       heel_height: validatedTags.heelHeight || '',
+      boot_length: validatedTags.bootLength || '',
+      bag_size: validatedTags.bagSize || '',
       style: validatedTags.style ? [validatedTags.style as Style] : [],
       season: validatedTags.season ? [validatedTags.season as Season] : [],
     }));
@@ -1062,16 +1053,6 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
                         getValidSubCategory(category, f.sub_category),
                         f.rise,
                       ),
-                      shoulder_neck_style: getValidShoulderNeckStyle(
-                        category,
-                        getValidSubCategory(category, f.sub_category),
-                        f.shoulder_neck_style,
-                      ),
-                      texture_material: getValidTextureMaterials(
-                        category,
-                        f.texture_material,
-                        getValidSubCategory(category, f.sub_category),
-                      ),
                       pattern: getValidPattern(
                         category,
                         getValidSubCategory(category, f.sub_category),
@@ -1138,19 +1119,11 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
                           ? getValidHeelHeight(f.category, subCategory, f.heel_height)
                           : f.heel_height,
                       rise: getValidRise(f.category, subCategory, f.rise),
-                      texture_material: ['bottoms', 'dresses'].includes(f.category)
-                        ? getValidTextureMaterials(f.category, f.texture_material, subCategory)
-                        : f.texture_material,
                       fit: ['tops', 'bottoms', 'dresses', 'knitwear', 'jackets-coats'].includes(
                         f.category,
                       )
                         ? getValidFit(f.category, subCategory, f.fit || '')
                         : f.fit,
-                      shoulder_neck_style: getValidShoulderNeckStyle(
-                        f.category,
-                        subCategory,
-                        f.shoulder_neck_style,
-                      ),
                       pattern: getValidPattern(f.category, subCategory, f.pattern),
                       sleeve_length: itemTypeHasSleeveLength(f.category, subCategory)
                         ? ['tops', 'dresses', 'knitwear', 'jackets-coats'].includes(f.category)
@@ -1222,12 +1195,6 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
                 onLengthChange={(item_length) => setForm((f) => ({ ...f, item_length }))}
                 onSleeveChange={(sleeve_length) => setForm((f) => ({ ...f, sleeve_length }))}
                 onPatternChange={(pattern) => setForm((f) => ({ ...f, pattern }))}
-                shoulderNeckStyle={shoulderNeckValue}
-                textureMaterial={form.texture_material}
-                onShoulderChange={(shoulder_neck_style) =>
-                  setForm((f) => ({ ...f, shoulder_neck_style }))
-                }
-                onTextureChange={(texture_material) => setForm((f) => ({ ...f, texture_material }))}
               />
             ) : form.category === 'bottoms' ? (
               <BottomAttributeFields
@@ -1237,12 +1204,10 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
                 itemLength={itemLengthValue}
                 rise={riseValue}
                 pattern={patternValue}
-                textureMaterial={form.texture_material}
                 onFitChange={(fit) => setForm((f) => ({ ...f, fit }))}
                 onLengthChange={(item_length) => setForm((f) => ({ ...f, item_length }))}
                 onRiseChange={(rise) => setForm((f) => ({ ...f, rise }))}
                 onPatternChange={(pattern) => setForm((f) => ({ ...f, pattern }))}
-                onTextureChange={(texture_material) => setForm((f) => ({ ...f, texture_material }))}
               />
             ) : form.category === 'dresses' ? (
               <DressAttributeFields
@@ -1256,12 +1221,6 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
                 onLengthChange={(item_length) => setForm((f) => ({ ...f, item_length }))}
                 onSleeveChange={(sleeve_length) => setForm((f) => ({ ...f, sleeve_length }))}
                 onPatternChange={(pattern) => setForm((f) => ({ ...f, pattern }))}
-                shoulderNeckStyle={shoulderNeckValue}
-                textureMaterial={form.texture_material}
-                onShoulderChange={(shoulder_neck_style) =>
-                  setForm((f) => ({ ...f, shoulder_neck_style }))
-                }
-                onTextureChange={(texture_material) => setForm((f) => ({ ...f, texture_material }))}
               />
             ) : form.category === 'shoes' ? (
               <ShoeAttributeFields

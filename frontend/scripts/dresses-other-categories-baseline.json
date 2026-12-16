@@ -15,8 +15,6 @@
       "lengths": [],
       "fits": [],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "rises": [],
       "hasSleeves": false
     },
@@ -35,8 +33,6 @@
       "lengths": ["cropped", "regular", "long"],
       "fits": ["slim", "regular", "loose", "oversized"],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "rises": [],
       "hasSleeves": false
     },
@@ -55,8 +51,6 @@
       "lengths": ["cropped", "regular", "long"],
       "fits": ["slim", "regular", "loose", "flowy"],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "rises": [],
       "hasSleeves": false
     },
@@ -75,8 +69,6 @@
       "lengths": ["cropped", "regular", "long"],
       "fits": ["slim", "regular", "loose", "oversized"],
       "sleeves": ["short sleeve", "long sleeve"],
-      "shoulders": [],
-      "textures": [],
       "rises": [],
       "hasSleeves": true
     },
@@ -95,8 +87,6 @@
       "lengths": ["cropped", "regular", "long"],
       "fits": ["slim", "regular", "loose", "oversized", "flowy"],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "rises": [],
       "hasSleeves": false
     },
@@ -115,8 +105,6 @@
       "lengths": [],
       "fits": ["slim", "regular", "flowy"],
       "sleeves": ["sleeveless", "short sleeve", "long sleeve"],
-      "shoulders": [],
-      "textures": [],
       "rises": [],
       "hasSleeves": true
     },
@@ -135,8 +123,6 @@
       "lengths": ["cropped", "regular", "long"],
       "fits": ["slim", "regular", "loose", "flowy"],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "rises": [],
       "hasSleeves": false
     },
@@ -155,8 +141,6 @@
       "lengths": ["cropped", "regular", "long"],
       "fits": ["slim", "regular", "loose", "oversized", "flowy"],
       "sleeves": ["sleeveless", "short sleeve", "long sleeve"],
-      "shoulders": [],
-      "textures": [],
       "rises": [],
       "hasSleeves": true
     }
@@ -167,13 +151,11 @@
       "lengths": [],
       "fits": [],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "rises": [],
       "hasSleeves": false
     },
     "Jeans": {
-      "patterns": ["solid", "stripes", "ripped", "printed", "other"],
+      "patterns": ["solid", "stripes", "graphic / printed", "other"],
       "lengths": ["short", "knee length", "3/4 length", "ankle length", "full length"],
       "fits": [
         "skinny",
@@ -185,8 +167,6 @@
         "mom"
       ],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "rises": ["low rise", "mid rise", "high rise"],
       "hasSleeves": false
     },
@@ -197,15 +177,13 @@
         "plaid",
         "floral",
         "animal print",
-        "printed",
+        "graphic / printed",
         "polka dots",
         "other"
       ],
       "lengths": ["short", "knee length", "3/4 length", "ankle length", "full length"],
       "fits": ["slim", "regular", "loose", "flowy", "tailored"],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "rises": ["low rise", "mid rise", "high rise"],
       "hasSleeves": false
     },
@@ -214,18 +192,14 @@
       "lengths": ["short", "knee length", "3/4 length", "ankle length", "full length"],
       "fits": ["slim", "regular", "baggy"],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "rises": [],
       "hasSleeves": false
     },
     "Leggings": {
-      "patterns": ["solid", "printed", "stripes", "animal print", "other"],
+      "patterns": ["solid", "graphic / printed", "stripes", "animal print", "other"],
       "lengths": ["short", "knee length", "3/4 length", "ankle length", "full length"],
       "fits": ["slim", "flared"],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "rises": ["low rise", "mid rise", "high rise"],
       "hasSleeves": false
     },
@@ -236,7 +210,7 @@
         "floral",
         "plaid",
         "animal print",
-        "printed",
+        "graphic / printed",
         "polka dots",
         "sequins / glitter",
         "other"
@@ -244,8 +218,6 @@
       "lengths": ["mini", "midi", "maxi"],
       "fits": ["slim", "regular", "flowy"],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "rises": ["low rise", "mid rise", "high rise"],
       "hasSleeves": false
     },
@@ -253,13 +225,11 @@
       "patterns": [
         "solid",
         "stripes",
-        "ripped",
-        "printed",
+        "graphic / printed",
         "plaid",
         "floral",
         "animal print",
         "polka dots",
-        "graphic / printed",
         "sequins / glitter",
         "other"
       ],
@@ -289,8 +259,6 @@
         "flared"
       ],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "rises": ["low rise", "mid rise", "high rise"],
       "hasSleeves": false
     }
@@ -301,8 +269,6 @@
       "lengths": [],
       "fits": [],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "rises": [],
       "hasSleeves": false
     },
@@ -321,8 +287,6 @@
       "lengths": ["cropped", "regular", "long"],
       "fits": ["slim", "regular", "loose", "oversized"],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "rises": [],
       "hasSleeves": false
     },
@@ -341,8 +305,6 @@
       "lengths": ["cropped", "regular", "long"],
       "fits": ["slim", "regular", "loose", "oversized"],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "rises": [],
       "hasSleeves": false
     },
@@ -361,8 +323,6 @@
       "lengths": ["cropped", "regular", "long"],
       "fits": ["slim", "regular", "loose", "oversized"],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "rises": [],
       "hasSleeves": false
     },
@@ -381,8 +341,6 @@
       "lengths": ["cropped", "regular", "long"],
       "fits": ["slim", "regular", "loose", "oversized"],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "rises": [],
       "hasSleeves": false
     },
@@ -401,8 +359,6 @@
       "lengths": ["cropped", "regular", "long"],
       "fits": ["slim", "regular", "loose", "oversized"],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "rises": [],
       "hasSleeves": false
     },
@@ -421,8 +377,6 @@
       "lengths": ["cropped", "regular", "long"],
       "fits": ["slim", "regular", "loose", "oversized"],
       "sleeves": ["sleeveless", "short sleeve", "long sleeve"],
-      "shoulders": [],
-      "textures": [],
       "rises": [],
       "hasSleeves": true
     }
@@ -433,8 +387,6 @@
       "lengths": [],
       "fits": [],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "rises": [],
       "hasSleeves": false
     },
@@ -453,8 +405,6 @@
       "lengths": ["cropped", "regular", "long"],
       "fits": ["slim", "regular", "loose", "oversized", "tailored"],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "rises": [],
       "hasSleeves": false
     },
@@ -473,8 +423,6 @@
       "lengths": ["cropped", "regular", "long"],
       "fits": ["slim", "regular", "loose", "oversized", "tailored"],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "rises": [],
       "hasSleeves": false
     },
@@ -493,8 +441,6 @@
       "lengths": ["cropped", "regular", "long"],
       "fits": ["slim", "regular", "loose", "oversized", "tailored"],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "rises": [],
       "hasSleeves": false
     },
@@ -512,11 +458,9 @@
       ],
       "lengths": ["cropped", "regular", "long"],
       "fits": ["slim", "regular", "loose", "oversized", "tailored"],
-      "sleeves": [],
-      "shoulders": [],
-      "textures": [],
+      "sleeves": ["sleeveless", "short sleeve", "long sleeve"],
       "rises": [],
-      "hasSleeves": false
+      "hasSleeves": true
     }
   },
   "shoes": {
@@ -525,8 +469,6 @@
       "lengths": [],
       "fits": [],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "rises": [],
       "hasSleeves": false
     },
@@ -535,8 +477,6 @@
       "lengths": [],
       "fits": [],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "rises": [],
       "hasSleeves": false
     },
@@ -545,8 +485,6 @@
       "lengths": [],
       "fits": [],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "rises": [],
       "hasSleeves": false
     },
@@ -555,8 +493,6 @@
       "lengths": [],
       "fits": [],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "rises": [],
       "hasSleeves": false
     },
@@ -565,8 +501,6 @@
       "lengths": [],
       "fits": [],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "rises": [],
       "hasSleeves": false
     },
@@ -575,8 +509,6 @@
       "lengths": [],
       "fits": [],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "rises": [],
       "hasSleeves": false
     },
@@ -585,8 +517,6 @@
       "lengths": [],
       "fits": [],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "rises": [],
       "hasSleeves": false
     },
@@ -595,8 +525,6 @@
       "lengths": [],
       "fits": [],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "rises": [],
       "hasSleeves": false
     },
@@ -605,8 +533,6 @@
       "lengths": [],
       "fits": [],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "rises": [],
       "hasSleeves": false
     },
@@ -615,8 +541,6 @@
       "lengths": [],
       "fits": [],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "rises": [],
       "hasSleeves": false
     }
@@ -627,8 +551,6 @@
       "lengths": [],
       "fits": [],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "rises": [],
       "hasSleeves": false
     },
@@ -637,8 +559,6 @@
       "lengths": [],
       "fits": [],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "rises": [],
       "hasSleeves": false
     },
@@ -647,8 +567,6 @@
       "lengths": [],
       "fits": [],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "rises": [],
       "hasSleeves": false
     },
@@ -657,8 +575,6 @@
       "lengths": [],
       "fits": [],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "rises": [],
       "hasSleeves": false
     },
@@ -667,8 +583,6 @@
       "lengths": [],
       "fits": [],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "rises": [],
       "hasSleeves": false
     }
@@ -679,8 +593,6 @@
       "lengths": [],
       "fits": [],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "rises": [],
       "hasSleeves": false
     },
@@ -689,8 +601,6 @@
       "lengths": [],
       "fits": [],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "rises": [],
       "hasSleeves": false
     },
@@ -699,8 +609,6 @@
       "lengths": [],
       "fits": [],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "rises": [],
       "hasSleeves": false
     },
@@ -709,8 +617,6 @@
       "lengths": [],
       "fits": [],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "rises": [],
       "hasSleeves": false
     },
@@ -719,8 +625,6 @@
       "lengths": [],
       "fits": [],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "rises": [],
       "hasSleeves": false
     },
@@ -729,8 +633,6 @@
       "lengths": [],
       "fits": [],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "rises": [],
       "hasSleeves": false
     },
@@ -739,8 +641,6 @@
       "lengths": [],
       "fits": [],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "rises": [],
       "hasSleeves": false
     },
@@ -749,8 +649,6 @@
       "lengths": [],
       "fits": [],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "rises": [],
       "hasSleeves": false
     },
@@ -759,8 +657,6 @@
       "lengths": [],
       "fits": [],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "rises": [],
       "hasSleeves": false
     },
@@ -769,8 +665,6 @@
       "lengths": [],
       "fits": [],
       "sleeves": [],
-      "shoulders": [],
-      "textures": [],
       "rises": [],
       "hasSleeves": false
     }

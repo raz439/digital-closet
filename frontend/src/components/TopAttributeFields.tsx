@@ -13,15 +13,11 @@ interface TopAttributeFieldsProps {
   fit: string | undefined;
   itemLength: string;
   sleeveLength: string;
-  shoulderNeckStyle: string;
   pattern: string;
-  textureMaterial: string[];
   onFitChange: (value: string) => void;
   onLengthChange: (value: string) => void;
   onSleeveChange: (value: string) => void;
-  onShoulderChange: (value: string) => void;
   onPatternChange: (value: string) => void;
-  onTextureChange: (values: string[]) => void;
 }
 
 export function TopAttributeFields({

@@ -8,14 +8,8 @@ import {
   getLocalOutfits,
   saveLocalItems,
   normalizeCategory,
-  normalizeFit,
-  normalizeTopsItem,
-  normalizeBottomsItem,
-  normalizeDressesItem,
-  normalizeShoesItem,
-  normalizeBagsItem,
-  normalizeKnitwearItem,
-  normalizeJacketsItem,
+  normalizeItemTaxonomy,
+  cleanupWardrobeItems,
   getCategoryLabel,
   addLocalItem,
   updateLocalItem,
@@ -215,13 +209,7 @@ export default function App() {
     if (filters.category !== 'all' && itemCategory !== normalizeCategory(filters.category))
       return false;
     if (filters.type) {
-      const view = normalizeJacketsItem(
-        normalizeKnitwearItem(
-          normalizeBagsItem(
-            normalizeShoesItem(normalizeDressesItem(normalizeBottomsItem(normalizeTopsItem(item)))),
-          ),
-        ),
-      );
+      const view = normalizeItemTaxonomy(item);
       if (view.sub_category?.toLowerCase() !== filters.type.toLowerCase()) return false;
     }
     if (filters.color) {
@@ -700,32 +688,7 @@ export default function App() {
       if (!window.confirm('Importing this backup will replace your current wardrobe. Continue?'))
         return;
 
-      const normalizedItems = (importedItems as ClothingItem[]).map((item) =>
-        normalizeJacketsItem(
-          normalizeKnitwearItem(
-            normalizeBagsItem(
-              normalizeShoesItem(
-                normalizeDressesItem(
-                  normalizeBottomsItem({
-                    ...item,
-                    category: normalizeCategory(item.category),
-                    fit: [
-                      'bottoms',
-                      'dresses',
-                      'shoes',
-                      'bags',
-                      'knitwear',
-                      'jackets-coats',
-                    ].includes(normalizeCategory(item.category))
-                      ? item.fit
-                      : normalizeFit(item.fit),
-                  }),
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
+      const normalizedItems = cleanupWardrobeItems(importedItems as ClothingItem[]).items;
       await saveImages(imagesToRestore);
       restoredImagesDuringImport = Object.keys(imagesToRestore).length > 0;
       saveLocalItems(normalizedItems);
