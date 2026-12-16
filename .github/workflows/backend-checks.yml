@@ -44,12 +44,33 @@ jobs:
           echo "SECRET_KEY=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
           echo "FIRST_SUPERUSER_PASSWORD=$(openssl rand -hex 16)" >> "$GITHUB_ENV"
       - name: Install dependencies from uv.lock (uv sync --locked)
+        id: install
         run: uv sync --locked
+      # The checks below run even if an earlier one fails, so one run shows every problem.
+      - name: Line endings in shell scripts
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: uv run python scripts/check_shell_scripts.py
+      - name: Formatting (Ruff)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: uv run ruff format app tests --check
+      - name: Lint (Ruff)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: uv run ruff check app tests --output-format=github
+      - name: Types (mypy)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: uv run mypy app
+      - name: Types (ty)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: uv run ty check app
       - name: Create the empty test database
+        id: testdb
+        if: ${{ !cancelled() }}
         run: PGPASSWORD="$POSTGRES_PASSWORD" psql -h localhost -U "$POSTGRES_USER" -d postgres -c "CREATE DATABASE digital_closet_test"
-      - name: Run every backend check (scripts/check.sh)
-        run: uv run bash scripts/check.sh
+      - name: Tests, including the missing-migration check (pytest)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && steps.testdb.outcome == 'success' }}
+        run: uv run bash scripts/tests-start.sh
       - name: Start the full stack (docker compose up) and call /api/health
+        if: ${{ !cancelled() }}
         working-directory: .
         run: |
           docker compose up --build -d --wait --wait-timeout 180
