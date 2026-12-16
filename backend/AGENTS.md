@@ -1,0 +1,76 @@
+# Backend agent instructions
+
+Read the shared [root instructions](../AGENTS.md) first. See the
+[backend README](README.md) for the folder map and template origin, and the
+[root README](../README.md#be-1-backend-skeleton) for setup and environment variables.
+
+## Current architecture
+
+BE-1 uses FastAPI for registration, email/password JWT login and user management,
+with Alembic migrations. Compose runs PostgreSQL 18 (`pgvector/pgvector:0.8.7-pg18`),
+the backend, a worker and Caddy. Startup migrates before creating the first
+superuser; it does not reset existing credentials.
+
+The backend is not yet integrated with the frontend or ML pipeline. The worker
+only logs "waiting for jobs"; it does not process jobs. The vector extension,
+vector columns, server-side wardrobe persistence and file storage are not implemented.
+
+## Agreed architecture, not implemented yet
+
+These decisions come from the team's final backend design (part 1). Record new
+backend decisions in this file, in the pull request that settles them.
+
+Images will be stored as private files on the server disk and accessed through
+short-lived signed links.
+
+Workers will claim jobs from a PostgreSQL jobs table using `FOR UPDATE SKIP LOCKED`.
+Jobs allow up to 3 retries. On startup, each worker will requeue jobs stuck in
+processing for over 10 minutes. Do not add Redis or Celery. The table and execution
+are not implemented yet.
+
+Deployment to the university VM is planned. Supabase is only a fallback if the
+VM is unavailable; it is not part of the current implementation.
+
+## Backend development rules
+
+- Follow the current layout: routes in `backend/app/api/routes/`, request/response
+  schemas and SQLModel tables in `backend/app/models.py`, shared database and
+  business logic in `backend/app/crud.py`, and configuration, security and database
+  setup in `backend/app/core/`. Authentication/session dependencies live in
+  `backend/app/api/deps.py`.
+- Scope every user-owned resource to the authenticated user. Derive ownership
+  from `CurrentUser`; never trust an owner ID supplied by the client. Keep
+  administrator permissions explicit. Every query for a user-owned resource
+  must filter by the authenticated user's ID.
+- Every database schema change needs an Alembic migration in
+  `backend/app/alembic/versions/`, in the same pull request. Do not bypass
+  migrations with table creation in application startup or tests.
+- Every new API route needs automated tests. User-owned resources also need
+  cross-user isolation tests.
+- Never expose passwords, password hashes, secrets or authentication tokens in
+  logs, reports or committed files. Use public response schemas that exclude
+  passwords, hashes and secrets; return tokens only in intended authentication
+  responses.
+- Never commit real environment files. Keep examples free of secrets.
+- Keep dependencies reproducible through the committed `backend/uv.lock`.
+  Include lockfile updates with intentional dependency changes in `backend/pyproject.toml`.
+- Shell scripts must use LF line endings.
+- Keep TensorFlow and other ML model dependencies out of the backend.
+- Do not introduce additional services without team approval.
+
+## Database safety
+
+- Never run tests against development data. Tests use the separate disposable
+  `digital_closet_test` database; the test wrapper refuses any target that does
+  not end in `_test` or that matches the development database.
+- On Windows, run tests through Docker (checklist step 6); running pytest
+  directly on Windows skips the Bash startup tests.
+- Never overwrite an existing `.env`. Changing `.env` does not reset existing
+  database or administrator passwords.
+- Stop the stack with `docker compose down`, without `--volumes`, to keep the
+  database.
+
+## Before you open a pull request
+
+Follow the backend checklist in the
+[root AGENTS.md](../AGENTS.md#backend-before-you-say-a-task-is-done-or-open-a-pull-request).

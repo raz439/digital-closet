@@ -9,14 +9,15 @@
   "scripts": {
     "dev": "vite --open --port 5173",
     "dev:frontend": "vite --open --port 5173",
-    "dev:backend": "node ../scripts/start-ml-backend.mjs",
-    "dev:all": "concurrently --kill-others-on-fail --names FRONTEND,BACKEND --prefix-colors cyan,magenta \"npm:dev:frontend\" \"npm:dev:backend\"",
+    "dev:ml": "node ../scripts/start-ml-backend.mjs",
+    "dev:all": "concurrently --kill-others-on-fail --names FRONTEND,ML --prefix-colors cyan,magenta \"npm:dev:frontend\" \"npm:dev:ml\"",
     "start": "npm run dev:all",
     "build": "vite build",
     "lint": "eslint . --max-warnings 0",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
     "verify": "node --test \"scripts/verify-*.cjs\"",
+    "test:e2e": "playwright test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm run verify && npm run build"
@@ -29,6 +30,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.9.1",
+    "@playwright/test": "^1.66.0",
     "@types/react": "^18.3.5",
     "@types/react-dom": "^18.3.0",
     "@vitejs/plugin-react": "^4.3.1",
