@@ -101,9 +101,11 @@ from step 1.
 
 `scripts/check.sh` runs every backend check: line endings, Ruff lint and format,
 mypy, ty, and the tests, which also fail when a model change has no migration.
-GitHub Actions runs the same script on every pull request
-(`.github/workflows/backend-checks.yml`), and the frontend
-checklist's `npm run check` in `.github/workflows/frontend-checks.yml`.
+GitHub Actions runs the same checks on every pull request
+(`.github/workflows/backend-checks.yml` and `.github/workflows/frontend-checks.yml`),
+each as its own named step, so a failed pull request shows which check broke.
+A new check goes in both places: the script (`scripts/check.sh` or
+`npm run check`) and the workflow.
 
 ## How we work
 
