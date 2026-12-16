@@ -65,6 +65,7 @@ Run from `frontend/`, with Node 24 (see `frontend/.nvmrc`):
 | `npm run build` | Make a production build |
 | `npm run preview` | Preview the production build locally |
 | `npm run verify` | Run the taxonomy check scripts |
+| `npm run test:e2e` | Open the production build in a headless browser and check the main screens draw. Needs `npm run build` first, and `npx playwright install chromium` once. CI runs it on every pull request |
 | `npm run format` | Format the code with Prettier |
 | `npm run format:check` | Check formatting without changing files |
 | `npm run check` | Run every check in order and stop at the first failure |

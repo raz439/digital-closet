@@ -23,7 +23,7 @@ jobs:
         run: npm ci
       - name: Run every frontend check (npm run check)
         run: npm run check
-      - name: Serve the built website and check it loads
-        run: |
-          npm run preview -- --host 127.0.0.1 --port 4173 --strictPort &
-          curl --fail --silent --retry 30 --retry-delay 1 --retry-all-errors http://127.0.0.1:4173/ | grep -q 'id="root"'
+      - name: Install the Playwright browser (headless Chromium)
+        run: npx playwright install --with-deps --only-shell chromium
+      - name: Open the built website in a browser and check it loads (npm run test:e2e)
+        run: npm run test:e2e
