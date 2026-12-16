@@ -12,7 +12,6 @@ export interface BottomTypeRules {
   lengths: string[];
   rises: string[];
   patterns: string[];
-  textures: string[];
 }
 const jeans = [
   'skinny',
@@ -30,8 +29,7 @@ export const BOTTOM_RULES: Record<string, BottomTypeRules> = {
     fits: jeans,
     lengths: STANDARD_PANTS_LENGTHS,
     rises: STANDARD_RISES,
-    patterns: ['solid', 'stripes', 'ripped', 'printed', 'other'],
-    textures: [],
+    patterns: ['solid', 'stripes', 'graphic / printed', 'other'],
   },
   pants: {
     fits: pants,
@@ -43,25 +41,22 @@ export const BOTTOM_RULES: Record<string, BottomTypeRules> = {
       'plaid',
       'floral',
       'animal print',
-      'printed',
+      'graphic / printed',
       'polka dots',
       'other',
     ],
-    textures: [],
   },
   sweatpants: {
     fits: ['slim', 'regular', 'baggy'],
     lengths: STANDARD_PANTS_LENGTHS,
     rises: [],
     patterns: ['solid', 'stripes', 'graphic / printed', 'other'],
-    textures: [],
   },
   leggings: {
     fits: ['slim', 'flared'],
     lengths: STANDARD_PANTS_LENGTHS,
     rises: STANDARD_RISES,
-    patterns: ['solid', 'printed', 'stripes', 'animal print', 'other'],
-    textures: [],
+    patterns: ['solid', 'graphic / printed', 'stripes', 'animal print', 'other'],
   },
   skirt: {
     fits: ['slim', 'regular', 'flowy'],
@@ -73,12 +68,11 @@ export const BOTTOM_RULES: Record<string, BottomTypeRules> = {
       'floral',
       'plaid',
       'animal print',
-      'printed',
+      'graphic / printed',
       'polka dots',
       'sequins / glitter',
       'other',
     ],
-    textures: [],
   },
   other: {
     fits: [...new Set([...jeans, ...pants, 'flared'])],
@@ -87,17 +81,14 @@ export const BOTTOM_RULES: Record<string, BottomTypeRules> = {
     patterns: [
       'solid',
       'stripes',
-      'ripped',
-      'printed',
+      'graphic / printed',
       'plaid',
       'floral',
       'animal print',
       'polka dots',
-      'graphic / printed',
       'sequins / glitter',
       'other',
     ],
-    textures: [],
   },
 };
 
@@ -106,7 +97,6 @@ const EMPTY_RULES: BottomTypeRules = {
   lengths: [],
   rises: [],
   patterns: [],
-  textures: [],
 };
 export function getBottomTypeRules(type: string): BottomTypeRules {
   return BOTTOM_RULES[type.trim().toLowerCase()] ?? EMPTY_RULES;
@@ -119,25 +109,18 @@ export interface BottomAttributes {
   item_length?: string;
   rise?: string;
   pattern?: string;
-  texture_material?: string[];
-  legacy_bottom_attributes?: Record<string, string | string[]>;
 }
 const valid = (options: string[], value?: string) =>
   options.find((option) => option === value?.trim().toLowerCase());
 
-/** Pure compatibility view; original values are archived and storage is not written. */
+/** Normalize approved aliases without mutating the supplied item. */
 export function normalizeBottomsItem<T extends BottomAttributes>(item: T): T {
   if (item.category.trim().toLowerCase() !== 'bottoms') return item;
   const next = { ...item };
   const oldType = item.sub_category?.trim().toLowerCase();
-  next.sub_category =
-    BOTTOM_TYPES.find((type) => type.toLowerCase() === oldType) ?? item.sub_category;
-  const textures = [...(item.texture_material ?? [])];
+  next.sub_category = BOTTOM_TYPES.find((type) => type.toLowerCase() === oldType);
   if (['shorts', 'denim shorts', 'jean shorts'].includes(oldType ?? '')) {
-    const isDenim =
-      oldType !== 'shorts' ||
-      item.pattern?.trim().toLowerCase() === 'denim' ||
-      textures.some((value) => value.trim().toLowerCase() === 'denim');
+    const isDenim = oldType !== 'shorts' || item.pattern?.trim().toLowerCase() === 'denim';
     next.sub_category = isDenim ? 'Jeans' : 'Pants';
     next.item_length = 'short';
   }
@@ -145,6 +128,7 @@ export function normalizeBottomsItem<T extends BottomAttributes>(item: T): T {
     next.sub_category = 'Pants';
     next.fit = 'tailored';
   }
+  if (!next.sub_category && oldType) next.sub_category = 'Other';
   const type = next.sub_category?.toLowerCase() ?? '';
   const rules = getBottomTypeRules(type);
   const fit = next.fit?.trim().toLowerCase();
@@ -164,34 +148,13 @@ export function normalizeBottomsItem<T extends BottomAttributes>(item: T): T {
   next.item_length = valid(rules.lengths, next.item_length);
   next.rise = valid(rules.rises, next.rise);
   const pattern = item.pattern?.trim().toLowerCase();
-  if (pattern === 'knit / ribbed') textures.push('knit', 'ribbed');
-  else if (['denim', 'lace'].includes(pattern ?? '')) textures.push(pattern!);
   const patternAliases: Record<string, string> = {
     striped: 'stripes',
     dots: 'polka dots',
-    geometric: 'printed',
+    geometric: 'graphic / printed',
+    graphic: 'graphic / printed',
+    printed: 'graphic / printed',
   };
-  patternAliases.graphic = type === 'sweatpants' ? 'graphic / printed' : 'printed';
-  if (type === 'sweatpants') patternAliases.printed = 'graphic / printed';
   next.pattern = valid(rules.patterns, patternAliases[pattern ?? ''] ?? pattern);
-  const legacy = { ...item.legacy_bottom_attributes };
-  for (const key of [
-    'sub_category',
-    'fit',
-    'item_length',
-    'rise',
-    'pattern',
-    'texture_material',
-  ] as const) {
-    const original = item[key];
-    if (
-      original &&
-      (!Array.isArray(original) || original.length > 0) &&
-      JSON.stringify(next[key]) !== JSON.stringify(original) &&
-      !(key in legacy)
-    )
-      legacy[key] = original;
-  }
-  if (Object.keys(legacy).length) next.legacy_bottom_attributes = legacy;
   return next;
 }

@@ -37,13 +37,10 @@ export const TOP_CLASSIFICATION_RULES = {
 export function getTopPatternOptions(): string[] {
   return STANDARD_PATTERN_OPTIONS;
 }
-// Kept only for compatibility with historical records; not an active attribute.
-export const TOP_TEXTURE_MATERIAL_OPTIONS: string[] = [];
 export interface TopTypeRules {
   sleeves: string[];
   lengths: string[];
   fits: string[];
-  shoulders: string[];
   patterns: string[];
 }
 const BASIC = ['slim', 'regular', 'loose'];
@@ -52,49 +49,42 @@ export const TOP_RULES: Record<string, TopTypeRules> = {
     sleeves: [],
     lengths: STANDARD_TOP_LENGTHS,
     fits: [...BASIC, 'oversized'],
-    shoulders: [],
     patterns: STANDARD_PATTERN_OPTIONS,
   },
   'tank top': {
     sleeves: [],
     lengths: STANDARD_TOP_LENGTHS,
     fits: [...BASIC, 'flowy'],
-    shoulders: [],
     patterns: STANDARD_PATTERN_OPTIONS,
   },
   'button-up shirt': {
     sleeves: ['short sleeve', 'long sleeve'],
     lengths: STANDARD_TOP_LENGTHS,
     fits: [...BASIC, 'oversized'],
-    shoulders: [],
     patterns: STANDARD_PATTERN_OPTIONS,
   },
   'long sleeve top': {
     sleeves: [],
     lengths: STANDARD_TOP_LENGTHS,
     fits: [...BASIC, 'oversized', 'flowy'],
-    shoulders: [],
     patterns: STANDARD_PATTERN_OPTIONS,
   },
   bodysuit: {
     sleeves: STANDARD_SLEEVES,
     lengths: [],
     fits: ['slim', 'regular', 'flowy'],
-    shoulders: [],
     patterns: STANDARD_PATTERN_OPTIONS,
   },
   strapless: {
     sleeves: [],
     lengths: STANDARD_TOP_LENGTHS,
     fits: [...BASIC, 'flowy'],
-    shoulders: [],
     patterns: STANDARD_PATTERN_OPTIONS,
   },
   other: {
     sleeves: STANDARD_SLEEVES,
     lengths: STANDARD_TOP_LENGTHS,
     fits: [...BASIC, 'oversized', 'flowy'],
-    shoulders: [],
     patterns: STANDARD_PATTERN_OPTIONS,
   },
 };
@@ -103,7 +93,6 @@ const EMPTY_RULES: TopTypeRules = {
   sleeves: [],
   lengths: [],
   fits: [],
-  shoulders: [],
   patterns: [],
 };
 export function getTopTypeRules(type: string): TopTypeRules {
@@ -117,16 +106,11 @@ export interface TopAttributes {
   fit?: string;
   sleeve_length?: string;
   item_length?: string;
-  shoulder_neck_style?: string;
-  texture_material?: string[];
-  // Original nonempty values displaced by the compatibility normalization.
-  // This is additive and is never overwritten by later normalization passes.
-  legacy_top_attributes?: Record<string, string>;
 }
 const valid = (options: string[], value?: string) =>
   options.find((option) => option === value?.trim().toLowerCase());
 
-/** Pure read adapter. It does not write storage or mutate the supplied item. */
+/** Normalize approved aliases without mutating the supplied item. */
 export function normalizeTopsItem<T extends TopAttributes>(item: T): T {
   if (item.category.trim().toLowerCase() !== 'tops') return item;
   const next = { ...item };
@@ -137,10 +121,11 @@ export function normalizeTopsItem<T extends TopAttributes>(item: T): T {
     oldType,
   )
     ? TOP_TYPES.find((type) => type.toLowerCase() === oldType)
-    : item.sub_category;
+    : undefined;
   if (oldType === 'halter' || oldType === 'halter top') next.sub_category = 'Tank Top';
   if (oldType === 't-shirt' && ['long', 'long sleeve', '3/4', '3/4 sleeve'].includes(sleeve ?? ''))
     next.sub_category = 'Long Sleeve Top';
+  if (!next.sub_category && oldType) next.sub_category = 'Other';
   const rules = getTopTypeRules(next.sub_category ?? '');
   next.sleeve_length = valid(
     rules.sleeves,
@@ -157,10 +142,7 @@ export function normalizeTopsItem<T extends TopAttributes>(item: T): T {
   );
   next.item_length = valid(rules.lengths, item.item_length);
   next.fit = valid(rules.fits, item.fit?.toLowerCase() === 'fitted' ? 'slim' : item.fit);
-  const textures = [...(item.texture_material ?? [])];
   const pattern = item.pattern?.trim().toLowerCase();
-  if (pattern === 'knit / ribbed') textures.push('knit', 'ribbed');
-  else if (['lace', 'denim'].includes(pattern ?? '')) textures.push(pattern!);
   const aliases: Record<string, string> = {
     striped: 'stripes',
     dots: 'polka dots',
@@ -169,18 +151,5 @@ export function normalizeTopsItem<T extends TopAttributes>(item: T): T {
     printed: 'graphic / printed',
   };
   next.pattern = valid(getTopPatternOptions(), aliases[pattern ?? ''] ?? pattern);
-  const legacy = { ...item.legacy_top_attributes };
-  for (const key of [
-    'sub_category',
-    'pattern',
-    'fit',
-    'sleeve_length',
-    'item_length',
-    'shoulder_neck_style',
-  ] as const) {
-    const original = item[key];
-    if (original && next[key] !== original && !(key in legacy)) legacy[key] = original;
-  }
-  if (Object.keys(legacy).length) next.legacy_top_attributes = legacy;
   return next;
 }

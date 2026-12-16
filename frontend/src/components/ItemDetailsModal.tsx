@@ -2,13 +2,7 @@ import { useEffect, useState } from 'react';
 import { ImagePlus, X } from 'lucide-react';
 import {
   ClothingItem,
-  normalizeTopsItem,
-  normalizeBottomsItem,
-  normalizeDressesItem,
-  normalizeShoesItem,
-  normalizeBagsItem,
-  normalizeKnitwearItem,
-  normalizeJacketsItem,
+  cleanupWardrobeItem,
   itemTypeHasSleeveLength,
   getPatternOptions,
   getFitOptions,
@@ -54,18 +48,7 @@ export function ItemDetailsModal({
   onStyleWithAI,
   onStyle,
 }: ItemDetailsModalProps) {
-  const item = normalizeJacketsItem(
-    normalizeKnitwearItem(
-      normalizeBagsItem(
-        normalizeShoesItem(
-          normalizeDressesItem(normalizeBottomsItem(normalizeTopsItem(storedItem))),
-        ),
-      ),
-    ),
-  );
-  const legacyBlouse =
-    normalizeCategory(storedItem.category) === 'tops' &&
-    storedItem.sub_category?.toLowerCase() === 'blouse';
+  const item = cleanupWardrobeItem(storedItem);
   const colors = item.colors?.length ? item.colors : item.color ? [item.color] : [];
   const resolvedHighQualityCutoutUrl = useResolvedImageUrl(item.high_quality_cutout_url || '');
   const resolvedCatalogImageUrl = useResolvedImageUrl(item.image_url || '');
@@ -130,14 +113,6 @@ export function ItemDetailsModal({
           <dl className="grid grid-cols-2 gap-x-8 gap-y-6">
             <Detail label="Type" value={item.sub_category} />
             <Detail label="Colors" value={colors} />
-            {legacyBlouse && (
-              <>
-                <Detail label="Fit" value={storedItem.fit} />
-                <Detail label="Item Length" value={storedItem.item_length} />
-                <Detail label="Sleeve Length" value={storedItem.sleeve_length} />
-                <Detail label="Pattern" value={storedItem.pattern} />
-              </>
-            )}
             {getFitOptions(normalizeCategory(item.category), item.sub_category || '').length >
               0 && (
               <Detail
@@ -160,9 +135,8 @@ export function ItemDetailsModal({
               .length > 0 && <Detail label="Boot Length" value={item.boot_length} />}
             {getBagSizeOptions(normalizeCategory(item.category), item.sub_category || '').length >
               0 && <Detail label="Size" value={item.bag_size} />}
-            {!legacyBlouse &&
-              getPatternOptions(normalizeCategory(item.category), item.sub_category || '').length >
-                0 && <Detail label="Pattern" value={item.pattern} />}
+            {getPatternOptions(normalizeCategory(item.category), item.sub_category || '').length >
+              0 && <Detail label="Pattern" value={item.pattern} />}
             <Detail label="Style" value={item.style} />
             <Detail label="Season" value={item.season} />
             <Detail label="Brand" value={item.brand} />

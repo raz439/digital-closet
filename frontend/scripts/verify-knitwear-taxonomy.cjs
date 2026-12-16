@@ -59,12 +59,7 @@ for (const [type, e] of Object.entries(expected)) {
   assert.deepEqual(t.getSleeveOptions('knitwear', type), e.sleeves);
   assert.equal(t.itemTypeHasSleeveLength('knitwear', type), Boolean(e.sleeves.length));
   assert.deepEqual(t.getPatternOptions('knitwear', type), e.patterns);
-  for (const fn of [
-    t.getShoulderNeckOptions,
-    t.getTextureMaterialOptions,
-    t.getRiseOptions,
-    t.getHeelHeightOptions,
-  ])
+  for (const fn of [t.getRiseOptions, t.getHeelHeightOptions])
     assert.deepEqual(fn('knitwear', type), []);
   assert.equal(
     t.getValidSleeveLength('knitwear', 'sleeveless', type),
@@ -86,8 +81,6 @@ for (const [category, types] of Object.entries(baseline)) {
         lengths: t.getItemLengthOptions(category, type),
         fits: t.getFitOptions(category, type),
         sleeves: t.getSleeveOptions(category, type),
-        shoulders: t.getShoulderNeckOptions(category, type),
-        textures: t.getTextureMaterialOptions(category, type),
         rises: t.getRiseOptions(category, type),
         heels: t.getHeelHeightOptions(category, type),
         hasSleeves: t.itemTypeHasSleeveLength(category, type),
@@ -128,6 +121,15 @@ const aliases = {
   Poncho: 'Other',
 };
 const cases = [
+  ...Object.entries({
+    half: 'short sleeve',
+    'half sleeve': 'short sleeve',
+    '3/4': 'long sleeve',
+    '3/4 sleeve': 'long sleeve',
+  }).map(([sleeve_length, normalized]) => [
+    { sub_category: 'Other', sleeve_length },
+    { sleeve_length: normalized },
+  ]),
   ...Object.entries(aliases).map(([sub_category, normalized]) => [
     { sub_category },
     { sub_category: normalized },
@@ -154,9 +156,7 @@ for (const [input, output] of cases) {
     normalized = t.normalizeKnitwearItem(original);
   assert.equal(JSON.stringify(original), before);
   for (const [key, value] of Object.entries(output)) assert.deepEqual(normalized[key], value);
-  for (const key of ['sub_category', 'fit', 'item_length', 'sleeve_length', 'pattern'])
-    if (original[key] && normalized[key] !== original[key])
-      assert.equal(normalized.legacy_knitwear_attributes[key], original[key]);
+  assert.equal(normalized.legacy_knitwear_attributes, undefined);
   assert.deepEqual(t.normalizeKnitwearItem(normalized), normalized);
   assert.equal(normalized.texture_material, undefined);
 }
@@ -181,23 +181,21 @@ global.localStorage = {
     writes++;
   },
 };
-const raw = stored,
-  read = t.getLocalItems()[0];
-assert.equal(writes, 0);
-assert.equal(stored, raw);
-assert.equal(read.sub_category, 'Sweater Vest');
-assert.equal(read.fit, 'fitted');
-const view = t.normalizeKnitwearItem(read);
-assert.equal(view.sub_category, 'Knit Vest');
-assert.equal(view.fit, 'slim');
-assert.equal(view.legacy_knitwear_attributes.sleeve_length, 'sleeveless');
-assert.equal(view.legacy_knitwear_attributes.pattern, 'knit / ribbed');
+const read = t.getLocalItems()[0];
+assert.equal(writes, 1);
+assert.equal(read.sub_category, 'Knit Vest');
+assert.equal(read.fit, 'slim');
+assert.equal(read.sleeve_length, undefined);
+assert.equal(read.pattern, undefined);
+assert.equal(read.legacy_knitwear_attributes, undefined);
+t.getLocalItems();
+assert.equal(writes, 1);
 t.updateLocalItem('knit', { notes: 'Updated' });
-assert.equal(JSON.parse(stored)[0].sub_category, 'Sweater Vest');
+assert.equal(JSON.parse(stored)[0].sub_category, 'Knit Vest');
 t.updateLocalItem('knit', { fit: undefined });
 assert.equal(JSON.parse(stored)[0].fit, undefined);
 const added = t.addLocalItem({ ...base, sub_category: 'Hoodie', pattern: 'printed' });
-assert.equal(t.getLocalItems().find((item) => item.id === added.id).pattern, 'printed');
+assert.equal(t.getLocalItems().find((item) => item.id === added.id).pattern, 'graphic / printed');
 const ai = t.normalizeAITags({
   category: 'knitwear',
   subCategory: 'Hooded Sweatshirt',
@@ -365,8 +363,8 @@ function nodes(root) {
       await controls.find((n) => n.type === 'form').props.onSubmit({ preventDefault() {} });
       assert.equal(saved.sub_category, 'Knit Vest');
       assert.equal(saved.sleeve_length, undefined);
-      assert.equal(saved.legacy_knitwear_attributes.sub_category, 'Knitted Vest');
-      assert.equal(saved.legacy_knitwear_attributes.pattern, 'lace');
+      assert.equal(saved.legacy_knitwear_attributes, undefined);
+      assert.equal(saved.pattern, undefined);
     }
   }
   const { FilterBar } = load('src/components/FilterBar.tsx', deps);
@@ -414,7 +412,7 @@ function nodes(root) {
     );
   }
   console.log(
-    'PASS all 6 Knitwear Types, exact fit/length/sleeve/pattern lists, Add/Edit order/visibility/saves/type changes, filter/details, legacy aliases and displaced-value archival, non-writing reads, persistence and AI normalization.',
+    'PASS all 6 Knitwear Types, exact fit/length/sleeve/pattern lists, Add/Edit order/visibility/saves/type changes, filter/details, legacy aliases without archives, one-time cleanup on read, persistence and AI normalization.',
   );
   console.log('PASS every other category matches the pre-change taxonomy snapshot.');
 })().catch((error) => {
