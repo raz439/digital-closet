@@ -40,19 +40,37 @@ the VM is unavailable. Neither deployment nor the fallback is implemented here.
 
 ## Repository Structure
 
-See the [project map](AGENTS.md#repo-map) for the repository layout,
-the [backend folder map](backend/README.md#folder-structure) for backend responsibilities,
-and [ml/README.md](ml/README.md) for ML-specific guidance. Frontend components live in
-`frontend/src/components/`; storage, image processing and ML clients are in
-`frontend/src/lib/`, and taxonomy checks are in `frontend/scripts/`.
+```text
+.
+├── frontend/             React app: package.json, Vite and TypeScript configs
+│   ├── src/components/   UI components, modals, closet, looks, and recommendations
+│   ├── src/lib/          Storage, image processing, recommendations, weather, and ML clients
+│   └── scripts/          Taxonomy verification scripts and their baselines
+├── backend/             FastAPI backend; Python 3.14 and its own uv environment
+│   ├── app/             API routes, schemas/models, authentication, migrations and worker
+│   ├── tests/           Backend API, database and startup tests
+│   ├── scripts/         Startup, quality checks and test wrappers
+│   ├── pyproject.toml   Backend dependencies and tool configuration
+│   ├── uv.lock          Reproducible backend dependency versions
+│   └── Dockerfile       Backend and worker image
+├── scripts/              Cross-stack local development scripts (ML backend launcher)
+├── docker-compose.yml   Local database, backend, worker and Caddy services
+├── Caddyfile            API reverse proxy configuration
+└── ml/
+    ├── dataset/          Canonical labels, dataset metadata, and local image locations
+    ├── experiments/      Frozen evaluation sets and experiment artifacts
+    ├── models/           Model contracts and local trained model locations
+    └── scripts/          ML preparation, training, evaluation, and inference code
+```
+
+Additional ML-specific guidance is available in [`ml/README.md`](ml/README.md).
 
 ## BE-1 Backend Skeleton
 
-`backend/` provides user registration, JWT login and user management. It does not
-yet connect the wardrobe frontend or ML service to PostgreSQL. Browser data stays
-where it is. See [backend/README.md](backend/README.md) for the pinned template
-origin and folder map, and [backend/AGENTS.md](backend/AGENTS.md#current-be-2-status)
-for the status of unmigrated BE-2 model work.
+`backend/` is a separate FastAPI service adapted from the official full-stack FastAPI
+template at commit `a79cf1c`; its original [LICENSE](backend/LICENSE) is unchanged.
+It provides user registration, JWT login and user management. It does not yet connect
+the wardrobe frontend or ML service to PostgreSQL. Browser data stays where it is.
 
 ### Local Docker setup (Windows, macOS and Linux)
 
@@ -70,6 +88,13 @@ Windows PowerShell:
 ```powershell
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 notepad .env
+# After filling in the settings below:
+docker compose config --quiet
+docker compose up --build -d --wait --wait-timeout 120
+docker compose ps
+Invoke-RestMethod http://localhost:8000/api/health
+Invoke-RestMethod http://localhost:8080/api/health
+docker compose logs --tail=20 worker
 ```
 
 macOS/Linux terminal:
@@ -77,17 +102,16 @@ macOS/Linux terminal:
 ```sh
 [ -f .env ] || cp .env.example .env
 nano .env
-```
-
-After filling in the settings below, start the stack from the repository root on
-either platform:
-
-```sh
+# After filling in the settings below:
+docker compose config --quiet
 docker compose up --build -d --wait --wait-timeout 120
+docker compose ps
+curl --fail http://localhost:8000/api/health
+curl --fail http://localhost:8080/api/health
+docker compose logs --tail=20 worker
 ```
 
-For health checks, logs and validation, follow
-[backend/AGENTS.md](backend/AGENTS.md#development-and-validation). API documentation is at
+Both health requests return `{"status":"ok"}`. API documentation is at
 http://localhost:8000/docs. Caddy listens on localhost:8080 and forwards `/api` and
 `/api/*` unchanged to the backend; other paths return 404. There is no frontend
 container. The worker uses the backend image and logs `waiting for jobs` every five
@@ -99,8 +123,8 @@ volume location). Backend startup waits for the database health check, applies
 migrations and creates the initial admin. Caddy and the worker wait for backend
 health. The health endpoint is a liveness check, not continuous database readiness.
 
-Use the [backend shutdown command](backend/AGENTS.md#additional-development-commands)
-to stop the stack while keeping the database volume; do not add `--volumes`.
+Stop the stack with `docker compose down`; this keeps the database volume. Do not
+add `--volumes` unless you explicitly intend to delete database data.
 
 **Port conflict:** the existing ML server also uses port 8000. Stop that server
 before starting BE-1. To run the frontend alongside BE-1, run the existing
@@ -111,9 +135,8 @@ simultaneous ML/backend routing is a later team decision.
 ### Environment variables
 
 Real `.env` files and their variants are ignored. `.env.example` contains only sample
-values. Do not paste secrets into logs or issue descriptions. The
-[backend validation workflow](backend/AGENTS.md#development-and-validation) checks
-Compose without printing resolved credentials.
+values. Do not paste secrets into logs or issue descriptions; `docker compose config
+--quiet` validates configuration without printing resolved credentials.
 
 | Variable | Purpose / default |
 | --- | --- |
@@ -155,10 +178,51 @@ implemented. The inherited JWT lifetime remains configurable.
 
 ### Backend checks and disposable test database
 
-Development commands, the backend pre-PR workflow, disposable test database setup,
-and safety rules live in [backend/AGENTS.md](backend/AGENTS.md#development-and-validation).
-Use a separate disposable PostgreSQL test database; never run tests against
-development data, even if its name ends in `_test`.
+From the repository root, build the current image and start the database. Create a
+separate disposable test database before running pytest. These commands work in
+PowerShell and macOS/Linux shells:
+
+```sh
+docker compose build backend worker
+docker compose up -d --wait db
+echo "SELECT 'CREATE DATABASE digital_closet_test' WHERE NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = 'digital_closet_test') \gexec" | docker compose exec -T db sh -c 'psql -X -U "$POSTGRES_USER" -d postgres -v ON_ERROR_STOP=1'
+docker compose run --rm backend bash scripts/tests-start.sh
+docker compose run --rm backend bash scripts/lint.sh
+# After tests pass, validate startup against the development database:
+docker compose up --build -d --wait --wait-timeout 120
+docker compose exec backend alembic current
+docker compose exec backend alembic check
+```
+
+The creation command checks PostgreSQL's database catalog and creates
+`digital_closet_test` only when absent. It leaves existing databases unchanged and
+stops on database errors. Reuse `digital_closet_test` only as a disposable test
+database; it must be separate from development, even if the development database
+name ends in `_test`.
+
+The test wrapper supplies `TEST_DATABASE_URL` for `digital_closet_test` unless
+already set in the container, without printing credentials. Before database setup,
+the fixtures require the `_test` suffix and compare effective development and test
+targets, ignoring differences in credentials and URL formatting. Unsafe or
+ambiguous targets are rejected. Tests apply migrations and delete test users.
+Do not point them at development data.
+
+Compose copies source into the image; rebuild before checking changes. The
+separate test container uses the rebuilt code before the updated development
+backend starts. Windows host pytest skips the Bash startup tests, so use Docker
+for the complete suite. Shell scripts must use LF line endings; Docker builds and
+the regression tests run the existing line-ending checks.
+
+After startup, check both health URLs and worker logs using the setup commands
+above. Confirm migrations finish before user initialization and the backend is
+not restarting. Try the changed routes in Swagger, including authentication and
+access denial where applicable. Report unavailable checks as "Not run".
+
+For host-side Python development/checks, `backend/.python-version` pins Python 3.14.
+Run `uv sync --locked` from `backend/`. Do not reuse the ML virtual environment.
+See [backend/README.md](backend/README.md)
+for direct check commands. PostgreSQL remains private to Compose; run DB-dependent
+commands in the backend container unless you have a separate local test database.
 
 ## Prerequisites
 
@@ -248,14 +312,30 @@ Do not use final holdout or external evaluation sets for tuning unless the exper
 
 ## Development Commands
 
-- [Root AGENTS.md](AGENTS.md): shared rules, frontend commands and both pre-PR checklists.
-- [backend/AGENTS.md](backend/AGENTS.md): canonical backend commands and safety rules.
-- [backend/README.md](backend/README.md): template origin, folder responsibilities and migrations.
-- [ml/README.md](ml/README.md) and [ml/ARTIFACTS.md](ml/ARTIFACTS.md): ML workflow and artifact handoff.
+These commands are defined in `frontend/package.json` and run from the `frontend/` folder:
 
-Before declaring work done or opening a pull request, follow the relevant checklist
-in the root instructions. For automatic formatting, enable Prettier's format-on-save
-in your editor.
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the Vite frontend on port `5173` |
+| `npm run dev:frontend` | Start the frontend directly; equivalent frontend process used by the combined command |
+| `npm run dev:backend` | Start only the local Python ML backend |
+| `npm run dev:all` | Start frontend and backend together with labeled logs |
+| `npm start` | Normal development command; runs `npm run dev:all` |
+| `npm run build` | Create a production Vite build |
+| `npm run preview` | Preview the production build locally |
+| `npm run lint` | Run ESLint across the repository |
+| `npm run typecheck` | Run the TypeScript compiler without emitting files |
+| `npm run verify` | Run the taxonomy verification scripts in `frontend/scripts/` |
+| `npm run format` | Format all frontend files with Prettier |
+| `npm run format:check` | Check formatting without changing files |
+| `npm run check` | Run every check in order and stop at the first failure |
+
+Before you say a task is done or open a pull request, follow the steps in the
+"Frontend: before you say a task is done or open a pull request" section of
+`AGENTS.md`.
+
+To format automatically, turn on "format on save" in your editor with the
+Prettier extension.
 
 ## Current ML Status
 
