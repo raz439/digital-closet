@@ -33,7 +33,7 @@ export function Navigation({
             strokeWidth={1.5}
           />
           <span className="text-[13px] font-light uppercase tracking-[0.25em] text-stone-600 transition-colors group-hover:text-stone-800">
-            My Wardrobe
+            Armoire
           </span>
         </button>
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Check, Loader2, Pencil, RefreshCw, Save, Sparkles, X } from 'lucide-react';
-import { ClothingItem, getLocalItems, normalizeCategory } from '../lib/wardrobe';
+import { ClothingItem, normalizeCategory } from '../lib/wardrobe';
 import type { OutfitCanvasLayout } from '../lib/outfitLayout';
 import {
   generateOutfits,
@@ -18,6 +18,8 @@ import { LookbookComposition } from './LookbookComposition';
 import type { LookbookCompositionPiece } from './LookbookComposition';
 
 interface OutfitRecommendationsProps {
+  /** The closet from the backend; suggestions are built only from these pieces. */
+  items: ClothingItem[];
   onSaveOutfit?: (
     items: ClothingItem[],
     name: string,
@@ -155,7 +157,11 @@ function RecommendationCardWithLayout({
   );
 }
 
-export function OutfitRecommendations({ onSaveOutfit, onEditOutfit }: OutfitRecommendationsProps) {
+export function OutfitRecommendations({
+  items,
+  onSaveOutfit,
+  onEditOutfit,
+}: OutfitRecommendationsProps) {
   const [generalPool, setGeneralPool] = useState<RecommendedOutfit[]>([]);
   const [generalOffset, setGeneralOffset] = useState(0);
   const [contextualIdeas, setContextualIdeas] = useState<RecommendedOutfit[] | null>(null);
@@ -183,12 +189,12 @@ export function OutfitRecommendations({ onSaveOutfit, onEditOutfit }: OutfitReco
   }, [preview]);
 
   useEffect(() => {
-    const pool = generateOutfits(getLocalItems(), 18);
+    const pool = generateOutfits(items, 18);
     const offset = pool.length ? generalIdeasRotation % pool.length : 0;
     setGeneralPool(pool);
     setGeneralOffset(offset);
     if (pool.length > 6) generalIdeasRotation = (offset + 6) % pool.length;
-  }, []);
+  }, [items]);
 
   const findLooks = () => {
     if (!request.trim()) {
@@ -198,7 +204,7 @@ export function OutfitRecommendations({ onSaveOutfit, onEditOutfit }: OutfitReco
     const context = parseRecommendationContext(request);
     setRequestHint('');
     setSubmittedContext(context);
-    setContextualIdeas(generateOutfits(getLocalItems(), 6, context));
+    setContextualIdeas(generateOutfits(items, 6, context));
   };
 
   const refreshGeneralIdeas = () => {
@@ -249,7 +255,7 @@ export function OutfitRecommendations({ onSaveOutfit, onEditOutfit }: OutfitReco
     context?: RecommendationContext,
   ) => {
     if (!ideas.length) {
-      const hasShoes = getLocalItems().some((item) => normalizeCategory(item.category) === 'shoes');
+      const hasShoes = items.some((item) => normalizeCategory(item.category) === 'shoes');
       return (
         <div className="border border-stone-100 bg-stone-50/40 px-6 py-12 text-center">
           <p className="text-[12px] font-light tracking-[0.06em] text-stone-600">
