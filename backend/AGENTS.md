@@ -25,8 +25,10 @@ BE-3 adds the closet routes in `app/api/routes/items.py`: list, add by hand, rea
 change and delete the current user's clothing items. Another user's item answers
 404. Category, type, colors, styles, seasons and details must match
 `taxonomy/clothing.json`; a change is checked together with the stored values.
+`GET /items` filters by category, type, color, style, season and favorite,
+searches name, brand and notes (`q`), and sorts by newest, oldest or name.
 
-Not implemented yet: filters and the shared error contract for `/items` (BE-4),
+Not implemented yet: the shared error shape and contract file (BE-4),
 routes for uploads, jobs and drafts, upload handling, file storage,
 job execution, the vector extension and vector columns. The backend is not yet
 integrated with the frontend or ML pipeline. The worker only logs

@@ -1,9 +1,10 @@
 """Closet routes: each user reads and changes only their own clothing items."""
 
 import uuid
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import APIRouter, HTTPException, Query, status
+from sqlalchemy import ColumnElement, or_
 from sqlmodel import col, func, select
 
 from app import crud
@@ -60,18 +61,60 @@ def get_item_or_404(
 def read_items(
     session: SessionDep,
     current_user: CurrentUser,
+    category: str | None = None,
+    type: str | None = None,
+    color: str | None = None,
+    style: str | None = None,
+    season: str | None = None,
+    favorite: bool | None = None,
+    q: str | None = Query(default=None, max_length=100),
+    sort: Literal["newest", "oldest", "name"] = "newest",
     skip: int = Query(default=0, ge=0),
     limit: int = Query(default=100, ge=1, le=100),
 ) -> Any:
-    """List the current user's items, newest first."""
-    owned = col(ClothingItem.owner_id) == current_user.id
+    """List the current user's items. All given filters must match."""
+    conditions: list[ColumnElement[bool]] = [
+        col(ClothingItem.owner_id) == current_user.id
+    ]
+    if category is not None:
+        conditions.append(col(ClothingItem.category) == category)
+    if type is not None:
+        conditions.append(col(ClothingItem.type) == type)
+    for column, value in (
+        (ClothingItem.colors, color),
+        (ClothingItem.styles, style),
+        (ClothingItem.seasons, season),
+    ):
+        if value is not None:
+            conditions.append(col(column).contains([value]))
+    if favorite is not None:
+        conditions.append(col(ClothingItem.favorite) == favorite)
+    if q:
+        conditions.append(
+            or_(
+                *(
+                    col(field).icontains(q, autoescape=True)
+                    for field in (
+                        ClothingItem.name,
+                        ClothingItem.brand,
+                        ClothingItem.notes,
+                    )
+                )
+            )
+        )
+
+    order = {
+        "newest": (col(ClothingItem.created_at).desc(), col(ClothingItem.id)),
+        "oldest": (col(ClothingItem.created_at), col(ClothingItem.id)),
+        "name": (func.lower(ClothingItem.name), col(ClothingItem.id)),
+    }[sort]
     count = session.exec(
-        select(func.count()).select_from(ClothingItem).where(owned)
+        select(func.count()).select_from(ClothingItem).where(*conditions)
     ).one()
     items = session.exec(
         select(ClothingItem)
-        .where(owned)
-        .order_by(col(ClothingItem.created_at).desc(), col(ClothingItem.id))
+        .where(*conditions)
+        .order_by(*order)
         .offset(skip)
         .limit(limit)
     ).all()
