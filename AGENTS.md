@@ -42,7 +42,7 @@ for backend architecture, agreed plans, rules and the backend checklist.
 | Path | What is in it |
 | --- | --- |
 | `frontend/` | The React + TypeScript + Vite app, and its taxonomy check scripts |
-| `backend/` | FastAPI user/authentication API, SQLModel schemas and models, Alembic migrations, worker and backend tests |
+| `backend/` | FastAPI API (accounts, closet items, photo uploads, drafts, signed image links), SQLModel schemas and models, Alembic migrations, the photo-processing worker and backend tests |
 | `ml/` | Dataset metadata, experiments, model contracts and Python ML scripts. TensorFlow today, moving to PyTorch |
 | `docs/api-contract.md` | The backend routes the frontend uses, their answers and the shared error shape |
 | `scripts/` | `start-ml-backend.mjs`, which starts the local Python ML server |
@@ -116,15 +116,17 @@ A new check goes in both places: the script (`scripts/check.sh` or
 - Never push to `main`. Every change goes through a branch and a pull request.
 - One branch per task, named by type: `feature/...`, `fix/...`, `refactor/...`, `chore/...`.
 - Keep pull requests small and about one thing, ideally under 400 changed lines.
-- Never commit secrets (`.env`), model files or datasets. Models and data
-  live on Hugging Face.
+- Never commit secrets (`.env`), model files or datasets.
 - Itay is responsible for GitHub Actions; do not implement that task here.
 
 ## Not decided yet
 
 - Linting for `ml/` Python. It is not linted yet; add Ruff for `ml/` once the
   ML code settles.
-- University VM details and access to the required models.
+- How the app is deployed to the university VM (armoire.cis.bgu.ac.il). Only port
+  443 is open to the internet, and managing the VM needs the BGU VPN.
+- Access to the required models, and where model files and datasets are stored
+  and shared.
 - ML model choice and evaluation rules: which models, metrics and pass thresholds.
 
 Ask the team instead of guessing. Record each decision in this file, or in a
