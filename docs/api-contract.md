@@ -112,6 +112,7 @@ garment the pipeline found; the user edits it, then approves or rejects it.
   "warnings": ["..."],
   "model_version": "fake-1",
   "item_id": null,
+  "image_url": "/api/v1/media/originals/...?expires=...&sig=...",
   "created_at": "2026-12-17T10:00:00Z"
 }
 ```
@@ -123,6 +124,23 @@ answers `422` with `fields` when something is wrong. `review_state` is `pending`
 answers the same item again, and `item_id` points to it. Editing, approving or
 rejecting a draft that is no longer pending answers `409` (`conflict`), except
 rejecting a rejected draft, which answers it again.
+
+## Images
+
+Image files are private. Routes that return a draft or an item first check the
+owner, then include signed links: `image_url` on a draft (its cutout, or the
+uploaded photo while there is none) and `image_urls` on an item, by kind
+(`photo`, `cutout`). Use a link directly in an `<img>` tag; it needs no login
+token. A link stays the same for the whole clock hour and works for one to two
+hours, so fetch the draft or item again for a fresh one. An invalid or expired
+link answers `403`.
+
+| Route | What it does |
+| --- | --- |
+| `POST /items/{id}/image?kind=photo` | Add or replace the item's `photo` or `cutout` image (multipart field `file`, checked like a photo upload); answers the item |
+
+Approving a draft gives the new item its own copy of the draft's image. Deleting
+an item deletes its image files.
 
 ## Errors
 

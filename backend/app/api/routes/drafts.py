@@ -11,6 +11,7 @@ from sqlmodel import col, func, select
 
 from app.api.deps import CurrentUser, SessionDep
 from app.api.routes.items import check_taxonomy
+from app.core.media_links import signed_url
 from app.models import (
     ClothingItem,
     ClothingItemCreate,
@@ -19,7 +20,9 @@ from app.models import (
     DraftGarment,
     DraftPublic,
     DraftsPublic,
+    UploadPhoto,
 )
+from app.storage import delete_file, media_path, save_file
 
 router = APIRouter(prefix="/drafts", tags=["drafts"])
 
@@ -42,8 +45,19 @@ def item_id_for(session: SessionDep, draft: DraftGarment) -> uuid.UUID | None:
     ).first()
 
 
+def image_path_for(session: SessionDep, draft: DraftGarment) -> str | None:
+    if draft.cutout_path is not None:
+        return draft.cutout_path
+    return session.exec(
+        select(UploadPhoto.original_file_path).where(
+            UploadPhoto.id == draft.upload_id, UploadPhoto.owner_id == draft.owner_id
+        )
+    ).first()
+
+
 def to_public(session: SessionDep, draft: DraftGarment) -> DraftPublic:
     warnings = draft.predicted.get("warnings")
+    image_path = image_path_for(session, draft)
     return DraftPublic(
         id=draft.id,
         upload_id=draft.upload_id,
@@ -54,6 +68,7 @@ def to_public(session: SessionDep, draft: DraftGarment) -> DraftPublic:
         warnings=[str(w) for w in warnings] if isinstance(warnings, list) else [],
         model_version=draft.model_version,
         item_id=item_id_for(session, draft),
+        image_url=signed_url(image_path) if image_path else None,
         created_at=draft.created_at,
     )
 
@@ -157,15 +172,36 @@ def approve_draft(
         raise RequestValidationError(error.errors())
     check_taxonomy(values.model_dump())
 
+    # The item gets its own copy of the image, so deleting the upload or the
+    # item never removes a file the other still uses.
+    source = image_path_for(session, draft)
+    kind = "cutout" if draft.cutout_path else "photo"
+    copy = None
+    if source is not None and media_path(source).is_file():
+        copy = save_file(
+            "items", media_path(source).read_bytes(), source.rsplit(".")[-1]
+        )
+
     # The database accepts the item only once its source draft is approved.
     draft.review_state = "approved"
     session.add(draft)
     session.flush()
     item = ClothingItem.model_validate(
-        values, update={"owner_id": current_user.id, "source_draft_id": draft.id}
+        values,
+        update={
+            "owner_id": current_user.id,
+            "source_draft_id": draft.id,
+            "image_paths": {kind: copy} if copy else {},
+        },
     )
     session.add(item)
-    session.commit()
+    try:
+        session.commit()
+    except Exception:
+        session.rollback()
+        if copy:
+            delete_file(copy)
+        raise
     session.refresh(item)
     return item
 
