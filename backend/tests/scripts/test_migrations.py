@@ -13,6 +13,9 @@ def test_migrations_match_user_model(db: Session) -> None:
         "processing_job",
         "draft_garment",
         "clothing_item",
+        "outfit",
+        "outfit_item",
+        "calendar_entry",
     }
     assert inspector.get_pk_constraint("user")["constrained_columns"] == ["id"]
     assert any(

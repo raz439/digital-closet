@@ -14,9 +14,10 @@ from app.core.security import get_password_hash
 from app.models import ClothingItem, DraftGarment, ProcessingJob, UploadPhoto, User
 from tests.utils.migrations import (
     BE1,
-    BE2,
     BE2_TABLES,
+    BE9_TABLES,
     GUARDS,
+    HEAD,
     TRIGGERS,
     migration_config,
 )
@@ -60,12 +61,13 @@ def test_fresh_upgrade_and_complete_model_parity(empty_database: Engine) -> None
             "user",
             "alembic_version",
             *BE2_TABLES,
+            *BE9_TABLES,
         }
         assert (
             connection.execute(
                 text("SELECT version_num FROM alembic_version")
             ).scalar_one()
-            == BE2
+            == HEAD
         )
         assert inventory(connection) == (GUARDS, TRIGGERS)
         # Also compare server defaults; the ordinary Alembic check stays intact.
@@ -82,9 +84,9 @@ def test_fresh_upgrade_and_complete_model_parity(empty_database: Engine) -> None
             f'CREATE TABLE "{schema}"."user" (LIKE public."user" INCLUDING ALL)'
         )
         connection.execution_options(schema_translate_map={None: schema})
-        for name in BE2_TABLES:
+        for name in (*BE2_TABLES, *BE9_TABLES):
             SQLModel.metadata.tables[name].create(connection)
-        for name in BE2_TABLES:
+        for name in (*BE2_TABLES, *BE9_TABLES):
             query = text(
                 "SELECT c.conname, c.contype, pg_get_constraintdef(c.oid) "
                 "FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid "
@@ -215,5 +217,5 @@ def test_be1_users_survive_upgrade_downgrade_and_reupgrade(
             connection.execute(
                 text("SELECT version_num FROM alembic_version")
             ).scalar_one()
-            == BE2
+            == HEAD
         )

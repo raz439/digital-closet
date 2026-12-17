@@ -1,4 +1,5 @@
 import uuid
+from collections.abc import Sequence
 from typing import Any
 
 from sqlmodel import Session, col, select
@@ -7,6 +8,10 @@ from app.core.security import get_password_hash, verify_password
 from app.models import (
     ClothingItem,
     DraftGarment,
+    Outfit,
+    OutfitItem,
+    OutfitItemPublic,
+    OutfitPublic,
     UploadPhoto,
     User,
     UserCreate,
@@ -76,6 +81,44 @@ def get_owned_clothing_item(
         ClothingItem.id == item_id, ClothingItem.owner_id == owner_id
     )
     return session.exec(statement).first()
+
+
+def get_owned_outfit(
+    *,
+    session: Session,
+    owner_id: uuid.UUID,
+    outfit_id: uuid.UUID,
+    for_update: bool = False,
+) -> Outfit | None:
+    """Return the look only if it belongs to owner_id, locked when for_update."""
+    statement = select(Outfit).where(
+        Outfit.id == outfit_id, Outfit.owner_id == owner_id
+    )
+    if for_update:
+        statement = statement.with_for_update()
+    return session.exec(statement).first()
+
+
+def outfits_public(
+    *, session: Session, outfits: Sequence[Outfit]
+) -> list[OutfitPublic]:
+    """The looks with their pieces, in position order."""
+    pieces = session.exec(
+        select(OutfitItem)
+        .where(col(OutfitItem.outfit_id).in_([outfit.id for outfit in outfits]))
+        .order_by(col(OutfitItem.position))
+    ).all()
+    by_outfit: dict[uuid.UUID, list[OutfitItemPublic]] = {}
+    for piece in pieces:
+        by_outfit.setdefault(piece.outfit_id, []).append(
+            OutfitItemPublic.model_validate(piece)
+        )
+    return [
+        OutfitPublic.model_validate(
+            outfit, update={"items": by_outfit.get(outfit.id, [])}
+        )
+        for outfit in outfits
+    ]
 
 
 def owned_file_paths(*, session: Session, owner_id: uuid.UUID) -> list[str]:

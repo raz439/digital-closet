@@ -15,6 +15,9 @@ from tests.utils.database import database_target, validate_test_database
 BE1 = "e2412789c190"
 BE2 = "7b6e2f4a9c10"
 BE2_TABLES = ("upload_photo", "processing_job", "draft_garment", "clothing_item")
+BE9 = "c4d8e1f2a3b5"
+BE9_TABLES = ("outfit", "outfit_item", "calendar_entry")
+HEAD = BE9
 GUARDS = {"guard_draft_garment_review", "guard_clothing_item_source"}
 TRIGGERS = {"trg_draft_garment_review", "trg_clothing_item_source"}
 

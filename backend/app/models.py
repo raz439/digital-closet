@@ -1,14 +1,22 @@
 import uuid
-from datetime import UTC, datetime
-from typing import Annotated, Any
+from datetime import UTC, date, datetime
+from typing import Annotated, Any, Literal
 
-from pydantic import BeforeValidator, EmailStr, StringConstraints, computed_field
+from pydantic import (
+    BeforeValidator,
+    EmailStr,
+    FiniteFloat,
+    StringConstraints,
+    computed_field,
+)
 from pydantic_core import PydanticCustomError
 from sqlalchemy import (
     Boolean,
     CheckConstraint,
     Column,
+    Date,
     DateTime,
+    Float,
     ForeignKeyConstraint,
     Index,
     Integer,
@@ -449,6 +457,166 @@ class ClothingItemPublic(SQLModel):
 
 class ClothingItemsPublic(SQLModel):
     data: list[ClothingItemPublic]
+    count: int
+
+
+class Outfit(SQLModel, table=True):
+    """A saved look. Its pieces are OutfitItem rows; deleting a garment removes
+    it from the look but keeps the look."""
+
+    __tablename__ = "outfit"
+    __table_args__ = (
+        PrimaryKeyConstraint("id", name="pk_outfit"),
+        ForeignKeyConstraint(
+            ["owner_id"],
+            ["user.id"],
+            name="fk_outfit_owner_id_user",
+            ondelete="CASCADE",
+        ),
+        CheckConstraint("name ~ '[^[:space:]]'", name="ck_outfit_name_nonblank"),
+        CheckConstraint(
+            "occasion IN ('casual', 'work', 'party', 'date', 'travel')",
+            name="ck_outfit_occasion",
+        ),
+        CheckConstraint("updated_at >= created_at", name="ck_outfit_timestamp_order"),
+        Index("ix_outfit_owner_created_id", "owner_id", "created_at", "id"),
+    )
+
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    owner_id: uuid.UUID = Field(nullable=False)
+    name: str = Field(sa_column=Column(Text(), nullable=False))
+    occasion: str = Field(sa_column=Column(Text(), nullable=False))
+    season: str = Field(sa_column=Column(Text(), nullable=False))
+    created_at: datetime = Field(
+        default_factory=get_datetime_utc,
+        sa_column=Column(
+            DateTime(timezone=True), nullable=False, server_default=func.now()
+        ),
+    )
+    updated_at: datetime = Field(
+        default_factory=get_datetime_utc,
+        sa_column=Column(
+            DateTime(timezone=True),
+            nullable=False,
+            server_default=func.now(),
+            onupdate=get_datetime_utc,
+        ),
+    )
+
+
+class OutfitItem(SQLModel, table=True):
+    """One piece of a look and where it sits on the look's canvas."""
+
+    __tablename__ = "outfit_item"
+    __table_args__ = (
+        PrimaryKeyConstraint("outfit_id", "clothing_item_id", name="pk_outfit_item"),
+        ForeignKeyConstraint(
+            ["outfit_id"],
+            ["outfit.id"],
+            name="fk_outfit_item_outfit_id_outfit",
+            ondelete="CASCADE",
+        ),
+        ForeignKeyConstraint(
+            ["clothing_item_id"],
+            ["clothing_item.id"],
+            name="fk_outfit_item_clothing_item_id_clothing_item",
+            ondelete="CASCADE",
+        ),
+        CheckConstraint("position >= 0", name="ck_outfit_item_position_nonnegative"),
+        CheckConstraint("scale > 0", name="ck_outfit_item_scale_positive"),
+        Index("ix_outfit_item_clothing_item_id", "clothing_item_id"),
+    )
+
+    outfit_id: uuid.UUID = Field(primary_key=True)
+    clothing_item_id: uuid.UUID = Field(primary_key=True)
+    position: int = Field(sa_column=Column(Integer(), nullable=False))
+    x: float = Field(sa_column=Column(Float(), nullable=False))
+    y: float = Field(sa_column=Column(Float(), nullable=False))
+    scale: float = Field(sa_column=Column(Float(), nullable=False))
+    rotation: float = Field(sa_column=Column(Float(), nullable=False))
+    z_index: int = Field(sa_column=Column(Integer(), nullable=False))
+
+
+class CalendarEntry(SQLModel, table=True):
+    """A look planned for a day. A day can hold several looks, each only once."""
+
+    __tablename__ = "calendar_entry"
+    __table_args__ = (
+        PrimaryKeyConstraint("id", name="pk_calendar_entry"),
+        ForeignKeyConstraint(
+            ["outfit_id"],
+            ["outfit.id"],
+            name="fk_calendar_entry_outfit_id_outfit",
+            ondelete="CASCADE",
+        ),
+        UniqueConstraint("outfit_id", "day", name="uq_calendar_entry_outfit_id_day"),
+    )
+
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    outfit_id: uuid.UUID = Field(nullable=False)
+    day: date = Field(sa_column=Column(Date(), nullable=False))
+    created_at: datetime = Field(
+        default_factory=get_datetime_utc,
+        sa_column=Column(
+            DateTime(timezone=True), nullable=False, server_default=func.now()
+        ),
+    )
+
+
+# Saved looks API schemas. The season must come from taxonomy/clothing.json.
+Occasion = Literal["casual", "work", "party", "date", "travel"]
+
+
+class OutfitItemIn(SQLModel):
+    clothing_item_id: uuid.UUID
+    x: FiniteFloat
+    y: FiniteFloat
+    scale: float = Field(gt=0, le=10)
+    rotation: FiniteFloat
+    z_index: int = Field(ge=-10_000, le=10_000)
+
+
+class OutfitItemPublic(OutfitItemIn):
+    position: int
+
+
+class OutfitIn(SQLModel):
+    """A whole look; saving it replaces the name, details and every piece."""
+
+    name: ItemName
+    occasion: Occasion
+    season: TaxonomyValue
+    items: list[OutfitItemIn] = Field(min_length=1, max_length=30)
+
+
+class OutfitPublic(SQLModel):
+    id: uuid.UUID
+    name: str
+    occasion: str
+    season: str
+    created_at: datetime
+    updated_at: datetime
+    items: list[OutfitItemPublic]
+
+
+class OutfitsPublic(SQLModel):
+    data: list[OutfitPublic]
+    count: int
+
+
+class CalendarEntryCreate(SQLModel):
+    outfit_id: uuid.UUID
+    day: date
+
+
+class CalendarEntryPublic(SQLModel):
+    id: uuid.UUID
+    outfit_id: uuid.UUID
+    day: date
+
+
+class CalendarEntriesPublic(SQLModel):
+    data: list[CalendarEntryPublic]
     count: int
 
 
