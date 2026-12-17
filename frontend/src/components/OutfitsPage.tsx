@@ -419,6 +419,7 @@ export function OutfitsPage({
       {/* AI recommendations view */}
       {view === 'recommendations' && (
         <OutfitRecommendations
+          items={allItems}
           onSaveOutfit={handleSaveFromRecommendations}
           onEditOutfit={onEditRecommendation}
         />

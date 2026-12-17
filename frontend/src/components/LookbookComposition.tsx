@@ -23,8 +23,9 @@ export function LookbookComposition({
   pieces: LookbookCompositionPiece[];
   mode?: 'saved' | 'recommendation';
 }) {
+  // `isolate` keeps the pieces' z-index inside the card, so they never cover the sticky top bar.
   return (
-    <>
+    <div className="absolute inset-0 isolate">
       {pieces.map((piece, index) => {
         const isWhite = piece.isWhite === true;
         const categoryIndex = pieces
@@ -66,6 +67,6 @@ export function LookbookComposition({
           </div>
         );
       })}
-    </>
+    </div>
   );
 }
