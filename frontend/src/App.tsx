@@ -650,8 +650,13 @@ export default function App() {
       const normalizedItems = cleanupWardrobeItems(importedItems as ClothingItem[]).items;
       await saveImages(imagesToRestore);
       restoredImagesDuringImport = Object.keys(imagesToRestore).length > 0;
-      for (const item of normalizedItems) {
-        addedItems.push(await createItem(item));
+      // The server dates each piece when it is added, so add the oldest first to
+      // keep the backup's order; addedItems stays newest first, like the closet.
+      const oldestFirst = [...normalizedItems].sort((a, b) =>
+        (a.created_at ?? '').localeCompare(b.created_at ?? ''),
+      );
+      for (const item of oldestFirst) {
+        addedItems.unshift(await createItem(item));
       }
       setItems((prev) => [...addedItems, ...prev]);
       window.alert(
