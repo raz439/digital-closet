@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from app.api.routes import drafts, items, login, uploads, users
+from app.api.routes import drafts, items, login, media, uploads, users
 
 api_router = APIRouter()
 api_router.include_router(login.router)
@@ -8,3 +8,4 @@ api_router.include_router(users.router)
 api_router.include_router(items.router)
 api_router.include_router(uploads.router)
 api_router.include_router(drafts.router)
+api_router.include_router(media.router)

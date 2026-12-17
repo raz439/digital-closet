@@ -3,12 +3,13 @@
 import uuid
 from typing import Any, Literal
 
-from fastapi import APIRouter, HTTPException, Query, status
+from fastapi import APIRouter, HTTPException, Query, UploadFile, status
 from sqlalchemy import ColumnElement, or_
 from sqlmodel import col, func, select
 
 from app import crud
 from app.api.deps import CurrentUser, SessionDep
+from app.core.config import settings
 from app.core.errors import FieldValidationError
 from app.models import (
     ClothingItem,
@@ -18,6 +19,7 @@ from app.models import (
     ClothingItemUpdate,
     Message,
 )
+from app.storage import UploadTooLargeError, clean_photo, delete_file, save_file
 from app.taxonomy import TaxonomyValidationError, validate_clothing_values
 
 router = APIRouter(prefix="/items", tags=["items"])
@@ -164,6 +166,45 @@ def delete_item(
     session: SessionDep, current_user: CurrentUser, item_id: uuid.UUID
 ) -> Any:
     item = get_item_or_404(session, current_user, item_id)
+    files = [path for path in item.image_paths.values() if isinstance(path, str)]
     session.delete(item)
     session.commit()
+    for path in files:
+        delete_file(path)
     return Message(message="Item deleted successfully")
+
+
+@router.post("/{item_id}/image", response_model=ClothingItemPublic)
+def upload_item_image(
+    session: SessionDep,
+    current_user: CurrentUser,
+    item_id: uuid.UUID,
+    file: UploadFile,
+    kind: Literal["photo", "cutout"] = "photo",
+) -> Any:
+    """Add or replace one of the item's images, checked like a photo upload."""
+    item = get_item_or_404(session, current_user, item_id)
+    data = file.file.read(settings.MAX_UPLOAD_BYTES + 1)
+    try:
+        cleaned, extension = clean_photo(data)
+    except UploadTooLargeError:
+        megabytes = settings.MAX_UPLOAD_BYTES // (1024 * 1024)
+        raise HTTPException(
+            status_code=status.HTTP_413_CONTENT_TOO_LARGE,
+            detail=f"The photo is larger than {megabytes} MB",
+        )
+    # Save the new file first, point the item at it, then delete the old file.
+    new_path = save_file("items", cleaned, extension)
+    old_path = item.image_paths.get(kind)
+    item.image_paths = item.image_paths | {kind: new_path}
+    session.add(item)
+    try:
+        session.commit()
+    except Exception:
+        session.rollback()
+        delete_file(new_path)
+        raise
+    if isinstance(old_path, str):
+        delete_file(old_path)
+    session.refresh(item)
+    return item
