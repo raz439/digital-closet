@@ -31,7 +31,8 @@ stay in the browser in Semester A. Importing old browser data waits for Semester
 | 8080 | Caddy, forwards `/api` to the backend | `docker compose up` |
 
 The frontend reaches the ML server through the Vite proxy for
-`/api/category-prediction` and `/api/color-prediction`. See [backend/AGENTS.md](backend/AGENTS.md)
+`/api/category-prediction` and `/api/color-prediction`, and the backend through
+the Vite proxy for `/api/v1`, which goes to Caddy on port 8080. See [backend/AGENTS.md](backend/AGENTS.md)
 for backend architecture, agreed plans, rules and the backend checklist.
 
 ## Repo map
