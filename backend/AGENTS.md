@@ -60,10 +60,11 @@ replaces an item image (new file first, then the database, then the old file is
 deleted); deleting an item, or a user, deletes their files. Caddy refuses request
 bodies over 20 MB before they reach the backend.
 
-The frontend uses the backend for login, sign-up and closet items (FE-1); photos,
-saved looks and the calendar still stay in the browser.
+The frontend uses the backend for login, sign-up and closet items (FE-1), and saves
+each item's photo with `POST /items/{id}/image?kind=cutout` (FE-2). Saved looks and
+the calendar still stay in the browser.
 
-Still to do in Semester A: the frontend sending photos through the backend, a real
+Still to do in Semester A: the frontend's upload and draft review screens, a real
 pipeline adapter that runs the ML models, tables and routes for saved looks and the
 calendar, image previews and the nightly file cleanup. Semester B adds the
 recommendation system and the AI chat. Not implemented yet, and not yet assigned
