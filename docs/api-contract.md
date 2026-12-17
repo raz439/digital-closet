@@ -84,7 +84,9 @@ hidden data, including GPS location, is removed.
 Each upload gets exactly one job. `status` is `queued`, `processing`,
 `ready_for_review` or `failed`; `step` is free text such as "finding garments".
 Check the job about every 2 seconds until it is `ready_for_review` or `failed`.
-Jobs are not processed yet: the worker arrives in the next part of BE-5.
+For now the worker uses a fake pipeline that returns one made-up draft per photo
+after about 2 seconds. A job that fails is tried up to 3 times; then it is `failed`
+with a short `error` message for the user.
 
 ## Errors
 
