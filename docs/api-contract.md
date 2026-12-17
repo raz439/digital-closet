@@ -127,6 +127,59 @@ answers the same item again, and `item_id` points to it. Editing, approving or
 rejecting a draft that is no longer pending answers `409` (`conflict`), except
 rejecting a rejected draft, which answers it again.
 
+## Saved looks
+
+Each user sees and changes only their own looks. Another user's look answers
+`404`.
+
+| Route | What it does |
+| --- | --- |
+| `GET /outfits/` | List looks, newest first: `{"data": [look, ...], "count": n}`. Paging with `skip` and `limit` like `GET /items/` |
+| `POST /outfits/` | Save a new look; answers `201` with the look |
+| `GET /outfits/{id}` | One look |
+| `PUT /outfits/{id}` | Save the whole look again: name, occasion, season and every piece; answers the look |
+| `DELETE /outfits/{id}` | Delete the look and take it off every calendar day |
+
+A look:
+
+```json
+{
+  "id": "uuid",
+  "name": "Office day",
+  "occasion": "work",
+  "season": "all year",
+  "created_at": "2026-12-17T08:53:56Z",
+  "updated_at": "2026-12-17T08:53:56Z",
+  "items": [
+    {"clothing_item_id": "uuid", "position": 0, "x": 0.5, "y": 0.24, "scale": 1.0, "rotation": 0.0, "z_index": 10}
+  ]
+}
+```
+
+`POST` and `PUT` send `name`, `occasion`, `season` and `items`, without `id`,
+the dates or `position`; the order of `items` is the pieces' order. `occasion` is
+`casual`, `work`, `party`, `date` or `travel`, and `season` comes from the
+taxonomy's seasons. `items` holds 1 to 30 different pieces from the user's own
+closet, each with its place on the look's canvas: `x` and `y` (a fraction of the
+canvas, usually 0 to 1), `scale` (above 0, at most 10), `rotation` in degrees and `z_index`
+(-10000 to 10000). Otherwise the answer is `422` with `fields`, such as
+`items` or `items.0.scale`.
+
+Deleting a garment removes it from every look it is in, and keeps the looks, even
+a look left with no pieces.
+
+## Calendar
+
+| Route | What it does |
+| --- | --- |
+| `GET /calendar/?start=&end=` | `{"data": [entry, ...], "count": n}` by day, then in the order added. `start` and `end` (`YYYY-MM-DD`, both included) are optional |
+| `POST /calendar/` | Plan a look for a day with `{"outfit_id": "uuid", "day": "2027-01-05"}`; answers `201` with the entry |
+| `DELETE /calendar/{id}` | Take the look off that day; the look stays saved |
+
+An entry is `{"id": "uuid", "outfit_id": "uuid", "day": "2027-01-05"}`. A day can
+hold several looks, but the same look only once: planning it again answers `409`
+(`conflict`). Planning another user's look answers `404`.
+
 ## Images
 
 Image files are private. Routes that return a draft or an item first check the
@@ -169,7 +222,7 @@ JSON is reported as `body`.
 | 401 | `unauthorized` | No login token |
 | 403 | `forbidden` | Invalid token, or not allowed |
 | 404 | `not_found` | Not found, or belongs to another user |
-| 409 | `conflict` | Changing your email to one already in use, or reviewing a draft that is no longer pending |
+| 409 | `conflict` | Changing your email to one already in use, reviewing a draft that is no longer pending, or planning a look twice on one day |
 | 413 | `too_large` | An uploaded photo over 15 MB |
 | 422 | `validation_error` | Invalid fields; see `fields` |
 
