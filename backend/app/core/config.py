@@ -34,6 +34,11 @@ class Settings(BaseSettings):
     POSTGRES_DB: str = "digital_closet"
     DATABASE_URL: PostgresDsn | None = None
 
+    # Private image files; never served directly. Compose mounts a volume here.
+    MEDIA_ROOT: Path = Path("/data/media")
+    MAX_UPLOAD_BYTES: int = Field(default=15 * 1024 * 1024, gt=0)
+    MAX_UPLOAD_PIXELS: int = Field(default=40_000_000, gt=0)
+
     FIRST_SUPERUSER: EmailStr
     FIRST_SUPERUSER_PASSWORD: str = Field(min_length=8, max_length=128)
 

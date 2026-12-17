@@ -34,9 +34,16 @@ from the handlers in `app/core/errors.py`. Routes raise `HTTPException` as usual
 frontend-facing routes and error codes are listed in
 [docs/api-contract.md](../docs/api-contract.md); update it with any change to them.
 
-Not implemented yet: routes for uploads, jobs and drafts, upload handling, file storage,
-job execution, the vector extension and vector columns. The backend is not yet
-integrated with the frontend or ML pipeline. The worker only logs
+BE-5 (in progress) adds photo uploads: `POST /photo-uploads/` checks the image
+with Pillow, turns it upright, strips metadata and saves it under a random name in
+`settings.MEDIA_ROOT` (`app/storage.py`); Compose mounts the `media_data` volume
+there for the backend and the worker. Each upload creates one queued
+`ProcessingJob`. `GET /photo-uploads/{id}` and `GET /jobs/{id}` read them.
+
+Not implemented yet: job execution, drafts routes, signed image links, the
+vector extension and vector columns. The backend is not yet integrated with the
+ML pipeline, and the frontend uses it only for login and the closet (FE-1;
+photos still stay in the browser). The worker only logs
 "waiting for jobs"; it does not process jobs.
 
 ## Agreed architecture, not implemented yet
@@ -52,7 +59,9 @@ Jobs allow up to 3 retries. On startup, each worker will requeue jobs stuck in
 processing for over 10 minutes. Do not add Redis or Celery. BE-2 adds the
 `processing_job` table; job claiming and execution are not implemented yet.
 
-`processing_job.upload_id` is unique, so each photo has at most one job. Catalog
+`processing_job.upload_id` is unique, so each photo has at most one job. Agreed in
+BE-5 (Itay's BE-2 review question): one processing job per upload; a photo with
+several garments gives one job that creates several drafts. Catalog
 image jobs and rerunning newer models on old photos (around BE-7) need a migration
 that adds a job kind column and replaces that unique rule.
 

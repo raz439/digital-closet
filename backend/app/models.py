@@ -439,6 +439,27 @@ class ClothingItemsPublic(SQLModel):
     count: int
 
 
+class UploadAccepted(SQLModel):
+    upload_id: uuid.UUID
+    job_id: uuid.UUID
+
+
+class UploadPhotoPublic(SQLModel):
+    id: uuid.UUID
+    original_filename: str
+    created_at: datetime
+    job_id: uuid.UUID | None
+
+
+class ProcessingJobPublic(SQLModel):
+    id: uuid.UUID
+    upload_id: uuid.UUID
+    status: str
+    step: str | None
+    error: str | None
+    draft_ids: list[uuid.UUID]
+
+
 # Properties to return via API, id is always required
 class UserPublic(UserBase):
     id: uuid.UUID

@@ -1,5 +1,6 @@
 import os
 import secrets
+import tempfile
 from collections.abc import Generator
 
 from app.core import config
@@ -13,6 +14,7 @@ os.environ["SECRET_KEY"] = secrets.token_urlsafe(32)
 os.environ["FIRST_SUPERUSER"] = "admin@example.com"
 os.environ["FIRST_SUPERUSER_PASSWORD"] = secrets.token_urlsafe(24)
 os.environ["FRONTEND_HOST"] = "http://localhost:5173"
+os.environ["MEDIA_ROOT"] = tempfile.mkdtemp(prefix="digital-closet-media-")
 # Downstream imports must see the test settings, not the captured development ones.
 config.settings = config.Settings()
 
