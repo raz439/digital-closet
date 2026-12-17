@@ -1,0 +1,99 @@
+# API contract
+
+The routes the frontend can use today, and the shape of their answers. The
+backend serves them under `/api/v1`; locally, Caddy forwards
+`http://localhost:8080/api/...` to the backend. The full, always-current list is
+the interactive documentation at http://localhost:8000/docs.
+
+Update this file in the same pull request that changes a route below.
+
+## Login
+
+| Route | What it does |
+| --- | --- |
+| `POST /users/signup` | Register with JSON `email`, `password` (8-128 characters), optional `full_name` |
+| `POST /login/access-token` | Log in with form fields `username` (the email) and `password`; answers `{"access_token": "...", "token_type": "bearer"}` |
+| `GET /users/me` | The logged-in user |
+
+Every other route needs the header `Authorization: Bearer <access_token>`.
+
+## Closet items
+
+Each user sees and changes only their own items. Another user's item answers
+`404`, as if it did not exist.
+
+| Route | What it does |
+| --- | --- |
+| `GET /items/` | List items: `{"data": [item, ...], "count": n}` |
+| `POST /items/` | Add an item by hand; answers `201` with the item |
+| `GET /items/{id}` | One item |
+| `PATCH /items/{id}` | Change only the fields sent; answers the whole item |
+| `DELETE /items/{id}` | Delete; answers `{"message": "Item deleted successfully"}` |
+
+An item:
+
+```json
+{
+  "id": "uuid",
+  "name": "Blue tee",
+  "category": "tops",
+  "type": "T-Shirt",
+  "colors": ["white"],
+  "styles": [],
+  "seasons": ["summer"],
+  "details": {"fit": "slim"},
+  "favorite": false,
+  "brand": null,
+  "notes": null,
+  "created_at": "2026-12-17T08:53:56Z",
+  "updated_at": "2026-12-17T08:53:56Z"
+}
+```
+
+`name` and `category` are required when adding. `category`, `type`, `colors`,
+`styles`, `seasons` and the keys and values of `details` must come from
+[taxonomy/clothing.json](../taxonomy/clothing.json). A detail must apply to the
+item's type, and an item without a type has no details. In `PATCH`, sending
+`null` clears `type`, `brand` or `notes`; `null` is not allowed for the other
+fields.
+
+`GET /items/` query parameters, all optional; every filter given must match:
+
+| Parameter | Meaning |
+| --- | --- |
+| `category`, `type` | Exact value |
+| `color`, `style`, `season` | The item's list contains this value |
+| `favorite` | `true` or `false` |
+| `q` | Text in the name, brand or notes, any letter case |
+| `sort` | `newest` (default), `oldest` or `name` |
+| `skip`, `limit` | Paging: skip this many, then return up to `limit` (1-100, default 100). `count` is the total before paging |
+
+## Errors
+
+Every error answer has the same shape:
+
+```json
+{
+  "error": {
+    "code": "validation_error",
+    "message": "Some fields are invalid",
+    "fields": {"type": "Unknown type 'Jeans' for category 'tops'"}
+  }
+}
+```
+
+`fields` maps each invalid field to its problem, and is `{}` for other errors.
+A body field is named by its path, such as `name` or `details.fit`; a query or
+path parameter has a prefix, such as `query.sort`. A body that is not valid
+JSON is reported as `body`.
+
+| Status | `code` | When |
+| --- | --- | --- |
+| 400 | `bad_request` | For example a wrong email or password at login, or signing up with an email already in use |
+| 401 | `unauthorized` | No login token |
+| 403 | `forbidden` | Invalid token, or not allowed |
+| 404 | `not_found` | Not found, or belongs to another user |
+| 409 | `conflict` | Changing your email to one already in use |
+| 422 | `validation_error` | Invalid fields; see `fields` |
+
+Show `message` to the user when there is no better text for the `code`.

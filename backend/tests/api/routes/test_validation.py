@@ -79,13 +79,13 @@ def test_validation_does_not_echo_inputs(
         json=body,
     )
     assert response.status_code == 422
-    errors = response.json()["detail"]
-    assert all(set(error) == {"type", "loc", "msg"} for error in errors)
-    assert all(error["msg"] for error in errors)
+    error = response.json()["error"]
+    assert error["code"] == "validation_error"
+    assert error["fields"] and all(error["fields"].values())
     if field:
-        assert any(error["loc"] == ["body", field] for error in errors)
+        assert field in error["fields"]
     if field == "password":
-        assert "characters" in errors[0]["msg"]
+        assert "characters" in error["fields"]["password"]
     for sensitive in (
         "short!",
         "long!",
@@ -109,10 +109,7 @@ def test_login_validation_does_not_echo_form_secrets(
         },
     )
     assert response.status_code == 422
-    assert {tuple(error["loc"]) for error in response.json()["detail"]} == {
-        ("body", "grant_type"),
-        ("body", "username"),
-    }
+    assert set(response.json()["error"]["fields"]) == {"grant_type", "username"}
     for value in ("private-token", "private-password", "private-secret"):
         assert value not in response.text
         assert value not in caplog.text
@@ -126,20 +123,16 @@ def test_parser_errors_do_not_echo_context(
         headers=superuser_token_headers,
     )
     assert response.status_code == 422
-    assert response.json()["detail"] == [
-        {
-            "type": "uuid_parsing",
-            "loc": ["path", "user_id"],
-            "msg": "Input should be a valid UUID, invalid input",
-        }
-    ]
+    assert response.json()["error"]["fields"] == {
+        "path.user_id": "Input should be a valid UUID, invalid input"
+    }
     response = client.post(
         f"{settings.API_V1_STR}/users/signup",
         content='{"password":"private-password", "secret":private-secret}',
         headers={"Content-Type": "application/json"},
     )
     assert response.status_code == 422
-    assert response.json()["detail"][0]["type"] == "json_invalid"
+    assert set(response.json()["error"]["fields"]) == {"body"}
     assert "private-" not in response.text
 
 
@@ -176,7 +169,7 @@ def test_updates_reject_null_without_changing_user(
         json={field: None},
     )
     assert response.status_code == 422
-    assert response.json()["detail"][0]["loc"] == ["body", field]
+    assert set(response.json()["error"]["fields"]) == {field}
     db.refresh(user)
     assert user.model_dump() == before
 

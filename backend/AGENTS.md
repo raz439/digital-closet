@@ -28,8 +28,13 @@ change and delete the current user's clothing items. Another user's item answers
 `GET /items` filters by category, type, color, style, season and favorite,
 searches name, brand and notes (`q`), and sorts by newest, oldest or name.
 
-Not implemented yet: the shared error shape and contract file (BE-4),
-routes for uploads, jobs and drafts, upload handling, file storage,
+BE-4 gives every error one shape, `{"error": {"code", "message", "fields"}}`,
+from the handlers in `app/core/errors.py`. Routes raise `HTTPException` as usual, or
+`FieldValidationError` for field problems found after schema validation. The
+frontend-facing routes and error codes are listed in
+[docs/api-contract.md](../docs/api-contract.md); update it with any change to them.
+
+Not implemented yet: routes for uploads, jobs and drafts, upload handling, file storage,
 job execution, the vector extension and vector columns. The backend is not yet
 integrated with the frontend or ML pipeline. The worker only logs
 "waiting for jobs"; it does not process jobs.

@@ -9,6 +9,7 @@ from sqlmodel import col, func, select
 
 from app import crud
 from app.api.deps import CurrentUser, SessionDep
+from app.core.errors import FieldValidationError
 from app.models import (
     ClothingItem,
     ClothingItemCreate,
@@ -25,7 +26,7 @@ ITEM_NOT_FOUND = "Item not found"
 
 
 def check_taxonomy(values: dict[str, Any]) -> None:
-    """Reject values outside taxonomy/clothing.json, in the shape of other 422s."""
+    """Reject values outside taxonomy/clothing.json with a 422 naming each field."""
     try:
         validate_clothing_values(
             category=values["category"],
@@ -36,13 +37,7 @@ def check_taxonomy(values: dict[str, Any]) -> None:
             details=values["details"],
         )
     except TaxonomyValidationError as error:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail=[
-                {"type": "taxonomy", "loc": ["body", *field.split(".")], "msg": msg}
-                for field, msg in sorted(error.fields.items())
-            ],
-        )
+        raise FieldValidationError(error.fields)
 
 
 def get_item_or_404(
