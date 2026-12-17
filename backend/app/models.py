@@ -2,7 +2,7 @@ import uuid
 from datetime import UTC, datetime
 from typing import Annotated, Any
 
-from pydantic import BeforeValidator, EmailStr, StringConstraints
+from pydantic import BeforeValidator, EmailStr, StringConstraints, computed_field
 from pydantic_core import PydanticCustomError
 from sqlalchemy import (
     Boolean,
@@ -21,6 +21,8 @@ from sqlalchemy import (
 )
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlmodel import Field, SQLModel
+
+from app.core.media_links import signed_url
 
 
 def get_datetime_utc() -> datetime:
@@ -432,6 +434,17 @@ class ClothingItemPublic(SQLModel):
     notes: str | None
     created_at: datetime
     updated_at: datetime
+    image_paths: dict[str, Any] = Field(default_factory=dict, exclude=True)
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def image_urls(self) -> dict[str, str]:
+        """Signed links by kind, such as "photo" or "cutout"."""
+        return {
+            kind: signed_url(path)
+            for kind, path in self.image_paths.items()
+            if isinstance(path, str)
+        }
 
 
 class ClothingItemsPublic(SQLModel):
@@ -450,6 +463,8 @@ class DraftPublic(SQLModel):
     warnings: list[str]
     model_version: str
     item_id: uuid.UUID | None
+    # The draft's cutout, or the uploaded photo while there is none.
+    image_url: str | None
     created_at: datetime
 
 

@@ -50,8 +50,14 @@ Draft routes (`app/api/routes/drafts.py`) list, read and edit the user's drafts
 and approve or reject them. Approving locks the draft row, checks the merged
 values against the taxonomy, sets the draft `approved` and inserts the item in
 one transaction; approving again returns the same item.
+Signed image links (`app/core/media_links.py`): responses carry HMAC-signed links
+to `GET /media/{path}`, which serves the file without a login token until the
+link expires at a fixed hour boundary (one to two hours). Approving copies the
+draft's image into the item's `image_paths`; `POST /items/{id}/image` adds or
+replaces an item image (new file first, then the database, then the old file is
+deleted); deleting an item deletes its files.
 
-Not implemented yet: signed image links, the
+Not implemented yet: image previews and the nightly file cleanup, the
 vector extension and vector columns. The backend is not yet integrated with the
 ML pipeline, and the frontend uses it only for login and the closet (FE-1;
 photos still stay in the browser).
@@ -61,8 +67,8 @@ photos still stay in the browser).
 These decisions come from the team's final backend design (part 1). Record new
 backend decisions in this file, in the pull request that settles them.
 
-Images will be stored as private files on the server disk and accessed through
-short-lived signed links.
+Images are stored as private files on the server disk and accessed through
+short-lived signed links (implemented in BE-5).
 
 Workers claim jobs from a PostgreSQL jobs table using `FOR UPDATE SKIP LOCKED`.
 Jobs allow up to 3 attempts. On startup, each worker requeues jobs stuck in
