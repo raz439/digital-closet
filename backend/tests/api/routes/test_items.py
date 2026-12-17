@@ -115,3 +115,45 @@ def test_users_cannot_see_or_change_each_others_items(
     assert r.json() == alice_item
 
     assert client.get(ITEMS).status_code == 401
+
+
+def test_list_filters_search_and_sort(client: TestClient, db: Session) -> None:
+    headers = new_user_headers(client, db)
+    shirt = client.post(ITEMS, headers=headers, json=SHIRT | {"brand": "50%_off"})
+    boots = client.post(
+        ITEMS,
+        headers=headers,
+        json={
+            "name": "army boots",
+            "category": "shoes",
+            "colors": ["brown", "white"],
+            "seasons": ["winter"],
+            "favorite": True,
+        },
+    )
+    shirt_id, boots_id = shirt.json()["id"], boots.json()["id"]
+
+    def ids(**params: Any) -> list[str]:
+        r = client.get(ITEMS, headers=headers, params=params)
+        assert r.status_code == 200
+        assert r.json()["count"] == len(r.json()["data"])
+        return [item["id"] for item in r.json()["data"]]
+
+    assert ids() == [boots_id, shirt_id]
+    assert ids(sort="oldest") == [shirt_id, boots_id]
+    assert ids(sort="name") == [boots_id, shirt_id]
+    assert ids(category="tops", type="T-Shirt") == [shirt_id]
+    assert ids(color="white") == [boots_id, shirt_id]
+    assert ids(color="white", season="winter") == [boots_id]
+    assert ids(favorite=True) == [boots_id]
+    assert ids(favorite=False) == [shirt_id]
+    assert ids(q="BLUE") == [shirt_id]
+    # % and _ are searched as plain characters, not as SQL wildcards.
+    assert ids(q="50%_") == [shirt_id]
+    assert ids(q="5_%") == []
+    assert ids(style="casual") == []
+
+    r = client.get(ITEMS, headers=headers, params={"limit": 1, "skip": 1})
+    assert r.json()["count"] == 2
+    assert [item["id"] for item in r.json()["data"]] == [shirt_id]
+    assert client.get(ITEMS, headers=headers, params={"sort": "x"}).status_code == 422
