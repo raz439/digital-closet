@@ -15,6 +15,7 @@ services:
       timeout: 5s
       retries: 10
       start_period: 10s
+      start_interval: 1s
     restart: unless-stopped
 
   backend:
@@ -47,6 +48,7 @@ services:
       timeout: 5s
       retries: 5
       start_period: 30s
+      start_interval: 1s
     restart: unless-stopped
 
   worker:
@@ -75,6 +77,8 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+      start_period: 30s
+      start_interval: 1s
     restart: unless-stopped
 
 volumes:
