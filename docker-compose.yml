@@ -1,5 +1,19 @@
 name: digital-closet
 
+# The backend and the worker read the same settings.
+x-backend-environment: &backend-environment
+  PROJECT_NAME: ${PROJECT_NAME:-Digital Closet}
+  SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in the root .env}
+  FIRST_SUPERUSER: ${FIRST_SUPERUSER:?Set FIRST_SUPERUSER in the root .env}
+  FIRST_SUPERUSER_PASSWORD: ${FIRST_SUPERUSER_PASSWORD:?Set FIRST_SUPERUSER_PASSWORD in the root .env}
+  POSTGRES_SERVER: db
+  POSTGRES_PORT: 5432
+  POSTGRES_USER: ${POSTGRES_USER:-digital_closet}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the root .env}
+  POSTGRES_DB: ${POSTGRES_DB:-digital_closet}
+  FRONTEND_HOST: ${FRONTEND_HOST:-http://localhost:5173}
+  ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-11520}
+
 services:
   db:
     image: pgvector/pgvector:0.8.7-pg18
@@ -24,18 +38,7 @@ services:
       context: ./backend
       additional_contexts:
         taxonomy: ./taxonomy
-    environment:
-      PROJECT_NAME: ${PROJECT_NAME:-Digital Closet}
-      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in the root .env}
-      FIRST_SUPERUSER: ${FIRST_SUPERUSER:?Set FIRST_SUPERUSER in the root .env}
-      FIRST_SUPERUSER_PASSWORD: ${FIRST_SUPERUSER_PASSWORD:?Set FIRST_SUPERUSER_PASSWORD in the root .env}
-      POSTGRES_SERVER: db
-      POSTGRES_PORT: 5432
-      POSTGRES_USER: ${POSTGRES_USER:-digital_closet}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the root .env}
-      POSTGRES_DB: ${POSTGRES_DB:-digital_closet}
-      FRONTEND_HOST: ${FRONTEND_HOST:-http://localhost:5173}
-      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-11520}
+    environment: *backend-environment
     command: ["bash", "-c", "bash scripts/prestart.sh && exec fastapi run app/main.py --host 0.0.0.0 --port 8000"]
     volumes:
       # Private image files; the backend and the worker share them.
@@ -60,6 +63,7 @@ services:
       context: ./backend
       additional_contexts:
         taxonomy: ./taxonomy
+    environment: *backend-environment
     command: ["python", "-m", "app.worker"]
     volumes:
       - media_data:/data/media

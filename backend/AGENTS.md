@@ -39,12 +39,18 @@ with Pillow, turns it upright, strips metadata and saves it under a random name 
 `settings.MEDIA_ROOT` (`app/storage.py`); Compose mounts the `media_data` volume
 there for the backend and the worker. Each upload creates one queued
 `ProcessingJob`. `GET /photo-uploads/{id}` and `GET /jobs/{id}` read them.
+The worker (`app/worker.py`) claims the oldest queued job with
+`FOR UPDATE SKIP LOCKED`, runs `process_photo` from `app/pipeline.py` outside any
+transaction, then saves the drafts and sets the job to `ready_for_review` in one
+commit. A failure requeues the job until its third attempt, then marks it
+`failed` with a user-safe message. On startup it requeues jobs stuck in
+processing for over 10 minutes. `PIPELINE_ADAPTER` picks the adapter; only
+`fake` exists (one made-up draft after `FAKE_PIPELINE_SECONDS`).
 
-Not implemented yet: job execution, drafts routes, signed image links, the
+Not implemented yet: drafts routes, signed image links, the
 vector extension and vector columns. The backend is not yet integrated with the
 ML pipeline, and the frontend uses it only for login and the closet (FE-1;
-photos still stay in the browser). The worker only logs
-"waiting for jobs"; it does not process jobs.
+photos still stay in the browser).
 
 ## Agreed architecture, not implemented yet
 
@@ -54,10 +60,9 @@ backend decisions in this file, in the pull request that settles them.
 Images will be stored as private files on the server disk and accessed through
 short-lived signed links.
 
-Workers will claim jobs from a PostgreSQL jobs table using `FOR UPDATE SKIP LOCKED`.
-Jobs allow up to 3 retries. On startup, each worker will requeue jobs stuck in
-processing for over 10 minutes. Do not add Redis or Celery. BE-2 adds the
-`processing_job` table; job claiming and execution are not implemented yet.
+Workers claim jobs from a PostgreSQL jobs table using `FOR UPDATE SKIP LOCKED`.
+Jobs allow up to 3 attempts. On startup, each worker requeues jobs stuck in
+processing for over 10 minutes. Do not add Redis or Celery. (Implemented in BE-5.)
 
 `processing_job.upload_id` is unique, so each photo has at most one job. Agreed in
 BE-5 (Itay's BE-2 review question): one processing job per upload; a photo with

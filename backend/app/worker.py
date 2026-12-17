@@ -1,14 +1,133 @@
+"""Processes photo jobs from the processing_job table. Run several workers
+safely: each claims a job with FOR UPDATE SKIP LOCKED."""
+
 import logging
 import time
+from datetime import timedelta
+
+from sqlmodel import Session, col, select
+
+from app.core.db import engine
+from app.models import DraftGarment, ProcessingJob, UploadPhoto, get_datetime_utc
+from app.pipeline import process_photo
+from app.storage import media_path
 
 logger = logging.getLogger(__name__)
+
+MAX_ATTEMPTS = 3
+STUCK_AFTER = timedelta(minutes=10)
+POLL_SECONDS = 2
+FAILED_MESSAGE = "We could not process this photo. Try uploading it again."
+
+
+def requeue_stuck_jobs(session: Session) -> int:
+    """Put back jobs left in processing for over 10 minutes, such as after a crash."""
+    cutoff = get_datetime_utc() - STUCK_AFTER
+    jobs = session.exec(
+        select(ProcessingJob)
+        .where(
+            ProcessingJob.status == "processing",
+            col(ProcessingJob.started_at) < cutoff,
+        )
+        .with_for_update(skip_locked=True)
+    ).all()
+    for job in jobs:
+        retry_or_fail(job)
+        session.add(job)
+    session.commit()
+    return len(jobs)
+
+
+def retry_or_fail(job: ProcessingJob) -> None:
+    if job.attempts < MAX_ATTEMPTS:
+        job.status = "queued"
+        job.started_at = None
+        job.finished_at = None
+    else:
+        job.status = "failed"
+        job.finished_at = get_datetime_utc()
+        job.error = FAILED_MESSAGE
+    job.step = None
+
+
+def claim_next_job(session: Session) -> ProcessingJob | None:
+    """Take the oldest queued job and mark it processing."""
+    job = session.exec(
+        select(ProcessingJob)
+        .join(UploadPhoto, col(UploadPhoto.id) == col(ProcessingJob.upload_id))
+        .where(ProcessingJob.status == "queued")
+        .order_by(col(UploadPhoto.created_at), col(ProcessingJob.id))
+        .limit(1)
+        .with_for_update(skip_locked=True, of=ProcessingJob)
+    ).first()
+    if job is None:
+        return None
+    job.status = "processing"
+    job.attempts += 1
+    job.started_at = get_datetime_utc()
+    job.step = "finding garments"
+    job.error = None
+    session.add(job)
+    session.commit()
+    return job
+
+
+def run_job(session: Session, job: ProcessingJob) -> None:
+    """Run the pipeline outside any transaction, then save all drafts and the
+    job's new status together."""
+    job_id = job.id
+    upload = session.exec(
+        select(UploadPhoto).where(
+            UploadPhoto.id == job.upload_id, UploadPhoto.owner_id == job.owner_id
+        )
+    ).one()
+    photo = media_path(upload.original_file_path)
+    session.commit()
+    try:
+        results = process_photo(photo)
+    except Exception:
+        logger.exception("job %s failed on attempt %s", job_id, job.attempts)
+        session.rollback()
+        job = session.get_one(ProcessingJob, job_id)
+        retry_or_fail(job)
+        session.add(job)
+        session.commit()
+        return
+    for result in results:
+        session.add(
+            DraftGarment(
+                upload_id=job.upload_id,
+                owner_id=job.owner_id,
+                predicted=result.predicted | {"warnings": result.warnings},
+                model_version=result.model_version,
+            )
+        )
+    job.status = "ready_for_review"
+    job.step = None
+    job.finished_at = get_datetime_utc()
+    session.add(job)
+    session.commit()
+    logger.info("job %s ready with %s drafts", job_id, len(results))
+
+
+def run_next_job() -> bool:
+    """Process one queued job; False when there was none."""
+    with Session(engine) as session:
+        job = claim_next_job(session)
+        if job is None:
+            return False
+        run_job(session, job)
+        return True
 
 
 def main() -> None:
     logging.basicConfig(level=logging.INFO)
+    with Session(engine) as session:
+        requeued = requeue_stuck_jobs(session)
+    logger.info("worker started; requeued %s stuck jobs", requeued)
     while True:
-        logger.info("waiting for jobs")
-        time.sleep(5)
+        if not run_next_job():
+            time.sleep(POLL_SECONDS)
 
 
 if __name__ == "__main__":

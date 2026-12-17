@@ -1,5 +1,5 @@
 from pathlib import Path
-from typing import Self
+from typing import Literal, Self
 from urllib.parse import quote
 
 from pydantic import (
@@ -38,6 +38,9 @@ class Settings(BaseSettings):
     MEDIA_ROOT: Path = Path("/data/media")
     MAX_UPLOAD_BYTES: int = Field(default=15 * 1024 * 1024, gt=0)
     MAX_UPLOAD_PIXELS: int = Field(default=40_000_000, gt=0)
+    # Photo pipeline adapter; ml_server arrives in BE-7.
+    PIPELINE_ADAPTER: Literal["fake"] = "fake"
+    FAKE_PIPELINE_SECONDS: float = Field(default=2, ge=0)
 
     FIRST_SUPERUSER: EmailStr
     FIRST_SUPERUSER_PASSWORD: str = Field(min_length=8, max_length=128)
