@@ -37,6 +37,9 @@ services:
       FRONTEND_HOST: ${FRONTEND_HOST:-http://localhost:5173}
       ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-11520}
     command: ["bash", "-c", "bash scripts/prestart.sh && exec fastapi run app/main.py --host 0.0.0.0 --port 8000"]
+    volumes:
+      # Private image files; the backend and the worker share them.
+      - media_data:/data/media
     ports:
       - "127.0.0.1:8000:8000"
     depends_on:
@@ -58,6 +61,8 @@ services:
       additional_contexts:
         taxonomy: ./taxonomy
     command: ["python", "-m", "app.worker"]
+    volumes:
+      - media_data:/data/media
     depends_on:
       backend:
         condition: service_healthy
@@ -83,3 +88,4 @@ services:
 
 volumes:
   postgres_data:
+  media_data:

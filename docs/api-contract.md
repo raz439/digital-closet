@@ -68,6 +68,24 @@ fields.
 | `sort` | `newest` (default), `oldest` or `name` |
 | `skip`, `limit` | Paging: skip this many, then return up to `limit` (1-100, default 100). `count` is the total before paging |
 
+## Photo uploads and jobs
+
+| Route | What it does |
+| --- | --- |
+| `POST /photo-uploads/` | Upload one photo as multipart form field `file`; answers `202` with `{"upload_id": "...", "job_id": "..."}` |
+| `GET /photo-uploads/{id}` | `{"id", "original_filename", "created_at", "job_id"}` |
+| `GET /jobs/{id}` | `{"id", "upload_id", "status", "step", "error", "draft_ids": [...]}` |
+
+A photo must be a real JPEG, PNG or WebP image of at most 15 MB and 40
+megapixels. A larger file answers `413` (`too_large`); a file that is not such an
+image answers `422` with `fields.file`. The saved photo is turned upright, and its
+hidden data, including GPS location, is removed.
+
+Each upload gets exactly one job. `status` is `queued`, `processing`,
+`ready_for_review` or `failed`; `step` is free text such as "finding garments".
+Check the job about every 2 seconds until it is `ready_for_review` or `failed`.
+Jobs are not processed yet: the worker arrives in the next part of BE-5.
+
 ## Errors
 
 Every error answer has the same shape:
@@ -94,6 +112,7 @@ JSON is reported as `body`.
 | 403 | `forbidden` | Invalid token, or not allowed |
 | 404 | `not_found` | Not found, or belongs to another user |
 | 409 | `conflict` | Changing your email to one already in use |
+| 413 | `too_large` | An uploaded photo over 15 MB |
 | 422 | `validation_error` | Invalid fields; see `fields` |
 
 Show `message` to the user when there is no better text for the `code`.
