@@ -1,15 +1,17 @@
-export const BAG_TYPES = ['Handbag / Shoulder Bag', 'Clutch', 'Backpack', 'Other'];
-export const BAG_PATTERN_OPTIONS = ['solid', 'animal print', 'sequins / glitter', 'other'];
+import {
+  buildTaxonomyTypeRules,
+  getTaxonomyOptions,
+  getTaxonomyTypeNames,
+} from './clothingTaxonomy';
+
+export const BAG_TYPES = getTaxonomyTypeNames('bags');
+export const BAG_PATTERN_OPTIONS = getTaxonomyOptions('bags', 'Other', 'pattern');
 export function getBagPatternOptions(): string[] {
   return BAG_PATTERN_OPTIONS;
 }
-export const BAG_SIZE_OPTIONS = ['small', 'medium', 'large'];
-export const BAG_RULES: Record<string, { patterns: string[]; sizes: string[] }> = {
-  'handbag / shoulder bag': { patterns: BAG_PATTERN_OPTIONS, sizes: BAG_SIZE_OPTIONS },
-  clutch: { patterns: BAG_PATTERN_OPTIONS, sizes: [] },
-  backpack: { patterns: BAG_PATTERN_OPTIONS, sizes: [] },
-  other: { patterns: BAG_PATTERN_OPTIONS, sizes: [] },
-};
+export const BAG_SIZE_OPTIONS = getTaxonomyOptions('bags', 'Handbag / Shoulder Bag', 'bag_size');
+export const BAG_RULES: Record<string, { patterns: string[]; sizes: string[] }> =
+  buildTaxonomyTypeRules('bags', { patterns: 'pattern', sizes: 'bag_size' });
 export function getBagTypeSizeOptions(type: string): string[] {
   return type === 'Handbag / Shoulder Bag' ? BAG_RULES['handbag / shoulder bag'].sizes : [];
 }

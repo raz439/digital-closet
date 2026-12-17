@@ -1,53 +1,24 @@
-export const SHOE_TYPES = [
-  'Sneakers',
-  'Sandals',
-  'Heels',
-  'Ballet Flats',
-  'Boots',
-  'Loafers',
-  'Flip Flops',
-  'Mules',
-  'Other',
-];
-export const SHOE_PATTERN_OPTIONS = ['solid', 'animal print', 'sequins / glitter', 'other'];
+import {
+  buildTaxonomyTypeRules,
+  getTaxonomyOptions,
+  getTaxonomyTypeNames,
+} from './clothingTaxonomy';
+
+export const SHOE_TYPES = getTaxonomyTypeNames('shoes');
+export const SHOE_PATTERN_OPTIONS = getTaxonomyOptions('shoes', 'Other', 'pattern');
 export function getShoePatternOptions(): string[] {
   return SHOE_PATTERN_OPTIONS;
 }
-export const GENERAL_SHOE_HEEL_HEIGHT_OPTIONS = [
-  'flat',
-  'low heel',
-  'mid heel',
-  'high heel',
-  'platform',
-];
-export const BOOT_LENGTH_OPTIONS = ['ankle', 'mid calf', 'knee high', 'over the knee'];
-const PLATFORM_ONLY = ['flat', 'platform'];
+export const GENERAL_SHOE_HEEL_HEIGHT_OPTIONS = getTaxonomyOptions('shoes', 'Other', 'heel_height');
+export const BOOT_LENGTH_OPTIONS = getTaxonomyOptions('shoes', 'Boots', 'boot_length');
 export const SHOE_RULES: Record<
   string,
   { patterns: string[]; heels: string[]; bootLengths: string[] }
-> = {
-  sneakers: { patterns: SHOE_PATTERN_OPTIONS, heels: PLATFORM_ONLY, bootLengths: [] },
-  sandals: { patterns: SHOE_PATTERN_OPTIONS, heels: PLATFORM_ONLY, bootLengths: [] },
-  heels: {
-    patterns: SHOE_PATTERN_OPTIONS,
-    heels: ['low heel', 'mid heel', 'high heel'],
-    bootLengths: [],
-  },
-  'ballet flats': { patterns: SHOE_PATTERN_OPTIONS, heels: [], bootLengths: [] },
-  boots: {
-    patterns: SHOE_PATTERN_OPTIONS,
-    heels: GENERAL_SHOE_HEEL_HEIGHT_OPTIONS,
-    bootLengths: BOOT_LENGTH_OPTIONS,
-  },
-  loafers: { patterns: SHOE_PATTERN_OPTIONS, heels: PLATFORM_ONLY, bootLengths: [] },
-  'flip flops': { patterns: SHOE_PATTERN_OPTIONS, heels: PLATFORM_ONLY, bootLengths: [] },
-  mules: { patterns: SHOE_PATTERN_OPTIONS, heels: PLATFORM_ONLY, bootLengths: [] },
-  other: {
-    patterns: SHOE_PATTERN_OPTIONS,
-    heels: GENERAL_SHOE_HEEL_HEIGHT_OPTIONS,
-    bootLengths: [],
-  },
-};
+> = buildTaxonomyTypeRules('shoes', {
+  patterns: 'pattern',
+  heels: 'heel_height',
+  bootLengths: 'boot_length',
+});
 export function getShoeBootLengthOptions(type: string): string[] {
   return type === 'Boots' ? SHOE_RULES.boots.bootLengths : [];
 }

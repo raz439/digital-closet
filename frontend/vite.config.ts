@@ -34,6 +34,8 @@ export default defineConfig({
   plugins: [react(), capImglyWasmThreads()],
   server: {
     headers: crossOriginIsolationHeaders,
+    // The shared taxonomy lives outside the frontend folder.
+    fs: { allow: ['.', '../taxonomy'] },
     proxy: {
       '/api/category-prediction': {
         target: ML_SERVER_URL,

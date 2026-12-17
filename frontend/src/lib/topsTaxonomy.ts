@@ -1,34 +1,15 @@
-export const STANDARD_PATTERN_OPTIONS = [
-  'solid',
-  'stripes',
-  'floral',
-  'plaid',
-  'animal print',
-  'graphic / printed',
-  'polka dots',
-  'sequins / glitter',
-  'other',
-];
-export const STANDARD_TOP_LENGTHS = ['cropped', 'regular', 'long'];
-export const STANDARD_SLEEVES = ['sleeveless', 'short sleeve', 'long sleeve'];
-export const TOP_TYPES = [
-  'T-Shirt',
-  'Tank Top',
-  'Button-Up Shirt',
-  'Long Sleeve Top',
-  'Bodysuit',
-  'Strapless',
-  'Other',
-];
-export const TOP_TYPE_DESCRIPTIONS: Record<string, string> = {
-  'T-Shirt': 'A top with short or elbow-length sleeves.',
-  'Tank Top': 'A top supported by straps, including halter and sleeveless one-shoulder tops.',
-  'Button-Up Shirt': 'A sleeved shirt with a full front button closure.',
-  'Long Sleeve Top': 'A top with 3/4 or long sleeves outside knitwear and outerwear.',
-  Bodysuit: 'Any bodysuit, regardless of sleeve length or neckline.',
-  Strapless: 'A top without straps or sleeves.',
-  Other: 'A top that does not match the other types.',
-};
+import {
+  buildTaxonomyTypeRules,
+  getTaxonomyCategory,
+  getTaxonomyOptions,
+  getTaxonomyTypeNames,
+} from './clothingTaxonomy';
+
+export const STANDARD_PATTERN_OPTIONS = getTaxonomyOptions('tops', 'Other', 'pattern');
+export const TOP_TYPES = getTaxonomyTypeNames('tops');
+export const TOP_TYPE_DESCRIPTIONS: Record<string, string> = Object.fromEntries(
+  getTaxonomyCategory('tops').types.map(({ name, description }) => [name, description ?? '']),
+);
 export const TOP_CLASSIFICATION_RULES = {
   precedenceOverSleeveTypes: ['Bodysuit', 'Button-Up Shirt'],
   shortSleeveLengths: ['short', 'elbow'],
@@ -43,51 +24,12 @@ export interface TopTypeRules {
   fits: string[];
   patterns: string[];
 }
-const BASIC = ['slim', 'regular', 'loose'];
-export const TOP_RULES: Record<string, TopTypeRules> = {
-  't-shirt': {
-    sleeves: [],
-    lengths: STANDARD_TOP_LENGTHS,
-    fits: [...BASIC, 'oversized'],
-    patterns: STANDARD_PATTERN_OPTIONS,
-  },
-  'tank top': {
-    sleeves: [],
-    lengths: STANDARD_TOP_LENGTHS,
-    fits: [...BASIC, 'flowy'],
-    patterns: STANDARD_PATTERN_OPTIONS,
-  },
-  'button-up shirt': {
-    sleeves: ['short sleeve', 'long sleeve'],
-    lengths: STANDARD_TOP_LENGTHS,
-    fits: [...BASIC, 'oversized'],
-    patterns: STANDARD_PATTERN_OPTIONS,
-  },
-  'long sleeve top': {
-    sleeves: [],
-    lengths: STANDARD_TOP_LENGTHS,
-    fits: [...BASIC, 'oversized', 'flowy'],
-    patterns: STANDARD_PATTERN_OPTIONS,
-  },
-  bodysuit: {
-    sleeves: STANDARD_SLEEVES,
-    lengths: [],
-    fits: ['slim', 'regular', 'flowy'],
-    patterns: STANDARD_PATTERN_OPTIONS,
-  },
-  strapless: {
-    sleeves: [],
-    lengths: STANDARD_TOP_LENGTHS,
-    fits: [...BASIC, 'flowy'],
-    patterns: STANDARD_PATTERN_OPTIONS,
-  },
-  other: {
-    sleeves: STANDARD_SLEEVES,
-    lengths: STANDARD_TOP_LENGTHS,
-    fits: [...BASIC, 'oversized', 'flowy'],
-    patterns: STANDARD_PATTERN_OPTIONS,
-  },
-};
+export const TOP_RULES: Record<string, TopTypeRules> = buildTaxonomyTypeRules('tops', {
+  sleeves: 'sleeve_length',
+  lengths: 'item_length',
+  fits: 'fit',
+  patterns: 'pattern',
+});
 
 const EMPTY_RULES: TopTypeRules = {
   sleeves: [],

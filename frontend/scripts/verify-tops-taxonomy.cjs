@@ -17,9 +17,11 @@ function load(file, overrides = {}) {
   ).outputText;
   const resolve = (id) =>
     overrides[id] ??
-    (id.startsWith('.')
-      ? load(path.resolve(path.dirname(file), id + '.ts'), overrides)
-      : require(id));
+    (id.endsWith('.json')
+      ? { __esModule: true, default: require(path.resolve(path.dirname(file), id)) }
+      : id.startsWith('.')
+        ? load(path.resolve(path.dirname(file), id + '.ts'), overrides)
+        : require(id));
   new Function('require', 'module', 'exports', code)(resolve, module, module.exports);
   return module.exports;
 }

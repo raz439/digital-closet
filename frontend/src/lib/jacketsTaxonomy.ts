@@ -1,50 +1,16 @@
-export const STANDARD_PATTERN_OPTIONS = [
-  'solid',
-  'stripes',
-  'floral',
-  'plaid',
-  'animal print',
-  'graphic / printed',
-  'polka dots',
-  'sequins / glitter',
-  'other',
-];
-export const STANDARD_TOP_LENGTHS = ['cropped', 'regular', 'long'];
-export const STANDARD_SLEEVES = ['sleeveless', 'short sleeve', 'long sleeve'];
-export const JACKETS_TYPES = ['Blazer', 'Coat', 'Jacket', 'Other'];
-const FITS = ['slim', 'regular', 'loose', 'oversized', 'tailored'];
+import { buildTaxonomyTypeRules, getTaxonomyTypeNames } from './clothingTaxonomy';
+
+export const JACKETS_TYPES = getTaxonomyTypeNames('jackets-coats');
 export interface JacketsTypeRules {
   fits: string[];
   lengths: string[];
   sleeves: string[];
   patterns: string[];
 }
-export const JACKETS_RULES: Record<string, JacketsTypeRules> = {
-  blazer: {
-    fits: FITS,
-    lengths: STANDARD_TOP_LENGTHS,
-    sleeves: [],
-    patterns: STANDARD_PATTERN_OPTIONS,
-  },
-  coat: {
-    fits: FITS,
-    lengths: STANDARD_TOP_LENGTHS,
-    sleeves: [],
-    patterns: STANDARD_PATTERN_OPTIONS,
-  },
-  jacket: {
-    fits: FITS,
-    lengths: STANDARD_TOP_LENGTHS,
-    sleeves: [],
-    patterns: STANDARD_PATTERN_OPTIONS,
-  },
-  other: {
-    fits: FITS,
-    lengths: STANDARD_TOP_LENGTHS,
-    sleeves: STANDARD_SLEEVES,
-    patterns: STANDARD_PATTERN_OPTIONS,
-  },
-};
+export const JACKETS_RULES: Record<string, JacketsTypeRules> = buildTaxonomyTypeRules(
+  'jackets-coats',
+  { fits: 'fit', lengths: 'item_length', sleeves: 'sleeve_length', patterns: 'pattern' },
+);
 
 const EMPTY_RULES: JacketsTypeRules = { fits: [], lengths: [], sleeves: [], patterns: [] };
 export function getJacketsTypeRules(type: string): JacketsTypeRules {
