@@ -1,0 +1,131 @@
+"""Closet routes: each user reads and changes only their own clothing items."""
+
+import uuid
+from typing import Any
+
+from fastapi import APIRouter, HTTPException, Query, status
+from sqlmodel import col, func, select
+
+from app import crud
+from app.api.deps import CurrentUser, SessionDep
+from app.models import (
+    ClothingItem,
+    ClothingItemCreate,
+    ClothingItemPublic,
+    ClothingItemsPublic,
+    ClothingItemUpdate,
+    Message,
+)
+from app.taxonomy import TaxonomyValidationError, validate_clothing_values
+
+router = APIRouter(prefix="/items", tags=["items"])
+
+ITEM_NOT_FOUND = "Item not found"
+
+
+def check_taxonomy(values: dict[str, Any]) -> None:
+    """Reject values outside taxonomy/clothing.json, in the shape of other 422s."""
+    try:
+        validate_clothing_values(
+            category=values["category"],
+            type=values["type"],
+            colors=values["colors"],
+            styles=values["styles"],
+            seasons=values["seasons"],
+            details=values["details"],
+        )
+    except TaxonomyValidationError as error:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail=[
+                {"type": "taxonomy", "loc": ["body", *field.split(".")], "msg": msg}
+                for field, msg in sorted(error.fields.items())
+            ],
+        )
+
+
+def get_item_or_404(
+    session: SessionDep, current_user: CurrentUser, item_id: uuid.UUID
+) -> ClothingItem:
+    item = crud.get_owned_clothing_item(
+        session=session, owner_id=current_user.id, item_id=item_id
+    )
+    # Another user's item answers 404 too, so its existence is not revealed.
+    if item is None:
+        raise HTTPException(status_code=404, detail=ITEM_NOT_FOUND)
+    return item
+
+
+@router.get("/", response_model=ClothingItemsPublic)
+def read_items(
+    session: SessionDep,
+    current_user: CurrentUser,
+    skip: int = Query(default=0, ge=0),
+    limit: int = Query(default=100, ge=1, le=100),
+) -> Any:
+    """List the current user's items, newest first."""
+    owned = col(ClothingItem.owner_id) == current_user.id
+    count = session.exec(
+        select(func.count()).select_from(ClothingItem).where(owned)
+    ).one()
+    items = session.exec(
+        select(ClothingItem)
+        .where(owned)
+        .order_by(col(ClothingItem.created_at).desc(), col(ClothingItem.id))
+        .offset(skip)
+        .limit(limit)
+    ).all()
+    return ClothingItemsPublic(
+        data=[ClothingItemPublic.model_validate(item) for item in items], count=count
+    )
+
+
+@router.post(
+    "/", response_model=ClothingItemPublic, status_code=status.HTTP_201_CREATED
+)
+def create_item(
+    *, session: SessionDep, current_user: CurrentUser, item_in: ClothingItemCreate
+) -> Any:
+    """Add an item by hand to the current user's closet."""
+    check_taxonomy(item_in.model_dump())
+    item = ClothingItem.model_validate(item_in, update={"owner_id": current_user.id})
+    session.add(item)
+    session.commit()
+    session.refresh(item)
+    return item
+
+
+@router.get("/{item_id}", response_model=ClothingItemPublic)
+def read_item(
+    session: SessionDep, current_user: CurrentUser, item_id: uuid.UUID
+) -> Any:
+    return get_item_or_404(session, current_user, item_id)
+
+
+@router.patch("/{item_id}", response_model=ClothingItemPublic)
+def update_item(
+    *,
+    session: SessionDep,
+    current_user: CurrentUser,
+    item_id: uuid.UUID,
+    item_in: ClothingItemUpdate,
+) -> Any:
+    """Change some fields. The result as a whole must fit the taxonomy."""
+    item = get_item_or_404(session, current_user, item_id)
+    changes = item_in.model_dump(exclude_unset=True)
+    check_taxonomy(item.model_dump() | changes)
+    item.sqlmodel_update(changes)
+    session.add(item)
+    session.commit()
+    session.refresh(item)
+    return item
+
+
+@router.delete("/{item_id}", response_model=Message)
+def delete_item(
+    session: SessionDep, current_user: CurrentUser, item_id: uuid.UUID
+) -> Any:
+    item = get_item_or_404(session, current_user, item_id)
+    session.delete(item)
+    session.commit()
+    return Message(message="Item deleted successfully")
