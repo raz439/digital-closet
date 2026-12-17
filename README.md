@@ -168,8 +168,8 @@ All routes below are under `/api/v1`:
 - `GET /users/{user_id}`: own account or administrator access.
 
 Email sending, password recovery/reset links, the template's private test endpoint,
-and the template's example item routes are removed. The closet, photo upload, draft
-and image routes are listed in [docs/api-contract.md](docs/api-contract.md). No email verification or refresh-token flow is
+and the template's example item routes are removed. The closet, photo upload, draft,
+image, saved look and calendar routes are listed in [docs/api-contract.md](docs/api-contract.md). No email verification or refresh-token flow is
 implemented. The inherited JWT lifetime remains configurable.
 
 ### Backend checks and disposable test database

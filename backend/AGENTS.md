@@ -98,9 +98,6 @@ several garments gives one job that creates several drafts. Catalog
 image jobs and rerunning newer models on old photos (around BE-7) need a migration
 that adds a job kind column and replaces that unique rule.
 
-Saved looks and the calendar move from the browser to PostgreSQL in Semester A,
-like closet items.
-
 Deployment to the university VM is planned. Supabase is only a fallback if the
 VM is unavailable; it is not part of the current implementation.
 
