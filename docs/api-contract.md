@@ -88,6 +88,42 @@ For now the worker uses a fake pipeline that returns one made-up draft per photo
 after about 2 seconds. A job that fails is tried up to 3 times; then it is `failed`
 with a short `error` message for the user.
 
+## Drafts
+
+A job that is `ready_for_review` lists its drafts in `draft_ids`. Each draft is one
+garment the pipeline found; the user edits it, then approves or rejects it.
+
+| Route | What it does |
+| --- | --- |
+| `GET /drafts/?upload_id=&review_state=` | `{"data": [draft, ...], "count": n}`, oldest first; both filters are optional |
+| `GET /drafts/{id}` | One draft |
+| `PATCH /drafts/{id}` | Save edits; the body has the fields of `PATCH /items/{id}` |
+| `POST /drafts/{id}/approve` | Adds the draft to the closet and answers the new item |
+| `POST /drafts/{id}/reject` | Marks the draft rejected; it never becomes an item |
+
+```json
+{
+  "id": "...",
+  "upload_id": "...",
+  "review_state": "pending",
+  "values": {"name": "T-shirt", "category": "tops", "type": "T-Shirt", "colors": ["white"], "...": "..."},
+  "predicted": {"...": "the pipeline's guess"},
+  "edited_values": {"...": "the user's edits"},
+  "warnings": ["..."],
+  "model_version": "fake-1",
+  "item_id": null,
+  "created_at": "2026-12-17T10:00:00Z"
+}
+```
+
+`values` is what approving saves: the pipeline's guess with the user's edits on
+top. Edits are saved as they are; approving checks them against the taxonomy and
+answers `422` with `fields` when something is wrong. `review_state` is `pending`,
+`approved` or `rejected`, and changes only once. Approving an approved draft
+answers the same item again, and `item_id` points to it. Editing, approving or
+rejecting a draft that is no longer pending answers `409` (`conflict`), except
+rejecting a rejected draft, which answers it again.
+
 ## Errors
 
 Every error answer has the same shape:
@@ -113,7 +149,7 @@ JSON is reported as `body`.
 | 401 | `unauthorized` | No login token |
 | 403 | `forbidden` | Invalid token, or not allowed |
 | 404 | `not_found` | Not found, or belongs to another user |
-| 409 | `conflict` | Changing your email to one already in use |
+| 409 | `conflict` | Changing your email to one already in use, or reviewing a draft that is no longer pending |
 | 413 | `too_large` | An uploaded photo over 15 MB |
 | 422 | `validation_error` | Invalid fields; see `fields` |
 

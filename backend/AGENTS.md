@@ -46,8 +46,12 @@ commit. A failure requeues the job until its third attempt, then marks it
 `failed` with a user-safe message. On startup it requeues jobs stuck in
 processing for over 10 minutes. `PIPELINE_ADAPTER` picks the adapter; only
 `fake` exists (one made-up draft after `FAKE_PIPELINE_SECONDS`).
+Draft routes (`app/api/routes/drafts.py`) list, read and edit the user's drafts
+and approve or reject them. Approving locks the draft row, checks the merged
+values against the taxonomy, sets the draft `approved` and inserts the item in
+one transaction; approving again returns the same item.
 
-Not implemented yet: drafts routes, signed image links, the
+Not implemented yet: signed image links, the
 vector extension and vector columns. The backend is not yet integrated with the
 ML pipeline, and the frontend uses it only for login and the closet (FE-1;
 photos still stay in the browser).
