@@ -19,14 +19,16 @@ test('the app draws the login, Pieces and Looks screens without errors', async (
     }
   });
 
-  // No backend runs here: answer the login check with a made-up user and an
-  // empty closet.
+  // No backend runs here: answer the login check with a made-up user, an
+  // empty closet, no saved looks and an empty calendar.
   await page.route('**/api/v1/users/me', (route) =>
     route.fulfill({ json: { id: 'test-user', email: 'test@example.com', full_name: null } }),
   );
-  await page.route('**/api/v1/items/**', (route) =>
-    route.fulfill({ json: { data: [], count: 0 } }),
-  );
+  for (const path of ['items', 'outfits', 'calendar']) {
+    await page.route(`**/api/v1/${path}/**`, (route) =>
+      route.fulfill({ json: { data: [], count: 0 } }),
+    );
+  }
 
   await page.goto('/');
   await expect(page.getByRole('button', { name: 'Log in' })).toBeVisible();

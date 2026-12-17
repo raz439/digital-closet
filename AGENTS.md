@@ -12,10 +12,9 @@ Before changing anything in backend/, read backend/AGENTS.md.
 
 ## Current architecture
 
-The app runs locally. Login, sign-up, closet items and their photos use the FastAPI
-backend and PostgreSQL. Saved looks and the calendar are still stored in the browser
-(localStorage and IndexedDB), and a separate Python ML server returns category and
-color predictions.
+The app runs locally. Login, sign-up, closet items and their photos, saved looks and
+the calendar use the FastAPI backend and PostgreSQL. A separate Python ML server
+returns category and color predictions.
 
 Browser storage is temporary. By the end of Semester A the app is a complete
 working system on the server: items, photos and their processing pipeline, saved
@@ -82,10 +81,13 @@ from step 2.
 1. `npm ci`
 2. `npm run format`
 3. `npm run check` (format:check, lint, typecheck, verify, build)
-4. `npm run dev`, then try the screens you changed at http://localhost:5173.
+4. `npm run test:e2e`, which CI also runs. It fakes the backend's answers, so
+   when the app starts calling a new backend route on load, fake it in
+   `e2e/app.spec.ts` too.
+5. `npm run dev`, then try the screens you changed at http://localhost:5173.
    If you cannot open a browser, write "Not tried in the browser" instead.
-5. Commit, push your branch and open a pull request into `main`. In the pull
-   request, write what you tried in step 4.
+6. Commit, push your branch and open a pull request into `main`. In the pull
+   request, write what you tried in step 5.
 
 ## Backend: before you say a task is done or open a pull request
 
