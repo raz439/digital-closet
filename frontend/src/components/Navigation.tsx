@@ -1,5 +1,6 @@
 import { useRef } from 'react';
-import { Shirt, Layers, Plus } from 'lucide-react';
+import { Shirt, Layers, Plus, LogOut } from 'lucide-react';
+import { useAuth } from '../lib/auth';
 
 type View = 'closet' | 'outfits';
 
@@ -19,6 +20,8 @@ export function Navigation({
   onImportClick,
 }: NavigationProps) {
   const importInputRef = useRef<HTMLInputElement>(null);
+  const { state, logOut } = useAuth();
+  const userEmail = state.status === 'signed-in' ? state.user.email : '';
 
   return (
     <header className="fixed left-0 right-0 top-0 z-50 border-b border-stone-100 bg-white/90 backdrop-blur-md">
@@ -87,6 +90,15 @@ export function Navigation({
           >
             <Plus className="h-3.5 w-3.5" strokeWidth={1.5} />
             Add Piece
+          </button>
+          <button
+            type="button"
+            onClick={logOut}
+            title={userEmail ? `Log out ${userEmail}` : 'Log out'}
+            aria-label="Log out"
+            className="text-stone-400 transition-colors duration-200 hover:text-stone-700"
+          >
+            <LogOut className="h-3.5 w-3.5" strokeWidth={1.5} />
           </button>
         </div>
       </div>

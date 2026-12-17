@@ -1,0 +1,98 @@
+// Calls to the FastAPI backend. Routes and the error shape are described in
+// docs/api-contract.md. In development, Vite forwards /api/v1 to port 8000.
+
+const API_BASE = '/api/v1';
+const TOKEN_KEY = 'armoire_access_token';
+
+export interface CurrentUser {
+  id: string;
+  email: string;
+  full_name: string | null;
+}
+
+/** An error answer from the backend, or a failure to reach it (status 0). */
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    readonly code: string,
+    message: string,
+    readonly fields: Record<string, string> = {},
+  ) {
+    super(message);
+    this.name = 'ApiError';
+  }
+}
+
+export function getStoredToken(): string | null {
+  return localStorage.getItem(TOKEN_KEY);
+}
+
+export function storeToken(token: string | null): void {
+  if (token) localStorage.setItem(TOKEN_KEY, token);
+  else localStorage.removeItem(TOKEN_KEY);
+}
+
+interface RequestOptions {
+  method?: string;
+  json?: unknown;
+  form?: Record<string, string>;
+}
+
+export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const headers: Record<string, string> = {};
+  let body: BodyInit | undefined;
+  if (options.json !== undefined) {
+    headers['Content-Type'] = 'application/json';
+    body = JSON.stringify(options.json);
+  } else if (options.form) {
+    body = new URLSearchParams(options.form);
+  }
+  const token = getStoredToken();
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE}${path}`, {
+      method: options.method ?? (body ? 'POST' : 'GET'),
+      headers,
+      body,
+    });
+  } catch {
+    throw new ApiError(0, 'network_error', 'Could not reach the server. Is the backend running?');
+  }
+
+  const data: unknown = await response.json().catch(() => null);
+  if (!response.ok) {
+    const error = (data as { error?: Partial<ApiError> } | null)?.error;
+    throw new ApiError(
+      response.status,
+      error?.code ?? 'error',
+      error?.message ?? `The server answered ${response.status}.`,
+      error?.fields ?? {},
+    );
+  }
+  return data as T;
+}
+
+export async function logIn(email: string, password: string): Promise<CurrentUser> {
+  const { access_token } = await apiRequest<{ access_token: string }>('/login/access-token', {
+    form: { username: email, password },
+  });
+  storeToken(access_token);
+  return getCurrentUser();
+}
+
+export async function signUp(
+  email: string,
+  password: string,
+  fullName: string,
+): Promise<CurrentUser> {
+  await apiRequest('/users/signup', {
+    json: { email, password, full_name: fullName || null },
+  });
+  return logIn(email, password);
+}
+
+export function getCurrentUser(): Promise<CurrentUser> {
+  return apiRequest<CurrentUser>('/users/me');
+}

@@ -26,8 +26,9 @@ const capImglyWasmThreads = () => ({
   },
 });
 
-// The local ML server; the FastAPI backend uses port 8000.
+// The local ML server and the FastAPI backend.
 const ML_SERVER_URL = 'http://127.0.0.1:8001';
+const BACKEND_URL = 'http://127.0.0.1:8000';
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -37,6 +38,10 @@ export default defineConfig({
     // The shared taxonomy lives outside the frontend folder.
     fs: { allow: ['.', '../taxonomy'] },
     proxy: {
+      '/api/v1': {
+        target: BACKEND_URL,
+        changeOrigin: true,
+      },
       '/api/category-prediction': {
         target: ML_SERVER_URL,
         changeOrigin: true,

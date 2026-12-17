@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 // Fails if the app crashes in the browser (for example a blank white screen),
 // even when the server still sends the page. Requests to other sites (fonts,
 // weather) are blocked, so the test never depends on outside services.
-test('the app draws the Pieces and Looks screens without errors', async ({ page }) => {
+test('the app draws the login, Pieces and Looks screens without errors', async ({ page }) => {
   await page.route(
     (url) => url.hostname !== '127.0.0.1',
     (route) => route.abort(),
@@ -19,7 +19,15 @@ test('the app draws the Pieces and Looks screens without errors', async ({ page 
     }
   });
 
+  // No backend runs here: answer the login check with a made-up user.
+  await page.route('**/api/v1/users/me', (route) =>
+    route.fulfill({ json: { id: 'test-user', email: 'test@example.com', full_name: null } }),
+  );
+
   await page.goto('/');
+  await expect(page.getByRole('button', { name: 'Log in' })).toBeVisible();
+  await page.evaluate(() => localStorage.setItem('armoire_access_token', 'test-token'));
+  await page.reload();
   await expect(page.getByRole('heading', { name: 'My Pieces' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Add a Piece' }).first()).toBeVisible();
 
