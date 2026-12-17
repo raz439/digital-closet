@@ -81,10 +81,13 @@ from step 2.
 1. `npm ci`
 2. `npm run format`
 3. `npm run check` (format:check, lint, typecheck, verify, build)
-4. `npm run dev`, then try the screens you changed at http://localhost:5173.
+4. `npm run test:e2e`, which CI also runs. It fakes the backend's answers, so
+   when the app starts calling a new backend route on load, fake it in
+   `e2e/app.spec.ts` too.
+5. `npm run dev`, then try the screens you changed at http://localhost:5173.
    If you cannot open a browser, write "Not tried in the browser" instead.
-5. Commit, push your branch and open a pull request into `main`. In the pull
-   request, write what you tried in step 4.
+6. Commit, push your branch and open a pull request into `main`. In the pull
+   request, write what you tried in step 5.
 
 ## Backend: before you say a task is done or open a pull request
 
