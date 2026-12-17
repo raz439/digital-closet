@@ -23,9 +23,8 @@ ML predictions are suggestions only. Users can review and change generated tags 
 
 - **Frontend:** React, Vite, and TypeScript under `frontend/`
 - **Backend:** FastAPI service under `backend/`, with email/password JWT authentication, closet items, photo uploads, drafts and signed image links; PostgreSQL 18 from the pgvector image, a worker and Caddy in root Docker Compose
-- **Closet items:** PostgreSQL, through the backend
-- **Saved looks and the calendar:** Browser `localStorage` (temporary, see below)
-- **Wardrobe images:** Browser IndexedDB (temporary, see below)
+- **Closet items and their photos:** PostgreSQL and the server disk, through the backend
+- **Saved looks and the calendar:** Browser `localStorage`, with each look's images in IndexedDB (temporary, see below)
 - **Image processing:** Runs primarily in the browser, including compression, cutout processing, and background removal
 - **ML inference:** A local Python service provides category and color prediction endpoints
 - **Development orchestration:** `scripts/start-ml-backend.mjs` starts the Python service as part of the combined local workflow
@@ -58,8 +57,8 @@ and [ml/README.md](ml/README.md) for ML-specific guidance. Frontend components l
 ## Backend
 
 `backend/` provides accounts, closet items, photo uploads, drafts and signed image
-links. The frontend uses it for login, sign-up and closet items; photos, saved looks
-and the calendar still stay in the browser. The backend does not call the ML server
+links. The frontend uses it for login, sign-up, closet items and their photos; saved
+looks and the calendar still stay in the browser. The backend does not call the ML server
 yet. See [backend/README.md](backend/README.md) for the pinned template
 origin and folder map, and [backend/AGENTS.md](backend/AGENTS.md) for backend
 architecture and rules.

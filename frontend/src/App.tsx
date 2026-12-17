@@ -26,9 +26,7 @@ import { OutfitBuilder } from './components/OutfitBuilder';
 import { OutfitsPage } from './components/OutfitsPage';
 import {
   cleanupOrphanedImages,
-  createImageReference,
   createLookSnapshotReference,
-  deleteImage,
   getImage,
   getImageId,
   getLookSnapshotImageId,
@@ -41,6 +39,8 @@ import { createItem, deleteItem, fetchItems, setFavorite, updateItem } from './l
 import { ApiError } from './lib/api';
 
 type View = 'closet' | 'outfits';
+
+const LINK_REFRESH_MS = 30 * 60 * 1000;
 
 const DEFAULT_FILTERS: Filters = {
   category: 'all',
@@ -150,6 +150,31 @@ export default function App() {
     };
   }, []);
 
+  // Photo links from the backend expire after one to two hours, so fetch the
+  // closet again every half hour, and when the user returns to a stale tab.
+  useEffect(() => {
+    let lastFetch = Date.now();
+    const refresh = async () => {
+      lastFetch = Date.now();
+      try {
+        setItems(await fetchItems());
+      } catch (error) {
+        console.error('Error refreshing items:', error);
+      }
+    };
+    const onVisible = () => {
+      if (document.visibilityState === 'visible' && Date.now() - lastFetch > LINK_REFRESH_MS) {
+        void refresh();
+      }
+    };
+    const timer = window.setInterval(() => void refresh(), LINK_REFRESH_MS);
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, []);
+
   const filteredItems = items.filter((item) => {
     if (favoritesOnly && !item.favorite) return false;
     const itemCategory = normalizeCategory(item.category);
@@ -189,55 +214,8 @@ export default function App() {
   });
 
   const handleAddItem = async (item: Omit<ClothingItem, 'id' | 'created_at'>) => {
-    let imageId: string | null = null;
-    let originalImageId: string | null = null;
-    let highQualityCutoutId: string | null = null;
-    try {
-      let itemToSave = item;
-      if (item.has_image && item.image_url.startsWith('data:image/')) {
-        imageId = crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-        await saveImage(imageId, item.image_url);
-        itemToSave = { ...item, image_url: createImageReference(imageId) };
-      }
-      if (item.original_image_url?.startsWith('data:image/')) {
-        originalImageId =
-          crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-        await saveImage(originalImageId, item.original_image_url);
-        itemToSave = { ...itemToSave, original_image_url: createImageReference(originalImageId) };
-      }
-      if (item.high_quality_cutout_url?.startsWith('data:image/')) {
-        highQualityCutoutId =
-          crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-        try {
-          await saveImage(highQualityCutoutId, item.high_quality_cutout_url);
-          itemToSave = {
-            ...itemToSave,
-            high_quality_cutout_url: createImageReference(highQualityCutoutId),
-          };
-        } catch (highQualityStorageError) {
-          await deleteImage(highQualityCutoutId).catch(() => undefined);
-          highQualityCutoutId = null;
-          itemToSave = { ...itemToSave, high_quality_cutout_url: undefined };
-          console.warn(
-            'Could not store the high-quality cutout; using the catalog image.',
-            highQualityStorageError,
-          );
-        }
-      }
-
-      const newItem = await createItem(itemToSave);
-      setItems((prev) => [newItem, ...prev]);
-    } catch (error) {
-      if (imageId) await deleteImage(imageId).catch(() => undefined);
-      if (originalImageId) await deleteImage(originalImageId).catch(() => undefined);
-      if (highQualityCutoutId) await deleteImage(highQualityCutoutId).catch(() => undefined);
-      await cleanupOrphanedImages(
-        withBrowserWardrobe(items),
-        getSavedLookImageReferences(outfits),
-      ).catch(() => undefined);
-      console.error('Error adding item:', error);
-      throw error;
-    }
+    const newItem = await createItem(item);
+    setItems((prev) => [newItem, ...prev]);
   };
 
   const handleToggleFavorite = async (id: string, current: boolean) => {
@@ -302,70 +280,9 @@ export default function App() {
   };
 
   const handleSaveEditedItem = async (updatedItem: ClothingItem) => {
-    let replacementImageId: string | null = null;
-    let replacementOriginalImageId: string | null = null;
-    let replacementHighQualityCutoutId: string | null = null;
-    try {
-      let itemToSave = updatedItem;
-      if (updatedItem.has_image && updatedItem.image_url.startsWith('data:image/')) {
-        replacementImageId =
-          crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-        await saveImage(replacementImageId, updatedItem.image_url);
-        itemToSave = { ...updatedItem, image_url: createImageReference(replacementImageId) };
-      }
-      if (updatedItem.original_image_url?.startsWith('data:image/')) {
-        replacementOriginalImageId =
-          crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-        await saveImage(replacementOriginalImageId, updatedItem.original_image_url);
-        itemToSave = {
-          ...itemToSave,
-          original_image_url: createImageReference(replacementOriginalImageId),
-        };
-      }
-      if (updatedItem.high_quality_cutout_url?.startsWith('data:image/')) {
-        replacementHighQualityCutoutId =
-          crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-        try {
-          await saveImage(replacementHighQualityCutoutId, updatedItem.high_quality_cutout_url);
-          itemToSave = {
-            ...itemToSave,
-            high_quality_cutout_url: createImageReference(replacementHighQualityCutoutId),
-          };
-        } catch (highQualityStorageError) {
-          await deleteImage(replacementHighQualityCutoutId).catch(() => undefined);
-          replacementHighQualityCutoutId = null;
-          itemToSave = { ...itemToSave, high_quality_cutout_url: undefined };
-          console.warn(
-            'Could not store the high-quality cutout; using the catalog image.',
-            highQualityStorageError,
-          );
-        }
-      }
-
-      const persistedItem = await updateItem(itemToSave);
-      setItems((prev) => prev.map((i) => (i.id === persistedItem.id ? persistedItem : i)));
-      setEditingItem(null);
-
-      const persistedItems = items.map((item) =>
-        item.id === persistedItem.id ? persistedItem : item,
-      );
-      await cleanupOrphanedImages(
-        withBrowserWardrobe(persistedItems),
-        getSavedLookImageReferences(outfits),
-      ).catch((error) => console.error('Error cleaning up images after item replacement:', error));
-    } catch (error) {
-      if (replacementImageId) await deleteImage(replacementImageId).catch(() => undefined);
-      if (replacementOriginalImageId)
-        await deleteImage(replacementOriginalImageId).catch(() => undefined);
-      if (replacementHighQualityCutoutId)
-        await deleteImage(replacementHighQualityCutoutId).catch(() => undefined);
-      await cleanupOrphanedImages(
-        withBrowserWardrobe(items),
-        getSavedLookImageReferences(outfits),
-      ).catch(() => undefined);
-      console.error('Error updating item:', error);
-      throw error;
-    }
+    const persistedItem = await updateItem(updatedItem);
+    setItems((prev) => prev.map((i) => (i.id === persistedItem.id ? persistedItem : i)));
+    setEditingItem(null);
   };
 
   const handleSaveOutfit = async (
