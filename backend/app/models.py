@@ -2,7 +2,7 @@ import uuid
 from datetime import UTC, datetime
 from typing import Annotated, Any
 
-from pydantic import BeforeValidator, EmailStr
+from pydantic import BeforeValidator, EmailStr, StringConstraints
 from pydantic_core import PydanticCustomError
 from sqlalchemy import (
     Boolean,
@@ -374,6 +374,69 @@ class ClothingItem(SQLModel, table=True):
             onupdate=get_datetime_utc,
         ),
     )
+
+
+# Closet API schemas. Category, type, colors, styles, seasons and details are
+# also checked against taxonomy/clothing.json in the items routes.
+ItemName = Annotated[str, StringConstraints(max_length=255, pattern=r"\S")]
+ItemText = Annotated[str, StringConstraints(max_length=1000)]
+TaxonomyValue = Annotated[str, StringConstraints(max_length=100)]
+
+
+class ClothingItemCreate(SQLModel):
+    name: ItemName
+    category: TaxonomyValue
+    type: TaxonomyValue | None = None
+    colors: list[TaxonomyValue] = Field(default_factory=list, max_length=20)
+    styles: list[TaxonomyValue] = Field(default_factory=list, max_length=20)
+    seasons: list[TaxonomyValue] = Field(default_factory=list, max_length=20)
+    details: dict[str, TaxonomyValue] = Field(default_factory=dict, max_length=20)
+    favorite: bool = False
+    brand: ItemText | None = None
+    notes: ItemText | None = None
+
+
+# Omitted fields stay unchanged; null clears only type, brand and notes.
+class ClothingItemUpdate(SQLModel):
+    name: Annotated[ItemName | None, BeforeValidator(reject_null)] = None
+    category: Annotated[TaxonomyValue | None, BeforeValidator(reject_null)] = None
+    type: TaxonomyValue | None = None
+    colors: Annotated[list[TaxonomyValue] | None, BeforeValidator(reject_null)] = Field(
+        default=None, max_length=20
+    )
+    styles: Annotated[list[TaxonomyValue] | None, BeforeValidator(reject_null)] = Field(
+        default=None, max_length=20
+    )
+    seasons: Annotated[list[TaxonomyValue] | None, BeforeValidator(reject_null)] = (
+        Field(default=None, max_length=20)
+    )
+    details: Annotated[
+        dict[str, TaxonomyValue] | None, BeforeValidator(reject_null)
+    ] = Field(default=None, max_length=20)
+    favorite: Annotated[bool | None, BeforeValidator(reject_null)] = None
+    brand: ItemText | None = None
+    notes: ItemText | None = None
+
+
+class ClothingItemPublic(SQLModel):
+    id: uuid.UUID
+    name: str
+    category: str
+    type: str | None
+    colors: list[str]
+    styles: list[str]
+    seasons: list[str]
+    details: dict[str, Any]
+    favorite: bool
+    brand: str | None
+    notes: str | None
+    created_at: datetime
+    updated_at: datetime
+
+
+class ClothingItemsPublic(SQLModel):
+    data: list[ClothingItemPublic]
+    count: int
 
 
 # Properties to return via API, id is always required

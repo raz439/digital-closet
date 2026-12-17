@@ -21,7 +21,13 @@ or `rejected`; a clothing item with a source draft must point to an approved dra
 of the same owner, and cannot change that source later. Migration and guard tests
 live in `tests/migrations/`.
 
-Not implemented yet: API routes for these tables, upload handling, file storage,
+BE-3 adds the closet routes in `app/api/routes/items.py`: list, add by hand, read,
+change and delete the current user's clothing items. Another user's item answers
+404. Category, type, colors, styles, seasons and details must match
+`taxonomy/clothing.json`; a change is checked together with the stored values.
+
+Not implemented yet: filters and the shared error contract for `/items` (BE-4),
+routes for uploads, jobs and drafts, upload handling, file storage,
 job execution, the vector extension and vector columns. The backend is not yet
 integrated with the frontend or ML pipeline. The worker only logs
 "waiting for jobs"; it does not process jobs.

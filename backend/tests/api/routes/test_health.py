@@ -36,8 +36,8 @@ def test_removed_template_routes(client: TestClient) -> None:
     assert all(
         not any(
             removed in path
+            # The template's demo /items route was removed; /items is now the closet.
             for removed in (
-                "items",
                 "password-recovery",
                 "reset-password",
                 "private",

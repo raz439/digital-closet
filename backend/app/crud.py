@@ -1,9 +1,10 @@
+import uuid
 from typing import Any
 
 from sqlmodel import Session, select
 
 from app.core.security import get_password_hash, verify_password
-from app.models import User, UserCreate, UserUpdate
+from app.models import ClothingItem, User, UserCreate, UserUpdate
 
 
 def create_user(*, session: Session, user_create: UserCreate) -> User:
@@ -57,3 +58,13 @@ def authenticate(*, session: Session, email: str, password: str) -> User | None:
         session.commit()
         session.refresh(db_user)
     return db_user
+
+
+def get_owned_clothing_item(
+    *, session: Session, owner_id: uuid.UUID, item_id: uuid.UUID
+) -> ClothingItem | None:
+    """Return the item only if it belongs to owner_id."""
+    statement = select(ClothingItem).where(
+        ClothingItem.id == item_id, ClothingItem.owner_id == owner_id
+    )
+    return session.exec(statement).first()
