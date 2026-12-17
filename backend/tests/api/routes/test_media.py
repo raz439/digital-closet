@@ -123,3 +123,18 @@ def test_item_image_upload_replaces_the_old_file(
 
     assert upload(b"not an image").status_code == 422
     assert upload(png("red"), bob).status_code == 404
+
+
+def test_deleting_an_account_deletes_its_files(client: TestClient, db: Session) -> None:
+    headers, draft_id = uploaded_draft(client, db)
+    item = client.post(f"{API}/drafts/{draft_id}/approve", headers=headers).json()
+    stored = db.exec(select(ClothingItem).where(ClothingItem.id == item["id"])).one()
+    draft = db.get_one(DraftGarment, uuid.UUID(draft_id))
+    files = [
+        storage.media_path(stored.image_paths["photo"]),
+        storage.media_path(db.get_one(UploadPhoto, draft.upload_id).original_file_path),
+    ]
+    assert all(path.exists() for path in files)
+
+    assert client.delete(f"{API}/users/me", headers=headers).status_code == 200
+    assert not any(path.exists() for path in files)

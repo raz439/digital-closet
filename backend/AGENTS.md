@@ -44,8 +44,10 @@ The worker (`app/worker.py`) claims the oldest queued job with
 transaction, then saves the drafts and sets the job to `ready_for_review` in one
 commit. A failure requeues the job until its third attempt, then marks it
 `failed` with a user-safe message. On startup it requeues jobs stuck in
-processing for over 10 minutes. `PIPELINE_ADAPTER` picks the adapter; only
-`fake` exists (one made-up draft after `FAKE_PIPELINE_SECONDS`).
+processing for over 10 minutes, and repeats that every minute, so a worker that
+crashes and restarts quickly does not leave its job stuck. `PIPELINE_ADAPTER`
+picks the adapter; only `fake` exists (one made-up draft after
+`FAKE_PIPELINE_SECONDS`).
 Draft routes (`app/api/routes/drafts.py`) list, read and edit the user's drafts
 and approve or reject them. Approving locks the draft row, checks the merged
 values against the taxonomy, sets the draft `approved` and inserts the item in
@@ -55,7 +57,8 @@ to `GET /media/{path}`, which serves the file without a login token until the
 link expires at a fixed hour boundary (one to two hours). Approving copies the
 draft's image into the item's `image_paths`; `POST /items/{id}/image` adds or
 replaces an item image (new file first, then the database, then the old file is
-deleted); deleting an item deletes its files.
+deleted); deleting an item, or a user, deletes their files. Caddy refuses request
+bodies over 20 MB before they reach the backend.
 
 Not implemented yet: image previews and the nightly file cleanup, the
 vector extension and vector columns. The backend is not yet integrated with the
@@ -71,8 +74,9 @@ Images are stored as private files on the server disk and accessed through
 short-lived signed links (implemented in BE-5).
 
 Workers claim jobs from a PostgreSQL jobs table using `FOR UPDATE SKIP LOCKED`.
-Jobs allow up to 3 attempts. On startup, each worker requeues jobs stuck in
-processing for over 10 minutes. Do not add Redis or Celery. (Implemented in BE-5.)
+Jobs allow up to 3 attempts. On startup and then every minute, each worker
+requeues jobs stuck in processing for over 10 minutes. Do not add Redis or
+Celery. (Implemented in BE-5.)
 
 `processing_job.upload_id` is unique, so each photo has at most one job. Agreed in
 BE-5 (Itay's BE-2 review question): one processing job per upload; a photo with

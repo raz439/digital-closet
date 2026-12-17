@@ -80,6 +80,10 @@ def test_edit_then_approve_adds_one_item_to_the_closet(
 
     read = client.get(f"{DRAFTS}{draft_id}", headers=headers).json()
     assert (read["review_state"], read["item_id"]) == ("approved", item["id"])
+    # The list builds each draft from batched queries; it must match the read.
+    [listed_draft] = client.get(DRAFTS, headers=headers).json()["data"]
+    assert listed_draft["image_url"].split("?")[0] == read["image_url"].split("?")[0]
+    assert {**listed_draft, "image_url": None} == {**read, "image_url": None}
     assert (
         client.patch(
             f"{DRAFTS}{draft_id}", headers=headers, json={"name": "x"}
