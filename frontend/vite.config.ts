@@ -26,9 +26,10 @@ const capImglyWasmThreads = () => ({
   },
 });
 
-// The local ML server and the FastAPI backend.
+// The local ML server, and Caddy, which forwards /api to the FastAPI backend.
+// Going through Caddy keeps local requests on the same path as the deployed app.
 const ML_SERVER_URL = 'http://127.0.0.1:8001';
-const BACKEND_URL = 'http://127.0.0.1:8000';
+const BACKEND_URL = 'http://127.0.0.1:8080';
 
 // https://vitejs.dev/config/
 export default defineConfig({
