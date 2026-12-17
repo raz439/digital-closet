@@ -17,6 +17,7 @@ logger = logging.getLogger(__name__)
 MAX_ATTEMPTS = 3
 STUCK_AFTER = timedelta(minutes=10)
 POLL_SECONDS = 2
+SWEEP_SECONDS = 60
 FAILED_MESSAGE = "We could not process this photo. Try uploading it again."
 
 
@@ -121,11 +122,18 @@ def run_next_job() -> bool:
 
 
 def main() -> None:
+    """Requeue stuck jobs on startup and every minute, so a job left behind by a
+    crashed worker that restarted quickly is still picked up again."""
     logging.basicConfig(level=logging.INFO)
-    with Session(engine) as session:
-        requeued = requeue_stuck_jobs(session)
-    logger.info("worker started; requeued %s stuck jobs", requeued)
+    logger.info("worker started")
+    next_sweep = time.monotonic()
     while True:
+        if time.monotonic() >= next_sweep:
+            with Session(engine) as session:
+                requeued = requeue_stuck_jobs(session)
+            if requeued:
+                logger.info("requeued %s stuck jobs", requeued)
+            next_sweep = time.monotonic() + SWEEP_SECONDS
         if not run_next_job():
             time.sleep(POLL_SECONDS)
 

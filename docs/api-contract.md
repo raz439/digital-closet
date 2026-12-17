@@ -80,6 +80,8 @@ A photo must be a real JPEG, PNG or WebP image of at most 15 MB and 40
 megapixels. A larger file answers `413` (`too_large`); a file that is not such an
 image answers `422` with `fields.file`. The saved photo is turned upright, and its
 hidden data, including GPS location, is removed.
+Through Caddy (port 8080), a request body over 20 MB is refused with a plain
+`413` that has no JSON body; treat any `413` as "photo too large".
 
 Each upload gets exactly one job. `status` is `queued`, `processing`,
 `ready_for_review` or `failed`; `step` is free text such as "finding garments".

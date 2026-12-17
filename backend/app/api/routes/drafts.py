@@ -56,8 +56,15 @@ def image_path_for(session: SessionDep, draft: DraftGarment) -> str | None:
 
 
 def to_public(session: SessionDep, draft: DraftGarment) -> DraftPublic:
+    return build_public(
+        draft, item_id_for(session, draft), image_path_for(session, draft)
+    )
+
+
+def build_public(
+    draft: DraftGarment, item_id: uuid.UUID | None, image_path: str | None
+) -> DraftPublic:
     warnings = draft.predicted.get("warnings")
-    image_path = image_path_for(session, draft)
     return DraftPublic(
         id=draft.id,
         upload_id=draft.upload_id,
@@ -67,7 +74,7 @@ def to_public(session: SessionDep, draft: DraftGarment) -> DraftPublic:
         edited_values=draft.edited_values,
         warnings=[str(w) for w in warnings] if isinstance(warnings, list) else [],
         model_version=draft.model_version,
-        item_id=item_id_for(session, draft),
+        item_id=item_id,
         image_url=signed_url(image_path) if image_path else None,
         created_at=draft.created_at,
     )
@@ -120,7 +127,32 @@ def read_drafts(
         .where(*conditions)
         .order_by(col(DraftGarment.created_at), col(DraftGarment.id))
     ).all()
-    return DraftsPublic(data=[to_public(session, d) for d in drafts], count=count)
+    # Two queries for the whole page instead of two for each draft.
+    item_ids = dict(
+        session.exec(
+            select(ClothingItem.source_draft_id, ClothingItem.id).where(
+                ClothingItem.owner_id == current_user.id,
+                col(ClothingItem.source_draft_id).in_([d.id for d in drafts]),
+            )
+        ).all()
+    )
+    photo_paths = dict(
+        session.exec(
+            select(UploadPhoto.id, UploadPhoto.original_file_path).where(
+                UploadPhoto.owner_id == current_user.id,
+                col(UploadPhoto.id).in_({d.upload_id for d in drafts}),
+            )
+        ).all()
+    )
+    data = [
+        build_public(
+            d,
+            item_ids.get(d.id) if d.review_state == "approved" else None,
+            d.cutout_path or photo_paths.get(d.upload_id),
+        )
+        for d in drafts
+    ]
+    return DraftsPublic(data=data, count=count)
 
 
 @router.get("/{draft_id}", response_model=DraftPublic)
@@ -182,10 +214,6 @@ def approve_draft(
             "items", media_path(source).read_bytes(), source.rsplit(".")[-1]
         )
 
-    # The database accepts the item only once its source draft is approved.
-    draft.review_state = "approved"
-    session.add(draft)
-    session.flush()
     item = ClothingItem.model_validate(
         values,
         update={
@@ -194,8 +222,12 @@ def approve_draft(
             "image_paths": {kind: copy} if copy else {},
         },
     )
-    session.add(item)
     try:
+        # The database accepts the item only once its source draft is approved.
+        draft.review_state = "approved"
+        session.add(draft)
+        session.flush()
+        session.add(item)
         session.commit()
     except Exception:
         session.rollback()
