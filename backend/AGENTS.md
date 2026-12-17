@@ -2,7 +2,7 @@
 
 Read the shared [root instructions](../AGENTS.md) first. See the
 [backend README](README.md) for the folder map and template origin, and the
-[root README](../README.md#be-1-backend-skeleton) for setup and environment variables.
+[root README](../README.md#backend) for setup and environment variables.
 
 ## Current status
 
@@ -34,7 +34,7 @@ from the handlers in `app/core/errors.py`. Routes raise `HTTPException` as usual
 frontend-facing routes and error codes are listed in
 [docs/api-contract.md](../docs/api-contract.md); update it with any change to them.
 
-BE-5 (in progress) adds photo uploads: `POST /photo-uploads/` checks the image
+BE-5 adds photo uploads: `POST /photo-uploads/` checks the image
 with Pillow, turns it upright, strips metadata and saves it under a random name in
 `settings.MEDIA_ROOT` (`app/storage.py`); Compose mounts the `media_data` volume
 there for the backend and the worker. Each upload creates one queued
@@ -60,12 +60,16 @@ replaces an item image (new file first, then the database, then the old file is
 deleted); deleting an item, or a user, deletes their files. Caddy refuses request
 bodies over 20 MB before they reach the backend.
 
-Not implemented yet: image previews and the nightly file cleanup, the
-vector extension and vector columns. The backend is not yet integrated with the
-ML pipeline, and the frontend uses it only for login and the closet (FE-1;
-photos still stay in the browser).
+The frontend uses the backend for login, sign-up and closet items (FE-1); photos,
+saved looks and the calendar still stay in the browser.
 
-## Agreed architecture, not implemented yet
+Still to do in Semester A: the frontend sending photos through the backend, a real
+pipeline adapter that runs the ML models, tables and routes for saved looks and the
+calendar, image previews and the nightly file cleanup. Semester B adds the
+recommendation system and the AI chat. Not implemented yet, and not yet assigned
+to a semester: the vector extension and vector columns.
+
+## Agreed architecture
 
 These decisions come from the team's final backend design (part 1). Record new
 backend decisions in this file, in the pull request that settles them.
@@ -83,6 +87,9 @@ BE-5 (Itay's BE-2 review question): one processing job per upload; a photo with
 several garments gives one job that creates several drafts. Catalog
 image jobs and rerunning newer models on old photos (around BE-7) need a migration
 that adds a job kind column and replaces that unique rule.
+
+Saved looks and the calendar move from the browser to PostgreSQL in Semester A,
+like closet items.
 
 Deployment to the university VM is planned. Supabase is only a fallback if the
 VM is unavailable; it is not part of the current implementation.
