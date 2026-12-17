@@ -34,14 +34,15 @@ The Vite development server proxies category and color prediction requests to th
 The FastAPI backend uses port `8000`, so both can run at the same time. See the
 [port table](AGENTS.md#local-ports).
 
-Browser storage is temporary. In the agreed design, items live in PostgreSQL and image
-files on the server disk, served through short-lived signed links, and the frontend
-switches to the backend API in the FE tasks. Saved looks and the calendar stay in the
-browser in Semester A. Importing old browser data waits for Semester B.
+Browser storage is temporary. By the end of Semester A the app is a complete working
+system on the server: items, photos and their processing pipeline, saved looks and the
+calendar live in PostgreSQL, with image files on the server disk served through
+short-lived signed links. Semester B adds the recommendation system and the AI chat.
+Importing old browser data waits for Semester B.
 
-The BE-1 backend is not yet connected to the frontend or ML pipeline. The agreed
-job architecture is a PostgreSQL jobs table and a separate worker, without Redis
-or Celery. The current worker only logs; the jobs table and execution are future work.
+The frontend uses the backend for login, sign-up and closet items. Photo processing
+runs through a PostgreSQL jobs table and a separate worker, without Redis or Celery;
+the worker's analysis is a placeholder until the ML models are connected.
 Deployment to the university VM is planned, with Supabase only as a fallback if
 the VM is unavailable. Neither deployment nor the fallback is implemented here.
 

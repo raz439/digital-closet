@@ -12,14 +12,16 @@ Before changing anything in backend/, read backend/AGENTS.md.
 
 ## Current architecture
 
-The app runs locally. Today the frontend stores items and outfits in localStorage
-and images in IndexedDB, and a separate Python ML server returns predictions. The
-FastAPI backend is not yet integrated with either.
+The app runs locally. Login, sign-up and closet items use the FastAPI backend and
+PostgreSQL. Photos, saved looks and the calendar are still stored in the browser
+(localStorage and IndexedDB), and a separate Python ML server returns category and
+color predictions.
 
-Browser storage is temporary. In the agreed design, items live in PostgreSQL and
-image files on the server disk, served through short-lived signed links, and the
-frontend switches to the backend API in the FE tasks. Saved looks and the calendar
-stay in the browser in Semester A. Importing old browser data waits for Semester B.
+Browser storage is temporary. By the end of Semester A the app is a complete
+working system on the server: items, photos and their processing pipeline, saved
+looks and the calendar live in PostgreSQL, with image files on the server disk
+served through short-lived signed links. Semester B adds the recommendation system
+and the AI chat. Importing old browser data waits for Semester B.
 
 ## Local ports
 
