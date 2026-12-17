@@ -12,10 +12,9 @@ Before changing anything in backend/, read backend/AGENTS.md.
 
 ## Current architecture
 
-The app runs locally. Login, sign-up, closet items and their photos use the FastAPI
-backend and PostgreSQL. Saved looks and the calendar are still stored in the browser
-(localStorage and IndexedDB), and a separate Python ML server returns category and
-color predictions.
+The app runs locally. Login, sign-up, closet items and their photos, saved looks and
+the calendar use the FastAPI backend and PostgreSQL. A separate Python ML server
+returns category and color predictions.
 
 Browser storage is temporary. By the end of Semester A the app is a complete
 working system on the server: items, photos and their processing pipeline, saved

@@ -23,6 +23,12 @@ import { OutfitRecommendations } from './OutfitRecommendations';
 import { LookbookComposition } from './LookbookComposition';
 import { hasWhiteColor } from '../lib/lookImageRendering';
 import { SelectDropdown } from './SelectDropdown';
+import {
+  addCalendarEntry,
+  type CalendarEntry,
+  deleteCalendarEntry,
+  fetchCalendar,
+} from '../lib/outfitsApi';
 
 interface OutfitsPageProps {
   outfits: Outfit[];
@@ -54,32 +60,14 @@ type ResolvedLookPiece = {
   isWhite: boolean;
 };
 
-const LOOK_CALENDAR_KEY = 'wardrobe_look_calendar';
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 function toDateKey(year: number, month: number, day: number): string {
   return `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 }
 
-function loadCalendarAssignments(): Record<string, string[]> {
-  try {
-    const saved = localStorage.getItem(LOOK_CALENDAR_KEY);
-    if (!saved) return {};
-    const parsed = JSON.parse(saved) as Record<string, unknown>;
-    return Object.entries(parsed).reduce<Record<string, string[]>>(
-      (normalized, [dateKey, value]) => {
-        const ids = (Array.isArray(value) ? value : [value]).filter(
-          (id): id is string => typeof id === 'string' && Boolean(id),
-        );
-        if (ids.length > 0) normalized[dateKey] = [...new Set(ids)];
-        return normalized;
-      },
-      {},
-    );
-  } catch (error) {
-    console.error('Error loading look calendar:', error);
-    return {};
-  }
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : 'Unknown error.';
 }
 
 const toLookbookPieces = (entries: ResolvedLookPiece[]) =>
@@ -116,8 +104,8 @@ export function OutfitsPage({
   const [calendarMonth, setCalendarMonth] = useState(
     () => new Date(today.getFullYear(), today.getMonth(), 1),
   );
-  const [calendarAssignments, setCalendarAssignments] =
-    useState<Record<string, string[]>>(loadCalendarAssignments);
+  const [calendarEntries, setCalendarEntries] = useState<CalendarEntry[]>([]);
+  const [calendarError, setCalendarError] = useState<string | null>(null);
   const [selectedDateKey, setSelectedDateKey] = useState<string | null>(null);
   const [schedulingOutfit, setSchedulingOutfit] = useState<Outfit | null>(null);
   const [scheduleMonth, setScheduleMonth] = useState(
@@ -133,8 +121,43 @@ export function OutfitsPage({
   } | null>(null);
   const [showDayLookPicker, setShowDayLookPicker] = useState(false);
   useEffect(() => {
-    localStorage.setItem(LOOK_CALENDAR_KEY, JSON.stringify(calendarAssignments));
-  }, [calendarAssignments]);
+    let active = true;
+    fetchCalendar()
+      .then((entries) => {
+        if (active) setCalendarEntries(entries);
+      })
+      .catch((error: unknown) => {
+        console.error('Error loading look calendar:', error);
+        if (active) setCalendarError(`Could not load your calendar: ${errorMessage(error)}`);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Look ids planned for each day, in the order they were added. A deleted
+  // look leaves the calendar with it.
+  const calendarAssignments = calendarEntries.reduce<Record<string, string[]>>(
+    (assignments, entry) => {
+      if (outfits.some((outfit) => outfit.id === entry.outfit_id)) {
+        assignments[entry.day] = [...(assignments[entry.day] ?? []), entry.outfit_id];
+      }
+      return assignments;
+    },
+    {},
+  );
+
+  const planLook = async (dateKey: string, outfitId: string) => {
+    try {
+      const entry = await addCalendarEntry(outfitId, dateKey);
+      setCalendarEntries((current) => [...current, entry]);
+      setSelectedDateKey(dateKey);
+      setSchedulingOutfit(null);
+    } catch (error) {
+      console.error('Error adding look to calendar:', error);
+      window.alert(`Could not add this look to the calendar: ${errorMessage(error)}`);
+    }
+  };
 
   const addLookToDate = (dateKey: string, outfit: Outfit) => {
     const existingIds = calendarAssignments[dateKey] ?? [];
@@ -146,30 +169,27 @@ export function OutfitsPage({
       setPendingCalendarAdd({ dateKey, outfit });
       return;
     }
-    setCalendarAssignments((current) => ({ ...current, [dateKey]: [outfit.id] }));
-    setSelectedDateKey(dateKey);
-    setSchedulingOutfit(null);
+    void planLook(dateKey, outfit.id);
   };
 
   const appendLookToDate = (dateKey: string, outfitId: string) => {
-    setCalendarAssignments((current) => ({
-      ...current,
-      [dateKey]: [...new Set([...(current[dateKey] ?? []), outfitId])],
-    }));
-    setSelectedDateKey(dateKey);
-    setSchedulingOutfit(null);
     setPendingCalendarAdd(null);
+    void planLook(dateKey, outfitId);
   };
 
-  const removeLookFromDate = (dateKey: string, outfitId: string) => {
-    setCalendarAssignments((current) => {
-      const remaining = (current[dateKey] ?? []).filter((id) => id !== outfitId);
-      const next = { ...current };
-      if (remaining.length > 0) next[dateKey] = remaining;
-      else delete next[dateKey];
-      return next;
-    });
+  const removeLookFromDate = async (dateKey: string, outfitId: string) => {
     setPendingCalendarRemoval(null);
+    const entry = calendarEntries.find(
+      (candidate) => candidate.day === dateKey && candidate.outfit_id === outfitId,
+    );
+    if (!entry) return;
+    try {
+      await deleteCalendarEntry(entry.id);
+      setCalendarEntries((current) => current.filter((candidate) => candidate.id !== entry.id));
+    } catch (error) {
+      console.error('Error removing look from calendar:', error);
+      window.alert(`Could not remove this look from the calendar: ${errorMessage(error)}`);
+    }
   };
 
   useEffect(() => {
@@ -191,35 +211,23 @@ export function OutfitsPage({
     return `Look ${chronologicalUnnamedOutfits.findIndex((candidate) => candidate.id === outfit.id) + 1}`;
   };
 
-  const getOutfitItems = (outfit: Outfit): ResolvedLookPiece[] => {
-    if (!outfit.outfit_items) return [];
-    return [...outfit.outfit_items]
+  const getOutfitItems = (outfit: Outfit): ResolvedLookPiece[] =>
+    [...(outfit.outfit_items ?? [])]
       .sort((a, b) => a.position - b.position)
-      .map((outfitItem) => {
+      .flatMap((outfitItem) => {
         const item = allItems.find((candidate) => candidate.id === outfitItem.clothing_item_id);
-        if (item) {
-          return {
+        if (!item) return [];
+        return [
+          {
             outfitItem,
             imageUrl: item.high_quality_cutout_url || item.image_url,
             fallbackImageUrl: item.high_quality_cutout_url ? item.image_url : undefined,
             category: normalizeCategory(item.category),
             alt: item.name,
             isWhite: hasWhiteColor(item.colors, item.color),
-          };
-        }
-        if (outfitItem.snapshot_image_ref && outfitItem.snapshot_category) {
-          return {
-            outfitItem,
-            imageUrl: outfitItem.snapshot_image_ref,
-            category: normalizeCategory(outfitItem.snapshot_category),
-            alt: 'Saved wardrobe piece',
-            isWhite: false,
-          };
-        }
-        return null;
-      })
-      .filter((entry): entry is ResolvedLookPiece => entry !== null);
-  };
+          },
+        ];
+      });
 
   const selectedDateOutfits = selectedDateKey
     ? (calendarAssignments[selectedDateKey] ?? [])
@@ -436,6 +444,7 @@ export function OutfitsPage({
           );
           return (
             <div className="mx-auto max-w-5xl">
+              {calendarError && <p className="mb-4 text-[11px] text-red-700">{calendarError}</p>}
               <div className="mb-6 flex items-center justify-between">
                 <button
                   type="button"

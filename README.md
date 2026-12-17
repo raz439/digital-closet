@@ -22,9 +22,9 @@ ML predictions are suggestions only. Users can review and change generated tags 
 ## Current Architecture
 
 - **Frontend:** React, Vite, and TypeScript under `frontend/`
-- **Backend:** FastAPI service under `backend/`, with email/password JWT authentication, closet items, photo uploads, drafts and signed image links; PostgreSQL 18 from the pgvector image, a worker and Caddy in root Docker Compose
+- **Backend:** FastAPI service under `backend/`, with email/password JWT authentication, closet items, photo uploads, drafts, signed image links, saved looks and the calendar; PostgreSQL 18 from the pgvector image, a worker and Caddy in root Docker Compose
 - **Closet items and their photos:** PostgreSQL and the server disk, through the backend
-- **Saved looks and the calendar:** Browser `localStorage`, with each look's images in IndexedDB (temporary, see below)
+- **Saved looks and the calendar:** PostgreSQL, through the backend
 - **Image processing:** Runs primarily in the browser, including compression, cutout processing, and background removal
 - **ML inference:** A local Python service provides category and color prediction endpoints
 - **Development orchestration:** `scripts/start-ml-backend.mjs` starts the Python service as part of the combined local workflow
@@ -40,7 +40,8 @@ calendar live in PostgreSQL, with image files on the server disk served through
 short-lived signed links. Semester B adds the recommendation system and the AI chat.
 Importing old browser data waits for Semester B.
 
-The frontend uses the backend for login, sign-up and closet items. Photo processing
+The frontend uses the backend for login, sign-up, closet items, saved looks and the
+calendar. Photo processing
 runs through a PostgreSQL jobs table and a separate worker, without Redis or Celery;
 the worker's analysis is a placeholder until the ML models are connected.
 Deployment to the university VM is planned, with Supabase only as a fallback if
@@ -56,9 +57,11 @@ and [ml/README.md](ml/README.md) for ML-specific guidance. Frontend components l
 
 ## Backend
 
-`backend/` provides accounts, closet items, photo uploads, drafts and signed image
-links. The frontend uses it for login, sign-up, closet items and their photos; saved
-looks and the calendar still stay in the browser. The backend does not call the ML server
+`backend/` provides accounts, closet items, photo uploads, drafts, signed image
+links, saved looks and the calendar. The frontend uses it for login, sign-up, closet
+items and their photos, saved looks and the calendar. Looks and calendar days saved
+by the older, browser-only version stay in that browser until they can be imported
+in Semester B. The backend does not call the ML server
 yet. See [backend/README.md](backend/README.md) for the pinned template
 origin and folder map, and [backend/AGENTS.md](backend/AGENTS.md) for backend
 architecture and rules.

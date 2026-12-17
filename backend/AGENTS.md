@@ -69,15 +69,15 @@ commit. Deleting a garment deletes its `outfit_item` rows (`ON DELETE CASCADE`),
 it leaves every look but the looks stay. A calendar entry belongs to its look's
 owner, and `uq_calendar_entry_outfit_id_day` keeps a look to once per day.
 
-The frontend uses the backend for login, sign-up and closet items (FE-1), and saves
-each item's photo with `POST /items/{id}/image?kind=cutout` (FE-2). Saved looks and
-the calendar still stay in the browser until the frontend part of BE-9.
+The frontend uses the backend for login, sign-up and closet items (FE-1), saves
+each item's photo with `POST /items/{id}/image?kind=cutout` (FE-2), and saves looks
+and calendar days with the BE-9 routes.
 
 Still to do in Semester A: the frontend's upload and draft review screens, a real
-pipeline adapter that runs the ML models, switching the looks and calendar screens
-to the backend, image previews and the nightly file cleanup. Semester B adds the
-recommendation system and the AI chat. Not implemented yet, and not yet assigned
-to a semester: the vector extension and vector columns.
+pipeline adapter that runs the ML models, image previews and the nightly file
+cleanup. Semester B adds the recommendation system and the AI chat. Not
+implemented yet, and not yet assigned to a semester: the vector extension and
+vector columns.
 
 ## Agreed architecture
 
