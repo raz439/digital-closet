@@ -439,6 +439,25 @@ class ClothingItemsPublic(SQLModel):
     count: int
 
 
+class DraftPublic(SQLModel):
+    id: uuid.UUID
+    upload_id: uuid.UUID
+    review_state: str
+    # The AI's guess with the user's edits on top; approving saves these values.
+    values: dict[str, Any]
+    predicted: dict[str, Any]
+    edited_values: dict[str, Any]
+    warnings: list[str]
+    model_version: str
+    item_id: uuid.UUID | None
+    created_at: datetime
+
+
+class DraftsPublic(SQLModel):
+    data: list[DraftPublic]
+    count: int
+
+
 class UploadAccepted(SQLModel):
     upload_id: uuid.UUID
     job_id: uuid.UUID
