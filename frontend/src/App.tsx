@@ -6,14 +6,10 @@ import {
   Season,
   getLocalItems,
   getLocalOutfits,
-  saveLocalItems,
   normalizeCategory,
   normalizeItemTaxonomy,
   cleanupWardrobeItems,
   getCategoryLabel,
-  addLocalItem,
-  updateLocalItem,
-  deleteLocalItem,
   addLocalOutfit,
   updateLocalOutfit,
   deleteLocalOutfit,
@@ -36,13 +32,13 @@ import {
   getImage,
   getImageId,
   getLookSnapshotImageId,
-  hasMigratableLegacyImages,
-  migrateLegacyBase64Images,
   resolveImageDataForSnapshot,
   saveImage,
   saveImages,
 } from './lib/imageStorage';
 import type { OutfitCanvasLayout } from './lib/outfitLayout';
+import { createItem, deleteItem, fetchItems, setFavorite, updateItem } from './lib/closetApi';
+import { ApiError } from './lib/api';
 
 type View = 'closet' | 'outfits';
 
@@ -55,9 +51,6 @@ const DEFAULT_FILTERS: Filters = {
   search: '',
 };
 
-const IMAGE_MIGRATION_MARKER = 'wardrobe_image_migration_v1';
-const IMAGE_CLEANUP_MARKER = 'wardrobe_image_cleanup_v1';
-
 function getSavedLookImageReferences(outfits: Outfit[]): string[] {
   return outfits.flatMap((outfit) =>
     (outfit.outfit_items ?? []).flatMap((outfitItem) =>
@@ -66,23 +59,21 @@ function getSavedLookImageReferences(outfits: Outfit[]): string[] {
   );
 }
 
-function verifyLoadedItemsForImageCleanup(items: ClothingItem[]): void {
-  const storedValue = localStorage.getItem('wardrobe_items');
-  if (!storedValue) return;
-  const parsed: unknown = JSON.parse(storedValue);
-  if (!Array.isArray(parsed) || parsed.length !== items.length) {
-    throw new Error('Wardrobe metadata could not be verified for safe image cleanup.');
+/**
+ * Images still used by the older wardrobe saved only in this browser. The
+ * closet now comes from the backend, but those pieces and their photos are kept
+ * until they can be imported, so image cleanup must never delete them.
+ */
+function withBrowserWardrobe(items: ClothingItem[]): ClothingItem[] {
+  try {
+    return [...items, ...getLocalItems()];
+  } catch {
+    return items;
   }
 }
 
-function getStoredOutfitsForImageCleanup(): Outfit[] {
-  const storedValue = localStorage.getItem('wardrobe_outfits');
-  if (!storedValue) return [];
-  const parsed: unknown = JSON.parse(storedValue);
-  if (!Array.isArray(parsed)) {
-    throw new Error('Saved-look metadata could not be verified for safe image cleanup.');
-  }
-  return parsed as Outfit[];
+function errorMessage(error: unknown): string {
+  return error instanceof ApiError || error instanceof Error ? error.message : 'Unknown error.';
 }
 
 export default function App() {
@@ -90,6 +81,7 @@ export default function App() {
   const [items, setItems] = useState<ClothingItem[]>([]);
   const [outfits, setOutfits] = useState<Outfit[]>([]);
   const [loadingItems, setLoadingItems] = useState(true);
+  const [itemsError, setItemsError] = useState<string | null>(null);
   const [loadingOutfits, setLoadingOutfits] = useState(true);
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
   const [favoritesOnly, setFavoritesOnly] = useState(false);
@@ -106,9 +98,6 @@ export default function App() {
   const [styleWithAIItem, setStyleWithAIItem] = useState<ClothingItem | null>(null);
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const pageContentRef = useRef<HTMLDivElement>(null);
-  // Set when the wardrobe could not be loaded. Saving then would overwrite the
-  // stored wardrobe with an empty list, so persistence stays off for the session.
-  const itemsLoadFailedRef = useRef(false);
   const foregroundModalOpen =
     showUpload ||
     Boolean(editingItem) ||
@@ -129,63 +118,20 @@ export default function App() {
   useEffect(() => {
     let active = true;
 
-    const loadAndMigrateItems = async () => {
+    const loadItems = async () => {
       setLoadingItems(true);
       try {
-        const storedItems = getLocalItems();
-        const migrationComplete = localStorage.getItem(IMAGE_MIGRATION_MARKER) === 'complete';
-        let loadedItems = storedItems;
-
-        if (!migrationComplete || hasMigratableLegacyImages(storedItems)) {
-          const result = await migrateLegacyBase64Images(storedItems);
-          if (result.migratedCount > 0) saveLocalItems(result.items);
-          loadedItems = result.items;
-
-          if (result.failedCount === 0 && !hasMigratableLegacyImages(result.items)) {
-            localStorage.setItem(IMAGE_MIGRATION_MARKER, 'complete');
-          } else {
-            localStorage.removeItem(IMAGE_MIGRATION_MARKER);
-          }
-        }
-
-        if (localStorage.getItem(IMAGE_CLEANUP_MARKER) !== 'complete') {
-          try {
-            verifyLoadedItemsForImageCleanup(loadedItems);
-            const storedOutfits = getStoredOutfitsForImageCleanup();
-            const result = await cleanupOrphanedImages(
-              loadedItems,
-              getSavedLookImageReferences(storedOutfits),
-            );
-            localStorage.setItem(IMAGE_CLEANUP_MARKER, 'complete');
-            if (import.meta.env.DEV) {
-              console.info(
-                `[image storage] One-time cleanup deleted ${result.deletedCount} orphaned image(s); kept ${result.keptCount}.`,
-              );
-            }
-          } catch (cleanupError) {
-            localStorage.removeItem(IMAGE_CLEANUP_MARKER);
-            console.error('Could not complete one-time wardrobe image cleanup:', cleanupError);
-          }
-        }
-
+        const loadedItems = await fetchItems();
         if (active) setItems(loadedItems);
       } catch (error) {
-        console.error('Error loading or migrating items:', error);
-        if (!active) return;
-        try {
-          // Show the stored wardrobe without the image migration.
-          setItems(getLocalItems());
-        } catch (fallbackError) {
-          console.error('Error loading items without migration:', fallbackError);
-          itemsLoadFailedRef.current = true;
-          setItems([]);
-        }
+        console.error('Error loading items:', error);
+        if (active) setItemsError(`Could not load your closet: ${errorMessage(error)}`);
       } finally {
         if (active) setLoadingItems(false);
       }
     };
 
-    void loadAndMigrateItems();
+    void loadItems();
 
     // Load outfits from localStorage
     setLoadingOutfits(true);
@@ -203,16 +149,6 @@ export default function App() {
       active = false;
     };
   }, []);
-
-  useEffect(() => {
-    if (!loadingItems && !itemsLoadFailedRef.current) {
-      try {
-        saveLocalItems(items);
-      } catch (error) {
-        console.error('Error persisting wardrobe item state:', error);
-      }
-    }
-  }, [items, loadingItems]);
 
   const filteredItems = items.filter((item) => {
     if (favoritesOnly && !item.favorite) return false;
@@ -289,26 +225,29 @@ export default function App() {
         }
       }
 
-      const newItem = addLocalItem(itemToSave);
+      const newItem = await createItem(itemToSave);
       setItems((prev) => [newItem, ...prev]);
     } catch (error) {
       if (imageId) await deleteImage(imageId).catch(() => undefined);
       if (originalImageId) await deleteImage(originalImageId).catch(() => undefined);
       if (highQualityCutoutId) await deleteImage(highQualityCutoutId).catch(() => undefined);
-      await cleanupOrphanedImages(items, getSavedLookImageReferences(outfits)).catch(
-        () => undefined,
-      );
+      await cleanupOrphanedImages(
+        withBrowserWardrobe(items),
+        getSavedLookImageReferences(outfits),
+      ).catch(() => undefined);
       console.error('Error adding item:', error);
       throw error;
     }
   };
 
-  const handleToggleFavorite = (id: string, current: boolean) => {
+  const handleToggleFavorite = async (id: string, current: boolean) => {
+    setItems((prev) => prev.map((i) => (i.id === id ? { ...i, favorite: !current } : i)));
     try {
-      updateLocalItem(id, { favorite: !current });
-      setItems((prev) => prev.map((i) => (i.id === id ? { ...i, favorite: !current } : i)));
+      await setFavorite(id, !current);
     } catch (error) {
       console.error('Error toggling favorite:', error);
+      setItems((prev) => prev.map((i) => (i.id === id ? { ...i, favorite: current } : i)));
+      window.alert(`Could not update this piece: ${errorMessage(error)}`);
     }
   };
 
@@ -345,16 +284,16 @@ export default function App() {
         }
       }
 
-      if (!deleteLocalItem(id)) {
-        throw new Error('The wardrobe item metadata could not be deleted.');
-      }
+      await deleteItem(id);
       const remainingItems = items.filter((candidate) => candidate.id !== id);
       setItems(remainingItems);
-      await cleanupOrphanedImages(remainingItems, getSavedLookImageReferences(outfits)).catch(
-        (error) => console.error('Error cleaning up images after item deletion:', error),
-      );
+      await cleanupOrphanedImages(
+        withBrowserWardrobe(remainingItems),
+        getSavedLookImageReferences(outfits),
+      ).catch((error) => console.error('Error cleaning up images after item deletion:', error));
     } catch (error) {
       console.error('Error deleting item:', error);
+      window.alert(`Could not delete this piece: ${errorMessage(error)}`);
     }
   };
 
@@ -403,26 +342,27 @@ export default function App() {
         }
       }
 
-      const persistedItem = updateLocalItem(itemToSave.id, itemToSave);
-      if (!persistedItem) throw new Error('The wardrobe item metadata could not be updated.');
+      const persistedItem = await updateItem(itemToSave);
       setItems((prev) => prev.map((i) => (i.id === persistedItem.id ? persistedItem : i)));
       setEditingItem(null);
 
       const persistedItems = items.map((item) =>
         item.id === persistedItem.id ? persistedItem : item,
       );
-      await cleanupOrphanedImages(persistedItems, getSavedLookImageReferences(outfits)).catch(
-        (error) => console.error('Error cleaning up images after item replacement:', error),
-      );
+      await cleanupOrphanedImages(
+        withBrowserWardrobe(persistedItems),
+        getSavedLookImageReferences(outfits),
+      ).catch((error) => console.error('Error cleaning up images after item replacement:', error));
     } catch (error) {
       if (replacementImageId) await deleteImage(replacementImageId).catch(() => undefined);
       if (replacementOriginalImageId)
         await deleteImage(replacementOriginalImageId).catch(() => undefined);
       if (replacementHighQualityCutoutId)
         await deleteImage(replacementHighQualityCutoutId).catch(() => undefined);
-      await cleanupOrphanedImages(items, getSavedLookImageReferences(outfits)).catch(
-        () => undefined,
-      );
+      await cleanupOrphanedImages(
+        withBrowserWardrobe(items),
+        getSavedLookImageReferences(outfits),
+      ).catch(() => undefined);
       console.error('Error updating item:', error);
       throw error;
     }
@@ -456,9 +396,11 @@ export default function App() {
       const newOutfit = addLocalOutfit(name, occasion, season, itemIds, layouts, snapshots);
       setOutfits((prev) => [newOutfit, ...prev]);
     } catch (error) {
-      await cleanupOrphanedImages(items, getSavedLookImageReferences(outfits)).catch(
-        (cleanupError) =>
-          console.error('Error cleaning up images after failed look save:', cleanupError),
+      await cleanupOrphanedImages(
+        withBrowserWardrobe(items),
+        getSavedLookImageReferences(outfits),
+      ).catch((cleanupError) =>
+        console.error('Error cleaning up images after failed look save:', cleanupError),
       );
       console.error('Error saving outfit:', error);
       throw error;
@@ -531,13 +473,16 @@ export default function App() {
         outfit.id === outfitId ? updatedOutfit : outfit,
       );
       setOutfits(updatedOutfits);
-      await cleanupOrphanedImages(items, getSavedLookImageReferences(updatedOutfits)).catch(
-        (error) => console.error('Error cleaning up images after updating look:', error),
-      );
+      await cleanupOrphanedImages(
+        withBrowserWardrobe(items),
+        getSavedLookImageReferences(updatedOutfits),
+      ).catch((error) => console.error('Error cleaning up images after updating look:', error));
     } catch (error) {
-      await cleanupOrphanedImages(items, getSavedLookImageReferences(outfits)).catch(
-        (cleanupError) =>
-          console.error('Error cleaning up images after failed look update:', cleanupError),
+      await cleanupOrphanedImages(
+        withBrowserWardrobe(items),
+        getSavedLookImageReferences(outfits),
+      ).catch((cleanupError) =>
+        console.error('Error cleaning up images after failed look update:', cleanupError),
       );
       throw error;
     }
@@ -548,7 +493,10 @@ export default function App() {
       if (!deleteLocalOutfit(id)) throw new Error('The saved look metadata could not be deleted.');
       const remainingOutfits = outfits.filter((outfit) => outfit.id !== id);
       setOutfits(remainingOutfits);
-      await cleanupOrphanedImages(items, getSavedLookImageReferences(remainingOutfits));
+      await cleanupOrphanedImages(
+        withBrowserWardrobe(items),
+        getSavedLookImageReferences(remainingOutfits),
+      );
     } catch (error) {
       console.error('Error deleting outfit:', error);
     }
@@ -609,6 +557,7 @@ export default function App() {
 
   const handleImportWardrobe = async (file: File) => {
     let restoredImagesDuringImport = false;
+    const addedItems: ClothingItem[] = [];
     try {
       if (!file.name.toLowerCase().endsWith('.json')) {
         throw new Error('The selected file is not a JSON file.');
@@ -696,43 +645,31 @@ export default function App() {
         throw new Error(`Backup is missing valid image data for: ${invalidImageIds.join(', ')}`);
       }
 
-      if (!window.confirm('Importing this backup will replace your current wardrobe. Continue?'))
-        return;
+      if (!window.confirm("Importing adds this backup's pieces to your closet. Continue?")) return;
 
       const normalizedItems = cleanupWardrobeItems(importedItems as ClothingItem[]).items;
       await saveImages(imagesToRestore);
       restoredImagesDuringImport = Object.keys(imagesToRestore).length > 0;
-      saveLocalItems(normalizedItems);
-      setItems(normalizedItems);
-      try {
-        const cleanupResult = await cleanupOrphanedImages(
-          normalizedItems,
-          getSavedLookImageReferences(outfits),
-        );
-        if (import.meta.env.DEV) {
-          console.info(
-            `[image storage] Post-import cleanup deleted ${cleanupResult.deletedCount} orphaned image(s); kept ${cleanupResult.keptCount}.`,
-          );
-        }
-      } catch (cleanupError) {
-        console.error(
-          'Wardrobe imported, but orphaned image cleanup could not finish:',
-          cleanupError,
-        );
+      for (const item of normalizedItems) {
+        addedItems.push(await createItem(item));
       }
-      window.alert('Wardrobe imported successfully.');
+      setItems((prev) => [...addedItems, ...prev]);
+      window.alert(
+        `Imported ${addedItems.length} piece${addedItems.length === 1 ? '' : 's'} into your closet.`,
+      );
     } catch (error) {
+      if (addedItems.length > 0) setItems((prev) => [...addedItems, ...prev]);
       if (restoredImagesDuringImport) {
         await cleanupOrphanedImages(
-          getLocalItems(),
-          getSavedLookImageReferences(getStoredOutfitsForImageCleanup()),
+          withBrowserWardrobe([...items, ...addedItems]),
+          getSavedLookImageReferences(outfits),
         ).catch((cleanupError) =>
           console.error('Error cleaning up images after failed import:', cleanupError),
         );
       }
       console.error('Error importing wardrobe:', error);
-      const message = error instanceof Error ? error.message : 'Unknown import error.';
-      window.alert(`Could not import this wardrobe backup: ${message}`);
+      const imported = addedItems.length > 0 ? ` ${addedItems.length} pieces were imported.` : '';
+      window.alert(`Could not import this wardrobe backup: ${errorMessage(error)}${imported}`);
     }
   };
 
@@ -765,6 +702,7 @@ export default function App() {
                   <h1 className="mb-1 text-2xl font-light tracking-wide text-stone-800">
                     My Pieces
                   </h1>
+                  {itemsError && <p className="mb-1 text-[11px] text-red-700">{itemsError}</p>}
                   <p className="text-[10px] uppercase tracking-[0.14em] text-stone-400">
                     {loadingItems
                       ? 'Loading...'
