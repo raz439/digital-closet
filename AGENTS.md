@@ -41,6 +41,7 @@ for backend architecture, agreed plans, rules and the backend checklist.
 | `frontend/` | The React + TypeScript + Vite app, and its taxonomy check scripts |
 | `backend/` | FastAPI user/authentication API, SQLModel schemas and models, Alembic migrations, worker and backend tests |
 | `ml/` | Dataset metadata, experiments, model contracts and Python ML scripts. TensorFlow today, moving to PyTorch |
+| `docs/api-contract.md` | The backend routes the frontend uses, their answers and the shared error shape |
 | `scripts/` | `start-ml-backend.mjs`, which starts the local Python ML server |
 | `docker-compose.yml` | Local database, backend, worker and Caddy services, health checks and PostgreSQL volume |
 | `Caddyfile` | Proxies `/api` and `/api/*` to the backend; other paths return 404 |

@@ -23,8 +23,9 @@ def new_user_headers(client: TestClient, db: Session) -> dict[str, str]:
     return authentication_token_from_email(client=client, email=random_email(), db=db)
 
 
-def error_fields(response: Any) -> set[tuple[str, ...]]:
-    return {tuple(error["loc"][1:]) for error in response.json()["detail"]}
+def error_fields(response: Any) -> set[str]:
+    assert response.json()["error"]["code"] == "validation_error"
+    return set(response.json()["error"]["fields"])
 
 
 def test_owner_can_add_read_change_and_delete_an_item(
@@ -55,7 +56,11 @@ def test_owner_can_add_read_change_and_delete_an_item(
     assert [i["id"] for i in r.json()["data"]] == [item["id"]]
 
     assert client.delete(f"{ITEMS}{item['id']}", headers=headers).status_code == 200
-    assert client.get(f"{ITEMS}{item['id']}", headers=headers).status_code == 404
+    r = client.get(f"{ITEMS}{item['id']}", headers=headers)
+    assert r.status_code == 404
+    assert r.json() == {
+        "error": {"code": "not_found", "message": "Item not found", "fields": {}}
+    }
 
 
 def test_values_outside_the_taxonomy_are_rejected(
@@ -69,13 +74,13 @@ def test_values_outside_the_taxonomy_are_rejected(
         json=SHIRT | {"type": "Jeans", "colors": ["sky"], "details": {}},
     )
     assert r.status_code == 422
-    assert error_fields(r) == {("type",), ("colors",)}
+    assert error_fields(r) == {"type", "colors"}
 
     r = client.post(
         ITEMS, headers=headers, json=SHIRT | {"details": {"heel_height": "high"}}
     )
     assert r.status_code == 422
-    assert error_fields(r) == {("details", "heel_height")}
+    assert error_fields(r) == {"details.heel_height"}
 
     r = client.post(ITEMS, headers=headers, json=SHIRT | {"name": "   "})
     assert r.status_code == 422
@@ -85,7 +90,7 @@ def test_values_outside_the_taxonomy_are_rejected(
     item_id = client.post(ITEMS, headers=headers, json=SHIRT).json()["id"]
     r = client.patch(f"{ITEMS}{item_id}", headers=headers, json={"category": "shoes"})
     assert r.status_code == 422
-    assert error_fields(r) == {("type",)}
+    assert error_fields(r) == {"type"}
     r = client.patch(f"{ITEMS}{item_id}", headers=headers, json={"category": None})
     assert r.status_code == 422
     assert client.get(f"{ITEMS}{item_id}", headers=headers).json()["category"] == (

@@ -45,7 +45,7 @@ def test_login_rejects_inactive_user(client: TestClient, db: Session) -> None:
         data={"username": user.email, "password": password},
     )
     assert response.status_code == 400
-    assert response.json()["detail"] == "Inactive user"
+    assert response.json()["error"]["message"] == "Inactive user"
 
 
 def test_get_access_token(client: TestClient) -> None:
