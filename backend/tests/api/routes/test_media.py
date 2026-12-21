@@ -112,7 +112,7 @@ def test_item_image_upload_replaces_the_old_file(
     first_path = db.exec(select(ClothingItem).where(ClothingItem.id == item_id)).one()
     old_file = storage.media_path(first_path.image_paths["cutout"])
     assert old_file.exists()
-    assert set(first["image_urls"]) == {"cutout"}
+    assert set(first["image_urls"]) == {"cutout", "preview"}
 
     second = upload(png("green")).json()
     with Image.open(

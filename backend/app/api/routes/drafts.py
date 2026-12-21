@@ -22,7 +22,7 @@ from app.models import (
     DraftsPublic,
     UploadPhoto,
 )
-from app.storage import delete_file, media_path, save_file
+from app.storage import delete_file, media_path, save_file, save_preview
 
 router = APIRouter(prefix="/drafts", tags=["drafts"])
 
@@ -208,18 +208,21 @@ def approve_draft(
     # item never removes a file the other still uses.
     source = image_path_for(session, draft)
     kind = "cutout" if draft.cutout_path else "photo"
-    copy = None
+    image_paths: dict[str, str] = {}
     if source is not None and media_path(source).is_file():
-        copy = save_file(
+        image_paths[kind] = save_file(
             "items", media_path(source).read_bytes(), source.rsplit(".")[-1]
         )
+        preview = save_preview(image_paths[kind])
+        if preview:
+            image_paths["preview"] = preview
 
     item = ClothingItem.model_validate(
         values,
         update={
             "owner_id": current_user.id,
             "source_draft_id": draft.id,
-            "image_paths": {kind: copy} if copy else {},
+            "image_paths": image_paths,
         },
     )
     try:
@@ -231,8 +234,8 @@ def approve_draft(
         session.commit()
     except Exception:
         session.rollback()
-        if copy:
-            delete_file(copy)
+        for path in image_paths.values():
+            delete_file(path)
         raise
     session.refresh(item)
     return item

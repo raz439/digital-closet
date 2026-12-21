@@ -29,7 +29,7 @@ export function ClothingCard({
     }
   };
 
-  const resolvedImageUrl = useResolvedImageUrl(item.image_url || '');
+  const resolvedImageUrl = useResolvedImageUrl(item.preview_url || item.image_url || '');
   const hasImage = resolvedImageUrl.trim() !== '';
 
   return (

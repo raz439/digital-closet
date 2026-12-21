@@ -185,7 +185,9 @@ hold several looks, but the same look only once: planning it again answers `409`
 Image files are private. Routes that return a draft or an item first check the
 owner, then include signed links: `image_url` on a draft (its cutout, or the
 uploaded photo while there is none) and `image_urls` on an item, by kind
-(`photo`, `cutout`). Use a link directly in an `<img>` tag; it needs no login
+(`photo`, `cutout`, `preview`). `preview` is a WebP copy at most 400 px wide of
+the image the closet shows (the cutout, or else the photo), for cards and lists;
+the backend makes it whenever that image changes. Use a link directly in an `<img>` tag; it needs no login
 token. A link stays the same for the whole clock hour and works for one to two
 hours, so fetch the draft or item again for a fresh one. An invalid or expired
 link answers `403`.

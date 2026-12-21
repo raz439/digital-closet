@@ -31,7 +31,7 @@ interface ServerItem {
   brand: string | null;
   notes: string | null;
   created_at: string;
-  image_urls: { photo?: string; cutout?: string };
+  image_urls: { photo?: string; cutout?: string; preview?: string };
 }
 
 function asList<T>(value: T | T[] | undefined): T[] {
@@ -79,6 +79,7 @@ function fromServer(item: ServerItem): ClothingItem {
     notes: item.notes ?? '',
     created_at: item.created_at,
     image_url: imageUrl,
+    preview_url: item.image_urls.preview ?? imageUrl,
     has_image: Boolean(imageUrl),
   };
 }
