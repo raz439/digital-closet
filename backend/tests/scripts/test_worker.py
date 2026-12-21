@@ -111,23 +111,48 @@ def test_startup_requeues_jobs_stuck_for_over_ten_minutes(
 def test_main_requeues_then_polls_every_two_seconds() -> None:
     with (
         patch("app.worker.requeue_stuck_jobs", return_value=0) as requeue,
+        patch("app.worker.run_nightly_cleanup") as cleanup,
         patch("app.worker.run_next_job", side_effect=[True, False]),
         patch("app.worker.time.sleep", side_effect=KeyboardInterrupt) as sleep,
     ):
         with pytest.raises(KeyboardInterrupt):
             worker.main()
     requeue.assert_called_once()
+    cleanup.assert_called_once()
     sleep.assert_called_once_with(2)
 
 
-def test_main_requeues_stuck_jobs_every_minute() -> None:
-    # Calls: start, then each loop check, then after each sweep.
-    clock = iter([0, 0, 0, 30, 61, 61])
+def run_main_with_clock(job_seconds: float, jobs: int) -> tuple[int, int]:
+    """Run the worker loop for a number of jobs, each taking job_seconds on a
+    fake clock; return how often stuck jobs were requeued and files cleaned."""
+    now = [0.0]
+    done = [0]
+
+    def job() -> bool:
+        if done[0] == jobs:
+            raise KeyboardInterrupt
+        done[0] += 1
+        now[0] += job_seconds
+        return True
+
     with (
-        patch("app.worker.time.monotonic", side_effect=lambda: next(clock)),
+        patch("app.worker.time.monotonic", side_effect=lambda: now[0]),
         patch("app.worker.requeue_stuck_jobs", return_value=0) as requeue,
-        patch("app.worker.run_next_job", side_effect=[True, True, KeyboardInterrupt]),
+        patch("app.worker.run_nightly_cleanup") as cleanup,
+        patch("app.worker.run_next_job", side_effect=job),
     ):
         with pytest.raises(KeyboardInterrupt):
             worker.main()
-    assert requeue.call_count == 2
+    return requeue.call_count, cleanup.call_count
+
+
+def test_main_requeues_every_minute_and_cleans_up_once_a_day() -> None:
+    # Jobs of 30 seconds: sweeps at 0, 60 and 120 seconds; one cleanup.
+    assert run_main_with_clock(30, 5) == (3, 1)
+    # Jobs of 12 hours: the cleanup runs at the start and after a day.
+    assert run_main_with_clock(12 * 3600, 3)[1] == 2
+
+
+def test_a_failing_cleanup_never_stops_the_worker() -> None:
+    with patch("app.worker.run_cleanup", side_effect=OSError("disk")):
+        worker.run_nightly_cleanup()

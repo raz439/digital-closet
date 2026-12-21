@@ -7,6 +7,7 @@ from datetime import timedelta
 
 from sqlmodel import Session, col, select
 
+from app.cleanup import run_cleanup
 from app.core.db import engine
 from app.models import DraftGarment, ProcessingJob, UploadPhoto, get_datetime_utc
 from app.pipeline import process_photo
@@ -18,6 +19,8 @@ MAX_ATTEMPTS = 3
 STUCK_AFTER = timedelta(minutes=10)
 POLL_SECONDS = 2
 SWEEP_SECONDS = 60
+# The file cleanup runs when the worker starts and then once a day.
+CLEANUP_SECONDS = 24 * 3600
 FAILED_MESSAGE = "We could not process this photo. Try uploading it again."
 
 
@@ -121,13 +124,31 @@ def run_next_job() -> bool:
         return True
 
 
+def run_nightly_cleanup() -> None:
+    """Delete unused image files; a failure is logged and never stops the worker."""
+    try:
+        with Session(engine) as session:
+            report = run_cleanup(session)
+        logger.info(
+            "cleanup deleted %s unused files; %s draft cutouts released",
+            report.files_deleted,
+            report.cutouts_released,
+        )
+    except Exception:
+        logger.exception("file cleanup failed")
+
+
 def main() -> None:
     """Requeue stuck jobs on startup and every minute, so a job left behind by a
-    crashed worker that restarted quickly is still picked up again."""
+    crashed worker that restarted quickly is still picked up again. Clean up
+    unused files on startup and once a day."""
     logging.basicConfig(level=logging.INFO)
     logger.info("worker started")
-    next_sweep = time.monotonic()
+    next_sweep = next_cleanup = time.monotonic()
     while True:
+        if time.monotonic() >= next_cleanup:
+            run_nightly_cleanup()
+            next_cleanup = time.monotonic() + CLEANUP_SECONDS
         if time.monotonic() >= next_sweep:
             with Session(engine) as session:
                 requeued = requeue_stuck_jobs(session)
