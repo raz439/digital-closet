@@ -316,6 +316,8 @@ export interface ClothingItem {
   style: Style | Style[];
   season: Season | Season[];
   image_url: string;
+  /** A small copy for closet cards; falls back to image_url. */
+  preview_url?: string;
   original_image_url?: string;
   high_quality_cutout_url?: string;
   background_removal_mode?: 'standard' | 'preserve_texture';

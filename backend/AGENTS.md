@@ -63,8 +63,10 @@ to `GET /media/{path}`, which serves the file without a login token until the
 link expires at a fixed hour boundary (one to two hours). Approving copies the
 draft's image into the item's `image_paths`; `POST /items/{id}/image` adds or
 replaces an item image (new file first, then the database, then the old file is
-deleted); deleting an item, or a user, deletes their files. Caddy refuses request
-bodies over 20 MB before they reach the backend.
+deleted); deleting an item, or a user, deletes their files. Each item also gets a
+`preview`, a WebP at most 400 px wide of the cutout (or else the photo), made
+whenever that image changes; `python -m app.backfill_previews` adds missing ones.
+Caddy refuses request bodies over 20 MB before they reach the backend.
 
 BE-9 adds saved looks and the calendar: the `outfit`, `outfit_item` and
 `calendar_entry` tables and the migration `c4d8e1f2a3b5` that creates them, with
@@ -80,10 +82,9 @@ each item's photo with `POST /items/{id}/image?kind=cutout` (FE-2), and saves lo
 and calendar days with the BE-9 routes.
 
 Still to do in Semester A: the frontend's upload and draft review screens, a real
-pipeline adapter that runs the ML models, image previews and the nightly file
-cleanup. Semester B adds the recommendation system and the AI chat. Not
-implemented yet, and not yet assigned to a semester: the vector extension and
-vector columns.
+pipeline adapter that runs the ML models, and the nightly file cleanup. Semester B
+adds the recommendation system and the AI chat. Not implemented yet, and not yet
+assigned to a semester: the vector extension and vector columns.
 
 ## Agreed architecture
 

@@ -14,6 +14,8 @@ from app.core.errors import FieldValidationError
 
 # Pillow format -> saved file extension. HEIC waits for a tested decoder.
 ALLOWED_FORMATS = {"JPEG": "jpg", "PNG": "png", "WEBP": "webp"}
+# Closet cards and looks show the preview; the full image stays for zooming in.
+PREVIEW_WIDTH = 400
 
 
 class UploadTooLargeError(Exception):
@@ -86,3 +88,29 @@ def save_file(folder: str, data: bytes, extension: str) -> str:
 
 def delete_file(relative_path: str) -> None:
     media_path(relative_path).unlink(missing_ok=True)
+
+
+def save_preview(relative_path: str) -> str | None:
+    """Save a WebP copy at most PREVIEW_WIDTH pixels wide (transparency kept)
+    and return its path, or None when the image cannot be read."""
+    try:
+        with Image.open(media_path(relative_path)) as image:
+            image.load()
+            preview = image.convert("RGBA" if "A" in image.getbands() else "RGB")
+    except OSError, ValueError:
+        return None
+    if preview.width > PREVIEW_WIDTH:
+        height = max(1, round(preview.height * PREVIEW_WIDTH / preview.width))
+        preview = preview.resize((PREVIEW_WIDTH, height), Image.Resampling.LANCZOS)
+    output = io.BytesIO()
+    preview.save(output, format="WEBP", quality=85)
+    return save_file("previews", output.getvalue(), "webp")
+
+
+def preview_source(image_paths: dict[str, object]) -> str | None:
+    """The image the closet shows: the cutout, or else the photo."""
+    for kind in ("cutout", "photo"):
+        path = image_paths.get(kind)
+        if isinstance(path, str):
+            return path
+    return None

@@ -19,7 +19,14 @@ from app.models import (
     ClothingItemUpdate,
     Message,
 )
-from app.storage import UploadTooLargeError, clean_photo, delete_file, save_file
+from app.storage import (
+    UploadTooLargeError,
+    clean_photo,
+    delete_file,
+    preview_source,
+    save_file,
+    save_preview,
+)
 from app.taxonomy import TaxonomyValidationError, validate_clothing_values
 
 router = APIRouter(prefix="/items", tags=["items"])
@@ -193,18 +200,26 @@ def upload_item_image(
             status_code=status.HTTP_413_CONTENT_TOO_LARGE,
             detail=f"The photo is larger than {megabytes} MB",
         )
-    # Save the new file first, point the item at it, then delete the old file.
-    new_path = save_file("items", cleaned, extension)
-    old_path = item.image_paths.get(kind)
-    item.image_paths = item.image_paths | {kind: new_path}
+    # Save the new files first, point the item at them, then delete the old ones.
+    new_paths = item.image_paths | {kind: save_file("items", cleaned, extension)}
+    if preview_source(new_paths) == new_paths[kind]:
+        preview = save_preview(new_paths[kind])
+        new_paths = {k: v for k, v in new_paths.items() if k != "preview"}
+        if preview:
+            new_paths["preview"] = preview
+    created = [p for k, p in new_paths.items() if p != item.image_paths.get(k)]
+    replaced = [p for k, p in item.image_paths.items() if new_paths.get(k) != p]
+    item.image_paths = new_paths
     session.add(item)
     try:
         session.commit()
     except Exception:
         session.rollback()
-        delete_file(new_path)
+        for path in created:
+            delete_file(path)
         raise
-    if isinstance(old_path, str):
-        delete_file(old_path)
+    for path in replaced:
+        if isinstance(path, str):
+            delete_file(path)
     session.refresh(item)
     return item
