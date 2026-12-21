@@ -66,6 +66,11 @@ replaces an item image (new file first, then the database, then the old file is
 deleted); deleting an item, or a user, deletes their files. Each item also gets a
 `preview`, a WebP at most 400 px wide of the cutout (or else the photo), made
 whenever that image changes; `python -m app.backfill_previews` adds missing ones.
+The worker runs the file cleanup (`app/cleanup.py`) when it starts and then once a
+day: drafts drop their cutout once approved or rejected, or after 30 days, and
+files under `MEDIA_ROOT` that no record points to are deleted once they are over
+an hour old (a route saves a new file before the database points to it).
+`python -m app.cleanup --dry-run` shows what it would delete.
 Caddy refuses request bodies over 20 MB before they reach the backend.
 
 BE-9 adds saved looks and the calendar: the `outfit`, `outfit_item` and
@@ -82,9 +87,10 @@ each item's photo with `POST /items/{id}/image?kind=cutout` (FE-2), and saves lo
 and calendar days with the BE-9 routes.
 
 Still to do in Semester A: the frontend's upload and draft review screens, a real
-pipeline adapter that runs the ML models, and the nightly file cleanup. Semester B
-adds the recommendation system and the AI chat. Not implemented yet, and not yet
-assigned to a semester: the vector extension and vector columns.
+pipeline adapter that runs the ML models, and the database backup (with BE-8 on
+the VM; agreed with Itay to settle how often then). Semester B adds the
+recommendation system and the AI chat. Not implemented yet, and not yet assigned
+to a semester: the vector extension and vector columns.
 
 ## Agreed architecture
 

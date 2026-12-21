@@ -1,0 +1,111 @@
+"""Nightly file cleanup. The worker runs it once a day; to see what it would
+delete without deleting anything:
+
+    docker compose exec backend python -m app.cleanup --dry-run
+
+1. A draft keeps its cutout until it is approved or rejected, or for 30 days.
+2. Files under MEDIA_ROOT that no record points to are deleted, once they are
+   over an hour old: routes save a new file before the database points to it,
+   so a younger file may still be on its way in.
+"""
+
+import argparse
+import logging
+import time
+from dataclasses import dataclass
+from datetime import timedelta
+
+from sqlmodel import Session, col, or_, select
+
+from app.core.config import settings
+from app.core.db import engine
+from app.models import ClothingItem, DraftGarment, UploadPhoto, get_datetime_utc
+
+logger = logging.getLogger(__name__)
+
+DRAFT_CUTOUT_DAYS = 30
+ORPHAN_GRACE_SECONDS = 3600
+
+
+@dataclass
+class CleanupReport:
+    cutouts_released: int = 0
+    files_deleted: int = 0
+    bytes_freed: int = 0
+
+
+def release_draft_cutouts(session: Session, *, dry_run: bool) -> list[str]:
+    """Forget cutouts of reviewed drafts and of drafts pending over 30 days;
+    their files are then deleted with the other unused files."""
+    cutoff = get_datetime_utc() - timedelta(days=DRAFT_CUTOUT_DAYS)
+    drafts = session.exec(
+        select(DraftGarment).where(
+            col(DraftGarment.cutout_path).is_not(None),
+            or_(
+                DraftGarment.review_state != "pending",
+                col(DraftGarment.created_at) < cutoff,
+            ),
+        )
+    ).all()
+    released = [d.cutout_path for d in drafts if d.cutout_path is not None]
+    if not dry_run:
+        for draft in drafts:
+            draft.cutout_path = None
+            session.add(draft)
+        session.commit()
+    return released
+
+
+def referenced_paths(session: Session) -> set[str]:
+    paths = set(session.exec(select(UploadPhoto.original_file_path)).all())
+    paths.update(
+        path
+        for path in session.exec(select(DraftGarment.cutout_path)).all()
+        if path is not None
+    )
+    for image_paths in session.exec(select(ClothingItem.image_paths)).all():
+        paths.update(p for p in image_paths.values() if isinstance(p, str))
+    return paths
+
+
+def run_cleanup(session: Session, *, dry_run: bool = False) -> CleanupReport:
+    report = CleanupReport()
+    released = release_draft_cutouts(session, dry_run=dry_run)
+    report.cutouts_released = len(released)
+    # Read the records before listing files: a file saved after this read is
+    # younger than the grace period, so it is never deleted by mistake.
+    keep = referenced_paths(session) - set(released)
+    too_new = time.time() - ORPHAN_GRACE_SECONDS
+    root = settings.MEDIA_ROOT
+    for path in root.rglob("*"):
+        if not path.is_file() or path.relative_to(root).as_posix() in keep:
+            continue
+        stat = path.stat()
+        if stat.st_mtime > too_new:
+            continue
+        report.files_deleted += 1
+        report.bytes_freed += stat.st_size
+        if not dry_run:
+            path.unlink(missing_ok=True)
+    return report
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--dry-run", action="store_true", help="delete nothing")
+    args = parser.parse_args()
+    logging.basicConfig(level=logging.INFO)
+    with Session(engine) as session:
+        report = run_cleanup(session, dry_run=args.dry_run)
+    verb = "would delete" if args.dry_run else "deleted"
+    logger.info(
+        "%s %s unused files (%.1f MB); %s draft cutouts released",
+        verb,
+        report.files_deleted,
+        report.bytes_freed / 1_000_000,
+        report.cutouts_released,
+    )
+
+
+if __name__ == "__main__":
+    main()
