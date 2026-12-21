@@ -12,14 +12,15 @@ Before changing anything in backend/, read backend/AGENTS.md.
 
 ## Current architecture
 
-The app runs locally. Today the frontend stores items and outfits in localStorage
-and images in IndexedDB, and a separate Python ML server returns predictions. The
-FastAPI backend is not yet integrated with either.
+The app runs locally. Login, sign-up, closet items and their photos, saved looks and
+the calendar use the FastAPI backend and PostgreSQL. A separate Python ML server
+returns category and color predictions.
 
-Browser storage is temporary. In the agreed design, items live in PostgreSQL and
-image files on the server disk, served through short-lived signed links, and the
-frontend switches to the backend API in the FE tasks. Saved looks and the calendar
-stay in the browser in Semester A. Importing old browser data waits for Semester B.
+Browser storage is temporary. By the end of Semester A the app is a complete
+working system on the server: items, photos and their processing pipeline, saved
+looks and the calendar live in PostgreSQL, with image files on the server disk
+served through short-lived signed links. Semester B adds the recommendation system
+and the AI chat. Importing old browser data waits for Semester B.
 
 ## Local ports
 
@@ -31,7 +32,8 @@ stay in the browser in Semester A. Importing old browser data waits for Semester
 | 8080 | Caddy, forwards `/api` to the backend | `docker compose up` |
 
 The frontend reaches the ML server through the Vite proxy for
-`/api/category-prediction` and `/api/color-prediction`. See [backend/AGENTS.md](backend/AGENTS.md)
+`/api/category-prediction` and `/api/color-prediction`, and the backend through
+the Vite proxy for `/api/v1`, which goes to Caddy on port 8080. See [backend/AGENTS.md](backend/AGENTS.md)
 for backend architecture, agreed plans, rules and the backend checklist.
 
 ## Repo map
@@ -39,7 +41,7 @@ for backend architecture, agreed plans, rules and the backend checklist.
 | Path | What is in it |
 | --- | --- |
 | `frontend/` | The React + TypeScript + Vite app, and its taxonomy check scripts |
-| `backend/` | FastAPI user/authentication API, SQLModel schemas and models, Alembic migrations, worker and backend tests |
+| `backend/` | FastAPI API (accounts, closet items, photo uploads, drafts, signed image links, saved looks and the calendar), SQLModel schemas and models, Alembic migrations, the photo-processing worker and backend tests |
 | `ml/` | Dataset metadata, experiments, model contracts and Python ML scripts. TensorFlow today, moving to PyTorch |
 | `docs/api-contract.md` | The backend routes the frontend uses, their answers and the shared error shape |
 | `scripts/` | `start-ml-backend.mjs`, which starts the local Python ML server |
@@ -79,10 +81,13 @@ from step 2.
 1. `npm ci`
 2. `npm run format`
 3. `npm run check` (format:check, lint, typecheck, verify, build)
-4. `npm run dev`, then try the screens you changed at http://localhost:5173.
+4. `npm run test:e2e`, which CI also runs. It fakes the backend's answers, so
+   when the app starts calling a new backend route on load, fake it in
+   `e2e/app.spec.ts` too.
+5. `npm run dev`, then try the screens you changed at http://localhost:5173.
    If you cannot open a browser, write "Not tried in the browser" instead.
-5. Commit, push your branch and open a pull request into `main`. In the pull
-   request, write what you tried in step 4.
+6. Commit, push your branch and open a pull request into `main`. In the pull
+   request, write what you tried in step 5.
 
 ## Backend: before you say a task is done or open a pull request
 
@@ -113,15 +118,17 @@ A new check goes in both places: the script (`scripts/check.sh` or
 - Never push to `main`. Every change goes through a branch and a pull request.
 - One branch per task, named by type: `feature/...`, `fix/...`, `refactor/...`, `chore/...`.
 - Keep pull requests small and about one thing, ideally under 400 changed lines.
-- Never commit secrets (`.env`), model files or datasets. Models and data
-  live on Hugging Face.
+- Never commit secrets (`.env`), model files or datasets.
 - Itay is responsible for GitHub Actions; do not implement that task here.
 
 ## Not decided yet
 
 - Linting for `ml/` Python. It is not linted yet; add Ruff for `ml/` once the
   ML code settles.
-- University VM details and access to the required models.
+- How the app is deployed to the university VM (armoire.cis.bgu.ac.il). Only port
+  443 is open to the internet, and managing the VM needs the BGU VPN.
+- Access to the required models, and where model files and datasets are stored
+  and shared.
 - ML model choice and evaluation rules: which models, metrics and pass thresholds.
 
 Ask the team instead of guessing. Record each decision in this file, or in a

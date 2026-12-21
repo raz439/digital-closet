@@ -2,7 +2,7 @@
 
 Read the shared [root instructions](../AGENTS.md) first. See the
 [backend README](README.md) for the folder map and template origin, and the
-[root README](../README.md#be-1-backend-skeleton) for setup and environment variables.
+[root README](../README.md#backend) for setup and environment variables.
 
 ## Current status
 
@@ -34,7 +34,7 @@ from the handlers in `app/core/errors.py`. Routes raise `HTTPException` as usual
 frontend-facing routes and error codes are listed in
 [docs/api-contract.md](../docs/api-contract.md); update it with any change to them.
 
-BE-5 (in progress) adds photo uploads: `POST /photo-uploads/` checks the image
+BE-5 adds photo uploads: `POST /photo-uploads/` checks the image
 with Pillow, turns it upright, strips metadata and saves it under a random name in
 `settings.MEDIA_ROOT` (`app/storage.py`); Compose mounts the `media_data` volume
 there for the backend and the worker. Each upload creates one queued
@@ -44,14 +44,16 @@ The worker (`app/worker.py`) claims the oldest queued job with
 transaction, then saves the drafts and sets the job to `ready_for_review` in one
 commit. A failure requeues the job until its third attempt, then marks it
 `failed` with a user-safe message. On startup it requeues jobs stuck in
-processing for over 10 minutes. `PIPELINE_ADAPTER` picks the adapter; only
-`fake` (one made-up draft after `FAKE_PIPELINE_SECONDS`, the default) or
-`ml_server` (BE-7): the worker sends the photo, at most 1024 px, to our ML server
-(`npm run dev:ml` on the laptop, reached from Docker as `ML_SERVER_URL`,
-`http://host.docker.internal:8001`) and builds one draft from its category and
-colors. A category failure fails the attempt; a color failure only adds a warning.
-Type and details are left for the user. On a laptop CPU the color step takes about
-a minute (it removes the background first), so a draft takes about 60 seconds.
+processing for over 10 minutes, and repeats that every minute, so a worker that
+crashes and restarts quickly does not leave its job stuck. `PIPELINE_ADAPTER`
+picks the adapter: `fake` (one made-up draft after `FAKE_PIPELINE_SECONDS`, the
+default) or `ml_server` (BE-7): the worker sends the photo, at most 1024 px, to
+our ML server (`npm run dev:ml` on the laptop, reached from Docker as
+`ML_SERVER_URL`, `http://host.docker.internal:8001`) and builds one draft from its
+category and colors. A category failure fails the attempt; a color failure only
+adds a warning. Type and details are left for the user. On a laptop CPU the color
+step takes about a minute (it removes the background first), so a draft takes
+about 60 seconds.
 Draft routes (`app/api/routes/drafts.py`) list, read and edit the user's drafts
 and approve or reject them. Approving locks the draft row, checks the merged
 values against the taxonomy, sets the draft `approved` and inserts the item in
@@ -61,14 +63,29 @@ to `GET /media/{path}`, which serves the file without a login token until the
 link expires at a fixed hour boundary (one to two hours). Approving copies the
 draft's image into the item's `image_paths`; `POST /items/{id}/image` adds or
 replaces an item image (new file first, then the database, then the old file is
-deleted); deleting an item deletes its files.
+deleted); deleting an item, or a user, deletes their files. Caddy refuses request
+bodies over 20 MB before they reach the backend.
 
-Not implemented yet: image previews and the nightly file cleanup, the
-vector extension and vector columns. The backend is not yet integrated with the
-ML pipeline, and the frontend uses it only for login and the closet (FE-1;
-photos still stay in the browser).
+BE-9 adds saved looks and the calendar: the `outfit`, `outfit_item` and
+`calendar_entry` tables and the migration `c4d8e1f2a3b5` that creates them, with
+routes in `app/api/routes/outfits.py` and `app/api/routes/calendar.py`. Saving a
+look replaces all its pieces; every piece must be a different item from the user's
+own closet, checked in the route while those item rows are locked until the
+commit. Deleting a garment deletes its `outfit_item` rows (`ON DELETE CASCADE`), so
+it leaves every look but the looks stay. A calendar entry belongs to its look's
+owner, and `uq_calendar_entry_outfit_id_day` keeps a look to once per day.
 
-## Agreed architecture, not implemented yet
+The frontend uses the backend for login, sign-up and closet items (FE-1), saves
+each item's photo with `POST /items/{id}/image?kind=cutout` (FE-2), and saves looks
+and calendar days with the BE-9 routes.
+
+Still to do in Semester A: the frontend's upload and draft review screens, a real
+pipeline adapter that runs the ML models, image previews and the nightly file
+cleanup. Semester B adds the recommendation system and the AI chat. Not
+implemented yet, and not yet assigned to a semester: the vector extension and
+vector columns.
+
+## Agreed architecture
 
 These decisions come from the team's final backend design (part 1). Record new
 backend decisions in this file, in the pull request that settles them.
@@ -77,8 +94,9 @@ Images are stored as private files on the server disk and accessed through
 short-lived signed links (implemented in BE-5).
 
 Workers claim jobs from a PostgreSQL jobs table using `FOR UPDATE SKIP LOCKED`.
-Jobs allow up to 3 attempts. On startup, each worker requeues jobs stuck in
-processing for over 10 minutes. Do not add Redis or Celery. (Implemented in BE-5.)
+Jobs allow up to 3 attempts. On startup and then every minute, each worker
+requeues jobs stuck in processing for over 10 minutes. Do not add Redis or
+Celery. (Implemented in BE-5.)
 
 `processing_job.upload_id` is unique, so each photo has at most one job. Agreed in
 BE-5 (Itay's BE-2 review question): one processing job per upload; a photo with

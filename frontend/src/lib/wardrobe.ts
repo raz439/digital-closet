@@ -358,8 +358,6 @@ export interface OutfitItem {
   scale?: number;
   zIndex?: number;
   rotation?: number;
-  snapshot_image_ref?: string;
-  snapshot_category?: Category;
   clothing_items?: ClothingItem;
 }
 
@@ -692,129 +690,18 @@ export function deleteLocalItem(id: string): boolean {
   return true;
 }
 
-// LocalStorage operations for outfits
-export function getLocalOutfits(): Outfit[] {
-  try {
-    const data = localStorage.getItem(OUTFITS_KEY);
-    return data ? JSON.parse(data) : [];
-  } catch (error) {
-    console.error('Error loading outfits from localStorage:', error);
-    return [];
-  }
-}
-
-export function saveLocalOutfits(outfits: Outfit[]): void {
-  try {
-    localStorage.setItem(OUTFITS_KEY, JSON.stringify(outfits));
-  } catch (error) {
-    console.error('Error saving outfits to localStorage:', error);
-    throw error;
-  }
-}
-
-export function addLocalOutfit(
-  name: string,
-  occasion: Occasion,
-  season: Season,
-  itemIds: string[],
-  layouts: Record<
-    string,
-    { x: number; y: number; scale: number; zIndex: number; rotation: number }
-  > = {},
-  snapshots: Record<string, { imageRef: string; category: Category }> = {},
-): Outfit {
-  const outfits = getLocalOutfits();
-  const newOutfit: Outfit = {
-    id: generateId(),
-    user_id: null,
-    name,
-    occasion,
-    season,
-    created_at: new Date().toISOString(),
-    outfit_items: itemIds.map((clothing_item_id, position) => {
-      const layout = layouts[clothing_item_id];
-      const snapshot = snapshots[clothing_item_id];
-      return {
-        id: generateId(),
-        outfit_id: '', // Will be set after creation
-        clothing_item_id,
-        position,
-        ...(layout ? layout : {}),
-        ...(snapshot
-          ? { snapshot_image_ref: snapshot.imageRef, snapshot_category: snapshot.category }
-          : {}),
-      };
-    }),
-  };
-  // Update outfit_items with the correct outfit_id
-  newOutfit.outfit_items = newOutfit.outfit_items!.map((oi) => ({
-    ...oi,
-    outfit_id: newOutfit.id,
-  }));
-  outfits.unshift(newOutfit);
-  saveLocalOutfits(outfits);
-  return newOutfit;
-}
-
-export function updateLocalOutfit(
-  id: string,
-  name: string,
-  occasion: Occasion,
-  season: Season,
-  itemIds: string[],
-  layouts: Record<
-    string,
-    { x: number; y: number; scale: number; zIndex: number; rotation: number }
-  > = {},
-  snapshots: Record<string, { imageRef: string; category: Category }> = {},
-): Outfit | null {
-  const outfits = getLocalOutfits();
-  const index = outfits.findIndex((outfit) => outfit.id === id);
-  if (index === -1) return null;
-
-  const existing = outfits[index];
-  const existingItems = new Map(
-    (existing.outfit_items ?? []).map((outfitItem) => [outfitItem.clothing_item_id, outfitItem]),
+/**
+ * Images of looks saved by the older, browser-only version of the app. Those
+ * looks stay in this browser until they can be imported, so their images are
+ * kept when unused images are cleaned up.
+ */
+export function getBrowserLookImageReferences(): string[] {
+  const looks = JSON.parse(localStorage.getItem(OUTFITS_KEY) ?? '[]') as {
+    outfit_items?: { snapshot_image_ref?: string }[];
+  }[];
+  return looks.flatMap((look) =>
+    (look.outfit_items ?? []).flatMap((piece) =>
+      piece.snapshot_image_ref ? [piece.snapshot_image_ref] : [],
+    ),
   );
-  const updated: Outfit = {
-    ...existing,
-    name,
-    occasion,
-    season,
-    outfit_items: itemIds.map((clothing_item_id, position) => {
-      const previous = existingItems.get(clothing_item_id);
-      const layout = layouts[clothing_item_id];
-      const snapshot = snapshots[clothing_item_id];
-      return {
-        id: previous?.id ?? generateId(),
-        outfit_id: id,
-        clothing_item_id,
-        position,
-        ...(layout ?? {}),
-        ...(snapshot
-          ? { snapshot_image_ref: snapshot.imageRef, snapshot_category: snapshot.category }
-          : previous?.snapshot_image_ref && previous.snapshot_category
-            ? {
-                snapshot_image_ref: previous.snapshot_image_ref,
-                snapshot_category: previous.snapshot_category,
-              }
-            : {}),
-      };
-    }),
-  };
-
-  outfits[index] = updated;
-  saveLocalOutfits(outfits);
-  return updated;
-}
-
-export function deleteLocalOutfit(id: string): boolean {
-  const outfits = getLocalOutfits();
-  const filteredOutfits = outfits.filter((outfit) => outfit.id !== id);
-  if (filteredOutfits.length === outfits.length) {
-    console.error('Outfit not found for deletion:', id);
-    return false;
-  }
-  saveLocalOutfits(filteredOutfits);
-  return true;
 }

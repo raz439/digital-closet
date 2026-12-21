@@ -17,7 +17,8 @@ If you could not open the app in a browser, write "Not tried in the browser". --
 
 ## Before you ask for a review
 
-- [ ] `npm run check` passes (run it from `frontend/`; the full steps are in `AGENTS.md`)
+- [ ] The checklist in `AGENTS.md` passes: `npm run check` and `npm run test:e2e` for the
+      frontend, `scripts/check.sh` for the backend
 - [ ] This pull request does one thing and is under about 400 changed lines
       (GitHub shows the count at the top of the "Files changed" tab)
 - [ ] No passwords, API keys, `.env` files, model files or datasets are included

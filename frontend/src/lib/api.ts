@@ -36,6 +36,7 @@ interface RequestOptions {
   method?: string;
   json?: unknown;
   form?: Record<string, string>;
+  file?: Blob;
 }
 
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
@@ -46,6 +47,9 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     body = JSON.stringify(options.json);
   } else if (options.form) {
     body = new URLSearchParams(options.form);
+  } else if (options.file) {
+    body = new FormData();
+    body.append('file', options.file);
   }
   const token = getStoredToken();
   if (token) headers.Authorization = `Bearer ${token}`;

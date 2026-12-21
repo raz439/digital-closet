@@ -113,11 +113,7 @@ export function OutfitBuilder({
     (a, b) => a.position - b.position,
   );
   const savedInitialIds = initialOutfitItems
-    .filter(
-      (outfitItem) =>
-        allItems.some((item) => item.id === outfitItem.clothing_item_id) ||
-        Boolean(outfitItem.snapshot_image_ref && outfitItem.snapshot_category),
-    )
+    .filter((outfitItem) => allItems.some((item) => item.id === outfitItem.clothing_item_id))
     .map((outfitItem) => outfitItem.clothing_item_id);
   const validSuggestedIds = initialItemIds.filter((id) => allItems.some((item) => item.id === id));
   const initialIds = !existingOutfit
@@ -137,9 +133,8 @@ export function OutfitBuilder({
     initialOutfitItems.reduce<Record<string, OutfitCanvasLayout>>(
       (current, outfitItem, index) => {
         if (!initialIds.includes(outfitItem.clothing_item_id)) return current;
-        const liveItem = allItems.find((item) => item.id === outfitItem.clothing_item_id);
-        const category = liveItem?.category ?? outfitItem.snapshot_category!;
-        const fallback = getDefaultOutfitLayoutForCategory(category, index);
+        const liveItem = allItems.find((item) => item.id === outfitItem.clothing_item_id)!;
+        const fallback = getDefaultOutfitLayoutForCategory(liveItem.category, index);
         current[outfitItem.clothing_item_id] = {
           x: Number.isFinite(outfitItem.x) ? outfitItem.x! : fallback.x,
           y: Number.isFinite(outfitItem.y) ? outfitItem.y! : fallback.y,
@@ -239,18 +234,6 @@ export function OutfitBuilder({
           category: normalizeCategory(item.category),
           sub_category: item.sub_category,
           isWhite: hasWhiteColor(item.colors, item.color),
-        };
-      }
-      const savedItem = initialOutfitItems.find((candidate) => candidate.clothing_item_id === id);
-      if (savedItem?.snapshot_image_ref && savedItem.snapshot_category) {
-        return {
-          id,
-          name: 'Saved wardrobe piece',
-          imageUrl: savedItem.snapshot_image_ref,
-          fallbackImageUrl: undefined,
-          category: normalizeCategory(savedItem.snapshot_category),
-          sub_category: undefined,
-          isWhite: false,
         };
       }
       return null;

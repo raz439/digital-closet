@@ -12,7 +12,6 @@ const DATABASE_NAME = 'digital-closet';
 const DATABASE_VERSION = 1;
 const IMAGE_STORE = 'wardrobe-images';
 const REFERENCE_PREFIX = 'indexeddb:';
-const LOOK_SNAPSHOT_PREFIX = 'look-snapshot:';
 
 export interface VisibleImageBounds {
   x: number;
@@ -136,8 +135,8 @@ export function getReferencedImageIds(
 
 /**
  * Removes stored images that are no longer referenced by wardrobe metadata.
- * Callers may provide saved-look snapshot references because snapshots share
- * the same IndexedDB object store and must survive wardrobe-item deletion.
+ * Callers may provide other references to keep, such as the pictures of looks
+ * saved by the older, browser-only version of the app.
  */
 export async function cleanupOrphanedImages(
   items: ClothingItem[],
@@ -189,14 +188,6 @@ export async function cleanupOrphanedImages(
 
 export function createImageReference(imageId: string): string {
   return `${REFERENCE_PREFIX}${imageId}`;
-}
-
-export function getLookSnapshotImageId(clothingItemId: string): string {
-  return `${LOOK_SNAPSHOT_PREFIX}${clothingItemId}`;
-}
-
-export function createLookSnapshotReference(clothingItemId: string): string {
-  return createImageReference(getLookSnapshotImageId(clothingItemId));
 }
 
 export async function resolveImageDataForSnapshot(

@@ -126,8 +126,7 @@ def delete_user_me(session: SessionDep, current_user: CurrentUser) -> Any:
         raise HTTPException(
             status_code=403, detail="Super users are not allowed to delete themselves"
         )
-    session.delete(current_user)
-    session.commit()
+    crud.delete_user(session=session, user=current_user)
     return Message(message="User deleted successfully")
 
 
@@ -213,6 +212,5 @@ def delete_user(
         raise HTTPException(
             status_code=403, detail="Super users are not allowed to delete themselves"
         )
-    session.delete(user)
-    session.commit()
+    crud.delete_user(session=session, user=user)
     return Message(message="User deleted successfully")

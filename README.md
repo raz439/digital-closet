@@ -22,9 +22,9 @@ ML predictions are suggestions only. Users can review and change generated tags 
 ## Current Architecture
 
 - **Frontend:** React, Vite, and TypeScript under `frontend/`
-- **BE-1 skeleton:** Independent FastAPI service under `backend/`, with email/password JWT authentication, PostgreSQL 18 from the pgvector image, a worker and Caddy in root Docker Compose
-- **Item and outfit metadata:** Browser `localStorage` (temporary, see below)
-- **Wardrobe images:** Browser IndexedDB (temporary, see below)
+- **Backend:** FastAPI service under `backend/`, with email/password JWT authentication, closet items, photo uploads, drafts, signed image links, saved looks and the calendar; PostgreSQL 18 from the pgvector image, a worker and Caddy in root Docker Compose
+- **Closet items and their photos:** PostgreSQL and the server disk, through the backend
+- **Saved looks and the calendar:** PostgreSQL, through the backend
 - **Image processing:** Runs primarily in the browser, including compression, cutout processing, and background removal
 - **ML inference:** A local Python service provides category and color prediction endpoints
 - **Development orchestration:** `scripts/start-ml-backend.mjs` starts the Python service as part of the combined local workflow
@@ -34,14 +34,16 @@ The Vite development server proxies category and color prediction requests to th
 The FastAPI backend uses port `8000`, so both can run at the same time. See the
 [port table](AGENTS.md#local-ports).
 
-Browser storage is temporary. In the agreed design, items live in PostgreSQL and image
-files on the server disk, served through short-lived signed links, and the frontend
-switches to the backend API in the FE tasks. Saved looks and the calendar stay in the
-browser in Semester A. Importing old browser data waits for Semester B.
+Browser storage is temporary. By the end of Semester A the app is a complete working
+system on the server: items, photos and their processing pipeline, saved looks and the
+calendar live in PostgreSQL, with image files on the server disk served through
+short-lived signed links. Semester B adds the recommendation system and the AI chat.
+Importing old browser data waits for Semester B.
 
-The BE-1 backend is not yet connected to the frontend or ML pipeline. The agreed
-job architecture is a PostgreSQL jobs table and a separate worker, without Redis
-or Celery. The current worker only logs; the jobs table and execution are future work.
+The frontend uses the backend for login, sign-up, closet items, saved looks and the
+calendar. Photo processing
+runs through a PostgreSQL jobs table and a separate worker, without Redis or Celery;
+the worker's analysis is a placeholder until the ML models are connected.
 Deployment to the university VM is planned, with Supabase only as a fallback if
 the VM is unavailable. Neither deployment nor the fallback is implemented here.
 
@@ -53,11 +55,14 @@ and [ml/README.md](ml/README.md) for ML-specific guidance. Frontend components l
 `frontend/src/components/`; storage, image processing and ML clients are in
 `frontend/src/lib/`, and taxonomy checks are in `frontend/scripts/`.
 
-## BE-1 Backend Skeleton
+## Backend
 
-`backend/` provides user registration, JWT login and user management. It does not
-yet connect the wardrobe frontend or ML service to PostgreSQL. Browser data stays
-where it is. See [backend/README.md](backend/README.md) for the pinned template
+`backend/` provides accounts, closet items, photo uploads, drafts, signed image
+links, saved looks and the calendar. The frontend uses it for login, sign-up, closet
+items and their photos, saved looks and the calendar. Looks and calendar days saved
+by the older, browser-only version stay in that browser until they can be imported
+in Semester B. The backend does not call the ML server
+yet. See [backend/README.md](backend/README.md) for the pinned template
 origin and folder map, and [backend/AGENTS.md](backend/AGENTS.md) for backend
 architecture and rules.
 
@@ -67,7 +72,7 @@ Use Docker Desktop on Windows/macOS (Linux containers on Windows), or Docker Eng
 with Compose on Linux. Run the following commands from the repository root. Python
 3.14 is included in the backend image; local Python is not required for Docker setup.
 
-If a root `.env` exists, **do not copy `.env.example` over it.** Merge only the BE-1
+If a root `.env` exists, **do not copy `.env.example` over it.** Merge only the
 settings that are missing, preserving existing entries.
 Replace the example password/secret placeholders; the backend rejects placeholders.
 For a new clone only, create `.env` from the example if no `.env` exists.
@@ -105,8 +110,9 @@ curl --fail http://localhost:8080/api/health
 
 API documentation is at http://localhost:8000/docs. Caddy listens on localhost:8080 and forwards `/api` and
 `/api/*` unchanged to the backend; other paths return 404. There is no frontend
-container. The worker uses the backend image and logs `waiting for jobs` every five
-seconds. It has no queue, database access or processing logic yet.
+container. The worker uses the backend image and processes photo jobs from the
+`processing_job` table; its analysis is a placeholder until the ML models are
+connected.
 
 The database uses `pgvector/pgvector:0.8.7-pg18`, has no published host port, and stores
 data in the `postgres_data` named volume mounted at `/var/lib/postgresql` (the PG18
@@ -162,7 +168,8 @@ All routes below are under `/api/v1`:
 - `GET /users/{user_id}`: own account or administrator access.
 
 Email sending, password recovery/reset links, the template's private test endpoint,
-and example item routes are removed. No email verification or refresh-token flow is
+and the template's example item routes are removed. The closet, photo upload, draft,
+image, saved look and calendar routes are listed in [docs/api-contract.md](docs/api-contract.md). No email verification or refresh-token flow is
 implemented. The inherited JWT lifetime remains configurable.
 
 ### Backend checks and disposable test database
@@ -180,8 +187,8 @@ Choose the tools for the part you are running:
 - Node.js 24 (pinned in `frontend/.nvmrc`; with nvm, run `nvm use` inside `frontend/`)
 - npm
 - Python 3.12 for the local ML service, in the root `.venv-type-v2/` environment
-- Python 3.14 and uv for host-side BE-1 development, in `backend/.venv/`
-- Docker with Compose for the BE-1 stack; its image includes Python 3.14
+- Python 3.14 and uv for host-side backend development, in `backend/.venv/`
+- Docker with Compose for the backend stack; its image includes Python 3.14
 - Git
 
 ## Frontend Setup
@@ -205,7 +212,7 @@ This opens the Vite frontend on port `5173`. Local ML suggestions will not work 
 ## Frontend and ML Setup (Python 3.12)
 
 The combined frontend/ML command expects `.venv-type-v2` at the repository root.
-This is separate from the BE-1 environment in `backend/.venv/`; do not share their
+This is separate from the backend environment in `backend/.venv/`; do not share their
 dependencies. In the following commands, `python` must resolve to Python 3.12.
 
 Create and prepare it in Windows PowerShell:
@@ -272,12 +279,12 @@ in your editor.
 
 ## Current ML Status
 
-- The deployed broad category model is integrated into the local backend.
-- The canonical RGB13 color mapper is integrated into the local backend.
-- The Add Item and replacement-image flows can request category and color suggestions from the backend.
-- Additional category and type model experiments exist under `ml/models/` and `ml/scripts/`, but they are not necessarily deployed.
+- The broad category model in use is served by the local ML server.
+- The canonical RGB13 color mapper is served by the local ML server.
+- The Add Item and replacement-image flows can request category and color suggestions from the ML server.
+- Additional category and type model experiments exist under `ml/models/` and `ml/scripts/`, but they are not necessarily in use.
 - `ml/experiments/` contains development sets, frozen evaluation definitions, holdouts, and generated experiment outputs.
-- Experiment names such as `v2`, `current`, and `final` include historical context. Check the active backend paths and experiment ground truth before assuming that a model or output is current.
+- Experiment names such as `v2`, `current`, and `final` include historical context. Check the ML server's model paths and experiment ground truth before assuming that a model or output is current.
 
 ## Important Local-Only Files
 
@@ -314,7 +321,7 @@ Before committing, review `git status` and verify that canonical workbooks or ma
 
 ## First-Time Frontend and ML Checklist
 
-For BE-1, use the separate Docker setup and backend checks above.
+For the backend, use the separate Docker setup and backend checks above.
 
 - [ ] Clone the repository.
 - [ ] Run `npm ci` inside `frontend/`.

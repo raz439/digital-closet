@@ -118,3 +118,16 @@ def test_main_requeues_then_polls_every_two_seconds() -> None:
             worker.main()
     requeue.assert_called_once()
     sleep.assert_called_once_with(2)
+
+
+def test_main_requeues_stuck_jobs_every_minute() -> None:
+    # Calls: start, then each loop check, then after each sweep.
+    clock = iter([0, 0, 0, 30, 61, 61])
+    with (
+        patch("app.worker.time.monotonic", side_effect=lambda: next(clock)),
+        patch("app.worker.requeue_stuck_jobs", return_value=0) as requeue,
+        patch("app.worker.run_next_job", side_effect=[True, True, KeyboardInterrupt]),
+    ):
+        with pytest.raises(KeyboardInterrupt):
+            worker.main()
+    assert requeue.call_count == 2

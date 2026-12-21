@@ -1,10 +1,23 @@
 import uuid
+from collections.abc import Sequence
 from typing import Any
 
-from sqlmodel import Session, select
+from sqlmodel import Session, col, select
 
 from app.core.security import get_password_hash, verify_password
-from app.models import ClothingItem, User, UserCreate, UserUpdate
+from app.models import (
+    ClothingItem,
+    DraftGarment,
+    Outfit,
+    OutfitItem,
+    OutfitItemPublic,
+    OutfitPublic,
+    UploadPhoto,
+    User,
+    UserCreate,
+    UserUpdate,
+)
+from app.storage import delete_file
 
 
 def create_user(*, session: Session, user_create: UserCreate) -> User:
@@ -68,3 +81,71 @@ def get_owned_clothing_item(
         ClothingItem.id == item_id, ClothingItem.owner_id == owner_id
     )
     return session.exec(statement).first()
+
+
+def get_owned_outfit(
+    *,
+    session: Session,
+    owner_id: uuid.UUID,
+    outfit_id: uuid.UUID,
+    for_update: bool = False,
+) -> Outfit | None:
+    """Return the look only if it belongs to owner_id, locked when for_update."""
+    statement = select(Outfit).where(
+        Outfit.id == outfit_id, Outfit.owner_id == owner_id
+    )
+    if for_update:
+        statement = statement.with_for_update()
+    return session.exec(statement).first()
+
+
+def outfits_public(
+    *, session: Session, outfits: Sequence[Outfit]
+) -> list[OutfitPublic]:
+    """The looks with their pieces, in position order."""
+    pieces = session.exec(
+        select(OutfitItem)
+        .where(col(OutfitItem.outfit_id).in_([outfit.id for outfit in outfits]))
+        .order_by(col(OutfitItem.position))
+    ).all()
+    by_outfit: dict[uuid.UUID, list[OutfitItemPublic]] = {}
+    for piece in pieces:
+        by_outfit.setdefault(piece.outfit_id, []).append(
+            OutfitItemPublic.model_validate(piece)
+        )
+    return [
+        OutfitPublic.model_validate(
+            outfit, update={"items": by_outfit.get(outfit.id, [])}
+        )
+        for outfit in outfits
+    ]
+
+
+def owned_file_paths(*, session: Session, owner_id: uuid.UUID) -> list[str]:
+    """Paths under MEDIA_ROOT of every image file the user owns."""
+    originals = session.exec(
+        select(UploadPhoto.original_file_path).where(UploadPhoto.owner_id == owner_id)
+    ).all()
+    cutouts = session.exec(
+        select(DraftGarment.cutout_path).where(
+            DraftGarment.owner_id == owner_id,
+            col(DraftGarment.cutout_path).is_not(None),
+        )
+    ).all()
+    item_images = session.exec(
+        select(ClothingItem.image_paths).where(ClothingItem.owner_id == owner_id)
+    ).all()
+    return [
+        *originals,
+        *(path for path in cutouts if path is not None),
+        *(p for paths in item_images for p in paths.values() if isinstance(p, str)),
+    ]
+
+
+def delete_user(*, session: Session, user: User) -> None:
+    """Delete the user and their rows (the database cascades), then their files."""
+    paths = owned_file_paths(session=session, owner_id=user.id)
+    session.delete(user)
+    session.commit()
+    for path in paths:
+        delete_file(path)
