@@ -13,6 +13,8 @@ x-backend-environment: &backend-environment
   POSTGRES_DB: ${POSTGRES_DB:-digital_closet}
   FRONTEND_HOST: ${FRONTEND_HOST:-http://localhost:5173}
   ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-11520}
+  PIPELINE_ADAPTER: ${PIPELINE_ADAPTER:-fake}
+  ML_SERVER_URL: ${ML_SERVER_URL:-http://host.docker.internal:8001}
 
 services:
   db:
@@ -65,6 +67,9 @@ services:
         taxonomy: ./taxonomy
     environment: *backend-environment
     command: ["python", "-m", "app.worker"]
+    extra_hosts:
+      # Reach the ML server that runs on the laptop itself (npm run dev:ml).
+      - "host.docker.internal:host-gateway"
     volumes:
       - media_data:/data/media
     depends_on:

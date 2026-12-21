@@ -45,7 +45,13 @@ transaction, then saves the drafts and sets the job to `ready_for_review` in one
 commit. A failure requeues the job until its third attempt, then marks it
 `failed` with a user-safe message. On startup it requeues jobs stuck in
 processing for over 10 minutes. `PIPELINE_ADAPTER` picks the adapter; only
-`fake` exists (one made-up draft after `FAKE_PIPELINE_SECONDS`).
+`fake` (one made-up draft after `FAKE_PIPELINE_SECONDS`, the default) or
+`ml_server` (BE-7): the worker sends the photo, at most 1024 px, to our ML server
+(`npm run dev:ml` on the laptop, reached from Docker as `ML_SERVER_URL`,
+`http://host.docker.internal:8001`) and builds one draft from its category and
+colors. A category failure fails the attempt; a color failure only adds a warning.
+Type and details are left for the user. On a laptop CPU the color step takes about
+a minute (it removes the background first), so a draft takes about 60 seconds.
 Draft routes (`app/api/routes/drafts.py`) list, read and edit the user's drafts
 and approve or reject them. Approving locks the draft row, checks the merged
 values against the taxonomy, sets the draft `approved` and inserts the item in
