@@ -1,25 +1,15 @@
-import { useRef } from 'react';
-import { Shirt, Layers, Plus, LogOut } from 'lucide-react';
+import { Shirt, Layers, Plus, Settings, LogOut } from 'lucide-react';
 import { useAuth } from '../lib/auth';
 
-type View = 'closet' | 'outfits';
+export type View = 'closet' | 'outfits' | 'settings';
 
 interface NavigationProps {
   activeView: View;
   onViewChange: (view: View) => void;
   onUploadClick: () => void;
-  onExportClick: () => void;
-  onImportClick: (file: File) => void;
 }
 
-export function Navigation({
-  activeView,
-  onViewChange,
-  onUploadClick,
-  onExportClick,
-  onImportClick,
-}: NavigationProps) {
-  const importInputRef = useRef<HTMLInputElement>(null);
+export function Navigation({ activeView, onViewChange, onUploadClick }: NavigationProps) {
   const { state, logOut } = useAuth();
   const userEmail = state.status === 'signed-in' ? state.user.email : '';
 
@@ -60,36 +50,23 @@ export function Navigation({
 
         <div className="flex items-center gap-4">
           <button
-            type="button"
-            onClick={onExportClick}
-            className="text-[10px] uppercase tracking-[0.14em] text-stone-400 transition-colors duration-200 hover:text-stone-700"
-          >
-            Export
-          </button>
-          <button
-            type="button"
-            onClick={() => importInputRef.current?.click()}
-            className="text-[10px] uppercase tracking-[0.14em] text-stone-400 transition-colors duration-200 hover:text-stone-700"
-          >
-            Import
-          </button>
-          <input
-            ref={importInputRef}
-            type="file"
-            accept=".json,application/json"
-            className="hidden"
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-              if (file) onImportClick(file);
-              event.target.value = '';
-            }}
-          />
-          <button
             onClick={onUploadClick}
             className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.14em] text-stone-500 transition-colors duration-200 hover:text-stone-800"
           >
             <Plus className="h-3.5 w-3.5" strokeWidth={1.5} />
             Add Piece
+          </button>
+          <button
+            type="button"
+            onClick={() => onViewChange('settings')}
+            title="Settings"
+            aria-label="Settings"
+            aria-current={activeView === 'settings' ? 'page' : undefined}
+            className={`transition-colors duration-200 ${
+              activeView === 'settings' ? 'text-stone-800' : 'text-stone-400 hover:text-stone-700'
+            }`}
+          >
+            <Settings className="h-3.5 w-3.5" strokeWidth={1.5} />
           </button>
           <button
             type="button"
