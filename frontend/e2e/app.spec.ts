@@ -51,3 +51,35 @@ test('the app draws the login, Pieces, Looks and Settings screens without errors
 
   expect(errors).toEqual([]);
 });
+
+test('the login screen explains a wrong password and a server that is down', async ({ page }) => {
+  await page.route(
+    (url) => url.hostname !== '127.0.0.1',
+    (route) => route.abort(),
+  );
+  // What the backend answers for a wrong password.
+  await page.route('**/api/v1/login/access-token', (route) =>
+    route.fulfill({
+      status: 400,
+      json: { error: { code: 'bad_request', message: 'Incorrect email or password', fields: {} } },
+    }),
+  );
+  await page.goto('/');
+  await page.getByLabel('Email').fill('test@example.com');
+  await page.getByLabel('Password').fill('wrong-password');
+  await page.getByRole('button', { name: 'Log in' }).click();
+  await expect(page.getByText('Wrong email or password.')).toBeVisible();
+
+  // What the Vite proxy answers when the backend is not running.
+  await page.route('**/api/v1/**', (route) => route.fulfill({ status: 500, body: '' }));
+  await page.getByRole('button', { name: 'Log in' }).click();
+  await expect(page.getByText('The server is not available right now.')).toBeVisible();
+
+  // A server that is down does not log the user out.
+  await page.evaluate(() => localStorage.setItem('armoire_access_token', 'test-token'));
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('armoire_access_token'))).toBe(
+    'test-token',
+  );
+});

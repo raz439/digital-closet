@@ -18,13 +18,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       setState({ status: 'signed-in', user: await getCurrentUser() });
     } catch (error) {
-      const unreachable = error instanceof ApiError && error.status === 0;
-      // Keep the token when the server is only unreachable; drop it when the
-      // server says it is no longer valid.
-      if (!unreachable) storeToken(null);
+      const serverDown = error instanceof ApiError && error.serverDown;
+      // Keep the token when the server is only down; drop it when the server
+      // says it is no longer valid.
+      if (!serverDown) storeToken(null);
       setState({
         status: 'signed-out',
-        error: unreachable ? (error as ApiError).message : undefined,
+        error: serverDown ? (error as ApiError).message : undefined,
       });
     }
   }, []);
