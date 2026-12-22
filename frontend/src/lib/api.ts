@@ -8,6 +8,7 @@ export interface CurrentUser {
   id: string;
   email: string;
   full_name: string | null;
+  is_superuser: boolean;
 }
 
 /** An error answer from the backend, or a failure to reach it (status 0). */
@@ -99,4 +100,22 @@ export async function signUp(
 
 export function getCurrentUser(): Promise<CurrentUser> {
   return apiRequest<CurrentUser>('/users/me');
+}
+
+export function updateProfile(email: string, fullName: string): Promise<CurrentUser> {
+  return apiRequest<CurrentUser>('/users/me', {
+    method: 'PATCH',
+    json: { email, full_name: fullName || null },
+  });
+}
+
+export async function changePassword(currentPassword: string, newPassword: string): Promise<void> {
+  await apiRequest('/users/me/password', {
+    method: 'PATCH',
+    json: { current_password: currentPassword, new_password: newPassword },
+  });
+}
+
+export async function deleteAccount(): Promise<void> {
+  await apiRequest('/users/me', { method: 'DELETE' });
 }
