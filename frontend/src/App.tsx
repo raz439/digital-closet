@@ -85,6 +85,12 @@ function toOutfitInput(
   return { name, occasion, season, pieces };
 }
 
+/** "Look N" for a look saved without a name, one after the highest N in use. */
+function nextLookName(outfits: Outfit[]): string {
+  const numbers = outfits.map(({ name }) => Number(/^Look (\d+)$/.exec(name)?.[1] ?? 0));
+  return `Look ${Math.max(0, ...numbers) + 1}`;
+}
+
 function errorMessage(error: unknown): string {
   return error instanceof ApiError || error instanceof Error ? error.message : 'Unknown error.';
 }
@@ -284,7 +290,14 @@ export default function App() {
     layouts: Record<string, OutfitCanvasLayout> = {},
   ) => {
     const newOutfit = await createOutfit(
-      toOutfitInput(items, name, occasion, season, itemIds, layouts),
+      toOutfitInput(
+        items,
+        name.trim() || nextLookName(outfits),
+        occasion,
+        season,
+        itemIds,
+        layouts,
+      ),
     );
     setOutfits((prev) => [newOutfit, ...prev]);
   };
@@ -297,9 +310,18 @@ export default function App() {
     itemIds: string[],
     layouts: Record<string, OutfitCanvasLayout> = {},
   ) => {
+    // Clearing the name keeps the current one; the backend requires a name.
+    const currentName = outfits.find((outfit) => outfit.id === outfitId)?.name;
     const updatedOutfit = await updateOutfit(
       outfitId,
-      toOutfitInput(items, name, occasion, season, itemIds, layouts),
+      toOutfitInput(
+        items,
+        name.trim() || currentName || nextLookName(outfits),
+        occasion,
+        season,
+        itemIds,
+        layouts,
+      ),
     );
     setOutfits((prev) => prev.map((outfit) => (outfit.id === outfitId ? updatedOutfit : outfit)));
   };
