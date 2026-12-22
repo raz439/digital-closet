@@ -22,6 +22,11 @@ export class ApiError extends Error {
     super(message);
     this.name = 'ApiError';
   }
+
+  /** The server could not be reached or failed, so the request itself may be fine. */
+  get serverDown(): boolean {
+    return this.status === 0 || this.status >= 500;
+  }
 }
 
 export function getStoredToken(): string | null {
@@ -63,12 +68,24 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
       body,
     });
   } catch {
-    throw new ApiError(0, 'network_error', 'Could not reach the server. Is the backend running?');
+    throw new ApiError(
+      0,
+      'network_error',
+      'Could not reach the server. Check your connection and try again.',
+    );
   }
 
   const data: unknown = await response.json().catch(() => null);
   if (!response.ok) {
     const error = (data as { error?: Partial<ApiError> } | null)?.error;
+    // A proxy (Vite or Caddy) answers 5xx itself when the backend is down.
+    if (response.status >= 500 && !error) {
+      throw new ApiError(
+        response.status,
+        'server_unavailable',
+        'The server is not available right now. Please try again in a moment.',
+      );
+    }
     throw new ApiError(
       response.status,
       error?.code ?? 'error',
