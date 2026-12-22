@@ -11,13 +11,14 @@ import {
   cleanupWardrobeItems,
   getCategoryLabel,
 } from './lib/wardrobe';
-import { Navigation } from './components/Navigation';
+import { Navigation, type View } from './components/Navigation';
 import { FilterBar, Filters } from './components/FilterBar';
 import { ClosetGrid } from './components/ClosetGrid';
 import { UploadModal } from './components/UploadModal';
 import { EditItemModal } from './components/EditItemModal';
 import { ItemDetailsModal } from './components/ItemDetailsModal';
 import { StyleWithAIModal } from './components/StyleWithAIModal';
+import { SettingsPage } from './components/SettingsPage';
 import { WeatherCard } from './components/WeatherCard';
 import { OutfitBuilder } from './components/OutfitBuilder';
 import { OutfitsPage } from './components/OutfitsPage';
@@ -33,8 +34,6 @@ import {
 } from './lib/outfitsApi';
 import { ApiError } from './lib/api';
 import { createWardrobeBackup } from './lib/wardrobeBackup';
-
-type View = 'closet' | 'outfits';
 
 const LINK_REFRESH_MS = 30 * 60 * 1000;
 
@@ -471,8 +470,6 @@ export default function App() {
           activeView={view}
           onViewChange={setView}
           onUploadClick={() => setShowUpload(true)}
-          onExportClick={handleExportWardrobe}
-          onImportClick={handleImportWardrobe}
         />
 
         <main className="mx-auto max-w-6xl px-6 pb-16 pt-24">
@@ -513,6 +510,8 @@ export default function App() {
                   </p>
                 </div>
               </div>
+            ) : view === 'settings' ? (
+              <h1 className="text-2xl font-light tracking-wide text-stone-800">Settings</h1>
             ) : (
               <div className="flex flex-col items-start justify-between gap-5 sm:flex-row sm:gap-8">
                 <div className="pt-1">
@@ -547,6 +546,10 @@ export default function App() {
                 hasActiveFilters={activeCount > 0}
               />
             </>
+          )}
+
+          {view === 'settings' && (
+            <SettingsPage onExport={handleExportWardrobe} onImport={handleImportWardrobe} />
           )}
 
           {/* Outfits view */}

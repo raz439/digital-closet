@@ -14,6 +14,9 @@ Update this file in the same pull request that changes a route below.
 | `POST /users/signup` | Register with JSON `email`, `password` (8-128 characters), optional `full_name` |
 | `POST /login/access-token` | Log in with form fields `username` (the email) and `password`; answers `{"access_token": "...", "token_type": "bearer"}` |
 | `GET /users/me` | The logged-in user |
+| `PATCH /users/me` | Change the user's own `email` or `full_name`; answers the user |
+| `PATCH /users/me/password` | Change the password with `current_password` and `new_password` (8-128 characters); a wrong current password answers `400` |
+| `DELETE /users/me` | Delete the user's own account with all their pieces, images, looks and calendar; an admin gets `403` |
 
 Every other route needs the header `Authorization: Bearer <access_token>`.
 
