@@ -22,7 +22,7 @@ import { SettingsPage } from './components/SettingsPage';
 import { WeatherCard } from './components/WeatherCard';
 import { OutfitBuilder } from './components/OutfitBuilder';
 import { OutfitsPage } from './components/OutfitsPage';
-import { cleanupOrphanedImages, getImage, getImageId, saveImages } from './lib/imageStorage';
+import { cleanupOrphanedImages, getImageId, saveImages } from './lib/imageStorage';
 import { getDefaultOutfitLayout, type OutfitCanvasLayout } from './lib/outfitLayout';
 import { createItem, deleteItem, fetchItems, setFavorite, updateItem } from './lib/closetApi';
 import {
@@ -33,6 +33,7 @@ import {
   updateOutfit,
 } from './lib/outfitsApi';
 import { ApiError } from './lib/api';
+import { createWardrobeBackup } from './lib/wardrobeBackup';
 
 const LINK_REFRESH_MS = 30 * 60 * 1000;
 
@@ -314,55 +315,26 @@ export default function App() {
   };
 
   const handleExportWardrobe = async () => {
-    const images: Record<string, string> = {};
-    const missingImageIds: string[] = [];
-    const imageIds = [
-      ...new Set(
-        items
-          .flatMap((item) => [
-            item.image_url,
-            item.original_image_url ?? '',
-            item.high_quality_cutout_url ?? '',
-          ])
-          .map((reference) => getImageId(reference))
-          .filter((id): id is string => Boolean(id)),
-      ),
-    ];
+    try {
+      const { file, missingImages } = await createWardrobeBackup();
+      const url = URL.createObjectURL(file);
+      const link = document.createElement('a');
+      const date = new Date().toISOString().slice(0, 10);
+      link.href = url;
+      link.download = `digital-closet-backup-${date}.json`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 0);
 
-    await Promise.all(
-      imageIds.map(async (imageId) => {
-        try {
-          const image = await getImage(imageId);
-          if (image?.startsWith('data:image/')) images[imageId] = image;
-          else missingImageIds.push(imageId);
-        } catch (error) {
-          console.error(`Error exporting image ${imageId}:`, error);
-          missingImageIds.push(imageId);
-        }
-      }),
-    );
-
-    const backup = {
-      version: 2,
-      exportedAt: new Date().toISOString(),
-      items,
-      images,
-    };
-    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    const date = new Date().toISOString().slice(0, 10);
-    link.href = url;
-    link.download = `digital-closet-backup-${date}.json`;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 0);
-
-    if (missingImageIds.length > 0) {
-      window.alert(
-        `Backup exported, but ${missingImageIds.length} IndexedDB image${missingImageIds.length === 1 ? '' : 's'} could not be included: ${missingImageIds.join(', ')}`,
-      );
+      if (missingImages.length > 0) {
+        window.alert(
+          `Backup exported, but without the images of: ${missingImages.join(', ')}. Try again to include them.`,
+        );
+      }
+    } catch (error) {
+      console.error('Error exporting wardrobe:', error);
+      window.alert(`Could not export your closet: ${errorMessage(error)}`);
     }
   };
 
