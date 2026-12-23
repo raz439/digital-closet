@@ -39,8 +39,7 @@ import { BottomAttributeFields } from './BottomAttributeFields';
 import { TopAttributeFields } from './TopAttributeFields';
 import { BrandAutocomplete } from './BrandAutocomplete';
 import { analyzeClothingImage } from '../lib/imageClassifier';
-import { compressUploadedImage, resizeImageToMaxDimension } from '../lib/imageProcessing';
-import { BackgroundRemovalMode, removeImageBackgroundByMode } from '../lib/whiteBackgroundRemoval';
+import { prepareUploadedImage } from '../lib/imageProcessing';
 import { predictCategory } from '../lib/categoryPrediction';
 import { predictColors, type ColorPrediction } from '../lib/colorPrediction';
 import { SelectDropdown } from './SelectDropdown';
@@ -49,25 +48,6 @@ interface UploadModalProps {
   onClose: () => void;
   onSave: (item: Omit<ClothingItem, 'id' | 'created_at'>) => Promise<void>;
 }
-
-declare global {
-  interface Window {
-    __DIGITAL_CLOSET_BYPASS_UPLOAD_COMPRESSION__?: boolean;
-    __DIGITAL_CLOSET_BYPASS_BACKGROUND_REMOVAL__?: boolean;
-  }
-}
-
-const readUploadedFile = (file: File): Promise<string> =>
-  new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () =>
-      typeof reader.result === 'string'
-        ? resolve(reader.result)
-        : reject(new Error('Could not read the original uploaded image.'));
-    reader.onerror = () =>
-      reject(reader.error ?? new Error('Could not read the original uploaded image.'));
-    reader.readAsDataURL(file);
-  });
 
 type Step = 'source' | 'tagging' | 'tagging-choice' | 'review';
 
@@ -142,7 +122,6 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
     boot_length: '',
     bag_size: '',
     has_image: false,
-    background_removal_mode: 'standard' as BackgroundRemovalMode,
   });
   const [preview, setPreview] = useState<string>('');
   const [workingImageUrl, setWorkingImageUrl] = useState<string>('');
@@ -259,58 +238,8 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
     colorPredictionCacheRef.current = null;
     setPredictingColors(false);
     setSuggestedColorLabels([]);
-    const backgroundRemovalMode = form.background_removal_mode;
     try {
-      const originalUpload = await readUploadedFile(file);
-      setPreview(originalUpload);
-
-      const bypassBackgroundRemoval =
-        import.meta.env.DEV && window.__DIGITAL_CLOSET_BYPASS_BACKGROUND_REMOVAL__ === true;
-      let finalImageUrl = originalUpload;
-
-      try {
-        const highQualitySource = await resizeImageToMaxDimension(originalUpload);
-        const removalResult = bypassBackgroundRemoval
-          ? { dataUrl: highQualitySource, method: 'debug-bypass' }
-          : await removeImageBackgroundByMode(highQualitySource, backgroundRemovalMode);
-        const isolatedImageUrl = removalResult.dataUrl;
-        if (!isolatedImageUrl.startsWith('data:image/')) {
-          throw new Error('Background removal returned an unusable image.');
-        }
-        if (!bypassBackgroundRemoval && !isolatedImageUrl.startsWith('data:image/png')) {
-          throw new Error('High-quality background removal returned an unusable image.');
-        }
-        finalImageUrl = isolatedImageUrl;
-      } catch (sharedProcessingError) {
-        console.warn(
-          'High-quality cutout processing failed; trying the compressed fallback.',
-          sharedProcessingError,
-        );
-
-        const bypassUploadCompression =
-          import.meta.env.DEV && window.__DIGITAL_CLOSET_BYPASS_UPLOAD_COMPRESSION__ === true;
-        const fallbackSource = bypassUploadCompression
-          ? originalUpload
-          : await compressUploadedImage(file);
-        finalImageUrl = fallbackSource;
-
-        try {
-          const fallbackRemovalResult = bypassBackgroundRemoval
-            ? { dataUrl: fallbackSource, method: 'debug-bypass' }
-            : await removeImageBackgroundByMode(fallbackSource, backgroundRemovalMode);
-          const fallbackCutoutUrl = fallbackRemovalResult.dataUrl;
-          if (!fallbackCutoutUrl.startsWith('data:image/')) {
-            throw new Error('Fallback background removal returned an unusable image.');
-          }
-          finalImageUrl = fallbackCutoutUrl;
-        } catch (fallbackError) {
-          console.warn(
-            'Automatic background removal fallback failed; using the compressed image.',
-            fallbackError,
-          );
-        }
-      }
-
+      const finalImageUrl = await prepareUploadedImage(file);
       setPreview(finalImageUrl);
       setWorkingImageUrl(finalImageUrl);
       setForm((f) => ({
@@ -573,7 +502,6 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
         image_url: workingImageUrl || form.image_url || '',
         original_image_url: undefined,
         high_quality_cutout_url: undefined,
-        background_removal_mode: form.background_removal_mode,
         brand: form.brand.trim(),
         notes: form.notes.trim(),
         favorite: form.favorite,
@@ -690,7 +618,7 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
                       strokeWidth={1.5}
                     />
                     <p className="text-[9px] uppercase tracking-[0.12em] text-stone-500">
-                      Preparing cutout
+                      Preparing photo
                     </p>
                   </div>
                 )}
@@ -702,51 +630,6 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
                   className="hidden"
                   onChange={handleFileChange}
                 />
-              </div>
-
-              <div className="mx-auto max-w-md space-y-2">
-                <p className="text-center text-[8px] uppercase tracking-[0.14em] text-stone-400">
-                  Cutout processing
-                </p>
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    aria-pressed={form.background_removal_mode === 'standard'}
-                    disabled={processingUpload}
-                    onClick={() =>
-                      setForm((current) => ({ ...current, background_removal_mode: 'standard' }))
-                    }
-                    className={`border px-3 py-2 text-left transition-colors disabled:cursor-wait disabled:opacity-50 ${
-                      form.background_removal_mode === 'standard'
-                        ? 'border-stone-300 bg-stone-50 text-stone-700'
-                        : 'border-stone-100 text-stone-400 hover:border-stone-300'
-                    }`}
-                  >
-                    <span className="block text-[9px] tracking-wide">Standard Cutout</span>
-                  </button>
-                  <button
-                    type="button"
-                    aria-pressed={form.background_removal_mode === 'preserve_texture'}
-                    disabled={processingUpload}
-                    onClick={() =>
-                      setForm((current) => ({
-                        ...current,
-                        background_removal_mode: 'preserve_texture',
-                      }))
-                    }
-                    className={`border px-3 py-2 text-left transition-colors disabled:cursor-wait disabled:opacity-50 ${
-                      form.background_removal_mode === 'preserve_texture'
-                        ? 'border-stone-300 bg-stone-50 text-stone-700'
-                        : 'border-stone-100 text-stone-400 hover:border-stone-300'
-                    }`}
-                  >
-                    <span className="block text-[9px] tracking-wide">Preserve Fine Texture</span>
-                    <span className="mt-1 block text-[8px] leading-relaxed text-stone-400">
-                      Best for stripes, ribbed fabrics, and fine textures on clean white
-                      backgrounds.
-                    </span>
-                  </button>
-                </div>
               </div>
             </div>
 
