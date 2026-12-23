@@ -315,9 +315,14 @@ BGU VPN.
 - The VM's settings and secrets are in `~/armoire/.env` on the VM. They are made on the
   VM and never committed. A new required setting in `.env.example` must be added there
   too before deploying.
-- To deploy, put the code to deploy in a folder on the VM and run `scripts/deploy.sh`
-  from it. It rebuilds the images and restarts what changed; the database and photos
-  stay in their volumes.
+- Every merge to `main` deploys by itself: the Deploy workflow
+  (`.github/workflows/deploy.yml`) runs `scripts/deploy.sh` on the self-hosted GitHub
+  runner installed on the VM, which fetches work from GitHub over port 443. Watch each
+  deploy in the repository's Actions tab, or rerun the last one from there with "Run
+  workflow". `scripts/deploy.sh` rebuilds the images and restarts what changed; the
+  database and photos stay in their volumes.
+- The runner runs as a service in `~/actions-runner` on the VM
+  (`sudo ./svc.sh status` there shows whether it is running).
 - To try the deployed app over the VPN without the public name, open an SSH tunnel with
   `ssh -L 8443:127.0.0.1:8080 studadmin@132.73.84.247` and go to http://localhost:8443.
 

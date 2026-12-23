@@ -1,0 +1,29 @@
+name: Deploy
+
+# Every merge to main deploys to the university VM. The job runs on the
+# self-hosted runner installed on the VM, which fetches work from GitHub
+# over port 443, so GitHub never needs to reach into the VM.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# One deploy at a time; a newer merge waits for the running deploy to finish.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: deploy
+    runs-on: [self-hosted, armoire]
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build and restart the app
+        run: bash scripts/deploy.sh
+      - name: Check the live site
+        run: curl --fail --silent --show-error --retry 5 --retry-all-errors https://armoire.cis.bgu.ac.il/api/health
