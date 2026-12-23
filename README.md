@@ -326,6 +326,35 @@ BGU VPN.
 - To try the deployed app over the VPN without the public name, open an SSH tunnel with
   `ssh -L 8443:127.0.0.1:8080 studadmin@132.73.84.247` and go to http://localhost:8443.
 
+### Backups
+
+`scripts/backup.sh` runs on the VM every night at 03:00 (Israel time) from the
+`studadmin` crontab. Each night gets a folder in `~/armoire/backups`, named by date,
+with a full copy of the database (`database.dump`) and a snapshot of the photos
+(`photos/`). Photos never change once saved, so a photo already in the previous
+night's snapshot is hard-linked rather than copied, and the photos take about one
+copy's worth of disk however many nights are kept. The newest 2 nights are kept.
+The backups are on the VM's own disk, so they protect against mistakes and bad
+updates, not against losing the VM. The log is `~/armoire/backup.log`.
+
+The crontab line, added once with `crontab -e`:
+
+```bash
+0 3 * * * bash $HOME/actions-runner/_work/digital-closet/digital-closet/scripts/backup.sh >> $HOME/armoire/backup.log 2>&1
+```
+
+To restore a night, replace `NIGHT` with its folder name. This replaces the live
+data, so stop the site first with `docker stop digital-closet-caddy-1`, and run
+`scripts/deploy.sh` (or rerun the Deploy workflow) afterwards to start it again.
+
+```bash
+docker exec -i digital-closet-db-1 sh -c 'pg_restore --username="$POSTGRES_USER" --dbname="$POSTGRES_DB" --clean --if-exists --no-owner' < ~/armoire/backups/NIGHT/database.dump
+```
+
+```bash
+docker run --rm --entrypoint sh -v digital-closet_media_data:/data/media -v ~/armoire/backups/NIGHT/photos:/from:ro digital-closet-backend:local -c 'cp -a /from/. /data/media/'
+```
+
 ## Team Workflow
 
 1. Pull the latest changes before starting work.

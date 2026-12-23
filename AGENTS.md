@@ -45,7 +45,8 @@ on port 443 (`Caddyfile.prod`), the only port open to the internet. The VM's set
 and secrets live in `~/armoire/.env` on the VM, never in the repository. Managing the
 VM needs the BGU VPN. Every merge to `main` deploys automatically: the Deploy workflow
 (`.github/workflows/deploy.yml`) runs `scripts/deploy.sh` on a self-hosted GitHub
-runner on the VM. Don't merge during a live demo.
+runner on the VM. Don't merge during a live demo. `scripts/backup.sh` backs up the
+database and photos every night to `~/armoire/backups` on the VM.
 See [README.md](README.md#deploying-to-the-vm).
 
 ## Repo map
@@ -56,7 +57,7 @@ See [README.md](README.md#deploying-to-the-vm).
 | `backend/` | FastAPI API (accounts, closet items, photo uploads, drafts, signed image links, saved looks and the calendar), SQLModel schemas and models, Alembic migrations, the photo-processing worker and backend tests |
 | `ml/` | Dataset metadata, experiments, model contracts and Python ML scripts. TensorFlow today, moving to PyTorch |
 | `docs/api-contract.md` | The backend routes the frontend uses, their answers and the shared error shape |
-| `scripts/` | `start-ml-backend.mjs`, which starts the local Python ML server, and `deploy.sh`, which deploys to the VM |
+| `scripts/` | `start-ml-backend.mjs`, which starts the local Python ML server, and `deploy.sh`, which deploys to the VM, and `backup.sh`, the VM's nightly backup |
 | `docker-compose.yml` | Local database, backend, worker and Caddy services, health checks and PostgreSQL volume |
 | `Caddyfile` | Proxies `/api` and `/api/*` to the backend; other paths return 404 |
 | `docker-compose.prod.yml`, `Caddyfile.prod`, `frontend/Dockerfile` | Production additions for the VM: Caddy serves the built website and HTTPS on port 443 |
