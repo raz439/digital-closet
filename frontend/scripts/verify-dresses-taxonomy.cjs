@@ -247,7 +247,6 @@ const deps = {
   './SelectDropdown': { SelectDropdown: noop },
   '../lib/imageStorage': { useResolvedImageUrl: (value) => value },
   '../lib/imageProcessing': {},
-  '../lib/whiteBackgroundRemoval': {},
   '../lib/colorPrediction': {},
   '../lib/categoryPrediction': {},
   '../lib/imageClassifier': {},

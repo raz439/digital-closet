@@ -249,7 +249,6 @@ const deps = {
   './SelectDropdown': { SelectDropdown: noop },
   '../lib/imageStorage': { useResolvedImageUrl: (value) => value },
   '../lib/imageProcessing': {},
-  '../lib/whiteBackgroundRemoval': {},
   '../lib/colorPrediction': {},
   '../lib/categoryPrediction': {},
   '../lib/imageClassifier': {},
@@ -304,8 +303,8 @@ function nodes(root) {
           sub_category: type,
         };
       }
-      states[kind === 'Upload' ? 7 : 5] = ['Brown'];
-      states[kind === 'Upload' ? 8 : 6] = false;
+      states[kind === 'Upload' ? 7 : 4] = ['Brown'];
+      states[kind === 'Upload' ? 8 : 5] = false;
       tree = render();
       const controls = nodes(tree);
       assert.equal(
@@ -386,8 +385,8 @@ function nodes(root) {
         states[3] = 'test-image';
         states[formIndex] = { ...states[formIndex], ...item };
       }
-      states[kind === 'Upload' ? 7 : 5] = ['Brown'];
-      states[kind === 'Upload' ? 8 : 6] = false;
+      states[kind === 'Upload' ? 7 : 4] = ['Brown'];
+      states[kind === 'Upload' ? 8 : 5] = false;
       const controls = nodes(render());
       assert.equal(
         controls.some((n) => n.type === fields.TopAttributeFields),

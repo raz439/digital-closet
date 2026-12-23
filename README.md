@@ -11,7 +11,7 @@ Current features include:
 
 - Wardrobe and closet management
 - Adding, editing, and deleting clothing items
-- Browser-side image processing and background removal
+- Browser-side photo resizing before upload
 - Clothing tags, categories, colors, and filtering
 - Manual outfit building and saved looks
 - Outfit recommendations and anchored “Style With AI” suggestions
@@ -25,7 +25,7 @@ ML predictions are suggestions only. Users can review and change generated tags 
 - **Backend:** FastAPI service under `backend/`, with email/password JWT authentication, closet items, photo uploads, drafts, signed image links, saved looks and the calendar; PostgreSQL 18 from the pgvector image, a worker and Caddy in root Docker Compose
 - **Closet items and their photos:** PostgreSQL and the server disk, through the backend
 - **Saved looks and the calendar:** PostgreSQL, through the backend
-- **Image processing:** Runs primarily in the browser, including compression, cutout processing, and background removal
+- **Image processing:** The browser resizes photos before upload. It does not remove backgrounds; the image-processing model will return items without one
 - **ML inference:** A local Python service provides category and color prediction endpoints
 - **Development orchestration:** `scripts/start-ml-backend.mjs` starts the Python service as part of the combined local workflow
 - **ML workspace:** `ml/` contains datasets, experiment definitions, model contracts, and Python scripts

@@ -86,8 +86,8 @@ function fromServer(item: ServerItem): ClothingItem {
 
 /**
  * Upload the image the closet shows for an item. It is saved as the item's
- * cutout, so a new image always replaces the one shown, even when background
- * removal failed and the image still has its background.
+ * cutout, so a new image always replaces the one shown, even when the photo
+ * still has its background.
  */
 async function uploadImage(id: string, imageUrl: string): Promise<ServerItem> {
   const dataUrl = await resolveImageDataForSnapshot(imageUrl);

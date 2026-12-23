@@ -27,7 +27,7 @@ export interface ImagePreview {
 const CATALOG_ASPECT_RATIO = 3 / 4;
 const CATALOG_WIDTH = 600;
 const CATALOG_HEIGHT = 800;
-export const HIGH_QUALITY_CUTOUT_MAX_DIMENSION = 1800;
+const MAX_UPLOAD_DIMENSION = 1800;
 
 export type CutoutOpacityStrength = 'stronger' | 'max';
 
@@ -78,48 +78,34 @@ export function strengthenCutoutOpacity(
   });
 }
 
-export function compressUploadedImage(file: File): Promise<string> {
-  const MAX_WIDTH = 1200;
-  const MAX_HEIGHT = 1600;
-  const JPEG_QUALITY = 0.85;
-
+/**
+ * The uploaded photo as a data URL, at most MAX_UPLOAD_DIMENSION on its longest
+ * side. JPEG photos stay JPEG; other formats become PNG, which keeps transparency.
+ */
+export function prepareUploadedImage(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
-    if (!file.type.startsWith('image/')) {
-      reject(new Error('The selected file is not an image.'));
-      return;
-    }
-
     const objectUrl = URL.createObjectURL(file);
     const image = new Image();
 
     image.onload = () => {
       URL.revokeObjectURL(objectUrl);
-
-      try {
-        if (!image.naturalWidth || !image.naturalHeight) {
-          throw new Error('The selected image has invalid dimensions.');
-        }
-
-        const scale = Math.min(1, MAX_WIDTH / image.naturalWidth, MAX_HEIGHT / image.naturalHeight);
-        const width = Math.max(1, Math.round(image.naturalWidth * scale));
-        const height = Math.max(1, Math.round(image.naturalHeight * scale));
-        const canvas = document.createElement('canvas');
-        const ctx = canvas.getContext('2d');
-
-        if (!ctx) {
-          throw new Error('Could not prepare the image for storage.');
-        }
-
-        canvas.width = width;
-        canvas.height = height;
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, width, height);
-        ctx.drawImage(image, 0, 0, width, height);
-
-        resolve(canvas.toDataURL('image/jpeg', JPEG_QUALITY));
-      } catch (error) {
-        reject(error instanceof Error ? error : new Error('Failed to compress the image.'));
+      const largestDimension = Math.max(image.naturalWidth, image.naturalHeight);
+      const context = document.createElement('canvas').getContext('2d');
+      if (!largestDimension || !context) {
+        reject(new Error('Could not prepare the selected image.'));
+        return;
       }
+      const scale = Math.min(1, MAX_UPLOAD_DIMENSION / largestDimension);
+      const { canvas } = context;
+      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+      context.imageSmoothingQuality = 'high';
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      resolve(
+        file.type === 'image/jpeg'
+          ? canvas.toDataURL('image/jpeg', 0.92)
+          : canvas.toDataURL('image/png'),
+      );
     };
 
     image.onerror = () => {
@@ -128,50 +114,6 @@ export function compressUploadedImage(file: File): Promise<string> {
     };
 
     image.src = objectUrl;
-  });
-}
-
-export function resizeImageToMaxDimension(
-  imageSource: string,
-  maxDimension = HIGH_QUALITY_CUTOUT_MAX_DIMENSION,
-): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const image = new Image();
-    image.crossOrigin = 'anonymous';
-
-    image.onload = () => {
-      try {
-        const largestDimension = Math.max(image.naturalWidth, image.naturalHeight);
-        if (!largestDimension) throw new Error('The selected image has invalid dimensions.');
-        if (largestDimension <= maxDimension) {
-          resolve(imageSource);
-          return;
-        }
-
-        const scale = maxDimension / largestDimension;
-        const width = Math.max(1, Math.round(image.naturalWidth * scale));
-        const height = Math.max(1, Math.round(image.naturalHeight * scale));
-        const canvas = document.createElement('canvas');
-        const context = canvas.getContext('2d');
-        if (!context) throw new Error('Could not prepare the high-quality cutout.');
-
-        canvas.width = width;
-        canvas.height = height;
-        context.imageSmoothingEnabled = true;
-        context.imageSmoothingQuality = 'high';
-        context.drawImage(image, 0, 0, width, height);
-        resolve(canvas.toDataURL('image/png'));
-      } catch (error) {
-        reject(
-          error instanceof Error
-            ? error
-            : new Error('Could not resize the high-quality cutout source.'),
-        );
-      }
-    };
-
-    image.onerror = () => reject(new Error('Failed to load the high-quality cutout source.'));
-    image.src = imageSource;
   });
 }
 
@@ -352,7 +294,7 @@ export async function processToCatalogImage(
 export async function processToHighQualityCutout(imageSource: string): Promise<ProcessedImage> {
   const source = await loadImage(imageSource);
   const outputHeight = Math.min(
-    HIGH_QUALITY_CUTOUT_MAX_DIMENSION,
+    MAX_UPLOAD_DIMENSION,
     Math.max(CATALOG_HEIGHT, source.width, source.height),
   );
   const outputWidth = Math.round(outputHeight * CATALOG_ASPECT_RATIO);

@@ -38,8 +38,7 @@ import { BottomAttributeFields } from './BottomAttributeFields';
 import { TopAttributeFields } from './TopAttributeFields';
 import { BrandAutocomplete } from './BrandAutocomplete';
 import { useResolvedImageUrl } from '../lib/imageStorage';
-import { compressUploadedImage, resizeImageToMaxDimension } from '../lib/imageProcessing';
-import { BackgroundRemovalMode, removeImageBackgroundByMode } from '../lib/whiteBackgroundRemoval';
+import { prepareUploadedImage } from '../lib/imageProcessing';
 import { SelectDropdown } from './SelectDropdown';
 import { predictColors } from '../lib/colorPrediction';
 
@@ -60,18 +59,6 @@ const CATEGORY_OPTIONS: Category[] = [
   'accessories',
 ];
 const SEASON_OPTIONS: Season[] = ['spring', 'summer', 'fall', 'winter', 'all year'];
-
-const readUploadedFile = (file: File): Promise<string> =>
-  new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () =>
-      typeof reader.result === 'string'
-        ? resolve(reader.result)
-        : reject(new Error('Could not read the original uploaded image.'));
-    reader.onerror = () =>
-      reject(reader.error ?? new Error('Could not read the original uploaded image.'));
-    reader.readAsDataURL(file);
-  });
 
 export function EditItemModal({ item: storedItem, onClose, onSave }: EditItemModalProps) {
   const item = cleanupWardrobeItem(storedItem);
@@ -100,11 +87,7 @@ export function EditItemModal({ item: storedItem, onClose, onSave }: EditItemMod
       : item.season
         ? [item.season]
         : ([] as Season[]),
-    background_removal_mode: (item.background_removal_mode ?? 'standard') as BackgroundRemovalMode,
   });
-
-  const [replacementBackgroundRemovalMode, setReplacementBackgroundRemovalMode] =
-    useState<BackgroundRemovalMode>(item.background_removal_mode ?? 'standard');
 
   const [saving, setSaving] = useState(false);
   const [processingImage, setProcessingImage] = useState(false);
@@ -208,47 +191,12 @@ export function EditItemModal({ item: storedItem, onClose, onSave }: EditItemMod
     setPredictingColors(false);
     setSuggestedColorLabels([]);
     try {
-      const originalImage = await readUploadedFile(file);
-      let replacementImage = originalImage;
-      try {
-        const highQualitySource = await resizeImageToMaxDimension(originalImage);
-        const { dataUrl: isolatedHighQualityImage } = await removeImageBackgroundByMode(
-          highQualitySource,
-          replacementBackgroundRemovalMode,
-        );
-        if (!isolatedHighQualityImage.startsWith('data:image/png')) {
-          throw new Error('High-quality background removal returned an unusable image.');
-        }
-        replacementImage = isolatedHighQualityImage;
-      } catch (sharedProcessingError) {
-        console.warn(
-          'High-quality cutout processing failed; trying the compressed fallback.',
-          sharedProcessingError,
-        );
-        const compressedImage = await compressUploadedImage(file);
-        replacementImage = compressedImage;
-        try {
-          const { dataUrl: isolatedImage } = await removeImageBackgroundByMode(
-            compressedImage,
-            replacementBackgroundRemovalMode,
-          );
-          if (!isolatedImage.startsWith('data:image/')) {
-            throw new Error('Fallback background removal returned an unusable image.');
-          }
-          replacementImage = isolatedImage;
-        } catch (fallbackError) {
-          console.warn(
-            'Automatic background removal fallback failed; using the compressed replacement image.',
-            fallbackError,
-          );
-        }
-      }
+      const replacementImage = await prepareUploadedImage(file);
       setForm((current) => ({
         ...current,
         image_url: replacementImage,
         original_image_url: '',
         high_quality_cutout_url: '',
-        background_removal_mode: replacementBackgroundRemovalMode,
       }));
       void applyReplacementColorPrediction(replacementImage);
     } catch (imageError) {
@@ -289,7 +237,6 @@ export function EditItemModal({ item: storedItem, onClose, onSave }: EditItemMod
         image_url: form.image_url || item.image_url,
         original_image_url: form.original_image_url || undefined,
         high_quality_cutout_url: form.high_quality_cutout_url || undefined,
-        background_removal_mode: form.background_removal_mode,
         brand: form.brand.trim(),
         notes: form.notes.trim(),
         favorite: form.favorite,
@@ -382,45 +329,8 @@ export function EditItemModal({ item: storedItem, onClose, onSave }: EditItemMod
               />
             </div>
             <p className="text-center text-[9px] text-stone-400">
-              {processingImage ? 'Preparing transparent cutout…' : 'Click to change image'}
+              {processingImage ? 'Preparing photo…' : 'Click to change image'}
             </p>
-          </div>
-
-          <div className="mx-auto -mt-2 max-w-sm space-y-2">
-            <p className="text-center text-[9px] uppercase tracking-[0.14em] text-stone-400">
-              Replacement cutout processing
-            </p>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                aria-pressed={replacementBackgroundRemovalMode === 'standard'}
-                disabled={processingImage}
-                onClick={() => setReplacementBackgroundRemovalMode('standard')}
-                className={`border px-3 py-2 text-left transition-colors disabled:cursor-wait disabled:opacity-50 ${
-                  replacementBackgroundRemovalMode === 'standard'
-                    ? 'border-stone-500 bg-stone-50 text-stone-700'
-                    : 'border-stone-200 text-stone-500 hover:border-stone-300'
-                }`}
-              >
-                <span className="block text-[10px] tracking-wide">Standard Cutout</span>
-              </button>
-              <button
-                type="button"
-                aria-pressed={replacementBackgroundRemovalMode === 'preserve_texture'}
-                disabled={processingImage}
-                onClick={() => setReplacementBackgroundRemovalMode('preserve_texture')}
-                className={`border px-3 py-2 text-left transition-colors disabled:cursor-wait disabled:opacity-50 ${
-                  replacementBackgroundRemovalMode === 'preserve_texture'
-                    ? 'border-stone-500 bg-stone-50 text-stone-700'
-                    : 'border-stone-200 text-stone-500 hover:border-stone-300'
-                }`}
-              >
-                <span className="block text-[10px] tracking-wide">Preserve Fine Texture</span>
-                <span className="mt-1 block text-[8px] leading-relaxed text-stone-400">
-                  Best for stripes, ribbed fabrics, and fine textures on clean white backgrounds.
-                </span>
-              </button>
-            </div>
           </div>
 
           {/* Name */}
