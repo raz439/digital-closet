@@ -301,6 +301,26 @@ The following should not be committed through normal Git workflows:
 
 Before committing, review `git status` and verify that canonical workbooks or manually curated ground truth were not changed unintentionally.
 
+## Deploying to the VM
+
+The app runs on the university VM at https://armoire.cis.bgu.ac.il. Only port 443 is
+open to the internet; logging in to the VM (`ssh studadmin@132.73.84.247`) needs the
+BGU VPN.
+
+- `docker-compose.prod.yml` adds production settings on top of `docker-compose.yml`:
+  Caddy is built from `frontend/Dockerfile`, so it also serves the website, and it
+  listens on port 443 with `Caddyfile.prod`.
+- Caddy gets and renews the HTTPS certificate itself, through the TLS-ALPN challenge on
+  port 443. The certificate is kept in the `caddy_data` volume.
+- The VM's settings and secrets are in `~/armoire/.env` on the VM. They are made on the
+  VM and never committed. A new required setting in `.env.example` must be added there
+  too before deploying.
+- To deploy, put the code to deploy in a folder on the VM and run `scripts/deploy.sh`
+  from it. It rebuilds the images and restarts what changed; the database and photos
+  stay in their volumes.
+- To try the deployed app over the VPN without the public name, open an SSH tunnel with
+  `ssh -L 8443:127.0.0.1:8080 studadmin@132.73.84.247` and go to http://localhost:8443.
+
 ## Team Workflow
 
 1. Pull the latest changes before starting work.
