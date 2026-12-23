@@ -43,7 +43,9 @@ builds and restarts the Compose stack with `docker-compose.prod.yml`, where Cadd
 also serves the built website (`frontend/Dockerfile`) and gets its HTTPS certificate
 on port 443 (`Caddyfile.prod`), the only port open to the internet. The VM's settings
 and secrets live in `~/armoire/.env` on the VM, never in the repository. Managing the
-VM needs the BGU VPN. Automatic deploys on every merge to `main` are not set up yet.
+VM needs the BGU VPN. Every merge to `main` deploys automatically: the Deploy workflow
+(`.github/workflows/deploy.yml`) runs `scripts/deploy.sh` on a self-hosted GitHub
+runner on the VM. Don't merge during a live demo.
 See [README.md](README.md#deploying-to-the-vm).
 
 ## Repo map
