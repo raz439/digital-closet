@@ -1,0 +1,19 @@
+# Production additions for the university VM; run through scripts/deploy.sh.
+# Caddy also serves the built website and gets the HTTPS certificate on port 443.
+services:
+  caddy:
+    image: digital-closet-web
+    build:
+      context: ./frontend
+      additional_contexts:
+        taxonomy: ./taxonomy
+    ports:
+      - "443:443"
+    volumes:
+      - ./Caddyfile.prod:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

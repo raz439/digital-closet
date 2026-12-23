@@ -1,0 +1,34 @@
+# Production: serves the website and forwards /api to the backend.
+# Used by docker-compose.prod.yml on the university VM.
+
+(armoire) {
+	encode
+	@api path /api /api/*
+	handle @api {
+		request_body {
+			max_size 20MB
+		}
+		reverse_proxy backend:8000
+	}
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}
+
+# Only port 443 is open to the internet, so get the certificate through the
+# TLS-ALPN challenge on 443 instead of the HTTP challenge on 80.
+armoire.cis.bgu.ac.il {
+	tls {
+		issuer acme {
+			disable_http_challenge
+		}
+	}
+	import armoire
+}
+
+# Inside the VM only (127.0.0.1:8080): the health check, and testing over an SSH tunnel.
+:80 {
+	import armoire
+}

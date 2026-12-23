@@ -36,6 +36,16 @@ The frontend reaches the ML server through the Vite proxy for
 the Vite proxy for `/api/v1`, which goes to Caddy on port 8080. See [backend/AGENTS.md](backend/AGENTS.md)
 for backend architecture, agreed plans, rules and the backend checklist.
 
+## Deployment
+
+The app runs on the university VM at https://armoire.cis.bgu.ac.il. `scripts/deploy.sh`
+builds and restarts the Compose stack with `docker-compose.prod.yml`, where Caddy
+also serves the built website (`frontend/Dockerfile`) and gets its HTTPS certificate
+on port 443 (`Caddyfile.prod`), the only port open to the internet. The VM's settings
+and secrets live in `~/armoire/.env` on the VM, never in the repository. Managing the
+VM needs the BGU VPN. Automatic deploys on every merge to `main` are not set up yet.
+See [README.md](README.md#deploying-to-the-vm).
+
 ## Repo map
 
 | Path | What is in it |
@@ -44,9 +54,10 @@ for backend architecture, agreed plans, rules and the backend checklist.
 | `backend/` | FastAPI API (accounts, closet items, photo uploads, drafts, signed image links, saved looks and the calendar), SQLModel schemas and models, Alembic migrations, the photo-processing worker and backend tests |
 | `ml/` | Dataset metadata, experiments, model contracts and Python ML scripts. TensorFlow today, moving to PyTorch |
 | `docs/api-contract.md` | The backend routes the frontend uses, their answers and the shared error shape |
-| `scripts/` | `start-ml-backend.mjs`, which starts the local Python ML server |
+| `scripts/` | `start-ml-backend.mjs`, which starts the local Python ML server, and `deploy.sh`, which deploys to the VM |
 | `docker-compose.yml` | Local database, backend, worker and Caddy services, health checks and PostgreSQL volume |
 | `Caddyfile` | Proxies `/api` and `/api/*` to the backend; other paths return 404 |
+| `docker-compose.prod.yml`, `Caddyfile.prod`, `frontend/Dockerfile` | Production additions for the VM: Caddy serves the built website and HTTPS on port 443 |
 
 See [README.md](README.md) for setup and startup, and
 [backend/README.md](backend/README.md) for the backend folder map and template origin.
@@ -125,8 +136,6 @@ A new check goes in both places: the script (`scripts/check.sh` or
 
 - Linting for `ml/` Python. It is not linted yet; add Ruff for `ml/` once the
   ML code settles.
-- How the app is deployed to the university VM (armoire.cis.bgu.ac.il). Only port
-  443 is open to the internet, and managing the VM needs the BGU VPN.
 - Access to the required models, and where model files and datasets are stored
   and shared.
 - ML model choice and evaluation rules: which models, metrics and pass thresholds.
