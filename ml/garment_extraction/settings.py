@@ -22,7 +22,9 @@ final_settings = dict(
     refine_iou=0.92, refine_iou_small=0.85,
 )
 
-# A photo is an outfit when its main person is at least this large. Smaller: a hand, or the legs of the photographer.
+# A photo is an outfit when its main person passes all of these. Otherwise it is a hand, or the legs of the photographer.
+# Each limit is about halfway between the outfits and the other photos in the 66 original test photos.
 person_min_score = 0.5
-person_min_area = 0.06     # Share of the photo that the person covers.
-person_min_height = 0.4    # Height of the person's box, as a share of the photo height.
+person_min_area = 0.05         # Share of the photo that the person covers.
+person_min_height = 0.3        # Height of the person's box, as a share of the photo height.
+person_min_centrality = 0.47   # 1 in the middle of the photo, 0 in its corner.

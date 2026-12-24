@@ -104,8 +104,10 @@ def test_garment_that_nobody_wears(client, monkeypatch, answered, image_type):
     assert prompts == ["single"] and types == [image_type]
 
 
-def test_legs_of_the_photographer_are_not_an_outfit(client, monkeypatch):
-    monkeypatch.setitem(MASKS, "person", (slice(330, 400), slice(80, 200)))
+@pytest.mark.parametrize("legs", [(slice(330, 400), slice(80, 200)), (slice(140, 380), slice(0, 40))])
+def test_legs_of_the_photographer_are_not_an_outfit(client, monkeypatch, legs):
+    """At the bottom of the photo, and tall ones at its side."""
+    monkeypatch.setitem(MASKS, "person", legs)
     assert answer(monkeypatch, "outfit", [SHIRT]) == []
     assert [i["category"] for i in send(client).json()["items"]] == ["Tops"]
 

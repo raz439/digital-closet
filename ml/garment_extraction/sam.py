@@ -10,6 +10,7 @@ from .settings import (
     confidence,
     mask_threshold,
     person_min_area,
+    person_min_centrality,
     person_min_height,
     person_min_score,
 )
@@ -93,11 +94,12 @@ def find_person(segmenter, photo):
         ys,xs=np.nonzero(mask)
         area=len(xs)/mask.size
         centrality=max(0,1-np.hypot(xs.mean()/photo.width-.5,ys.mean()/photo.height-.5)/np.sqrt(.5))
-        found=dict(score=score,area=float(area),height=float((np.ptp(ys)+1)/photo.height),
+        found=dict(score=score,area=float(area),height=float((np.ptp(ys)+1)/photo.height),centrality=float(centrality),
                    rank=float(.40*np.sqrt(area)+.35*centrality+.25*score))
         if best is None or found["rank"]>best["rank"]:
             best=found
-    worn=best is not None and best["score"]>=person_min_score and best["area"]>=person_min_area and best["height"]>=person_min_height
+    worn=(best is not None and best["score"]>=person_min_score and best["area"]>=person_min_area
+          and best["height"]>=person_min_height and best["centrality"]>=person_min_centrality)
     return worn,best
 
 RESCUE_PROMPTS = {"skirt":("bottoms","Skirt"),"pants":("bottoms","Pants"),"shorts":("bottoms","Other"),
