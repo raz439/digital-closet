@@ -1,0 +1,268 @@
+"""The hosted mode with fake HTTP answers: no key, network, GPU or torch."""
+
+import base64
+import io
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+import httpx
+import numpy as np
+import pytest
+from fastapi.testclient import TestClient
+from PIL import Image
+
+from garment_extraction import hosted, server
+from garment_extraction.errors import ModelError
+
+KEY = "secret-key"
+SETTINGS = {"ROBOFLOW_API_KEY": KEY, "OLLAMA_URL": "https://ollama.test/"}
+SIZE = (300, 400)
+SHIRT = dict(category="tops", sub_category="T-Shirt", colors=["white"], description_en="white t-shirt",
+             sam_prompt="white t-shirt", boxes=[[300, 150, 700, 450]])
+
+
+def rle(mask, compressed=True):
+    """The other direction of decode_rle, as COCO writes it."""
+    flat = mask.T.reshape(-1)
+    edges = np.flatnonzero(np.diff(flat)) + 1
+    counts = np.diff([0, *edges, flat.size]).tolist()
+    if flat[0]:
+        counts = [0, *counts]
+    text = ""
+    for i, count in enumerate(counts):
+        value = count - counts[i - 2] if i > 2 else count
+        more = True
+        while more:
+            char = value & 0x1F
+            value >>= 5
+            more = value != -1 if char & 0x10 else value != 0
+            text += chr((char | 0x20 if more else char) + 48)
+    return {"size": list(mask.shape), "counts": text if compressed else counts}
+
+
+def sent_image(request):
+    return Image.open(io.BytesIO(base64.b64decode(json.loads(request.content)["image"]["value"])))
+
+
+def sam_answer(*predictions):
+    return httpx.Response(200, json={"prompt_results": [{"predictions": [dict(confidence=s, masks=m) for s, m in predictions]}]})
+
+
+def dark(image):
+    return np.asarray(image.convert("L")) < 128
+
+
+def segmenter(photo, handler):
+    return hosted.RoboflowSegmenter(httpx.Client(transport=httpx.MockTransport(handler)), KEY, photo)
+
+
+def test_decodes_the_compressed_masks_of_coco():
+    # Written by pycocotools: a block with a hole, which a polygon would lose.
+    mask = np.zeros((40, 30), bool)
+    mask[5:35, 4:26] = True
+    mask[15:20, 10:15] = False
+    known = {"size": [40, 30], "counts": "U5n0:0000000000\\OK55KK55KK55KK55KK55?00000000000000000000k4"}
+    assert rle(mask) == known
+    assert np.array_equal(hosted.decode_rle(known, (30, 40)), mask)
+    assert np.array_equal(hosted.decode_rle(rle(mask, compressed=False), (30, 40)), mask)
+
+
+@pytest.mark.parametrize("seed", range(5))
+def test_decodes_any_mask(seed):
+    mask = np.random.default_rng(seed).random((37, 53)) < 0.3
+    assert np.array_equal(hosted.decode_rle(rle(mask), (53, 37)), mask)
+
+
+@pytest.mark.parametrize("broken", [None, {}, {"size": [40, 30], "counts": "1"}, {"size": [30, 40], "counts": [1200]}, {"size": [40, 30], "counts": "o"}])
+def test_broken_mask(broken):
+    with pytest.raises(ModelError):
+        hosted.decode_rle(broken, (30, 40))
+
+
+@pytest.mark.parametrize("size", [(300, 400), (3000, 4000)])
+@pytest.mark.parametrize("turns", [0, 1, 2, 3])
+def test_mask_returns_to_its_place(size, turns):
+    """The photo has one dark, asymmetric shape, and the fake SAM marks what is dark in the image it receives."""
+    unit = size[0] // 100
+    pixels = np.full((size[1], size[0], 3), 255, np.uint8)
+    pixels[40 * unit : 90 * unit, 30 * unit : 45 * unit] = 0
+    pixels[80 * unit : 90 * unit, 30 * unit : 70 * unit] = 0
+    photo = Image.fromarray(pixels)
+    roi = (20 * unit, 25 * unit, 80 * unit, 125 * unit)
+    sizes = []
+
+    def handler(request):
+        image = sent_image(request)
+        sizes.append(image.size)
+        return sam_answer((0.9, rle(dark(image))))
+
+    [(score, mask)] = segmenter(photo, handler)("shirt", roi, turns)
+    assert score == 0.9 and mask.shape == (size[1], size[0]) and mask.dtype == bool
+    assert np.count_nonzero(mask != (pixels[:, :, 0] == 0)) <= 0.01 * np.count_nonzero(mask)
+    assert max(sizes[0]) <= hosted.SAM_MAX_SIDE and (sizes[0][0] > sizes[0][1]) == bool(turns % 2)
+
+
+def test_request_and_no_second_payment():
+    requests = []
+
+    def handler(request):
+        requests.append(request)
+        image = sent_image(request)
+        return sam_answer((0.9, rle(np.ones(image.size[::-1], bool))), (0.35, rle(np.ones(image.size[::-1], bool))))
+
+    segment = segmenter(Image.new("RGB", SIZE), handler)
+    full = (0, 0, *SIZE)
+    assert len(segment("person", full)) == 1  # A score has to be above the threshold, as on the GPU.
+    segment("person", full)
+    assert segment.calls == len(requests) == 1
+    body = json.loads(requests[0].content)
+    assert requests[0].url == hosted.SAM_URL and requests[0].headers["Authorization"] == f"Bearer {KEY}"
+    assert body["prompts"] == [{"type": "text", "text": "person"}]
+    assert body["format"] == "rle" and body["output_prob_thresh"] == 0.35
+    segment("shirt", full)
+    segment("person", (0, 0, 100, 100))
+    segment("person", full, 1)
+    segment("person", full, 0, 0.5)
+    assert segment.calls == 5
+    segment.regions.clear()
+    segment("person", full)
+    assert segment.calls == 6
+
+
+def test_limit_keeps_the_best_in_their_order():
+    mask = rle(np.ones(SIZE[::-1], bool))
+    segment = segmenter(Image.new("RGB", SIZE), lambda request: sam_answer(*[(s, mask) for s in (0.5, 0.9, 0.4, 0.8)]))
+    assert [score for score, _ in segment("shirt", (0, 0, *SIZE), limit=2)] == [0.9, 0.8]
+
+
+def fail(request):
+    raise httpx.ReadTimeout("late", request=request)
+
+
+BAD_ANSWERS = [
+    fail,
+    lambda request: httpx.Response(401, text=f"bad key {KEY}"),
+    lambda request: httpx.Response(500),
+    lambda request: httpx.Response(200, text="<html>"),
+    lambda request: httpx.Response(200, json={}),
+    lambda request: httpx.Response(200, json={"prompt_results": [], "response": "{}"}),
+    lambda request: httpx.Response(200, json={"prompt_results": [{}], "response": '{"image_type": "single"'}),
+    lambda request: httpx.Response(200, json={"prompt_results": {}, "response": '{"image_type": "single", "items": null, "subject_box": null}'}),
+]
+
+
+@pytest.fixture
+def service(monkeypatch):
+    """The whole service in hosted mode. Returns a function that sends a photo, given the two fake servers."""
+    monkeypatch.setenv("GARMENT_MODELS", "hosted")
+    monkeypatch.setattr(hosted, "read_settings", lambda: SETTINGS)
+
+    def send(sam, ollama):
+        with TestClient(server.app) as client:
+            models = server.app.state.models
+            models.sam_client = httpx.Client(transport=httpx.MockTransport(sam))
+            models.ollama.client = httpx.Client(transport=httpx.MockTransport(ollama))
+            data = io.BytesIO()
+            Image.new("RGB", SIZE, (120, 130, 140)).save(data, format="JPEG")
+            answer = client.post("/api/garment-extraction", files={"file": ("photo.jpg", data.getvalue(), "image/jpeg")})
+            assert models.current is None
+            return answer
+
+    return send
+
+
+def good_sam(request):
+    body, image = json.loads(request.content), sent_image(request)
+    mask = np.zeros(image.size[::-1], bool)
+    if body["prompts"][0]["text"] == "white t-shirt":
+        mask[image.height // 4 : image.height * 3 // 4, image.width // 4 : image.width * 3 // 4] = True
+    return sam_answer((0.9, rle(mask))) if mask.any() else sam_answer()
+
+
+def good_ollama(items, asked=None):
+    def handler(request):
+        body = json.loads(request.content)
+        if asked is not None:
+            asked.append(body)
+        return httpx.Response(200, json={"response": json.dumps(dict(image_type="single", items=items, subject_box=None))})
+
+    return handler
+
+
+def test_service(service, caplog):
+    asked = []
+    caplog.set_level("INFO")
+    body = service(good_sam, good_ollama([SHIRT], asked)).json()
+    assert body["model_version"] == "garment-extraction-1-hosted"
+    assert [(i["category"], i["colors"]) for i in body["items"]] == [("Tops", ["white"])]
+    assert "SAM calls for this photo: " in caplog.text
+    assert KEY not in caplog.text and "ollama.test" not in caplog.text
+    [request] = asked
+    assert request["think"] is False and request["options"]["temperature"] == 0 and request["model"] == "muse-glimmer-1.5:latest"
+    assert "from 0 to 1000" in request["prompt"] and "pixel" not in request["prompt"]
+
+
+def test_boxes_are_scaled_to_the_photo():
+    reader = hosted.OllamaReader(httpx.Client(transport=httpx.MockTransport(good_ollama([SHIRT]))), "https://ollama.test", "m")
+    from garment_extraction.qwen import read_photo
+
+    _, inventory, _, _ = read_photo(Image.new("RGB", (3000, 4000)), False, reader)
+    assert inventory["items"][0]["boxes"] == [[900, 600, 2100, 1800]]
+
+
+@pytest.mark.parametrize("name, kept", [("smartphone", False), ("pink smartphone", False), ("black iPhone", False), ("cell phone", False),
+                                        ("phone case", False), ("camera", False), ("camera bag", True), ("phone bag", True), ("headphones", True)])
+def test_phone_is_not_an_accessory(name, kept):
+    phone = dict(SHIRT, category="accessories", sub_category="Other", sam_prompt=name)
+    reader = hosted.OllamaReader(httpx.Client(transport=httpx.MockTransport(good_ollama([SHIRT, phone]))), "https://ollama.test", "m")
+    items = json.loads(reader.infer(Image.new("RGB", SIZE), "outfit")[0])["items"]
+    assert [i["sam_prompt"] for i in items] == ["white t-shirt"] + [name] * kept
+
+
+def test_photo_without_a_garment(service):
+    response = service(lambda request: sam_answer(), good_ollama([]))
+    assert response.status_code == 200 and response.json()["items"] == []
+
+
+@pytest.mark.parametrize("bad", BAD_ANSWERS)
+@pytest.mark.parametrize("server_name", ["sam", "ollama"])
+def test_failed_call_is_not_an_empty_photo(service, caplog, bad, server_name):
+    response = service(bad, good_ollama([SHIRT])) if server_name == "sam" else service(good_sam, bad)
+    assert response.status_code == 502
+    assert "items" not in response.json()
+    assert KEY not in response.text + caplog.text
+
+
+def test_missing_settings(monkeypatch):
+    with pytest.raises(RuntimeError, match="ROBOFLOW_API_KEY and OLLAMA_URL"):
+        hosted.HostedModels({})
+    monkeypatch.setenv("GARMENT_MODELS", "cloud")
+    with pytest.raises(ValueError, match="local or hosted"):
+        server.load_models()
+
+
+def test_settings_come_from_the_env_file(monkeypatch, tmp_path):
+    for name in hosted.SETTINGS:
+        monkeypatch.delenv(name, raising=False)
+    (tmp_path / ".env").write_text("ROBOFLOW_API_KEY=from-file\nOLLAMA_URL=\nPOSTGRES_PASSWORD=other\n")
+    monkeypatch.setattr(hosted, "ENV_FILE", tmp_path / ".env")
+    monkeypatch.setenv("OLLAMA_MODEL", "from-environment")
+    assert hosted.read_settings() == {"ROBOFLOW_API_KEY": "from-file", "OLLAMA_MODEL": "from-environment"}
+
+
+def test_starts_without_torch():
+    code = """
+import sys
+for name in ("torch", "torchvision", "transformers", "accelerate"):
+    sys.modules[name] = None  # Importing it now fails.
+from fastapi.testclient import TestClient
+from garment_extraction import server
+with TestClient(server.app) as client:
+    assert client.get("/api/health").json() == {"status": "ok"}
+"""
+    env = {**os.environ, **SETTINGS, "GARMENT_MODELS": "hosted"}
+    done = subprocess.run([sys.executable, "-c", code], cwd=Path(__file__).parents[2], env=env, capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr

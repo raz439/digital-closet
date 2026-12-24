@@ -75,7 +75,7 @@ fields.
 
 | Route | What it does |
 | --- | --- |
-| `POST /photo-uploads/` | Upload one photo as multipart form field `file`; answers `202` with `{"upload_id": "...", "job_id": "..."}` |
+| `POST /photo-uploads/` | Upload one photo as multipart form field `file`; answers `202` with `{"upload_id": "...", "job_id": "..."}`, or `403` when `PHOTO_UPLOAD_EMAILS` is set and does not list the user |
 | `GET /photo-uploads/{id}` | `{"id", "original_filename", "created_at", "job_id"}` |
 | `GET /jobs/{id}` | `{"id", "upload_id", "status", "step", "error", "draft_ids": [...]}` |
 | `POST /item-suggestions/` | Suggest the fields of one garment photo, sent as multipart form field `file`; saves nothing. `{"name", "category", "type", "colors", "styles", "seasons", "details", "source"}`, where `source` is the model. The answer can take half a minute or more; `503` when the model is turned off or does not answer |

@@ -37,12 +37,16 @@ These trained binaries are local-only and intentionally ignored by Git. Their re
 
 The backend is started together with Vite by the root `npm start` command. See the root [`README.md`](../README.md) for complete local setup instructions.
 
+A separate GPU service, [`garment_extraction/`](garment_extraction/README.md), cuts every
+garment out of one photo. The backend calls it with `SEGMENTATION_STAGE=service`.
+
 ## ML Folder Structure
 
 ```text
 ml/
 ├── dataset/       Canonical labels, frozen splits, and local image collections
 ├── experiments/   Frozen evaluation definitions, development sets, and generated outputs
+├── garment_extraction/  GPU service: one photo in, cut-out garments out
 ├── models/        Tracked model contracts plus local-only trained binaries
 ├── scripts/       Runtime, preparation, training, evaluation, and historical scripts
 ├── ARTIFACTS.md   Local model and dataset handoff contract

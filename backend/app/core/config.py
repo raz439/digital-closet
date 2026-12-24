@@ -41,6 +41,14 @@ class Settings(BaseSettings):
     # Photo pipeline adapter: fake (made-up drafts), ml_server (our ML server) or
     # stages (segmentation, catalog image, attributes: app/stages).
     PIPELINE_ADAPTER: Literal["fake", "ml_server", "stages"] = "fake"
+    # Who may upload photos to the pipeline: emails with commas between them, or empty
+    # for everyone. Anyone can sign up, and the real stages cost money.
+    PHOTO_UPLOAD_EMAILS: str = ""
+    # Segmentation stage: fake, or service (ml/garment_extraction).
+    SEGMENTATION_STAGE: Literal["fake", "service"] = "fake"
+    SEGMENTATION_URL: str = "http://host.docker.internal:8002"
+    # For one photo. An outfit takes about a minute, and more while the models load.
+    SEGMENTATION_TIMEOUT_SECONDS: float = Field(default=180, gt=0)
     # Catalog image stage: fake, or openrouter (a paid image model, about $0.04 a garment).
     CATALOG_STAGE: Literal["fake", "openrouter"] = "fake"
     OPENROUTER_API_KEY: str = ""

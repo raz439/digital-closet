@@ -68,6 +68,12 @@ the default adapter stays `fake` until all three are real. Rules:
   falls back to the cut-out, and failed attributes leave only the category, each
   with a warning. Values outside the taxonomy are dropped with a warning.
 - The attributes stage may correct the category; the user is then asked to check it.
+The segmentation stage is real with `SEGMENTATION_STAGE=service` (default `fake`): it
+sends the photo to the garment extraction service (`ml/garment_extraction`) at
+`SEGMENTATION_URL`, port 8002, and gets the cut-out, category and box of every garment,
+about 30-70 seconds a photo. To be reached from Docker the service needs
+`GARMENT_HOST=0.0.0.0`; keep that port closed to the internet. A failed call raises, so
+the worker tries the photo again.
 The catalog image stage is real with `CATALOG_STAGE=openrouter` (default `fake`): it
 sends the cut-out to `OPENROUTER_MODEL` (Seedream 5.5) through OpenRouter, about 20
 seconds and $0.04 a garment, with no retry. When the garment's `original` and `box` are
