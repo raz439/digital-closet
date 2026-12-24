@@ -59,6 +59,7 @@ def garment_draft(garment: Garment) -> DraftResult:
         ),
         warnings=warnings,
         image=catalog.image,
+        cutout=garment.image,
     )
 
 

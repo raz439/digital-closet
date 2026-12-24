@@ -45,6 +45,7 @@ def test_the_fake_stages_run_end_to_end(
     assert draft.warnings == []
     assert draft.model_version == "segmentation=fake-1 catalog=fake-1 attributes=fake-1"
     assert draft.image is not None and draft.image.size == (1024, 512)
+    assert draft.cutout is not None and draft.cutout.size == (1024, 512)
     assert_can_be_approved(draft)
 
 
@@ -66,9 +67,8 @@ def test_each_garment_goes_through_the_stages_in_order(
         seen.append((image, category))
         return Attributes("attr-1", name=f"My {category}")
 
-    monkeypatch.setattr(
-        run, "find_garments", lambda _path: [garment("tops"), garment("shoes")]
-    )
+    garments = [garment("tops"), garment("shoes")]
+    monkeypatch.setattr(run, "find_garments", lambda _path: garments)
     monkeypatch.setattr(
         run, "make_catalog_image", lambda g: CatalogImage(catalog[g.category], "cat-1")
     )
@@ -82,6 +82,8 @@ def test_each_garment_goes_through_the_stages_in_order(
     ]
     assert [d.predicted["name"] for d in drafts] == ["My tops", "My shoes"]
     assert [d.image for d in drafts] == [catalog["tops"], catalog["shoes"]]
+    # The draft keeps the cut-out next to the catalog image.
+    assert [d.cutout for d in drafts] == [g.image for g in garments]
 
 
 def test_a_photo_without_garments_gives_no_drafts(
@@ -102,6 +104,7 @@ def test_only_a_segmentation_failure_fails_the_photo(
     cutout = garment("shoes")
     draft = run.garment_draft(cutout)
     assert draft.image is cutout.image
+    assert draft.cutout is cutout.image
     assert draft.predicted["category"] == "shoes"
     assert draft.predicted["name"] == "Shoes"
     assert draft.predicted["type"] is None
@@ -173,3 +176,11 @@ def test_an_unknown_category_is_refused_where_it_is_made() -> None:
         garment("hats")
     with pytest.raises(ValueError, match="Tops"):
         Attributes("attr-1", category="Tops")
+
+
+def test_the_box_must_have_the_size_of_the_cut_out() -> None:
+    photo, cutout = Image.new("RGB", (20, 10)), Image.new("RGBA", (4, 3))
+    placed = Garment(cutout, "tops", "seg-1", original=photo, box=(5, 2, 9, 5))
+    assert placed.box == (5, 2, 9, 5)
+    with pytest.raises(ValueError, match="does not fit"):
+        Garment(cutout, "tops", "seg-1", original=photo, box=(5, 2, 13, 8))

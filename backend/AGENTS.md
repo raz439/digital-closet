@@ -68,7 +68,9 @@ all three are fake so far, and the default stays `fake` until they are real. Rul
   falls back to the cut-out, and failed attributes leave only the category, each
   with a warning. Values outside the taxonomy are dropped with a warning.
 - The attributes stage may correct the category; the user is then asked to check it.
-The worker saves each garment's catalog image as the draft's `cutout_path`.
+The worker saves each garment's catalog image as the draft's `cutout_path`. The stages
+also return the original cut-out, so the user can go back to it when the catalog image
+is wrong; saving it needs a new `draft_garment` column, in its own pull request.
 Draft routes (`app/api/routes/drafts.py`) list, read and edit the user's drafts
 and approve or reject them. Approving locks the draft row, checks the merged
 values against the taxonomy, sets the draft `approved` and inserts the item in
@@ -101,11 +103,15 @@ The frontend uses the backend for login, sign-up and closet items (FE-1), saves
 each item's photo with `POST /items/{id}/image?kind=cutout` (FE-2), and saves looks
 and calendar days with the BE-9 routes.
 
+BE-8 put the app on the university VM: HTTPS, a deploy on every merge to `main` and a
+nightly backup of the database and photos that keeps the newest 2 nights. See
+[Deploying to the VM](../README.md#deploying-to-the-vm).
+
 Still to do in Semester A: the frontend's upload and draft review screens, real models
-in the three pipeline stages, and the database backup (with BE-8 on
-the VM; agreed with Itay to settle how often then). Semester B adds the
-recommendation system and the AI chat. Not implemented yet, and not yet assigned
-to a semester: the vector extension and vector columns.
+in the three pipeline stages, and the full photo flow on the VM. The `ml_server`
+adapter works on laptops only, because the ML server is not set up on the VM for now.
+Semester B adds the recommendation system and the AI chat. Not implemented yet, and not
+yet assigned to a semester: the vector extension and vector columns.
 
 ## Agreed architecture
 
