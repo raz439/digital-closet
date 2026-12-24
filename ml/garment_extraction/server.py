@@ -16,12 +16,11 @@ from fastapi import FastAPI, File, HTTPException, UploadFile
 from PIL import Image, ImageOps, UnidentifiedImageError
 from pillow_heif import register_heif_opener
 
+from .errors import ModelError
 from .extract import extract_items
-from .models import Models
 from .qwen import read_photo
-from .sam import PromptSegmenter, find_person
+from .sam import find_person
 
-MODEL_VERSION = "garment-extraction-1"
 TAXONOMY_PATH = Path(__file__).resolve().parents[2] / "taxonomy" / "clothing.json"
 LABELS = {c["id"]: c["label"] for c in json.loads(TAXONOMY_PATH.read_text(encoding="utf-8"))["categories"]}
 
@@ -30,10 +29,24 @@ register_heif_opener()
 one_photo_at_a_time = threading.Lock()
 
 
+def load_models():
+    """GARMENT_MODELS picks where the models run: local (our GPU) or hosted (Roboflow and Ollama, no GPU)."""
+    mode = os.environ.get("GARMENT_MODELS", "local")
+    if mode == "hosted":
+        from .hosted import HostedModels, read_settings
+
+        return HostedModels(read_settings())
+    if mode != "local":
+        raise ValueError(f"GARMENT_MODELS must be local or hosted, not {mode!r}")
+    from .models import Models  # Needs torch, which the hosted mode does not install.
+
+    return Models()
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Stops here with a clear message when there is no GPU or the weights are missing.
-    app.state.models = Models()
+    # Stops here with a clear message when a GPU, the weights or a hosted setting is missing.
+    app.state.models = load_models()
     yield
 
 
@@ -59,16 +72,12 @@ def cutout(photo: Image.Image, mask) -> tuple[str, list[int]]:
     return base64.b64encode(output.getvalue()).decode(), list(box)
 
 
-def extract_photo(photo: Image.Image, models: Models) -> list[dict]:
-    # A small GPU holds one model at a time, so no reference to a model is kept between the steps.
-    sam_processor, sam = models.sam()
-    worn, person = find_person(PromptSegmenter(sam, sam_processor, photo), photo)
-    del sam_processor, sam
-    processor, model = models.qwen()
-    image_type, inventory, accessories, type_answer = read_photo(photo, worn, processor, model)
-    del processor, model
-    sam_processor, sam = models.sam()
-    segmenter = PromptSegmenter(sam, sam_processor, photo)
+def extract_photo(photo: Image.Image, models) -> list[dict]:
+    segmenter = models.segmenter(photo)
+    worn, person = find_person(segmenter, photo)
+    del segmenter  # Lets a small GPU free SAM before Qwen is loaded.
+    image_type, inventory, accessories, type_answer = read_photo(photo, worn, models.reader())
+    segmenter = models.segmenter(photo)
     found = extract_items(photo, image_type, inventory, accessories, type_answer, segmenter)
     logger.info("photo type %s, person %s, %s garments", image_type, person, len(found))
     items = []
@@ -99,8 +108,15 @@ def health() -> dict:
 def garment_extraction(file: UploadFile = File()) -> dict:
     photo = open_photo(file.file.read())
     with one_photo_at_a_time:
-        items = extract_photo(photo, app.state.models)
-    return {"model_version": MODEL_VERSION, "items": items}
+        try:
+            items = extract_photo(photo, app.state.models)
+        except ModelError as error:
+            # Never an empty list: that means there is no garment in the photo.
+            logger.error("the photo failed: %s", error)
+            raise HTTPException(502, str(error)) from error
+        finally:
+            app.state.models.finish()
+    return {"model_version": app.state.models.version, "items": items}
 
 
 if __name__ == "__main__":

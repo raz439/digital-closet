@@ -1,0 +1,13 @@
+# GARMENT_MODELS=hosted: no torch, transformers or weights.
+fastapi
+uvicorn
+python-multipart
+httpx
+python-dotenv
+numpy
+scipy
+pillow
+pillow-heif
+
+# Tests
+pytest
