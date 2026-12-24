@@ -12,15 +12,16 @@ Before changing anything in backend/, read backend/AGENTS.md.
 
 ## Current architecture
 
-The app runs locally. Login, sign-up, closet items and their photos, saved looks and
-the calendar use the FastAPI backend and PostgreSQL. A separate Python ML server
-returns category and color predictions.
+The app runs on the university VM (see Deployment) and on each developer's laptop.
+Login, sign-up, closet items and their photos, saved looks and the calendar use the
+FastAPI backend and PostgreSQL, with image files on the server disk served through
+short-lived signed links. A separate Python ML server returns category and color
+predictions. It runs on laptops only: the team is not setting it up on the VM until it
+is clear whether an own model is needed.
 
-Browser storage is temporary. By the end of Semester A the app is a complete
-working system on the server: items, photos and their processing pipeline, saved
-looks and the calendar live in PostgreSQL, with image files on the server disk
-served through short-lived signed links. Semester B adds the recommendation system
-and the AI chat. Importing old browser data waits for Semester B.
+By the end of Semester A the photo-processing pipeline also runs on the server.
+Semester B adds the recommendation system and the AI chat. Importing the data that the
+older version kept in the browser waits for Semester B.
 
 ## Local ports
 
@@ -57,7 +58,7 @@ See [README.md](README.md#deploying-to-the-vm).
 | `backend/` | FastAPI API (accounts, closet items, photo uploads, drafts, signed image links, saved looks and the calendar), SQLModel schemas and models, Alembic migrations, the photo-processing worker and backend tests |
 | `ml/` | Dataset metadata, experiments, model contracts and Python ML scripts. TensorFlow today, moving to PyTorch |
 | `docs/api-contract.md` | The backend routes the frontend uses, their answers and the shared error shape |
-| `scripts/` | `start-ml-backend.mjs`, which starts the local Python ML server, and `deploy.sh`, which deploys to the VM, and `backup.sh`, the VM's nightly backup |
+| `scripts/` | `start-ml-backend.mjs` starts the local Python ML server, `deploy.sh` deploys to the VM and `backup.sh` is the VM's nightly backup |
 | `docker-compose.yml` | Local database, backend, worker and Caddy services, health checks and PostgreSQL volume |
 | `Caddyfile` | Proxies `/api` and `/api/*` to the backend; other paths return 404 |
 | `docker-compose.prod.yml`, `Caddyfile.prod`, `frontend/Dockerfile` | Production additions for the VM: Caddy serves the built website and HTTPS on port 443 |
@@ -139,9 +140,13 @@ A new check goes in both places: the script (`scripts/check.sh` or
 
 - Linting for `ml/` Python. It is not linted yet; add Ruff for `ml/` once the
   ML code settles.
-- Access to the required models, and where model files and datasets are stored
-  and shared.
-- ML model choice and evaluation rules: which models, metrics and pass thresholds.
+- Which vision model on the university's Ollama server analyzes uploaded photos, and
+  whether we also need an own model.
+- Catalog images: every garment gets one, made by a paid image model through
+  OpenRouter. Still open: which model, and whether it runs while the draft is made or
+  after approval.
+- Where model files and datasets are stored and shared.
+- ML evaluation rules: which metrics and pass thresholds.
 
 Ask the team instead of guessing. Record each decision in this file, or in a
 folder's own `AGENTS.md`, in the pull request that settles it. The team's design
