@@ -662,6 +662,18 @@ class ProcessingJobPublic(SQLModel):
     draft_ids: list[uuid.UUID]
 
 
+class ItemSuggestions(SQLModel):
+    name: str
+    category: str
+    type: str | None
+    colors: list[str]
+    styles: list[str]
+    seasons: list[str]
+    details: dict[str, str]
+    # The model that answered, such as "muse-glimmer-1.5:latest".
+    source: str
+
+
 # Properties to return via API, id is always required
 class UserPublic(UserBase):
     id: uuid.UUID

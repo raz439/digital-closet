@@ -38,9 +38,8 @@ import { DressAttributeFields } from './DressAttributeFields';
 import { BottomAttributeFields } from './BottomAttributeFields';
 import { TopAttributeFields } from './TopAttributeFields';
 import { BrandAutocomplete } from './BrandAutocomplete';
-import { analyzeClothingImage } from '../lib/imageClassifier';
 import { prepareUploadedImage } from '../lib/imageProcessing';
-import { predictCategory } from '../lib/categoryPrediction';
+import { suggestItem } from '../lib/itemSuggestions';
 import { predictColors, type ColorPrediction } from '../lib/colorPrediction';
 import { SelectDropdown } from './SelectDropdown';
 
@@ -50,53 +49,6 @@ interface UploadModalProps {
 }
 
 type Step = 'source' | 'tagging' | 'tagging-choice' | 'review';
-
-const EMPTY_AI_TAGS: AITags = {
-  category: '',
-  subCategory: '',
-  colors: [],
-  pattern: '',
-  fit: '',
-  sleeveLength: '',
-  itemLength: '',
-  style: '',
-  season: '',
-};
-
-const LOCAL_TAG_ANALYSIS_TIMEOUT_MS = 15_000;
-const CATEGORY_ANALYSIS_TIMEOUT_MS = 95_000;
-const COLOR_ANALYSIS_TIMEOUT_MS = 50_000;
-
-const logAiAnalysis = (message: string, detail?: unknown) => {
-  if (!import.meta.env.DEV) return;
-  if (detail === undefined) {
-    console.debug(`[Add Item AI] ${message}`);
-  } else {
-    console.debug(`[Add Item AI] ${message}`, detail);
-  }
-};
-
-const settleWithTimeout = <T,>(
-  task: Promise<T>,
-  timeoutMs: number,
-  taskName: string,
-): Promise<PromiseSettledResult<T>> =>
-  new Promise((resolve) => {
-    const timeoutId = window.setTimeout(() => {
-      resolve({ status: 'rejected', reason: new Error(`${taskName} timed out.`) });
-    }, timeoutMs);
-
-    task.then(
-      (value) => {
-        window.clearTimeout(timeoutId);
-        resolve({ status: 'fulfilled', value });
-      },
-      (reason) => {
-        window.clearTimeout(timeoutId);
-        resolve({ status: 'rejected', reason });
-      },
-    );
-  });
 
 export function UploadModal({ onClose, onSave }: UploadModalProps) {
   const [step, setStep] = useState<Step>('source');
@@ -132,7 +84,6 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
   const colorAnalysisIdRef = useRef(0);
   const aiAnalysisIdRef = useRef(0);
   const colorSelectionRevisionRef = useRef(0);
-  const colorAnalysisCacheRef = useRef<{ imageUrl: string; result: Promise<AITags> } | null>(null);
   const colorPredictionCacheRef = useRef<{
     imageUrl: string;
     result: Promise<ColorPrediction>;
@@ -145,6 +96,7 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
   const [analyzeError, setAnalyzeError] = useState('');
   const [aiTags, setAiTags] = useState<AITags | null>(null);
   const [tagMode, setTagMode] = useState<'use' | 'fix' | null>(null);
+  const [aiName, setAiName] = useState('');
 
   const hasImage = !!workingImageUrl;
   const typeOptions = getTypeOptions(form.category);
@@ -165,20 +117,6 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
   const sleeveValue = hasSleeveLength
     ? getValidSleeveLength(form.category, form.sleeve_length, form.sub_category)
     : '';
-
-  const getColorAnalysis = (imageUrl: string): Promise<AITags> => {
-    const cached = colorAnalysisCacheRef.current;
-    if (cached?.imageUrl === imageUrl) return cached.result;
-
-    const result = analyzeClothingImage(imageUrl);
-    colorAnalysisCacheRef.current = { imageUrl, result };
-    result.catch(() => {
-      if (colorAnalysisCacheRef.current?.result === result) {
-        colorAnalysisCacheRef.current = null;
-      }
-    });
-    return result;
-  };
 
   const getColorPrediction = (imageUrl: string): Promise<ColorPrediction> => {
     const cached = colorPredictionCacheRef.current;
@@ -270,151 +208,36 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
   const handleAnalyzeImage = async (imageUrl: string) => {
     const analysisId = aiAnalysisIdRef.current + 1;
     aiAnalysisIdRef.current = analysisId;
-    if (!imageUrl) {
-      logAiAnalysis('error/fallback: no processed image was available');
-      setAnalyzing(false);
-      setAnalyzeError('Could not analyze image. You can still add tags manually.');
-      return;
-    }
-
     setAnalyzing(true);
     setAnalyzeError('');
-    setAiTags(normalizeAITags(EMPTY_AI_TAGS));
-    logAiAnalysis('AI analysis started');
-
-    const isCurrentAnalysis = (resultName: string) => {
-      if (analysisId === aiAnalysisIdRef.current) return true;
-      logAiAnalysis(`${resultName} state update skipped: stale analysis`, {
-        resultAnalysisId: analysisId,
-        activeAnalysisId: aiAnalysisIdRef.current,
-      });
-      return false;
-    };
-
-    const mergeLocalTags = (tags: AITags) => {
-      if (!isCurrentAnalysis('local tag')) return;
-      setAiTags((current) =>
-        normalizeAITags({
-          ...tags,
-          category: current?.category || tags.category,
-          colors: current?.colors.length ? current.colors : tags.colors,
-        }),
-      );
-      logAiAnalysis('local tag state update applied');
-    };
-
-    const mergeCategory = (category: string) => {
-      if (!isCurrentAnalysis('category')) return;
-      logAiAnalysis('category value before state update', category);
-      setAiTags((current) =>
-        normalizeAITags({
-          ...(current ?? EMPTY_AI_TAGS),
-          category,
-        }),
-      );
-      logAiAnalysis('category state update applied', category);
-    };
-
-    const mergeColors = (prediction: ColorPrediction) => {
-      if (!isCurrentAnalysis('color')) return;
-      setSuggestedColorLabels(prediction.labels);
-      setAiTags((current) =>
-        normalizeAITags({
-          ...(current ?? EMPTY_AI_TAGS),
-          colors: prediction.colors,
-        }),
-      );
-      logAiAnalysis('color state update applied', prediction.labels);
-    };
-
-    const tagTask = (async () => {
-      logAiAnalysis('local tag analysis started');
-      const result = await getColorAnalysis(imageUrl);
-      logAiAnalysis('local tag analysis received');
-      return result;
-    })();
-    const categoryTask = (async () => {
-      logAiAnalysis('category request started');
-      const result = await predictCategory(imageUrl);
-      if (!result) throw new Error('Category prediction was unavailable or invalid.');
-      logAiAnalysis('category response received', result);
-      return result;
-    })();
-    const colorTask = (async () => {
-      logAiAnalysis('color request started');
-      const result = await getColorPrediction(imageUrl);
-      logAiAnalysis('color response received', result.labels);
-      return result;
-    })();
+    setAiTags(null);
+    setAiName('');
 
     try {
-      const tagOutcome = settleWithTimeout(
-        tagTask,
-        LOCAL_TAG_ANALYSIS_TIMEOUT_MS,
-        'Local tag analysis',
-      ).then((result) => {
-        if (result.status === 'fulfilled') mergeLocalTags(result.value);
-        else if (import.meta.env.DEV)
-          console.warn('[Add Item AI] local tag analysis fallback', result.reason);
-        return result;
-      });
-      const categoryOutcome = settleWithTimeout(
-        categoryTask,
-        CATEGORY_ANALYSIS_TIMEOUT_MS,
-        'Category prediction',
-      ).then((result) => {
-        if (result.status === 'fulfilled') mergeCategory(result.value.category);
-        else if (import.meta.env.DEV)
-          console.warn('[Add Item AI] category error/fallback', result.reason);
-        return result;
-      });
-      const colorOutcome = settleWithTimeout(
-        colorTask,
-        COLOR_ANALYSIS_TIMEOUT_MS,
-        'Color prediction',
-      ).then((result) => {
-        if (result.status === 'fulfilled') mergeColors(result.value);
-        else if (import.meta.env.DEV)
-          console.warn('[Add Item AI] color error/fallback', result.reason);
-        return result;
-      });
-
-      const [tagResult, categoryResult, canonicalColorResult] = await Promise.all([
-        tagOutcome,
-        categoryOutcome,
-        colorOutcome,
-      ]);
-
-      if (!isCurrentAnalysis('analysis completion')) return;
-      if (
-        tagResult.status === 'rejected' &&
-        categoryResult.status === 'rejected' &&
-        canonicalColorResult.status === 'rejected'
-      ) {
-        logAiAnalysis('error/fallback: all analysis routes failed');
-        setAiTags(null);
-        setAnalyzeError('Could not analyze image. You can still add tags manually.');
-      }
+      const suggestions = await suggestItem(imageUrl);
+      if (analysisId !== aiAnalysisIdRef.current) return;
+      setAiTags(suggestions.tags);
+      setAiName(suggestions.name);
     } catch (analysisError) {
-      if (!isCurrentAnalysis('unexpected error')) return;
-      if (import.meta.env.DEV)
-        console.warn('[Add Item AI] unexpected error/fallback', analysisError);
-      setAiTags(null);
+      if (analysisId !== aiAnalysisIdRef.current) return;
+      console.warn('AI suggestions failed; manual tagging remains available.', analysisError);
       setAnalyzeError('Could not analyze image. You can still add tags manually.');
     } finally {
-      if (analysisId === aiAnalysisIdRef.current) {
-        setAnalyzing(false);
-        logAiAnalysis('AI analysis finished');
-      }
+      if (analysisId === aiAnalysisIdRef.current) setAnalyzing(false);
     }
   };
 
   const applyAiTags = () => {
     if (!aiTags) return;
     const validatedTags = normalizeAITags(aiTags);
+    // These colors replace the separate color prediction, so stop waiting for it.
+    colorAnalysisIdRef.current += 1;
+    setPredictingColors(false);
+    setSuggestedColorLabels([]);
     colorSelectionRevisionRef.current += 1;
     setForm((f) => ({
       ...f,
+      name: f.name || aiName,
       category: validatedTags.category as Category | '',
       sub_category: validatedTags.subCategory,
       colors: validatedTags.colors,
@@ -455,7 +278,6 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
     setAnalyzeError('');
     setTagMode(null);
     setStep('tagging-choice');
-    logAiAnalysis('AI analysis cancelled; pending results will be ignored');
   };
 
   const startManualTag = () => {
@@ -722,7 +544,7 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
                   Analyzing your clothing item...
                 </p>
                 <p className="text-[9px] text-stone-300">
-                  Identifying category, style, colors, and more
+                  Identifying category, style, colors, and more. This can take up to a minute.
                 </p>
               </div>
             )}
@@ -762,6 +584,12 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
                 {/* AI Tags preview */}
                 <div className="space-y-3 border border-stone-100 bg-stone-50/50 p-4">
                   <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-[10px]">
+                    {aiName && (
+                      <div className="col-span-2">
+                        <span className="text-stone-400">Name:</span>{' '}
+                        <span className="text-stone-700">{aiName}</span>
+                      </div>
+                    )}
                     <div>
                       <span className="text-stone-400">Category:</span>{' '}
                       <span className="capitalize text-stone-700">
@@ -786,10 +614,36 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
                       <span className="text-stone-400">Fit:</span>{' '}
                       <span className="capitalize text-stone-700">{aiTags.fit}</span>
                     </div>
-                    <div>
-                      <span className="text-stone-400">Sleeve:</span>{' '}
-                      <span className="capitalize text-stone-700">{aiTags.sleeveLength}</span>
-                    </div>
+                    {aiTags.sleeveLength && (
+                      <div>
+                        <span className="text-stone-400">Sleeve:</span>{' '}
+                        <span className="capitalize text-stone-700">{aiTags.sleeveLength}</span>
+                      </div>
+                    )}
+                    {aiTags.rise && (
+                      <div>
+                        <span className="text-stone-400">Rise:</span>{' '}
+                        <span className="capitalize text-stone-700">{aiTags.rise}</span>
+                      </div>
+                    )}
+                    {aiTags.heelHeight && (
+                      <div>
+                        <span className="text-stone-400">Heel:</span>{' '}
+                        <span className="capitalize text-stone-700">{aiTags.heelHeight}</span>
+                      </div>
+                    )}
+                    {aiTags.bootLength && (
+                      <div>
+                        <span className="text-stone-400">Boot length:</span>{' '}
+                        <span className="capitalize text-stone-700">{aiTags.bootLength}</span>
+                      </div>
+                    )}
+                    {aiTags.bagSize && (
+                      <div>
+                        <span className="text-stone-400">Size:</span>{' '}
+                        <span className="capitalize text-stone-700">{aiTags.bagSize}</span>
+                      </div>
+                    )}
                     {aiTags.itemLength && (
                       <div>
                         <span className="text-stone-400">Length:</span>{' '}

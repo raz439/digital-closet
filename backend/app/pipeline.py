@@ -4,7 +4,6 @@ adapter; the backend never imports ML libraries itself."""
 import base64
 import io
 import time
-from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -12,20 +11,12 @@ import httpx
 from PIL import Image
 
 from app.core.config import settings
+from app.stages.contract import DraftResult
+from app.stages.run import staged_process_photo
 from app.taxonomy import get_taxonomy
 
 ML_MAX_SIDE = 1024
 ML_SERVER_MODEL_VERSION = "ml-server-category-color-1"
-
-
-@dataclass(frozen=True)
-class DraftResult:
-    """One garment found in a photo. predicted uses the clothing item fields:
-    name, category, type, colors, styles, seasons and details."""
-
-    predicted: dict[str, Any]
-    model_version: str
-    warnings: list[str] = field(default_factory=list)
 
 
 def fake_process_photo(photo_path: Path) -> list[DraftResult]:
@@ -118,4 +109,6 @@ def ml_server_process_photo(photo_path: Path) -> list[DraftResult]:
 def process_photo(photo_path: Path) -> list[DraftResult]:
     if settings.PIPELINE_ADAPTER == "ml_server":
         return ml_server_process_photo(photo_path)
+    if settings.PIPELINE_ADAPTER == "stages":
+        return staged_process_photo(photo_path)
     return fake_process_photo(photo_path)

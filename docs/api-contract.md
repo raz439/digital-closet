@@ -78,6 +78,7 @@ fields.
 | `POST /photo-uploads/` | Upload one photo as multipart form field `file`; answers `202` with `{"upload_id": "...", "job_id": "..."}` |
 | `GET /photo-uploads/{id}` | `{"id", "original_filename", "created_at", "job_id"}` |
 | `GET /jobs/{id}` | `{"id", "upload_id", "status", "step", "error", "draft_ids": [...]}` |
+| `POST /item-suggestions/` | Suggest the fields of one garment photo, sent as multipart form field `file`; saves nothing. `{"name", "category", "type", "colors", "styles", "seasons", "details", "source"}`, where `source` is the model. The answer can take half a minute or more; `503` when the model is turned off or does not answer |
 
 A photo must be a real JPEG, PNG or WebP image of at most 15 MB and 40
 megapixels. A larger file answers `413` (`too_large`); a file that is not such an
@@ -89,7 +90,7 @@ Through Caddy (port 8080), a request body over 20 MB is refused with a plain
 Each upload gets exactly one job. `status` is `queued`, `processing`,
 `ready_for_review` or `failed`; `step` is free text such as "finding garments".
 Check the job about every 2 seconds until it is `ready_for_review` or `failed`.
-For now the worker uses a fake pipeline that returns one made-up draft per photo
+By default (`PIPELINE_ADAPTER=fake`) the worker returns one made-up draft per photo
 after about 2 seconds. A job that fails is tried up to 3 times; then it is `failed`
 with a short `error` message for the user.
 
