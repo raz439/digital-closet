@@ -15,7 +15,12 @@ os.environ["FIRST_SUPERUSER"] = "admin@example.com"
 os.environ["FIRST_SUPERUSER_PASSWORD"] = secrets.token_urlsafe(24)
 os.environ["FRONTEND_HOST"] = "http://localhost:5173"
 os.environ["FAKE_PIPELINE_SECONDS"] = "0"
-for stage in ("PIPELINE_ADAPTER", "CATALOG_STAGE", "ATTRIBUTES_STAGE"):
+for stage in (
+    "PIPELINE_ADAPTER",
+    "SEGMENTATION_STAGE",
+    "CATALOG_STAGE",
+    "ATTRIBUTES_STAGE",
+):
     os.environ[stage] = "fake"
 os.environ["MEDIA_ROOT"] = tempfile.mkdtemp(prefix="digital-closet-media-")
 # Downstream imports must see the test settings, not the captured development ones.
