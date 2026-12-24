@@ -10,6 +10,8 @@
 *.onnx
 *.keras
 *.joblib
+*.safetensors
+models/garment_extraction/
 
 # Generated previews, logs, caches, and debug output
 *_preview.html

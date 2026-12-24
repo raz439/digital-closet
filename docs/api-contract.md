@@ -78,6 +78,7 @@ fields.
 | `POST /photo-uploads/` | Upload one photo as multipart form field `file`; answers `202` with `{"upload_id": "...", "job_id": "..."}` |
 | `GET /photo-uploads/{id}` | `{"id", "original_filename", "created_at", "job_id"}` |
 | `GET /jobs/{id}` | `{"id", "upload_id", "status", "step", "error", "draft_ids": [...]}` |
+| `POST /item-suggestions/` | Suggest the fields of one garment photo, sent as multipart form field `file`; saves nothing. `{"name", "category", "type", "colors", "styles", "seasons", "details", "source"}`, where `source` is the model. The answer can take half a minute or more; `503` when the model is turned off or does not answer |
 
 A photo must be a real JPEG, PNG or WebP image of at most 15 MB and 40
 megapixels. A larger file answers `413` (`too_large`); a file that is not such an
