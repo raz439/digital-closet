@@ -11,10 +11,12 @@ const PHOTO_TYPES = 'image/jpeg,image/png,image/webp';
 interface PhotoReviewModalProps {
   photoDrafts: PhotoDrafts;
   onClose: () => void;
+  /** Opens the form for one piece, without the pipeline. */
+  onAddByHand: () => void;
 }
 
 /** Upload photos to the pipeline, then review the pieces it found in them. */
-export function PhotoReviewModal({ photoDrafts, onClose }: PhotoReviewModalProps) {
+export function PhotoReviewModal({ photoDrafts, onClose, onAddByHand }: PhotoReviewModalProps) {
   const { photos, drafts, error, upload, dismissPhoto, approve, reject, saveEdits } = photoDrafts;
   const [editing, setEditing] = useState<Draft | null>(null);
   const [addingAll, setAddingAll] = useState(false);
@@ -37,7 +39,7 @@ export function PhotoReviewModal({ photoDrafts, onClose }: PhotoReviewModalProps
         className="fixed inset-0 z-[300] flex items-center justify-center"
         role="dialog"
         aria-modal="true"
-        aria-label="Add from a photo"
+        aria-label="Add a Piece"
       >
         <div className="absolute inset-0 bg-stone-900/20 backdrop-blur-sm" onClick={onClose} />
 
@@ -45,10 +47,10 @@ export function PhotoReviewModal({ photoDrafts, onClose }: PhotoReviewModalProps
           <div className="sticky top-0 z-10 flex items-center justify-between border-b border-stone-100 bg-white px-7 py-5">
             <div>
               <h2 className="text-[13px] font-light uppercase tracking-[0.22em] text-stone-700">
-                Add from a photo
+                Add a Piece
               </h2>
               <p className="mt-0.5 text-[10px] tracking-wide text-stone-400">
-                Upload an outfit, then choose which pieces join your closet
+                Upload a photo, then choose which pieces join your closet
               </p>
             </div>
             <button
@@ -77,7 +79,7 @@ export function PhotoReviewModal({ photoDrafts, onClose }: PhotoReviewModalProps
                 Upload a photo
               </span>
               <span className="mt-1.5 text-[10px] tracking-wide text-stone-400">
-                One photo can hold a whole outfit. Click to browse or drag and drop
+                One piece or a whole outfit. Click to browse or drag and drop
               </span>
             </button>
             <input
@@ -92,6 +94,17 @@ export function PhotoReviewModal({ photoDrafts, onClose }: PhotoReviewModalProps
                 event.target.value = '';
               }}
             />
+
+            <p className="text-center text-[10px] tracking-wide text-stone-400">
+              Prefer to fill in the details yourself?{' '}
+              <button
+                type="button"
+                onClick={onAddByHand}
+                className="text-stone-500 underline underline-offset-2 transition-colors hover:text-stone-800"
+              >
+                Add one piece by hand
+              </button>
+            </p>
 
             {photos.length > 0 && (
               <ul className="space-y-2" aria-live="polite">

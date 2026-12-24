@@ -160,7 +160,7 @@ test('a photo becomes pieces to review, which are added or rejected', async ({ p
   await page.goto('/');
   await page.evaluate(() => localStorage.setItem('armoire_access_token', 'test-token'));
   await page.reload();
-  await page.getByRole('button', { name: 'Add from a photo' }).click();
+  await page.getByRole('button', { name: 'Add Piece' }).click();
   await page.getByLabel('Photo to upload').setInputFiles({
     name: 'outfit.jpg',
     mimeType: 'image/jpeg',
@@ -189,5 +189,10 @@ test('a photo becomes pieces to review, which are added or rejected', async ({ p
   await page.getByRole('button', { name: 'Close' }).click();
   await expect(page.getByText(/^1 piece/)).toBeVisible();
   await expect(page.getByText('Linen tee')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Add from a photo' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Review/ })).toBeHidden();
+
+  // One piece can still be added without the pipeline.
+  await page.getByRole('button', { name: 'Add Piece' }).click();
+  await page.getByRole('button', { name: 'Add one piece by hand' }).click();
+  await expect(page.getByText('Upload your piece')).toBeVisible();
 });
