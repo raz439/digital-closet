@@ -484,6 +484,20 @@ export default function App() {
     }
   };
 
+  const openPhotoReview = () => {
+    // Image links in the drafts expire, so fetch fresh ones.
+    void photoDrafts.refresh();
+    setShowPhotoReview(true);
+  };
+
+  // The way back to uploaded photos; empty when there is nothing to go back to.
+  const draftCount = photoDrafts.drafts.length;
+  let photoReviewLabel = '';
+  if (draftCount > 0)
+    photoReviewLabel = `Review ${draftCount} new piece${draftCount === 1 ? '' : 's'}`;
+  else if (photoDrafts.photos.some((photo) => !photo.problem)) photoReviewLabel = 'Finding pieces…';
+  else if (photoDrafts.photos.length > 0) photoReviewLabel = 'Photo problem';
+
   const activeCount = [
     filters.category !== 'all',
     !!filters.type,
@@ -496,11 +510,7 @@ export default function App() {
   return (
     <div className="min-h-screen bg-white">
       <div ref={pageContentRef}>
-        <Navigation
-          activeView={view}
-          onViewChange={setView}
-          onUploadClick={() => setShowUpload(true)}
-        />
+        <Navigation activeView={view} onViewChange={setView} onUploadClick={openPhotoReview} />
 
         <main className="mx-auto max-w-6xl px-6 pb-16 pt-24">
           {/* Page header */}
@@ -539,22 +549,16 @@ export default function App() {
                     </button>
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    // Image links in the drafts expire, so fetch fresh ones.
-                    void photoDrafts.refresh();
-                    setShowPhotoReview(true);
-                  }}
-                  className="flex shrink-0 items-center gap-1.5 text-[11px] uppercase tracking-[0.14em] text-stone-500 transition-colors duration-200 hover:text-stone-800"
-                >
-                  <Camera className="h-3.5 w-3.5" strokeWidth={1.5} />
-                  {photoDrafts.drafts.length > 0
-                    ? `Review ${photoDrafts.drafts.length} new piece${photoDrafts.drafts.length === 1 ? '' : 's'}`
-                    : photoDrafts.photos.some((photo) => !photo.problem)
-                      ? 'Finding pieces…'
-                      : 'Add from a photo'}
-                </button>
+                {photoReviewLabel && (
+                  <button
+                    type="button"
+                    onClick={openPhotoReview}
+                    className="flex shrink-0 items-center gap-1.5 text-[11px] uppercase tracking-[0.14em] text-stone-500 transition-colors duration-200 hover:text-stone-800"
+                  >
+                    <Camera className="h-3.5 w-3.5" strokeWidth={1.5} />
+                    {photoReviewLabel}
+                  </button>
+                )}
               </div>
             ) : view === 'settings' ? (
               <h1 className="text-2xl font-light tracking-wide text-stone-800">Settings</h1>
@@ -588,7 +592,7 @@ export default function App() {
                 onToggleFavorite={handleToggleFavorite}
                 onDelete={setPendingDeleteId}
                 onViewDetails={setDetailsItem}
-                onAddItem={() => setShowUpload(true)}
+                onAddItem={openPhotoReview}
                 hasActiveFilters={activeCount > 0}
               />
             </>
@@ -639,7 +643,14 @@ export default function App() {
       {showUpload && <UploadModal onClose={() => setShowUpload(false)} onSave={handleAddItem} />}
 
       {showPhotoReview && (
-        <PhotoReviewModal photoDrafts={photoDrafts} onClose={() => setShowPhotoReview(false)} />
+        <PhotoReviewModal
+          photoDrafts={photoDrafts}
+          onClose={() => setShowPhotoReview(false)}
+          onAddByHand={() => {
+            setShowPhotoReview(false);
+            setShowUpload(true);
+          }}
+        />
       )}
 
       {editingItem && (
