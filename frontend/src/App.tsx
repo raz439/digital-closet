@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef } from 'react';
-import { Camera } from 'lucide-react';
 import {
   ClothingItem,
   Outfit,
@@ -17,6 +16,7 @@ import { FilterBar, Filters } from './components/FilterBar';
 import { ClosetGrid } from './components/ClosetGrid';
 import { UploadModal } from './components/UploadModal';
 import { PhotoReviewModal } from './components/PhotoReviewModal';
+import { PhotoStatus } from './components/PhotoStatus';
 import { EditItemModal } from './components/EditItemModal';
 import { ItemDetailsModal } from './components/ItemDetailsModal';
 import { StyleWithAIModal } from './components/StyleWithAIModal';
@@ -490,14 +490,6 @@ export default function App() {
     setShowPhotoReview(true);
   };
 
-  // The way back to uploaded photos; empty when there is nothing to go back to.
-  const draftCount = photoDrafts.drafts.length;
-  let photoReviewLabel = '';
-  if (draftCount > 0)
-    photoReviewLabel = `Review ${draftCount} new piece${draftCount === 1 ? '' : 's'}`;
-  else if (photoDrafts.photos.some((photo) => !photo.problem)) photoReviewLabel = 'Finding pieces…';
-  else if (photoDrafts.photos.length > 0) photoReviewLabel = 'Photo problem';
-
   const activeCount = [
     filters.category !== 'all',
     !!filters.type,
@@ -512,7 +504,7 @@ export default function App() {
       <div ref={pageContentRef}>
         <Navigation activeView={view} onViewChange={setView} onUploadClick={openPhotoReview} />
 
-        <main className="mx-auto max-w-6xl px-6 pb-16 pt-24">
+        <main className="mx-auto max-w-6xl px-6 pb-24 pt-24">
           {/* Page header */}
           <div className="mb-8">
             {view === 'closet' ? (
@@ -549,16 +541,6 @@ export default function App() {
                     </button>
                   </p>
                 </div>
-                {photoReviewLabel && (
-                  <button
-                    type="button"
-                    onClick={openPhotoReview}
-                    className="flex shrink-0 items-center gap-1.5 text-[11px] uppercase tracking-[0.14em] text-stone-500 transition-colors duration-200 hover:text-stone-800"
-                  >
-                    <Camera className="h-3.5 w-3.5" strokeWidth={1.5} />
-                    {photoReviewLabel}
-                  </button>
-                )}
               </div>
             ) : view === 'settings' ? (
               <h1 className="text-2xl font-light tracking-wide text-stone-800">Settings</h1>
@@ -637,6 +619,8 @@ export default function App() {
             />
           )}
         </main>
+
+        <PhotoStatus photoDrafts={photoDrafts} onOpen={openPhotoReview} />
       </div>
 
       {/* Modals */}

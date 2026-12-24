@@ -23,8 +23,12 @@ export function PhotoReviewModal({ photoDrafts, onClose, onAddByHand }: PhotoRev
   const fileInputRef = useRef<HTMLInputElement>(null);
   const complete = drafts.filter((draft) => draft.item.sub_category);
 
+  // Closes the window, because the photos are processed in the background and
+  // PhotoStatus shows how they are doing.
   const uploadAll = (files: FileList | null) => {
-    for (const file of files ?? []) void upload(file);
+    if (!files?.length) return;
+    for (const file of files) void upload(file);
+    onClose();
   };
 
   const addAll = async () => {
@@ -50,7 +54,7 @@ export function PhotoReviewModal({ photoDrafts, onClose, onAddByHand }: PhotoRev
                 Add a Piece
               </h2>
               <p className="mt-0.5 text-[10px] tracking-wide text-stone-400">
-                Upload a photo, then choose which pieces join your closet
+                Upload a photo and keep browsing. We tell you when the pieces are ready
               </p>
             </div>
             <button
@@ -126,7 +130,7 @@ export function PhotoReviewModal({ photoDrafts, onClose, onAddByHand }: PhotoRev
                       <p className={problem ? 'text-rose-500' : 'text-stone-400'}>
                         {problem ??
                           (jobId
-                            ? 'Finding your pieces. This can take a few minutes, and you can close this window.'
+                            ? 'Finding your pieces. This can take a few minutes, so feel free to keep browsing.'
                             : 'Uploading…')}
                       </p>
                     </div>
