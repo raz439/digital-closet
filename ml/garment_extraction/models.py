@@ -1,4 +1,7 @@
-"""Load the two models from the local weights folder. Nothing is downloaded."""
+"""Load the two models from the local weights folder. Nothing is downloaded.
+
+The weights go straight to the GPU (device_map), so the computer does not need RAM for a whole model.
+"""
 
 import gc
 import os
@@ -54,13 +57,13 @@ class Models:
             folder, local_files_only=True, min_pixels=256 * 28 * 28, max_pixels=1024 * 28 * 28
         )
         model = Qwen2_5_VLForConditionalGeneration.from_pretrained(
-            folder, local_files_only=True, dtype=torch.float16, attn_implementation="sdpa"
+            folder, local_files_only=True, dtype=torch.float16, attn_implementation="sdpa", device_map="cuda"
         )
-        return processor, model.to("cuda").eval()
+        return processor, model.eval()
 
     @staticmethod
     def _load_sam(folder):
         from transformers import Sam3Model, Sam3Processor
 
         processor = Sam3Processor.from_pretrained(folder, local_files_only=True)
-        return processor, Sam3Model.from_pretrained(folder, local_files_only=True).to("cuda").eval()
+        return processor, Sam3Model.from_pretrained(folder, local_files_only=True, device_map="cuda").eval()
