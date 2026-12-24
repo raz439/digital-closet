@@ -1,0 +1,292 @@
+import { useRef, useState } from 'react';
+import { AlertCircle, Check, ImagePlus, Loader2, Pencil, X } from 'lucide-react';
+import type { Draft } from '../lib/draftsApi';
+import type { PhotoDrafts } from '../lib/usePhotoDrafts';
+import { COLOR_OPTIONS, getCategoryLabel } from '../lib/wardrobe';
+import { EditItemModal } from './EditItemModal';
+
+// The backend reads only these; iPhones convert their own format when asked for them.
+const PHOTO_TYPES = 'image/jpeg,image/png,image/webp';
+
+interface PhotoReviewModalProps {
+  photoDrafts: PhotoDrafts;
+  onClose: () => void;
+}
+
+/** Upload photos to the pipeline, then review the pieces it found in them. */
+export function PhotoReviewModal({ photoDrafts, onClose }: PhotoReviewModalProps) {
+  const { photos, drafts, error, upload, dismissPhoto, approve, reject, saveEdits } = photoDrafts;
+  const [editing, setEditing] = useState<Draft | null>(null);
+  const [addingAll, setAddingAll] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const complete = drafts.filter((draft) => draft.item.sub_category);
+
+  const uploadAll = (files: FileList | null) => {
+    for (const file of files ?? []) void upload(file);
+  };
+
+  const addAll = async () => {
+    setAddingAll(true);
+    await approve(complete.map((draft) => draft.id));
+    setAddingAll(false);
+  };
+
+  return (
+    <>
+      <div
+        className="fixed inset-0 z-[300] flex items-center justify-center"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Add from a photo"
+      >
+        <div className="absolute inset-0 bg-stone-900/20 backdrop-blur-sm" onClick={onClose} />
+
+        <div className="relative mx-4 max-h-[90vh] w-full max-w-3xl overflow-y-auto bg-white shadow-xl">
+          <div className="sticky top-0 z-10 flex items-center justify-between border-b border-stone-100 bg-white px-7 py-5">
+            <div>
+              <h2 className="text-[13px] font-light uppercase tracking-[0.22em] text-stone-700">
+                Add from a photo
+              </h2>
+              <p className="mt-0.5 text-[10px] tracking-wide text-stone-400">
+                Upload an outfit, then choose which pieces join your closet
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close"
+              className="text-stone-300 transition-colors hover:text-stone-600"
+            >
+              <X className="h-4 w-4" strokeWidth={1.5} />
+            </button>
+          </div>
+
+          <div className="space-y-6 px-7 py-6">
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              onDragOver={(event) => event.preventDefault()}
+              onDrop={(event) => {
+                event.preventDefault();
+                uploadAll(event.dataTransfer.files);
+              }}
+              className="flex w-full flex-col items-center rounded-[4px] border border-dashed border-stone-200 bg-stone-50/40 px-6 py-8 transition-colors hover:border-stone-400 hover:bg-stone-50/70"
+            >
+              <ImagePlus className="mb-3 h-7 w-7 text-stone-300" strokeWidth={1} />
+              <span className="text-[11px] uppercase tracking-[0.14em] text-stone-600">
+                Upload a photo
+              </span>
+              <span className="mt-1.5 text-[10px] tracking-wide text-stone-400">
+                One photo can hold a whole outfit. Click to browse or drag and drop
+              </span>
+            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept={PHOTO_TYPES}
+              multiple
+              aria-label="Photo to upload"
+              className="hidden"
+              onChange={(event) => {
+                uploadAll(event.target.files);
+                event.target.value = '';
+              }}
+            />
+
+            {photos.length > 0 && (
+              <ul className="space-y-2" aria-live="polite">
+                {photos.map(({ key, name, jobId, problem }) => (
+                  <li
+                    key={key}
+                    className="flex items-center gap-3 border border-stone-100 px-4 py-3 text-[11px]"
+                  >
+                    {problem ? (
+                      <AlertCircle className="h-4 w-4 shrink-0 text-rose-500" strokeWidth={1.5} />
+                    ) : (
+                      <Loader2
+                        className="h-4 w-4 shrink-0 animate-spin text-stone-400"
+                        strokeWidth={1.5}
+                      />
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-stone-600">{name}</p>
+                      <p className={problem ? 'text-rose-500' : 'text-stone-400'}>
+                        {problem ??
+                          (jobId
+                            ? 'Finding your pieces. This can take a few minutes, and you can close this window.'
+                            : 'Uploading…')}
+                      </p>
+                    </div>
+                    {problem && (
+                      <button
+                        type="button"
+                        onClick={() => dismissPhoto(key)}
+                        className="text-[10px] uppercase tracking-[0.14em] text-stone-400 transition-colors hover:text-stone-700"
+                      >
+                        Dismiss
+                      </button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {error && <p className="text-[11px] tracking-wide text-rose-500">{error}</p>}
+
+            {drafts.length > 0 && (
+              <section aria-label="Pieces to review">
+                <div className="mb-3 flex items-center justify-between">
+                  <h3 className="text-[10px] uppercase tracking-[0.16em] text-stone-500">
+                    {drafts.length} piece{drafts.length === 1 ? '' : 's'} to review
+                  </h3>
+                  {complete.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => void addAll()}
+                      disabled={addingAll}
+                      className="text-[10px] uppercase tracking-[0.14em] text-stone-500 underline underline-offset-4 transition-colors hover:text-stone-800 disabled:cursor-wait disabled:opacity-50"
+                    >
+                      {addingAll ? 'Adding…' : `Add all ${complete.length} to closet`}
+                    </button>
+                  )}
+                </div>
+                <div className="grid gap-5 sm:grid-cols-2 md:grid-cols-3">
+                  {drafts.map((draft) => (
+                    <DraftCard
+                      key={draft.id}
+                      draft={draft}
+                      disabled={addingAll}
+                      onEdit={() => setEditing(draft)}
+                      onApprove={() => approve([draft.id])}
+                      onReject={() => reject(draft.id)}
+                    />
+                  ))}
+                </div>
+              </section>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {editing && (
+        <EditItemModal
+          item={editing.item}
+          canChangeImage={false}
+          onClose={() => setEditing(null)}
+          onSave={saveEdits}
+        />
+      )}
+    </>
+  );
+}
+
+interface DraftCardProps {
+  draft: Draft;
+  disabled: boolean;
+  onEdit: () => void;
+  onApprove: () => Promise<void>;
+  onReject: () => Promise<void>;
+}
+
+function DraftCard({ draft: { item, warnings }, disabled, ...actions }: DraftCardProps) {
+  const [busy, setBusy] = useState(false);
+  const [confirmingReject, setConfirmingReject] = useState(false);
+  const blocked = busy || disabled;
+
+  const run = async (action: () => Promise<void>) => {
+    setBusy(true);
+    await action();
+    setBusy(false);
+  };
+
+  return (
+    <article className="flex flex-col border border-stone-100" aria-label={item.name}>
+      <div className="aspect-[3/4] bg-stone-50/50">
+        {item.image_url && (
+          <img src={item.image_url} alt={item.name} className="h-full w-full object-contain" />
+        )}
+      </div>
+      <div className="flex flex-1 flex-col gap-2 p-3">
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <p className="text-[12px] text-stone-700">{item.name}</p>
+            <p className="text-[10px] text-stone-400">
+              {getCategoryLabel(item.category)}
+              {item.sub_category && ` · ${item.sub_category}`}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={actions.onEdit}
+            disabled={blocked}
+            aria-label={`Edit ${item.name}`}
+            className="p-1 text-stone-400 transition-colors hover:text-stone-700 disabled:opacity-50"
+          >
+            <Pencil className="h-3.5 w-3.5" strokeWidth={1.5} />
+          </button>
+        </div>
+
+        <div className="flex flex-wrap gap-x-3 gap-y-1 text-[10px] capitalize text-stone-500">
+          {COLOR_OPTIONS.filter(({ value }) => item.colors?.includes(value)).map(
+            ({ value, hex }) => (
+              <span key={value} className="inline-flex items-center gap-1.5">
+                <span
+                  aria-hidden="true"
+                  className="h-2 w-2 rounded-full border border-stone-300"
+                  style={{ backgroundColor: hex }}
+                />
+                {value}
+              </span>
+            ),
+          )}
+        </div>
+
+        {warnings.map((warning) => (
+          <p key={warning} className="text-[10px] leading-snug text-amber-700">
+            {warning}
+          </p>
+        ))}
+
+        <div className="mt-auto flex items-center justify-between gap-2 pt-2 text-[10px] uppercase tracking-[0.12em]">
+          <button
+            type="button"
+            onClick={() =>
+              confirmingReject ? void run(actions.onReject) : setConfirmingReject(true)
+            }
+            onBlur={() => setConfirmingReject(false)}
+            disabled={blocked}
+            className={`py-2 transition-colors disabled:opacity-50 ${
+              confirmingReject ? 'text-rose-600' : 'text-stone-400 hover:text-stone-700'
+            }`}
+          >
+            {confirmingReject ? 'Reject for good?' : 'Reject'}
+          </button>
+          {item.sub_category ? (
+            <button
+              type="button"
+              onClick={() => void run(actions.onApprove)}
+              disabled={blocked}
+              className="flex items-center gap-1.5 bg-stone-800 px-3 py-2 text-white transition-colors hover:bg-stone-700 disabled:cursor-wait disabled:opacity-50"
+            >
+              {busy ? (
+                <Loader2 className="h-3 w-3 animate-spin" strokeWidth={2} />
+              ) : (
+                <Check className="h-3 w-3" strokeWidth={2.5} />
+              )}
+              Add
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={actions.onEdit}
+              disabled={blocked}
+              className="border border-stone-300 px-3 py-2 text-stone-600 transition-colors hover:border-stone-500 disabled:opacity-50"
+            >
+              Choose a type
+            </button>
+          )}
+        </div>
+      </div>
+    </article>
+  );
+}

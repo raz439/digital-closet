@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { Camera } from 'lucide-react';
 import {
   ClothingItem,
   Outfit,
@@ -15,6 +16,7 @@ import { Navigation, type View } from './components/Navigation';
 import { FilterBar, Filters } from './components/FilterBar';
 import { ClosetGrid } from './components/ClosetGrid';
 import { UploadModal } from './components/UploadModal';
+import { PhotoReviewModal } from './components/PhotoReviewModal';
 import { EditItemModal } from './components/EditItemModal';
 import { ItemDetailsModal } from './components/ItemDetailsModal';
 import { StyleWithAIModal } from './components/StyleWithAIModal';
@@ -33,6 +35,7 @@ import {
   updateOutfit,
 } from './lib/outfitsApi';
 import { ApiError } from './lib/api';
+import { usePhotoDrafts } from './lib/usePhotoDrafts';
 import { createWardrobeBackup } from './lib/wardrobeBackup';
 
 const LINK_REFRESH_MS = 30 * 60 * 1000;
@@ -106,6 +109,10 @@ export default function App() {
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [showUpload, setShowUpload] = useState(false);
+  const [showPhotoReview, setShowPhotoReview] = useState(false);
+  const photoDrafts = usePhotoDrafts((item) =>
+    setItems((prev) => [item, ...prev.filter((candidate) => candidate.id !== item.id)]),
+  );
   const [showBuilder, setShowBuilder] = useState(false);
   const [builderInitialItemId, setBuilderInitialItemId] = useState<string | null>(null);
   const [builderInitialItemIds, setBuilderInitialItemIds] = useState<string[]>([]);
@@ -120,6 +127,7 @@ export default function App() {
   const pageContentRef = useRef<HTMLDivElement>(null);
   const foregroundModalOpen =
     showUpload ||
+    showPhotoReview ||
     Boolean(editingItem) ||
     Boolean(detailsItem) ||
     Boolean(styleWithAIItem) ||
@@ -531,6 +539,22 @@ export default function App() {
                     </button>
                   </p>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    // Image links in the drafts expire, so fetch fresh ones.
+                    void photoDrafts.refresh();
+                    setShowPhotoReview(true);
+                  }}
+                  className="flex shrink-0 items-center gap-1.5 text-[11px] uppercase tracking-[0.14em] text-stone-500 transition-colors duration-200 hover:text-stone-800"
+                >
+                  <Camera className="h-3.5 w-3.5" strokeWidth={1.5} />
+                  {photoDrafts.drafts.length > 0
+                    ? `Review ${photoDrafts.drafts.length} new piece${photoDrafts.drafts.length === 1 ? '' : 's'}`
+                    : photoDrafts.photos.some((photo) => !photo.problem)
+                      ? 'Finding pieces…'
+                      : 'Add from a photo'}
+                </button>
               </div>
             ) : view === 'settings' ? (
               <h1 className="text-2xl font-light tracking-wide text-stone-800">Settings</h1>
@@ -613,6 +637,10 @@ export default function App() {
 
       {/* Modals */}
       {showUpload && <UploadModal onClose={() => setShowUpload(false)} onSave={handleAddItem} />}
+
+      {showPhotoReview && (
+        <PhotoReviewModal photoDrafts={photoDrafts} onClose={() => setShowPhotoReview(false)} />
+      )}
 
       {editingItem && (
         <EditItemModal
