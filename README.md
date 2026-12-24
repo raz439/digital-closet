@@ -318,10 +318,45 @@ BGU VPN.
   deploy in the repository's Actions tab, or rerun the last one from there with "Run
   workflow". `scripts/deploy.sh` rebuilds the images and restarts what changed; the
   database and photos stay in their volumes.
+- The photo pipeline is off (made-up drafts) until `~/armoire/.env` turns it on; see
+  [Turning on the photo pipeline](#turning-on-the-photo-pipeline).
 - The runner runs as a service in `~/actions-runner` on the VM
   (`sudo ./svc.sh status` there shows whether it is running).
 - To try the deployed app over the VPN without the public name, open an SSH tunnel with
   `ssh -L 8443:127.0.0.1:8080 studadmin@132.73.84.247` and go to http://localhost:8443.
+
+### Turning on the photo pipeline
+
+The VM has no GPU, so the `garments` container runs the
+[garment extraction service](ml/garment_extraction/README.md#hosted-mode) in its hosted
+mode. Add these lines to `~/armoire/.env` on the VM, replacing any that are already there,
+and rerun the Deploy workflow:
+
+```sh
+COMPOSE_PROFILES=garments
+PIPELINE_ADAPTER=stages
+PHOTO_UPLOAD_EMAILS=the-team's-emails-with-commas-between-them
+SEGMENTATION_STAGE=service
+SEGMENTATION_URL=http://garments:8002
+ROBOFLOW_API_KEY=the-roboflow-key
+CATALOG_STAGE=openrouter
+OPENROUTER_API_KEY=the-openrouter-key
+ATTRIBUTES_STAGE=ollama
+OLLAMA_URL=the-faculty-server-address
+OLLAMA_VERIFY_TLS=false
+```
+
+- `PHOTO_UPLOAD_EMAILS` keeps the pipeline to these accounts. Without it, anyone who signs
+  up can spend the credit. Emails are not verified, so list only ones that already have an
+  account.
+- **Privacy:** the whole photo, including the face, goes to Roboflow and to the faculty
+  Ollama server. Read the hosted mode's privacy note first.
+- Each garment costs about $0.04 on OpenRouter. With `CATALOG_STAGE=fake` the drafts show
+  the cut-outs instead, for free.
+- A missing key stops the deploy with an unhealthy container. To turn everything off
+  again, set `COMPOSE_PROFILES=` and `PIPELINE_ADAPTER=fake`, and rerun the workflow.
+- To see what happened to a photo, run `docker logs --tail 50 digital-closet-worker-1` or
+  `docker logs --tail 50 digital-closet-garments-1` on the VM.
 
 ### Backups
 

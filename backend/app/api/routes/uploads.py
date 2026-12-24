@@ -28,6 +28,11 @@ def display_filename(filename: str | None) -> str:
     return name[:255] or "photo"
 
 
+def may_upload(email: str) -> bool:
+    allowed = [e.strip().lower() for e in settings.PHOTO_UPLOAD_EMAILS.split(",")]
+    return not any(allowed) or email.lower() in allowed
+
+
 @router.post(
     "/photo-uploads/",
     response_model=UploadAccepted,
@@ -37,6 +42,11 @@ def upload_photo(
     session: SessionDep, current_user: CurrentUser, file: UploadFile
 ) -> Any:
     """Save a photo and queue one processing job for it."""
+    if not may_upload(current_user.email):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Adding pieces from a photo is not open to all accounts yet",
+        )
     # A sync route runs in a worker thread, so image decoding never blocks others.
     data = file.file.read(settings.MAX_UPLOAD_BYTES + 1)
     try:
