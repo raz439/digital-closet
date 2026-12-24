@@ -83,6 +83,10 @@ answer can be slow or missing. The prompt and JSON format come from the ML-1
 comparison and are built from `taxonomy/clothing.json`; changing them needs a new
 comparison. The category model is not connected, so the stage never corrects the
 category yet.
+`POST /item-suggestions/` (`app/api/routes/suggestions.py`) gives Add a Piece its AI
+suggestions without a job or a draft: it asks the same vision model for the category,
+then for the attributes, with the photo at most 512 px so the user waits less. It
+answers 503 unless `ATTRIBUTES_STAGE=ollama`, so made-up values are never shown.
 The worker saves each garment's catalog image as the draft's `cutout_path`. The stages
 also return the original cut-out, so the user can go back to it when the catalog image
 is wrong; saving it needs a new `draft_garment` column, in its own pull request.

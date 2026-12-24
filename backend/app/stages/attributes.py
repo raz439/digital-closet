@@ -13,7 +13,7 @@ from PIL import Image
 from pydantic import BaseModel, ConfigDict
 
 from app.core.config import settings
-from app.stages.contract import Attributes
+from app.stages.contract import Attributes, check_category
 from app.taxonomy import Category, get_taxonomy
 
 MAX_SIDE = 1024
@@ -29,6 +29,10 @@ class ModelAnswer(BaseModel):
     style: str
     season: str
     name: str
+
+
+class CategoryAnswer(BaseModel):
+    category: str
 
 
 def read_attributes(image: Image.Image, category: str) -> Attributes:
@@ -56,22 +60,57 @@ def ollama_attributes(image: Image.Image, category: str) -> Attributes:
     """Ask the vision model. Any failure raises, and the draft then keeps only
     its category."""
     rules = get_taxonomy().categories[category]
+    return parse_answer(ask_ollama(ollama_request(image, rules)), rules)
+
+
+def ollama_category(image: Image.Image) -> str:
+    """Ask the vision model for the category ID, for a photo that did not go
+    through segmentation. Raises when the model fails."""
+    categories = get_taxonomy().categories
+    options = "\n".join(
+        f"- {key}: {rules.label} ({', '.join(rules.types)})"
+        for key, rules in categories.items()
+    )
+    prompt = (
+        "You are tagging one clothing item for a digital wardrobe app. "
+        f"Choose its category from:\n{options}\n"
+        "Answer with one JSON object only."
+    )
+    schema = {
+        "type": "object",
+        "properties": {"category": {"type": "string", "enum": list(categories)}},
+        "required": ["category"],
+    }
+    text = ask_ollama(model_request(image, prompt, schema))
+    category = CategoryAnswer.model_validate_json(text).category
+    check_category(category)
+    return category
+
+
+def ask_ollama(request: dict[str, Any]) -> str:
     response = httpx.post(
         settings.OLLAMA_URL.rstrip("/") + "/api/generate",
-        json=ollama_request(image, rules),
+        json=request,
         timeout=settings.OLLAMA_TIMEOUT_SECONDS,
         verify=settings.OLLAMA_VERIFY_TLS,
     )
     response.raise_for_status()
-    return parse_answer(response.json()["response"], rules)
+    answer: str = response.json()["response"]
+    return answer
 
 
 def ollama_request(image: Image.Image, category: Category) -> dict[str, Any]:
+    return model_request(image, build_prompt(category), answer_schema(category))
+
+
+def model_request(
+    image: Image.Image, prompt: str, schema: dict[str, Any]
+) -> dict[str, Any]:
     return {
         "model": settings.OLLAMA_MODEL,
-        "prompt": build_prompt(category),
+        "prompt": prompt,
         "images": [jpeg_base64(image)],
-        "format": answer_schema(category),
+        "format": schema,
         "stream": False,
         "think": False,
         "options": {"temperature": 0, "seed": 13},
