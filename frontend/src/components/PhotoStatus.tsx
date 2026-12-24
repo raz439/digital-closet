@@ -1,0 +1,61 @@
+import { AlertCircle, Loader2, Sparkles } from 'lucide-react';
+import type { PhotoDrafts } from '../lib/usePhotoDrafts';
+
+interface PhotoStatusProps {
+  photoDrafts: PhotoDrafts;
+  onOpen: () => void;
+}
+
+/** Says on every screen how the uploaded photos are doing, and opens the review window. */
+export function PhotoStatus({ photoDrafts: { photos, drafts }, onOpen }: PhotoStatusProps) {
+  const working = photos.filter((photo) => !photo.problem).length;
+  const failed = photos.length - working;
+
+  let text = '';
+  let action = '';
+  let Icon = Loader2;
+  if (drafts.length > 0) {
+    text = drafts.length === 1 ? 'A new piece is ready' : `${drafts.length} new pieces are ready`;
+    action = 'Review';
+    Icon = Sparkles;
+  } else if (failed > 0) {
+    text = failed === 1 ? 'A photo did not work' : `${failed} photos did not work`;
+    action = 'See why';
+    Icon = AlertCircle;
+  } else if (working > 0) {
+    text = working === 1 ? 'Finding pieces in your photo' : `Finding pieces in ${working} photos`;
+    action = 'Details';
+  }
+
+  return (
+    // Always on the page, so screen readers announce each change of the text.
+    <div role="status" className="fixed bottom-5 right-5 z-40">
+      {text && (
+        <button
+          type="button"
+          onClick={onOpen}
+          className="flex items-center gap-3 border border-stone-200 bg-white px-4 py-3 text-[11px] tracking-wide text-stone-600 shadow-lg transition-colors hover:border-stone-400"
+        >
+          <Icon
+            aria-hidden="true"
+            className={`h-4 w-4 shrink-0 ${Icon === Loader2 ? 'animate-spin text-stone-400' : ''} ${
+              Icon === AlertCircle ? 'text-rose-500' : ''
+            }`}
+            strokeWidth={1.5}
+          />
+          <span className="text-left">
+            {text}
+            {Icon !== Loader2 && working > 0 && (
+              <span className="block text-[10px] text-stone-400">
+                Still working on {working} more photo{working === 1 ? '' : 's'}
+              </span>
+            )}
+          </span>
+          <span className="text-[10px] uppercase tracking-[0.14em] text-stone-800 underline underline-offset-4">
+            {action}
+          </span>
+        </button>
+      )}
+    </div>
+  );
+}

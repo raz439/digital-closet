@@ -166,12 +166,14 @@ test('a photo becomes pieces to review, which are added or rejected', async ({ p
     mimeType: 'image/jpeg',
     buffer: Buffer.from('a photo'),
   });
-  await expect(page.getByText('Finding your pieces.')).toBeVisible();
 
-  // The photo is followed while the window is closed, and after a reload.
-  await page.getByRole('button', { name: 'Close' }).click();
+  // The window closes by itself, and the photo is followed on every screen and
+  // after a reload.
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(page.getByText('Finding pieces in your photo')).toBeVisible();
   await page.reload();
-  await page.getByRole('button', { name: 'Review 2 new pieces' }).click();
+  await page.getByRole('button', { name: 'Looks', exact: true }).click();
+  await page.getByRole('button', { name: '2 new pieces are ready' }).click();
 
   await page.getByRole('button', { name: 'Edit White tee' }).click();
   await page.getByPlaceholder('e.g., White Linen Blouse').fill('Linen tee');
@@ -187,9 +189,10 @@ test('a photo becomes pieces to review, which are added or rejected', async ({ p
   await expect(tee).toBeHidden();
 
   await page.getByRole('button', { name: 'Close' }).click();
+  await expect(page.getByRole('status')).toBeEmpty();
+  await page.getByRole('button', { name: 'Pieces', exact: true }).click();
   await expect(page.getByText(/^1 piece/)).toBeVisible();
   await expect(page.getByText('Linen tee')).toBeVisible();
-  await expect(page.getByRole('button', { name: /^Review/ })).toBeHidden();
 
   // One piece can still be added without the pipeline.
   await page.getByRole('button', { name: 'Add Piece' }).click();
