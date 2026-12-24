@@ -30,6 +30,7 @@ older version kept in the browser waits for Semester B.
 | 5173 | Frontend (Vite) | `npm run dev` in `frontend/` |
 | 8000 | FastAPI backend | `docker compose up` |
 | 8001 | ML server (category and color predictions) | `npm run dev:ml` or `npm start` in `frontend/` |
+| 8002 | Garment extraction service (needs a GPU) | See `ml/garment_extraction/README.md` |
 | 8080 | Caddy, forwards `/api` to the backend | `docker compose up` |
 
 The frontend reaches the ML server through the Vite proxy for

@@ -1,0 +1,16 @@
+# Install PyTorch with CUDA first: https://pytorch.org/get-started/locally/
+torch
+torchvision
+transformers==5.5.0
+accelerate
+fastapi
+uvicorn
+python-multipart
+numpy
+scipy
+pillow
+pillow-heif
+
+# Tests
+pytest
+httpx

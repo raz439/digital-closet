@@ -1,0 +1,144 @@
+"""The whole service with fake models: Qwen answers with fixed text and SAM with fixed masks."""
+
+import base64
+import io
+import json
+
+import numpy as np
+import pytest
+from fastapi.testclient import TestClient
+from PIL import Image
+
+from garment_extraction import qwen, server
+
+SIZE = (300, 400)
+MASKS = {
+    "person": (slice(20, 390), slice(80, 220)),
+    "white t-shirt": (slice(60, 180), slice(90, 210)),
+    "blue jeans": (slice(185, 350), slice(95, 205)),
+    "handbag": (slice(200, 260), slice(200, 250)),
+}
+
+
+class FakeModels:
+    def qwen(self):
+        return None, None
+
+    def sam(self):
+        return None, None
+
+
+class FakeSegmenter:
+    def __init__(self, sam, processor, photo):
+        self.photo, self.regions = photo, {}
+
+    def __call__(self, prompt, roi, turns=0):
+        if prompt not in MASKS or turns:
+            return []
+        mask = np.zeros((self.photo.height, self.photo.width), bool)
+        mask[MASKS[prompt]] = True
+        left, top, right, bottom = roi
+        inside = np.zeros_like(mask)
+        inside[top:bottom, left:right] = mask[top:bottom, left:right]
+        return [(0.9, inside)] if inside.any() else []
+
+
+def garment(category, sub_category, color, name, box):
+    return dict(category=category, sub_category=sub_category, colors=[color], description_en=name, sam_prompt=name, boxes=[box])
+
+
+SHIRT = garment("tops", "T-Shirt", "white", "white t-shirt", [90, 60, 210, 180])
+JEANS = garment("bottoms", "Jeans", "blue", "blue jeans", [95, 185, 205, 350])
+
+
+@pytest.fixture
+def client(monkeypatch):
+    monkeypatch.setattr(server, "Models", FakeModels)
+    monkeypatch.setattr(server, "PromptSegmenter", FakeSegmenter)
+    with TestClient(server.app) as test_client:
+        yield test_client
+
+
+def answer(monkeypatch, image_type, items, bag=False):
+    prompts = []
+
+    def infer(photo, processor, model, capture_type):
+        prompts.append(capture_type)
+        return json.dumps(dict(image_type=image_type, items=items)), dict(processed_size=photo.size)
+
+    monkeypatch.setattr(qwen, "infer_qwen", infer)
+    monkeypatch.setattr(qwen, "ask_accessories", lambda *a: json.dumps(dict(bag=dict(present=bag), sunglasses=dict(present=False))))
+    monkeypatch.setattr(qwen, "ask_type", lambda *a: '{"type": "top"}')
+    return prompts
+
+
+def send(client, size=SIZE, exif=None):
+    data = io.BytesIO()
+    Image.new("RGB", size, (120, 130, 140)).save(data, format="JPEG", **({"exif": exif} if exif else {}))
+    return client.post("/api/garment-extraction", files={"file": ("photo.jpg", data.getvalue(), "image/jpeg")})
+
+
+def test_outfit(client, monkeypatch):
+    prompts = answer(monkeypatch, "outfit", [SHIRT, JEANS], bag=True)
+    response = send(client)
+    assert response.status_code == 200
+    body = response.json()
+    assert set(body) == {"model_version", "items"} and body["model_version"] == "garment-extraction-1"
+    assert [(i["category"], i["colors"]) for i in body["items"]] == [("Tops", ["white"]), ("Bottoms", ["blue"]), ("Bags", [])]
+    assert all(set(i) == {"category", "colors", "confidence", "cutout", "box"} for i in body["items"])
+    assert prompts == ["outfit"]
+    image = Image.open(io.BytesIO(base64.b64decode(body["items"][0]["cutout"])))
+    assert image.format == "PNG" and image.mode == "RGBA" and image.size == (120, 120)
+
+
+@pytest.mark.parametrize("answered, image_type", [("single", "single"), ("hanger", "hanger"), ("outfit", "single")])
+def test_garment_that_nobody_wears(client, monkeypatch, answered, image_type):
+    """Qwen often calls a garment that lies flat an outfit and adds clothes at the edge of the photo."""
+    monkeypatch.delitem(MASKS, "person")
+    prompts = answer(monkeypatch, answered, [SHIRT, JEANS])
+    types = []
+    extract = server.extract_items
+    monkeypatch.setattr(server, "extract_items", lambda photo, kind, *a: types.append(kind) or extract(photo, kind, *a))
+    body = send(client).json()
+    assert [i["category"] for i in body["items"]] == ["Bottoms"]
+    assert prompts == ["single"] and types == [image_type]
+
+
+@pytest.mark.parametrize("legs", [(slice(330, 400), slice(80, 200)), (slice(140, 380), slice(0, 40))])
+def test_legs_of_the_photographer_are_not_an_outfit(client, monkeypatch, legs):
+    """At the bottom of the photo, and tall ones at its side."""
+    monkeypatch.setitem(MASKS, "person", legs)
+    assert answer(monkeypatch, "outfit", [SHIRT]) == []
+    assert [i["category"] for i in send(client).json()["items"]] == ["Tops"]
+
+
+def test_box_is_where_the_cutout_was_taken_from(client, monkeypatch):
+    answer(monkeypatch, "outfit", [SHIRT, JEANS])
+    for item in send(client).json()["items"]:
+        left, top, right, bottom = item["box"]
+        image = Image.open(io.BytesIO(base64.b64decode(item["cutout"])))
+        assert image.size == (right - left, bottom - top)
+        rows, columns = MASKS["white t-shirt" if item["category"] == "Tops" else "blue jeans"]
+        assert abs(left - columns.start) <= 5 and abs(top - rows.start) <= 5
+
+
+def test_rotated_photo_is_turned_upright(client, monkeypatch):
+    answer(monkeypatch, "outfit", [SHIRT])
+    exif = Image.Exif()
+    exif[0x0112] = 6
+    body = send(client, size=SIZE[::-1], exif=exif).json()
+    assert [i["category"] for i in body["items"]] == ["Tops"]
+
+
+def test_nothing_found(client, monkeypatch):
+    answer(monkeypatch, "outfit", [])
+    assert send(client).json() == {"model_version": "garment-extraction-1", "items": []}
+
+
+def test_unreadable_file(client):
+    response = client.post("/api/garment-extraction", files={"file": ("photo.jpg", b"not an image", "image/jpeg")})
+    assert response.status_code == 400
+
+
+def test_health(client):
+    assert client.get("/api/health").json() == {"status": "ok"}
