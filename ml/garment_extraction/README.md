@@ -16,7 +16,8 @@ The rules come from the team's `final version` notebook.
 - An NVIDIA GPU. The notebook ran on a 16 GB T4, where an outfit took about 15-32
   seconds once the models were loaded. Without a GPU the service stops at startup.
 - On a GPU under 20 GB the two models are swapped for every photo, which adds loading
-  time. A larger GPU keeps both loaded.
+  time: on a T4, 55-70 seconds for each photo and about 100 for the first one. The caller
+  needs a longer timeout than that. A larger GPU keeps both loaded.
 - About 11 GB of model weights on disk. They are never committed.
 
 ## Setup
@@ -57,13 +58,16 @@ internet: the service has no login.
 {
   "model_version": "garment-extraction-1",
   "items": [
-    {"category": "Tops", "colors": ["white"], "confidence": 0.9, "cutout": "<base64 PNG>"}
+    {"category": "Tops", "colors": ["white"], "confidence": 0.9, "cutout": "<base64 PNG>",
+     "box": [120, 80, 560, 640]}
   ]
 }
 ```
 
 - `category` is a label and `colors` are values from `taxonomy/clothing.json`.
 - `colors` can be empty, for example for a bag that was added by the extra check.
+- `box` is where the cutout was taken from: left, top, right, bottom, in pixels of the
+  upright photo (after its EXIF rotation). The cutout has exactly that size.
 - `items` is empty when no garment was found. An unreadable file answers 400.
 - `GET /api/health` answers `{"status": "ok"}`.
 

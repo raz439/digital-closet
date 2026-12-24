@@ -48,15 +48,15 @@ def open_photo(data: bytes) -> Image.Image:
         raise HTTPException(400, "The file is not a readable image") from error
 
 
-def cutout(photo: Image.Image, mask) -> str:
-    """The garment on a transparent background, cropped to its edges, as a base64 PNG."""
+def cutout(photo: Image.Image, mask) -> tuple[str, list[int]]:
+    """The garment on a transparent background as a base64 PNG, and the box it was cropped to."""
     alpha = Image.fromarray(mask.astype("uint8") * 255)
     box = alpha.getbbox()
     image = photo.crop(box)
     image.putalpha(alpha.crop(box))
     output = io.BytesIO()
     image.save(output, format="PNG")
-    return base64.b64encode(output.getvalue()).decode()
+    return base64.b64encode(output.getvalue()).decode(), list(box)
 
 
 def extract_photo(photo: Image.Image, models: Models) -> list[dict]:
@@ -77,12 +77,14 @@ def extract_photo(photo: Image.Image, models: Models) -> list[dict]:
         if labels.get("category") not in LABELS:
             logger.warning("skipped a garment without a known category: %s", entry["item"]["prompt"])
             continue
+        image, box = cutout(photo, entry["mask"])
         items.append(
             {
                 "category": LABELS[labels["category"]],
                 "colors": labels.get("colors", []),
                 "confidence": round(float(entry["score"]), 4),
-                "cutout": cutout(photo, entry["mask"]),
+                "cutout": image,
+                "box": box,
             }
         )
     return items

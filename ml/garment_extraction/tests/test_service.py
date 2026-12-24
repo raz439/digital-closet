@@ -85,7 +85,7 @@ def test_outfit(client, monkeypatch):
     body = response.json()
     assert set(body) == {"model_version", "items"} and body["model_version"] == "garment-extraction-1"
     assert [(i["category"], i["colors"]) for i in body["items"]] == [("Tops", ["white"]), ("Bottoms", ["blue"]), ("Bags", [])]
-    assert all(set(i) == {"category", "colors", "confidence", "cutout"} for i in body["items"])
+    assert all(set(i) == {"category", "colors", "confidence", "cutout", "box"} for i in body["items"])
     assert prompts == ["outfit"]
     image = Image.open(io.BytesIO(base64.b64decode(body["items"][0]["cutout"])))
     assert image.format == "PNG" and image.mode == "RGBA" and image.size == (120, 120)
@@ -110,6 +110,16 @@ def test_legs_of_the_photographer_are_not_an_outfit(client, monkeypatch, legs):
     monkeypatch.setitem(MASKS, "person", legs)
     assert answer(monkeypatch, "outfit", [SHIRT]) == []
     assert [i["category"] for i in send(client).json()["items"]] == ["Tops"]
+
+
+def test_box_is_where_the_cutout_was_taken_from(client, monkeypatch):
+    answer(monkeypatch, "outfit", [SHIRT, JEANS])
+    for item in send(client).json()["items"]:
+        left, top, right, bottom = item["box"]
+        image = Image.open(io.BytesIO(base64.b64decode(item["cutout"])))
+        assert image.size == (right - left, bottom - top)
+        rows, columns = MASKS["white t-shirt" if item["category"] == "Tops" else "blue jeans"]
+        assert abs(left - columns.start) <= 5 and abs(top - rows.start) <= 5
 
 
 def test_rotated_photo_is_turned_upright(client, monkeypatch):
