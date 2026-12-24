@@ -68,6 +68,14 @@ the default adapter stays `fake` until all three are real. Rules:
   falls back to the cut-out, and failed attributes leave only the category, each
   with a warning. Values outside the taxonomy are dropped with a warning.
 - The attributes stage may correct the category; the user is then asked to check it.
+The catalog image stage is real with `CATALOG_STAGE=openrouter` (default `fake`): it
+sends the cut-out to `OPENROUTER_MODEL` (Seedream 5.5) through OpenRouter, about 20
+seconds and $0.04 a garment, with no retry. When the garment's `original` and `box` are
+known, it also sends the user's photo with everything except the garment blurred, so
+the face is not sent; accessories never send it. The key goes only in `.env`. The
+prompt is in `app/stages/catalog_prompt/`: shared rules plus one file per category.
+After changing it, raise `PROMPT_VERSION` and compare the images again. While
+segmentation is fake the "cut-out" is the whole photo, face included.
 The attributes stage is real with `ATTRIBUTES_STAGE=ollama` (default `fake`): it asks
 the vision model `OLLAMA_MODEL` on the Ollama server `OLLAMA_URL`, about 10 seconds a
 garment. The server's address goes only in `.env`. The faculty server is shared, so an

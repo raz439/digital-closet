@@ -142,9 +142,6 @@ A new check goes in both places: the script (`scripts/check.sh` or
   ML code settles.
 - Which vision model on the university's Ollama server analyzes uploaded photos, and
   whether we also need an own model.
-- Catalog images: every garment gets one, made by a paid image model through
-  OpenRouter. Still open: which model, and whether it runs while the draft is made or
-  after approval.
 - Where model files and datasets are stored and shared.
 - ML evaluation rules: which metrics and pass thresholds.
 

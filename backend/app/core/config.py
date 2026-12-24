@@ -41,6 +41,12 @@ class Settings(BaseSettings):
     # Photo pipeline adapter: fake (made-up drafts), ml_server (our ML server) or
     # stages (segmentation, catalog image, attributes: app/stages).
     PIPELINE_ADAPTER: Literal["fake", "ml_server", "stages"] = "fake"
+    # Catalog image stage: fake, or openrouter (a paid image model, about $0.04 a garment).
+    CATALOG_STAGE: Literal["fake", "openrouter"] = "fake"
+    OPENROUTER_API_KEY: str = ""
+    OPENROUTER_MODEL: str = "bytedance-seed/seedream-5-5"
+    # For one garment. The model takes about 20 seconds.
+    OPENROUTER_TIMEOUT_SECONDS: float = Field(default=90, gt=0)
     # Attributes stage: fake, or ollama (a vision model on an Ollama server).
     ATTRIBUTES_STAGE: Literal["fake", "ollama"] = "fake"
     OLLAMA_URL: str = ""
@@ -67,6 +73,12 @@ class Settings(BaseSettings):
             if database_url.startswith(scheme):
                 return database_url.replace(scheme, "postgresql+psycopg://", 1)
         return database_url
+
+    @model_validator(mode="after")
+    def _openrouter_needs_a_key(self) -> Self:
+        if self.CATALOG_STAGE == "openrouter" and not self.OPENROUTER_API_KEY:
+            raise ValueError("CATALOG_STAGE=openrouter needs OPENROUTER_API_KEY")
+        return self
 
     @model_validator(mode="after")
     def _ollama_needs_a_url(self) -> Self:
