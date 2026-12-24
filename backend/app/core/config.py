@@ -41,6 +41,14 @@ class Settings(BaseSettings):
     # Photo pipeline adapter: fake (made-up drafts), ml_server (our ML server) or
     # stages (segmentation, catalog image, attributes: app/stages).
     PIPELINE_ADAPTER: Literal["fake", "ml_server", "stages"] = "fake"
+    # Attributes stage: fake, or ollama (a vision model on an Ollama server).
+    ATTRIBUTES_STAGE: Literal["fake", "ollama"] = "fake"
+    OLLAMA_URL: str = ""
+    OLLAMA_MODEL: str = "muse-glimmer-1.5:latest"
+    # False only for a server inside the university with a self-signed certificate.
+    OLLAMA_VERIFY_TLS: bool = True
+    # For one garment. The model takes about 10 seconds, more while it loads.
+    OLLAMA_TIMEOUT_SECONDS: float = Field(default=90, gt=0)
     FAKE_PIPELINE_SECONDS: float = Field(default=2, ge=0)
     ML_SERVER_URL: str = "http://host.docker.internal:8001"
     # The first TensorFlow prediction on a laptop CPU can be slow.
@@ -59,6 +67,12 @@ class Settings(BaseSettings):
             if database_url.startswith(scheme):
                 return database_url.replace(scheme, "postgresql+psycopg://", 1)
         return database_url
+
+    @model_validator(mode="after")
+    def _ollama_needs_a_url(self) -> Self:
+        if self.ATTRIBUTES_STAGE == "ollama" and not self.OLLAMA_URL:
+            raise ValueError("ATTRIBUTES_STAGE=ollama needs OLLAMA_URL")
+        return self
 
     @computed_field  # type: ignore[prop-decorator]
     @property

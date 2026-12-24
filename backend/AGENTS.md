@@ -58,7 +58,7 @@ about 60 seconds.
 file and one owner each: `segmentation.py` (find and cut out every garment, with its
 category), `catalog_image.py` (make a catalog photo of it) and `attributes.py` (type,
 details, colors, styles, seasons and name). `contract.py` defines what they pass on;
-all three are fake so far, and the default stays `fake` until they are real. Rules:
+the default adapter stays `fake` until all three are real. Rules:
 - Change `contract.py` only in its own pull request that all three owners agree to.
 - A real stage adds a setting that picks it, with the fake as the default, so the
   other two can still run everything on a laptop.
@@ -68,6 +68,13 @@ all three are fake so far, and the default stays `fake` until they are real. Rul
   falls back to the cut-out, and failed attributes leave only the category, each
   with a warning. Values outside the taxonomy are dropped with a warning.
 - The attributes stage may correct the category; the user is then asked to check it.
+The attributes stage is real with `ATTRIBUTES_STAGE=ollama` (default `fake`): it asks
+the vision model `OLLAMA_MODEL` on the Ollama server `OLLAMA_URL`, about 10 seconds a
+garment. The server's address goes only in `.env`. The faculty server is shared, so an
+answer can be slow or missing. The prompt and JSON format come from the ML-1
+comparison and are built from `taxonomy/clothing.json`; changing them needs a new
+comparison. The category model is not connected, so the stage never corrects the
+category yet.
 The worker saves each garment's catalog image as the draft's `cutout_path`. The stages
 also return the original cut-out, so the user can go back to it when the catalog image
 is wrong; saving it needs a new `draft_garment` column, in its own pull request.
