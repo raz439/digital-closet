@@ -54,6 +54,42 @@ category and colors. A category failure fails the attempt; a color failure only
 adds a warning. Type and details are left for the user. On a laptop CPU the color
 step takes about a minute (it removes the background first), so a draft takes
 about 60 seconds.
+`PIPELINE_ADAPTER=stages` runs the photo through three stages in `app/stages/`, one
+file and one owner each: `segmentation.py` (find and cut out every garment, with its
+category), `catalog_image.py` (make a catalog photo of it) and `attributes.py` (type,
+details, colors, styles, seasons and name). `contract.py` defines what they pass on;
+the default adapter stays `fake` until all three are real. Rules:
+- Change `contract.py` only in its own pull request that all three owners agree to.
+- A real stage adds a setting that picks it, with the fake as the default, so the
+  other two can still run everything on a laptop.
+- A stage raises when it cannot answer, and uses a timeout on every model call. The
+  worker requeues a job after 10 minutes, so all garments together must take less.
+- `run.py` handles failures: segmentation fails the attempt; a failed catalog image
+  falls back to the cut-out, and failed attributes leave only the category, each
+  with a warning. Values outside the taxonomy are dropped with a warning.
+- The attributes stage may correct the category; the user is then asked to check it.
+The catalog image stage is real with `CATALOG_STAGE=openrouter` (default `fake`): it
+sends the cut-out to `OPENROUTER_MODEL` (Seedream 5.5) through OpenRouter, about 20
+seconds and $0.04 a garment, with no retry. When the garment's `original` and `box` are
+known, it also sends the user's photo with everything except the garment blurred, so
+the face is not sent; accessories never send it. The key goes only in `.env`. The
+prompt is in `app/stages/catalog_prompt/`: shared rules plus one file per category.
+After changing it, raise `PROMPT_VERSION` and compare the images again. While
+segmentation is fake the "cut-out" is the whole photo, face included.
+The attributes stage is real with `ATTRIBUTES_STAGE=ollama` (default `fake`): it asks
+the vision model `OLLAMA_MODEL` on the Ollama server `OLLAMA_URL`, about 10 seconds a
+garment. The server's address goes only in `.env`. The faculty server is shared, so an
+answer can be slow or missing. The prompt and JSON format come from the ML-1
+comparison and are built from `taxonomy/clothing.json`; changing them needs a new
+comparison. The category model is not connected, so the stage never corrects the
+category yet.
+`POST /item-suggestions/` (`app/api/routes/suggestions.py`) gives Add a Piece its AI
+suggestions without a job or a draft: it asks the same vision model for the category,
+then for the attributes, with the photo at most 512 px so the user waits less. It
+answers 503 unless `ATTRIBUTES_STAGE=ollama`, so made-up values are never shown.
+The worker saves each garment's catalog image as the draft's `cutout_path`. The stages
+also return the original cut-out, so the user can go back to it when the catalog image
+is wrong; saving it needs a new `draft_garment` column, in its own pull request.
 Draft routes (`app/api/routes/drafts.py`) list, read and edit the user's drafts
 and approve or reject them. Approving locks the draft row, checks the merged
 values against the taxonomy, sets the draft `approved` and inserts the item in
@@ -86,11 +122,15 @@ The frontend uses the backend for login, sign-up and closet items (FE-1), saves
 each item's photo with `POST /items/{id}/image?kind=cutout` (FE-2), and saves looks
 and calendar days with the BE-9 routes.
 
-Still to do in Semester A: the frontend's upload and draft review screens, a real
-pipeline adapter that runs the ML models, and the database backup (with BE-8 on
-the VM; agreed with Itay to settle how often then). Semester B adds the
-recommendation system and the AI chat. Not implemented yet, and not yet assigned
-to a semester: the vector extension and vector columns.
+BE-8 put the app on the university VM: HTTPS, a deploy on every merge to `main` and a
+nightly backup of the database and photos that keeps the newest 2 nights. See
+[Deploying to the VM](../README.md#deploying-to-the-vm).
+
+Still to do in Semester A: the frontend's upload and draft review screens, real models
+in the three pipeline stages, and the full photo flow on the VM. The `ml_server`
+adapter works on laptops only, because the ML server is not set up on the VM for now.
+Semester B adds the recommendation system and the AI chat. Not implemented yet, and not
+yet assigned to a semester: the vector extension and vector columns.
 
 ## Agreed architecture
 
@@ -111,8 +151,8 @@ several garments gives one job that creates several drafts. Catalog
 image jobs and rerunning newer models on old photos (around BE-7) need a migration
 that adds a job kind column and replaces that unique rule.
 
-Deployment to the university VM is planned. Supabase is only a fallback if the
-VM is unavailable; it is not part of the current implementation.
+The app runs on the university VM with Docker Compose. Supabase was only a fallback
+and is not used.
 
 ## Backend development rules
 

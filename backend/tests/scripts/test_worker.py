@@ -8,9 +8,11 @@ from fastapi.testclient import TestClient
 from PIL import Image
 from sqlmodel import Session, delete, select
 
-from app import worker
+from app import pipeline, worker
 from app.core.config import settings
 from app.models import DraftGarment, ProcessingJob, UploadPhoto, get_datetime_utc
+from app.stages import run
+from app.stages.contract import Garment
 from app.taxonomy import validate_clothing_values
 from tests.utils.user import authentication_token_from_email
 from tests.utils.utils import random_email
@@ -55,6 +57,32 @@ def test_worker_turns_an_upload_into_drafts(client: TestClient, db: Session) -> 
     }
     validate_clothing_values(**predicted)  # The fake draft can be approved as is.
     assert read_job(db, job_id).attempts == 1
+
+
+def test_the_stages_give_drafts_with_their_own_images(
+    client: TestClient, db: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    headers, job_id = upload_photo(client, db)
+    monkeypatch.setattr(pipeline.settings, "PIPELINE_ADAPTER", "stages")
+    red, blue = (Image.new("RGBA", (9, 9), color) for color in ("red", "blue"))
+    garments = [Garment(red, "tops", "seg-1"), Garment(blue, "shoes", "seg-1")]
+    monkeypatch.setattr(run, "find_garments", lambda _path: garments)
+
+    assert worker.run_next_job() is True
+
+    job = client.get(f"{settings.API_V1_STR}/jobs/{job_id}", headers=headers).json()
+    assert job["status"] == "ready_for_review"
+    pixels = {}
+    for draft_id in job["draft_ids"]:
+        url = f"{settings.API_V1_STR}/drafts/{draft_id}"
+        draft = client.get(url, headers=headers).json()
+        image = client.get(draft["image_url"])
+        with Image.open(io.BytesIO(image.content)) as saved:
+            pixels[draft["values"]["category"]] = saved.convert("RGBA").getpixel((0, 0))
+        item = client.post(f"{url}/approve", headers=headers)
+        assert item.status_code == 200
+        assert set(item.json()["image_urls"]) == {"cutout", "preview"}
+    assert pixels == {"tops": (255, 0, 0, 255), "shoes": (0, 0, 255, 255)}
 
 
 def test_a_failing_job_is_retried_then_marked_failed(

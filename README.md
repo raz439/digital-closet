@@ -34,18 +34,16 @@ The Vite development server proxies category and color prediction requests to th
 The FastAPI backend uses port `8000`, so both can run at the same time. See the
 [port table](AGENTS.md#local-ports).
 
-Browser storage is temporary. By the end of Semester A the app is a complete working
-system on the server: items, photos and their processing pipeline, saved looks and the
-calendar live in PostgreSQL, with image files on the server disk served through
-short-lived signed links. Semester B adds the recommendation system and the AI chat.
-Importing old browser data waits for Semester B.
+By the end of Semester A the photo-processing pipeline also runs on the server.
+Semester B adds the recommendation system and the AI chat. Importing the data that the
+older version kept in the browser waits for Semester B.
 
 The frontend uses the backend for login, sign-up, closet items, saved looks and the
-calendar. Photo processing
-runs through a PostgreSQL jobs table and a separate worker, without Redis or Celery;
-the worker's analysis is a placeholder until the ML models are connected.
-Deployment to the university VM is planned, with Supabase only as a fallback if
-the VM is unavailable. Neither deployment nor the fallback is implemented here.
+calendar. Photo processing runs through a PostgreSQL jobs table and a separate worker,
+without Redis or Celery. By default the worker returns a made-up draft;
+`PIPELINE_ADAPTER=ml_server` makes it call the local ML server instead.
+The app runs on the university VM at https://armoire.cis.bgu.ac.il; see
+[Deploying to the VM](#deploying-to-the-vm). The ML server is not set up there for now.
 
 ## Repository Structure
 
@@ -61,8 +59,7 @@ and [ml/README.md](ml/README.md) for ML-specific guidance. Frontend components l
 links, saved looks and the calendar. The frontend uses it for login, sign-up, closet
 items and their photos, saved looks and the calendar. Looks and calendar days saved
 by the older, browser-only version stay in that browser until they can be imported
-in Semester B. The backend does not call the ML server
-yet. See [backend/README.md](backend/README.md) for the pinned template
+in Semester B. See [backend/README.md](backend/README.md) for the pinned template
 origin and folder map, and [backend/AGENTS.md](backend/AGENTS.md) for backend
 architecture and rules.
 
@@ -109,10 +106,9 @@ curl --fail http://localhost:8080/api/health
 ```
 
 API documentation is at http://localhost:8000/docs. Caddy listens on localhost:8080 and forwards `/api` and
-`/api/*` unchanged to the backend; other paths return 404. There is no frontend
-container. The worker uses the backend image and processes photo jobs from the
-`processing_job` table; its analysis is a placeholder until the ML models are
-connected.
+`/api/*` unchanged to the backend; other paths return 404. This local stack has no
+frontend container. The worker uses the backend image and processes photo jobs from the
+`processing_job` table; by default it returns a made-up draft (`PIPELINE_ADAPTER=fake`).
 
 The database uses `pgvector/pgvector:0.8.7-pg18`, has no published host port, and stores
 data in the `postgres_data` named volume mounted at `/var/lib/postgresql` (the PG18
@@ -124,7 +120,7 @@ Stop the stack with `docker compose down`; this keeps the database volume. Do no
 add `--volumes`.
 
 The ML server runs on port 8001, so `npm start` and this stack can run at the same
-time. The backend does not call the ML server yet.
+time. To make the worker use the ML server, set `PIPELINE_ADAPTER=ml_server` in `.env`.
 
 ### Environment variables
 
@@ -142,6 +138,7 @@ Compose without printing resolved credentials.
 | `POSTGRES_USER` | Database login, defaults to `digital_closet` |
 | `POSTGRES_DB` | Database name, defaults to `digital_closet` |
 | `PROJECT_NAME` | API title, defaults to `Digital Closet` |
+| `PIPELINE_ADAPTER` | Photo analysis: `fake` (made-up drafts, the default) or `ml_server` (needs `npm run dev:ml`) |
 | `FRONTEND_HOST` | Allowed CORS origin, defaults to `http://localhost:5173` |
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | Positive token lifetime, defaults to `11520` |
 | `POSTGRES_SERVER`, `POSTGRES_PORT` | Compose fixes these to `db` and `5432`; used by direct Python runs too |
