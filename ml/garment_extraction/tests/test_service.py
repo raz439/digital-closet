@@ -91,12 +91,23 @@ def test_outfit(client, monkeypatch):
     assert image.format == "PNG" and image.mode == "RGBA" and image.size == (120, 120)
 
 
-@pytest.mark.parametrize("image_type", ["single", "hanger"])
-def test_single_garment_is_read_again_with_its_own_prompt(client, monkeypatch, image_type):
-    prompts = answer(monkeypatch, image_type, [SHIRT])
+@pytest.mark.parametrize("answered, image_type", [("single", "single"), ("hanger", "hanger"), ("outfit", "single")])
+def test_garment_that_nobody_wears(client, monkeypatch, answered, image_type):
+    """Qwen often calls a garment that lies flat an outfit and adds clothes at the edge of the photo."""
+    monkeypatch.delitem(MASKS, "person")
+    prompts = answer(monkeypatch, answered, [SHIRT, JEANS])
+    types = []
+    extract = server.extract_items
+    monkeypatch.setattr(server, "extract_items", lambda photo, kind, *a: types.append(kind) or extract(photo, kind, *a))
     body = send(client).json()
-    assert [i["category"] for i in body["items"]] == ["Tops"]
-    assert prompts == ["outfit", image_type]
+    assert [i["category"] for i in body["items"]] == ["Bottoms"]
+    assert prompts == ["single"] and types == [image_type]
+
+
+def test_legs_of_the_photographer_are_not_an_outfit(client, monkeypatch):
+    monkeypatch.setitem(MASKS, "person", (slice(330, 400), slice(80, 200)))
+    assert answer(monkeypatch, "outfit", [SHIRT]) == []
+    assert [i["category"] for i in send(client).json()["items"]] == ["Tops"]
 
 
 def test_rotated_photo_is_turned_upright(client, monkeypatch):

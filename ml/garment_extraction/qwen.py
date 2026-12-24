@@ -194,20 +194,15 @@ def needs_type_question(inventory, image_type):
     kinds=Counter(x["taxonomy"].get("category") for x in inventory["items"])
     return kinds["tops"]==1 and not kinds["dresses"]
 
-def read_photo(photo, processor, model):
-    """Detect the photo type and list the garments. Returns (image_type, inventory, accessories, type_answer).
+def read_photo(photo, worn, processor, model):
+    """List the garments. Returns (image_type, inventory, accessories, type_answer).
 
-    An outfit uses a longer prompt than a single or hanger photo. The outfit prompt goes first, and its answer also
-    says which type the photo is; a single or hanger photo is then read again with its own prompt.
+    worn comes from SAM (find_person). Qwen alone calls many garments that lie flat an outfit, so it only decides
+    between a single item and a hanger.
     """
-    raw,geometry=infer_qwen(photo,processor,model,"outfit")
+    raw,geometry=infer_qwen(photo,processor,model,"outfit" if worn else "single")
     inventory=validate_qwen(photo,raw,geometry)
-    image_type=inventory["image_type"]
-    if image_type in ("single","hanger"):
-        raw,geometry=infer_qwen(photo,processor,model,image_type)
-        inventory=validate_qwen(photo,raw,geometry)
-    else:
-        image_type="outfit"
+    image_type="outfit" if worn else "hanger" if inventory["image_type"]=="hanger" else "single"
     accessories,type_answer={},None
     if missing_accessories(inventory,image_type):
         try:

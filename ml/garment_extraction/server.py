@@ -19,7 +19,7 @@ from pillow_heif import register_heif_opener
 from .extract import extract_items
 from .models import Models
 from .qwen import read_photo
-from .sam import PromptSegmenter
+from .sam import PromptSegmenter, find_person
 
 MODEL_VERSION = "garment-extraction-1"
 TAXONOMY_PATH = Path(__file__).resolve().parents[2] / "taxonomy" / "clothing.json"
@@ -60,13 +60,17 @@ def cutout(photo: Image.Image, mask) -> str:
 
 
 def extract_photo(photo: Image.Image, models: Models) -> list[dict]:
+    # A small GPU holds one model at a time, so no reference to a model is kept between the steps.
+    sam_processor, sam = models.sam()
+    worn, person = find_person(PromptSegmenter(sam, sam_processor, photo), photo)
+    del sam_processor, sam
     processor, model = models.qwen()
-    image_type, inventory, accessories, type_answer = read_photo(photo, processor, model)
-    del processor, model  # Lets a small GPU free Qwen before SAM is loaded.
+    image_type, inventory, accessories, type_answer = read_photo(photo, worn, processor, model)
+    del processor, model
     sam_processor, sam = models.sam()
     segmenter = PromptSegmenter(sam, sam_processor, photo)
     found = extract_items(photo, image_type, inventory, accessories, type_answer, segmenter)
-    logger.info("photo type %s, %s garments", image_type, len(found))
+    logger.info("photo type %s, person %s, %s garments", image_type, person, len(found))
     items = []
     for entry in found:
         labels = entry["item"]["taxonomy"]

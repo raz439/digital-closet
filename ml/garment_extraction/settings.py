@@ -21,3 +21,8 @@ final_settings = dict(
     refine_edges=True,             # A second look at close range.
     refine_iou=0.92, refine_iou_small=0.85,
 )
+
+# A photo is an outfit when its main person is at least this large. Smaller: a hand, or the legs of the photographer.
+person_min_score = 0.5
+person_min_area = 0.06     # Share of the photo that the person covers.
+person_min_height = 0.4    # Height of the person's box, as a share of the photo height.

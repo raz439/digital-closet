@@ -4,9 +4,11 @@ One photo in, one transparent cutout per garment out. It handles a single item, 
 garment on a hanger and a full outfit, and detects which one it is by itself.
 The rules come from the team's `final version` notebook.
 
-1. Qwen2.5-VL-3B lists the garments: category, colors, a short name and a rough box.
-2. SAM 3 draws a mask for each name.
-3. Code rules choose one mask per garment, add a missed bag, sunglasses or second shoe,
+1. SAM 3 looks for a person. A large person means an outfit that is being worn.
+2. Qwen2.5-VL-3B lists the garments: category, colors, a short name and a rough box.
+   For a photo without a person it also says whether the garment is on a hanger.
+3. SAM 3 draws a mask for each name.
+4. Code rules choose one mask per garment, add a missed bag, sunglasses or second shoe,
    remove duplicates, correct labels and refine the edges.
 
 ## Requirements

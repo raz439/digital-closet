@@ -6,7 +6,13 @@ from PIL import Image
 from scipy import ndimage
 
 from .rules import mask_iou
-from .settings import confidence, mask_threshold
+from .settings import (
+    confidence,
+    mask_threshold,
+    person_min_area,
+    person_min_height,
+    person_min_score,
+)
 
 def full_precision(output):
     """The encoder output back in float32, so that the mask decoder runs exactly as before."""
@@ -79,6 +85,20 @@ class PromptSegmenter:
                 full[top:bottom,left:right]=np.rot90(mask,-turns)
                 found.append((float(scores[index]),full))
         return found
+
+def find_person(segmenter, photo):
+    """The main person, chosen as in the extraction, and whether the photo shows an outfit that is being worn."""
+    best=None
+    for score,mask in segmenter("person",(0,0,*photo.size)):
+        ys,xs=np.nonzero(mask)
+        area=len(xs)/mask.size
+        centrality=max(0,1-np.hypot(xs.mean()/photo.width-.5,ys.mean()/photo.height-.5)/np.sqrt(.5))
+        found=dict(score=score,area=float(area),height=float((np.ptp(ys)+1)/photo.height),
+                   rank=float(.40*np.sqrt(area)+.35*centrality+.25*score))
+        if best is None or found["rank"]>best["rank"]:
+            best=found
+    worn=best is not None and best["score"]>=person_min_score and best["area"]>=person_min_area and best["height"]>=person_min_height
+    return worn,best
 
 RESCUE_PROMPTS = {"skirt":("bottoms","Skirt"),"pants":("bottoms","Pants"),"shorts":("bottoms","Other"),
                   "dress":("dresses","Dress"),"shirt":("tops","Other"),"sweater":("knitwear","Sweater"),
