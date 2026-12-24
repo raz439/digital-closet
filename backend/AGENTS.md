@@ -132,8 +132,8 @@ several garments gives one job that creates several drafts. Catalog
 image jobs and rerunning newer models on old photos (around BE-7) need a migration
 that adds a job kind column and replaces that unique rule.
 
-Deployment to the university VM is planned. Supabase is only a fallback if the
-VM is unavailable; it is not part of the current implementation.
+The app runs on the university VM with Docker Compose. Supabase was only a fallback
+and is not used.
 
 ## Backend development rules
 
