@@ -39,6 +39,7 @@ Preserve the original fit, neckline, shoulders, sleeves, straps, and hem.
 - Keep shoulder panels naturally extended upward.
 - Preserve the original neckline.
 - Maintain accurate armhole openings.
+- Lay both straps level, with matching armholes, straight clean sides and an even hem.
 - Keep the torso width and length unchanged.
 
 ### Thin-Strap and Camisole Tops
