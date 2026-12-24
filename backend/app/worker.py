@@ -11,7 +11,7 @@ from app.cleanup import run_cleanup
 from app.core.db import engine
 from app.models import DraftGarment, ProcessingJob, UploadPhoto, get_datetime_utc
 from app.pipeline import process_photo
-from app.storage import media_path
+from app.storage import media_path, save_cutout
 
 logger = logging.getLogger(__name__)
 
@@ -89,6 +89,8 @@ def run_job(session: Session, job: ProcessingJob) -> None:
     session.commit()
     try:
         results = process_photo(photo)
+        # If the job fails after this, the nightly cleanup deletes the files.
+        cutouts = [save_cutout(r.image) if r.image else None for r in results]
     except Exception:
         logger.exception("job %s failed on attempt %s", job_id, job.attempts)
         session.rollback()
@@ -97,13 +99,14 @@ def run_job(session: Session, job: ProcessingJob) -> None:
         session.add(job)
         session.commit()
         return
-    for result in results:
+    for result, cutout_path in zip(results, cutouts, strict=True):
         session.add(
             DraftGarment(
                 upload_id=job.upload_id,
                 owner_id=job.owner_id,
                 predicted=result.predicted | {"warnings": result.warnings},
                 model_version=result.model_version,
+                cutout_path=cutout_path,
             )
         )
     job.status = "ready_for_review"
