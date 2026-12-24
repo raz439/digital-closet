@@ -105,3 +105,17 @@ def test_users_cannot_see_each_others_uploads_or_jobs(
     assert client.get(f"{JOBS}{ids['job_id']}", headers=bob).status_code == 404
     assert client.get(f"{JOBS}{ids['job_id']}", headers=alice).status_code == 200
     assert client.post(UPLOADS, files={"file": ("a.jpg", b"x")}).status_code == 401
+
+
+def test_only_listed_emails_may_upload(
+    client: TestClient, db: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    email = random_email()
+    listed = authentication_token_from_email(client=client, email=email, db=db)
+    monkeypatch.setattr(
+        settings, "PHOTO_UPLOAD_EMAILS", f"someone@example.com, {email.upper()}"
+    )
+    assert upload(client, listed, phone_photo(), "a.jpg").status_code == 202
+    refused = upload(client, new_user_headers(client, db), phone_photo(), "a.jpg")
+    assert refused.status_code == 403
+    assert refused.json()["error"]["code"] == "forbidden"

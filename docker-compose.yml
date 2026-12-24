@@ -14,6 +14,7 @@ x-backend-environment: &backend-environment
   FRONTEND_HOST: ${FRONTEND_HOST:-http://localhost:5173}
   ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-11520}
   PIPELINE_ADAPTER: ${PIPELINE_ADAPTER:-fake}
+  PHOTO_UPLOAD_EMAILS: ${PHOTO_UPLOAD_EMAILS:-}
   SEGMENTATION_STAGE: ${SEGMENTATION_STAGE:-fake}
   SEGMENTATION_URL: ${SEGMENTATION_URL:-http://host.docker.internal:8002}
   CATALOG_STAGE: ${CATALOG_STAGE:-fake}
@@ -85,6 +86,31 @@ services:
     depends_on:
       backend:
         condition: service_healthy
+    restart: unless-stopped
+
+  # Finds the garments in a photo, with the models on Roboflow and Ollama. Off unless
+  # COMPOSE_PROFILES=garments. It has no login, so its port is never published; the
+  # worker reaches it with SEGMENTATION_URL=http://garments:8002.
+  garments:
+    profiles: ["garments"]
+    image: digital-closet-garments:local
+    build:
+      context: ./ml
+      dockerfile: garment_extraction/Dockerfile
+      additional_contexts:
+        taxonomy: ./taxonomy
+    environment:
+      ROBOFLOW_API_KEY: ${ROBOFLOW_API_KEY:-}
+      OLLAMA_URL: ${OLLAMA_URL:-}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-muse-glimmer-1.5:latest}
+      OLLAMA_VERIFY_TLS: ${OLLAMA_VERIFY_TLS:-true}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8002/api/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+      start_interval: 1s
     restart: unless-stopped
 
   caddy:
