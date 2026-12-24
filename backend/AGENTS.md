@@ -86,9 +86,14 @@ The frontend uses the backend for login, sign-up and closet items (FE-1), saves
 each item's photo with `POST /items/{id}/image?kind=cutout` (FE-2), and saves looks
 and calendar days with the BE-9 routes.
 
-Still to do in Semester A: the frontend's upload and draft review screens, a real
-pipeline adapter that runs the ML models, and the database backup (with BE-8 on
-the VM; agreed with Itay to settle how often then). Semester B adds the
+BE-8 put the app on the university VM: HTTPS, a deploy on every merge to `main` and a
+nightly backup of the database and photos that keeps the newest 2 nights. See
+[Deploying to the VM](../README.md#deploying-to-the-vm).
+
+Still to do in Semester A: the frontend's upload and draft review screens, a pipeline
+adapter for a university vision model, and the full photo flow on the VM. The
+`ml_server` adapter works on laptops only, because the ML server is not set up on the
+VM for now. Semester B adds the
 recommendation system and the AI chat. Not implemented yet, and not yet assigned
 to a semester: the vector extension and vector columns.
 
@@ -111,8 +116,8 @@ several garments gives one job that creates several drafts. Catalog
 image jobs and rerunning newer models on old photos (around BE-7) need a migration
 that adds a job kind column and replaces that unique rule.
 
-Deployment to the university VM is planned. Supabase is only a fallback if the
-VM is unavailable; it is not part of the current implementation.
+The app runs on the university VM with Docker Compose. Supabase was only a fallback
+and is not used.
 
 ## Backend development rules
 

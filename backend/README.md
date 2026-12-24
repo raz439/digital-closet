@@ -23,7 +23,7 @@ Paths below are relative to `backend/`.
 | `app/core/` | Configuration, security and database setup |
 | `app/alembic/` | Migration environment and versioned schema changes |
 | `app/worker.py` | Worker that claims photo jobs and saves their drafts |
-| `app/pipeline.py` | Photo analysis the worker runs; only a placeholder (`fake`) adapter so far |
+| `app/pipeline.py` | Photo analysis the worker runs, through the `fake` (made-up draft, the default) or `ml_server` (category and colors) adapter |
 | `app/storage.py` | Checking, cleaning, saving and deleting image files under `MEDIA_ROOT` |
 | `tests/` | API, database, configuration and startup tests |
 | `scripts/` | Startup, quality checks and test wrappers |
