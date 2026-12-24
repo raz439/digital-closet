@@ -21,6 +21,7 @@ x-backend-environment: &backend-environment
   OLLAMA_URL: ${OLLAMA_URL:-}
   OLLAMA_MODEL: ${OLLAMA_MODEL:-muse-glimmer-1.5:latest}
   OLLAMA_VERIFY_TLS: ${OLLAMA_VERIFY_TLS:-true}
+  OLLAMA_TIMEOUT_SECONDS: ${OLLAMA_TIMEOUT_SECONDS:-90}
   ML_SERVER_URL: ${ML_SERVER_URL:-http://host.docker.internal:8001}
 
 services:
