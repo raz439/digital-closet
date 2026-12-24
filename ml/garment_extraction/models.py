@@ -9,6 +9,9 @@ from pathlib import Path
 
 import torch
 
+from .qwen_local import QwenReader
+from .sam_local import PromptSegmenter
+
 QWEN_FOLDER = "Qwen--Qwen2.5-VL-3B-Instruct"
 SAM_FOLDER = "facebook--sam3"
 DEFAULT_MODELS_DIR = Path(__file__).resolve().parents[1] / "models" / "garment_extraction"
@@ -24,6 +27,8 @@ def weights_folder(name: str) -> Path:
 
 
 class Models:
+    version = "garment-extraction-1"
+
     def __init__(self) -> None:
         if not torch.cuda.is_available():
             raise RuntimeError("The garment extraction service needs an NVIDIA GPU with CUDA")
@@ -48,6 +53,17 @@ class Models:
     def sam(self):
         """(processor, model)"""
         return self._get(SAM_FOLDER, self._load_sam)
+
+    # A small GPU holds one model at a time: the caller drops a reader or a segmenter before it asks for the other.
+    def reader(self):
+        return QwenReader(*self.qwen())
+
+    def segmenter(self, photo):
+        processor, model = self.sam()
+        return PromptSegmenter(model, processor, photo)
+
+    def finish(self):
+        """Nothing to clean up between photos: a loaded model stays for the next one."""
 
     @staticmethod
     def _load_qwen(folder):

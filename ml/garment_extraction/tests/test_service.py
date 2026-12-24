@@ -9,7 +9,7 @@ import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
 
-from garment_extraction import qwen, server
+from garment_extraction import server
 
 SIZE = (300, 400)
 MASKS = {
@@ -20,16 +20,8 @@ MASKS = {
 }
 
 
-class FakeModels:
-    def qwen(self):
-        return None, None
-
-    def sam(self):
-        return None, None
-
-
 class FakeSegmenter:
-    def __init__(self, sam, processor, photo):
+    def __init__(self, photo):
         self.photo, self.regions = photo, {}
 
     def __call__(self, prompt, roi, turns=0):
@@ -43,6 +35,19 @@ class FakeSegmenter:
         return [(0.9, inside)] if inside.any() else []
 
 
+class FakeModels:
+    version = "garment-extraction-1"
+
+    def segmenter(self, photo):
+        return FakeSegmenter(photo)
+
+    def reader(self):
+        return self
+
+    def finish(self):
+        pass
+
+
 def garment(category, sub_category, color, name, box):
     return dict(category=category, sub_category=sub_category, colors=[color], description_en=name, sam_prompt=name, boxes=[box])
 
@@ -53,8 +58,7 @@ JEANS = garment("bottoms", "Jeans", "blue", "blue jeans", [95, 185, 205, 350])
 
 @pytest.fixture
 def client(monkeypatch):
-    monkeypatch.setattr(server, "Models", FakeModels)
-    monkeypatch.setattr(server, "PromptSegmenter", FakeSegmenter)
+    monkeypatch.setattr(server, "load_models", FakeModels)
     with TestClient(server.app) as test_client:
         yield test_client
 
@@ -62,13 +66,14 @@ def client(monkeypatch):
 def answer(monkeypatch, image_type, items, bag=False):
     prompts = []
 
-    def infer(photo, processor, model, capture_type):
+    def infer(models, photo, capture_type):
         prompts.append(capture_type)
         return json.dumps(dict(image_type=image_type, items=items)), dict(processed_size=photo.size)
 
-    monkeypatch.setattr(qwen, "infer_qwen", infer)
-    monkeypatch.setattr(qwen, "ask_accessories", lambda *a: json.dumps(dict(bag=dict(present=bag), sunglasses=dict(present=False))))
-    monkeypatch.setattr(qwen, "ask_type", lambda *a: '{"type": "top"}')
+    monkeypatch.setattr(FakeModels, "infer", infer, raising=False)
+    accessories = json.dumps(dict(bag=dict(present=bag), sunglasses=dict(present=False)))
+    monkeypatch.setattr(FakeModels, "accessories", lambda *a: accessories, raising=False)
+    monkeypatch.setattr(FakeModels, "type", lambda *a: '{"type": "top"}', raising=False)
     return prompts
 
 
