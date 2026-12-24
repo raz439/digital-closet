@@ -54,6 +54,21 @@ category and colors. A category failure fails the attempt; a color failure only
 adds a warning. Type and details are left for the user. On a laptop CPU the color
 step takes about a minute (it removes the background first), so a draft takes
 about 60 seconds.
+`PIPELINE_ADAPTER=stages` runs the photo through three stages in `app/stages/`, one
+file and one owner each: `segmentation.py` (find and cut out every garment, with its
+category), `catalog_image.py` (make a catalog photo of it) and `attributes.py` (type,
+details, colors, styles, seasons and name). `contract.py` defines what they pass on;
+all three are fake so far, and the default stays `fake` until they are real. Rules:
+- Change `contract.py` only in its own pull request that all three owners agree to.
+- A real stage adds a setting that picks it, with the fake as the default, so the
+  other two can still run everything on a laptop.
+- A stage raises when it cannot answer, and uses a timeout on every model call. The
+  worker requeues a job after 10 minutes, so all garments together must take less.
+- `run.py` handles failures: segmentation fails the attempt; a failed catalog image
+  falls back to the cut-out, and failed attributes leave only the category, each
+  with a warning. Values outside the taxonomy are dropped with a warning.
+- The attributes stage may correct the category; the user is then asked to check it.
+The worker saves each garment's catalog image as the draft's `cutout_path`.
 Draft routes (`app/api/routes/drafts.py`) list, read and edit the user's drafts
 and approve or reject them. Approving locks the draft row, checks the merged
 values against the taxonomy, sets the draft `approved` and inserts the item in
@@ -86,8 +101,8 @@ The frontend uses the backend for login, sign-up and closet items (FE-1), saves
 each item's photo with `POST /items/{id}/image?kind=cutout` (FE-2), and saves looks
 and calendar days with the BE-9 routes.
 
-Still to do in Semester A: the frontend's upload and draft review screens, a real
-pipeline adapter that runs the ML models, and the database backup (with BE-8 on
+Still to do in Semester A: the frontend's upload and draft review screens, real models
+in the three pipeline stages, and the database backup (with BE-8 on
 the VM; agreed with Itay to settle how often then). Semester B adds the
 recommendation system and the AI chat. Not implemented yet, and not yet assigned
 to a semester: the vector extension and vector columns.

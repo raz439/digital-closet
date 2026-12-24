@@ -86,6 +86,13 @@ def save_file(folder: str, data: bytes, extension: str) -> str:
     return relative_path
 
 
+def save_cutout(image: Image.Image) -> str:
+    """Save a pipeline image as a PNG, which keeps transparency."""
+    output = io.BytesIO()
+    image.save(output, format="PNG")
+    return save_file("cutouts", output.getvalue(), "png")
+
+
 def delete_file(relative_path: str) -> None:
     media_path(relative_path).unlink(missing_ok=True)
 
