@@ -26,14 +26,22 @@ def check_category(category: str) -> None:
 @dataclass(frozen=True)
 class Garment:
     """One item cut out of the user's photo. category is an ID from
-    taxonomy/clothing.json, such as "tops"."""
+    taxonomy/clothing.json, such as "tops". original is the whole photo, and box is
+    where image was cut from it: left, top, right, bottom in original's pixels, so
+    image must not be resized after cutting. A stage must work without them."""
 
     image: Image.Image
     category: str
     model_version: str
+    original: Image.Image | None = None
+    box: tuple[int, int, int, int] | None = None
 
     def __post_init__(self) -> None:
         check_category(self.category)
+        if self.box is not None:
+            left, top, right, bottom = self.box
+            if (right - left, bottom - top) != self.image.size:
+                raise ValueError(f"Box {self.box} does not fit {self.image.size}")
 
 
 @dataclass(frozen=True)
@@ -67,10 +75,13 @@ class Attributes:
 @dataclass(frozen=True)
 class DraftResult:
     """One garment for the user to review. predicted uses the clothing item
-    fields: name, category, type, colors, styles, seasons and details. The worker
-    saves image, when there is one, as the draft's cutout."""
+    fields: name, category, type, colors, styles, seasons and details. image is the
+    one to show, and the worker saves it, when there is one, as the draft's cutout.
+    cutout is the garment as cut from the photo, to go back to when the catalog
+    image is wrong; the worker does not save it yet (it needs a new column)."""
 
     predicted: dict[str, Any]
     model_version: str
     warnings: list[str] = field(default_factory=list)
     image: Image.Image | None = None
+    cutout: Image.Image | None = None

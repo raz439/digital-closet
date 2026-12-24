@@ -17,4 +17,12 @@ def find_garments(photo_path: Path) -> list[Garment]:
     with Image.open(photo_path) as photo:
         image = photo.convert("RGB")
     image.thumbnail((FAKE_MAX_SIDE, FAKE_MAX_SIDE))
-    return [Garment(image=image, category="tops", model_version="fake-1")]
+    return [
+        Garment(
+            image=image,
+            category="tops",
+            model_version="fake-1",
+            original=image,
+            box=(0, 0, *image.size),
+        )
+    ]
