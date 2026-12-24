@@ -44,6 +44,8 @@ import { predictColors } from '../lib/colorPrediction';
 
 interface EditItemModalProps {
   item: ClothingItem;
+  /** False for a draft: only its details can change, not its image. */
+  canChangeImage?: boolean;
   onClose: () => void;
   onSave: (updatedItem: ClothingItem) => Promise<void>;
 }
@@ -60,7 +62,12 @@ const CATEGORY_OPTIONS: Category[] = [
 ];
 const SEASON_OPTIONS: Season[] = ['spring', 'summer', 'fall', 'winter', 'all year'];
 
-export function EditItemModal({ item: storedItem, onClose, onSave }: EditItemModalProps) {
+export function EditItemModal({
+  item: storedItem,
+  canChangeImage = true,
+  onClose,
+  onSave,
+}: EditItemModalProps) {
   const item = cleanupWardrobeItem(storedItem);
   const [form, setForm] = useState({
     name: item.name,
@@ -305,32 +312,38 @@ export function EditItemModal({ item: storedItem, onClose, onSave }: EditItemMod
                   <ImagePlus className="h-5 w-5 text-stone-300" strokeWidth={1.5} />
                 </div>
               )}
-              <button
-                type="button"
-                onClick={() => {
-                  if (!processingImage) fileInputRef.current?.click();
-                }}
-                disabled={processingImage}
-                className="absolute inset-0 flex items-center justify-center bg-stone-900/50 opacity-0 transition-opacity hover:opacity-100"
-              >
-                {processingImage ? (
-                  <Loader2 className="h-5 w-5 animate-spin text-white" strokeWidth={1.5} />
-                ) : (
-                  <Upload className="h-5 w-5 text-white" strokeWidth={1.5} />
-                )}
-              </button>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                disabled={processingImage}
-                onChange={handleImageUpload}
-                className="hidden"
-              />
+              {canChangeImage && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!processingImage) fileInputRef.current?.click();
+                    }}
+                    disabled={processingImage}
+                    className="absolute inset-0 flex items-center justify-center bg-stone-900/50 opacity-0 transition-opacity hover:opacity-100"
+                  >
+                    {processingImage ? (
+                      <Loader2 className="h-5 w-5 animate-spin text-white" strokeWidth={1.5} />
+                    ) : (
+                      <Upload className="h-5 w-5 text-white" strokeWidth={1.5} />
+                    )}
+                  </button>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    disabled={processingImage}
+                    onChange={handleImageUpload}
+                    className="hidden"
+                  />
+                </>
+              )}
             </div>
-            <p className="text-center text-[9px] text-stone-400">
-              {processingImage ? 'Preparing photo…' : 'Click to change image'}
-            </p>
+            {canChangeImage && (
+              <p className="text-center text-[9px] text-stone-400">
+                {processingImage ? 'Preparing photo…' : 'Click to change image'}
+              </p>
+            )}
           </div>
 
           {/* Name */}

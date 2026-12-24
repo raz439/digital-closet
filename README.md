@@ -57,7 +57,8 @@ and [ml/README.md](ml/README.md) for ML-specific guidance. Frontend components l
 
 `backend/` provides accounts, closet items, photo uploads, drafts, signed image
 links, saved looks and the calendar. The frontend uses it for login, sign-up, closet
-items and their photos, saved looks and the calendar. Looks and calendar days saved
+items and their photos, finding pieces in an uploaded photo and reviewing them, saved
+looks and the calendar. Looks and calendar days saved
 by the older, browser-only version stay in that browser until they can be imported
 in Semester B. See [backend/README.md](backend/README.md) for the pinned template
 origin and folder map, and [backend/AGENTS.md](backend/AGENTS.md) for backend

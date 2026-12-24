@@ -18,7 +18,7 @@ const DETAIL_FIELDS = [
 
 const PAGE_SIZE = 100;
 
-interface ServerItem {
+export interface ServerItem {
   id: string;
   name: string;
   category: string;
@@ -40,7 +40,7 @@ function asList<T>(value: T | T[] | undefined): T[] {
 }
 
 /** The backend's version of an item: canonical taxonomy values only. */
-function toServer(item: Omit<ClothingItem, 'id' | 'created_at'>) {
+export function toServer(item: Omit<ClothingItem, 'id' | 'created_at'>) {
   const clean = cleanupWardrobeItem({ ...item, id: '', created_at: '' });
   const details: Record<string, string> = {};
   for (const key of DETAIL_FIELDS) {
@@ -61,7 +61,7 @@ function toServer(item: Omit<ClothingItem, 'id' | 'created_at'>) {
   };
 }
 
-function fromServer(item: ServerItem): ClothingItem {
+export function fromServer(item: ServerItem): ClothingItem {
   const imageUrl = item.image_urls.cutout ?? item.image_urls.photo ?? '';
   return {
     id: item.id,

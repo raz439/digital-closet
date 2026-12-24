@@ -22,13 +22,13 @@ test('the app draws the login, Pieces, Looks and Settings screens without errors
   });
 
   // No backend runs here: answer the login check with a made-up user, an
-  // empty closet, no saved looks and an empty calendar.
+  // empty closet, no saved looks, an empty calendar and no drafts to review.
   await page.route('**/api/v1/users/me', (route) =>
     route.fulfill({
       json: { id: 'test-user', email: 'test@example.com', full_name: null, is_superuser: false },
     }),
   );
-  for (const path of ['items', 'outfits', 'calendar']) {
+  for (const path of ['items', 'outfits', 'calendar', 'drafts']) {
     await page.route(`**/api/v1/${path}/**`, (route) =>
       route.fulfill({ json: { data: [], count: 0 } }),
     );
@@ -82,4 +82,112 @@ test('the login screen explains a wrong password and a server that is down', asy
   expect(await page.evaluate(() => localStorage.getItem('armoire_access_token'))).toBe(
     'test-token',
   );
+});
+
+test('a photo becomes pieces to review, which are added or rejected', async ({ page }) => {
+  await page.route(
+    (url) => url.hostname !== '127.0.0.1',
+    (route) => route.abort(),
+  );
+  const values = {
+    category: 'tops',
+    type: 'T-Shirt',
+    colors: ['white'],
+    styles: ['casual'],
+    seasons: ['summer'],
+    details: { pattern: 'solid' },
+  };
+  const names: Record<string, string> = { 'draft-1': 'White tee', 'draft-2': 'Lamp shade' };
+  let waiting: string[] = [];
+  const draft = (id: string) => ({
+    id,
+    values: { ...values, name: names[id] },
+    warnings: [],
+    image_url: null,
+    created_at: '2026-12-24T10:00:00Z',
+  });
+
+  await page.route('**/api/v1/users/me', (route) =>
+    route.fulfill({
+      json: { id: 'test-user', email: 'test@example.com', full_name: null, is_superuser: false },
+    }),
+  );
+  for (const path of ['items', 'outfits', 'calendar']) {
+    await page.route(`**/api/v1/${path}/**`, (route) =>
+      route.fulfill({ json: { data: [], count: 0 } }),
+    );
+  }
+  await page.route('**/api/v1/photo-uploads/', (route) =>
+    route.fulfill({ status: 202, json: { upload_id: 'upload-1', job_id: 'job-1' } }),
+  );
+  let checks = 0;
+  await page.route('**/api/v1/jobs/job-1', (route) => {
+    checks += 1;
+    const ready = checks > 1;
+    if (ready) waiting = ['draft-1', 'draft-2'];
+    return route.fulfill({
+      json: {
+        id: 'job-1',
+        status: ready ? 'ready_for_review' : 'processing',
+        error: null,
+        draft_ids: waiting,
+      },
+    });
+  });
+  await page.route('**/api/v1/drafts/**', (route) => {
+    const [id, action] = new URL(route.request().url()).pathname.split('/').slice(4);
+    if (!id) return route.fulfill({ json: { data: waiting.map(draft), count: waiting.length } });
+    if (route.request().method() === 'PATCH') {
+      names[id] = (route.request().postDataJSON() as { name: string }).name;
+      return route.fulfill({ json: draft(id) });
+    }
+    waiting = waiting.filter((other) => other !== id);
+    if (action === 'reject') return route.fulfill({ json: draft(id) });
+    return route.fulfill({
+      json: {
+        ...values,
+        id: `item-of-${id}`,
+        name: names[id],
+        favorite: false,
+        brand: null,
+        notes: null,
+        created_at: '2026-12-24T10:01:00Z',
+        image_urls: {},
+      },
+    });
+  });
+
+  await page.goto('/');
+  await page.evaluate(() => localStorage.setItem('armoire_access_token', 'test-token'));
+  await page.reload();
+  await page.getByRole('button', { name: 'Add from a photo' }).click();
+  await page.getByLabel('Photo to upload').setInputFiles({
+    name: 'outfit.jpg',
+    mimeType: 'image/jpeg',
+    buffer: Buffer.from('a photo'),
+  });
+  await expect(page.getByText('Finding your pieces.')).toBeVisible();
+
+  // The photo is followed while the window is closed, and after a reload.
+  await page.getByRole('button', { name: 'Close' }).click();
+  await page.reload();
+  await page.getByRole('button', { name: 'Review 2 new pieces' }).click();
+
+  await page.getByRole('button', { name: 'Edit White tee' }).click();
+  await page.getByPlaceholder('e.g., White Linen Blouse').fill('Linen tee');
+  await page.getByRole('button', { name: 'Save' }).click();
+
+  const lamp = page.getByRole('article', { name: 'Lamp shade' });
+  await lamp.getByRole('button', { name: 'Reject' }).click();
+  await lamp.getByRole('button', { name: 'Reject for good?' }).click();
+  await expect(lamp).toBeHidden();
+
+  const tee = page.getByRole('article', { name: 'Linen tee' });
+  await tee.getByRole('button', { name: 'Add', exact: true }).click();
+  await expect(tee).toBeHidden();
+
+  await page.getByRole('button', { name: 'Close' }).click();
+  await expect(page.getByText(/^1 piece/)).toBeVisible();
+  await expect(page.getByText('Linen tee')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Add from a photo' })).toBeVisible();
 });
