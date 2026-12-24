@@ -5,6 +5,13 @@ The photo shows the user's own item and is the only source of truth. This is pro
 refinement, not fashion design: never redesign the item and never invent product details.
 If visual perfection conflicts with product accuracy, accuracy wins.
 
+Make a new studio photo of the item, as if a stylist had steamed it, laid it out neatly and
+photographed it again. Never return the user's photo with only its background removed. Accuracy is about
+the item's design. How it happened to lie, and how it was lit, are not part of the design, so correct them:
+- crooked, wavy or curled edges, a tilted or uneven hem, uneven straps or armholes, bunching and creases
+- glare, dark patches, uneven light, lint, hairs and dust
+When the item is designed to be symmetric, its left and right halves match and its edges are clean and smooth.
+
 Keep exactly:
 - the silhouette, height, width, length and proportions (width to length, body to sleeves, waist to hem)
 - the fit: fitted, regular, relaxed, oversized, boxy, tailored or flowing
