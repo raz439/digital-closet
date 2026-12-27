@@ -57,8 +57,9 @@ about 60 seconds.
 `PIPELINE_ADAPTER=stages` runs the photo through three stages in `app/stages/`, one
 file and one owner each: `segmentation.py` (find and cut out every garment, with its
 category), `catalog_image.py` (make a catalog photo of it) and `attributes.py` (type,
-details, colors, styles, seasons and name). `contract.py` defines what they pass on;
-the default adapter stays `fake` until all three are real. Rules:
+details, colors, styles, seasons and name). `contract.py` defines what they pass on.
+All three have a real version, but the default adapter and each stage's default stay
+`fake`. Rules:
 - Change `contract.py` only in its own pull request that all three owners agree to.
 - A real stage adds a setting that picks it, with the fake as the default, so the
   other two can still run everything on a laptop.
@@ -89,10 +90,10 @@ answer can be slow or missing. The prompt and JSON format come from the ML-1
 comparison and are built from `taxonomy/clothing.json`; changing them needs a new
 comparison. The category model is not connected, so the stage never corrects the
 category yet.
-`POST /item-suggestions/` (`app/api/routes/suggestions.py`) gives Add a Piece its AI
-suggestions without a job or a draft: it asks the same vision model for the category,
-then for the attributes, with the photo at most 512 px so the user waits less. It
-answers 503 unless `ATTRIBUTES_STAGE=ollama`, so made-up values are never shown.
+`POST /item-suggestions/` (`app/api/routes/suggestions.py`) gives the "Add one piece by
+hand" form its AI suggestions without a job or a draft: it asks the same vision model
+for the category, then for the attributes, with the photo at most 512 px so the user
+waits less. It answers 503 unless `ATTRIBUTES_STAGE=ollama`, so made-up values are never shown.
 The worker saves each garment's catalog image as the draft's `cutout_path`. The stages
 also return the original cut-out, so the user can go back to it when the catalog image
 is wrong; saving it needs a new `draft_garment` column, in its own pull request.
@@ -126,14 +127,17 @@ owner, and `uq_calendar_entry_outfit_id_day` keeps a look to once per day.
 
 The frontend uses the backend for login, sign-up and closet items (FE-1), saves
 each item's photo with `POST /items/{id}/image?kind=cutout` (FE-2), and saves looks
-and calendar days with the BE-9 routes.
+and calendar days with the BE-9 routes. Add Piece uploads photos to the pipeline,
+follows their jobs in the background and shows the drafts to edit, approve or reject.
 
 BE-8 put the app on the university VM: HTTPS, a deploy on every merge to `main` and a
 nightly backup of the database and photos that keeps the newest 2 nights. See
 [Deploying to the VM](../README.md#deploying-to-the-vm).
 
-Still to do in Semester A: the frontend's upload and draft review screens, real models
-in the three pipeline stages, and the full photo flow on the VM. The `ml_server`
+The VM can run the full photo flow: a `garments` container runs the garment extraction
+service without a GPU, and `PHOTO_UPLOAD_EMAILS` limits who may upload photos. See
+[Turning on the photo pipeline](../README.md#turning-on-the-photo-pipeline). Not done
+yet: saving the original cut-out, and connecting a category model. The `ml_server`
 adapter works on laptops only, because the ML server is not set up on the VM for now.
 Semester B adds the recommendation system and the AI chat. Not implemented yet, and not
 yet assigned to a semester: the vector extension and vector columns.

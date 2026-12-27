@@ -1,7 +1,8 @@
 # Digital Closet
 
 A web app for managing a personal wardrobe: upload clothing photos, get
-automatic tags (category, color), browse and filter items, and build outfits.
+automatic tags (category, type, color and more), browse and filter items, and build
+outfits.
 Final project for a B.Sc. in Data Science and Engineering, built by a team of four.
 
 The academic project and repository are Digital Closet. The application and
@@ -19,7 +20,10 @@ short-lived signed links. A separate Python ML server returns category and color
 predictions. It runs on laptops only: the team is not setting it up on the VM until it
 is clear whether an own model is needed.
 
-By the end of Semester A the photo-processing pipeline also runs on the server.
+Add Piece sends photos to the photo-processing pipeline, and the user reviews the
+drafts it returns. The pipeline returns made-up drafts until settings turn the real
+stages on, which on the VM is done in its `.env` (see
+[Turning on the photo pipeline](README.md#turning-on-the-photo-pipeline)).
 Semester B adds the recommendation system and the AI chat. Importing the data that the
 older version kept in the browser waits for Semester B.
 
@@ -57,10 +61,10 @@ See [README.md](README.md#deploying-to-the-vm).
 | --- | --- |
 | `frontend/` | The React + TypeScript + Vite app, and its taxonomy check scripts |
 | `backend/` | FastAPI API (accounts, closet items, photo uploads, drafts, signed image links, saved looks and the calendar), SQLModel schemas and models, Alembic migrations, the photo-processing worker and backend tests |
-| `ml/` | Dataset metadata, experiments, model contracts and Python ML scripts. TensorFlow today, moving to PyTorch |
+| `ml/` | Dataset metadata, experiments, model contracts, Python ML scripts and the garment extraction service. TensorFlow today, moving to PyTorch |
 | `docs/api-contract.md` | The backend routes the frontend uses, their answers and the shared error shape |
 | `scripts/` | `start-ml-backend.mjs` starts the local Python ML server, `deploy.sh` deploys to the VM and `backup.sh` is the VM's nightly backup |
-| `docker-compose.yml` | Local database, backend, worker and Caddy services, health checks and PostgreSQL volume |
+| `docker-compose.yml` | Local database, backend, worker and Caddy services, an optional garment extraction service, health checks and PostgreSQL volume |
 | `Caddyfile` | Proxies `/api` and `/api/*` to the backend; other paths return 404 |
 | `docker-compose.prod.yml`, `Caddyfile.prod`, `frontend/Dockerfile` | Production additions for the VM: Caddy serves the built website and HTTPS on port 443 |
 
@@ -141,8 +145,8 @@ A new check goes in both places: the script (`scripts/check.sh` or
 
 - Linting for `ml/` Python. It is not linted yet; add Ruff for `ml/` once the
   ML code settles.
-- Which vision model on the university's Ollama server analyzes uploaded photos, and
-  whether we also need an own model.
+- Whether we also need an own model, next to the vision model on the university's
+  Ollama server (`OLLAMA_MODEL`, `muse-glimmer-1.5` by default) that analyzes photos now.
 - Where model files and datasets are stored and shared.
 - ML evaluation rules: which metrics and pass thresholds.
 
