@@ -11,37 +11,40 @@ Current features include:
 
 - Wardrobe and closet management
 - Adding, editing, and deleting clothing items
-- Browser-side photo resizing before upload
+- Adding pieces from a photo: the photo pipeline finds each garment and the user reviews the drafts
+- Browser-side photo resizing when a piece is added by hand or its image is replaced
 - Clothing tags, categories, colors, and filtering
 - Manual outfit building and saved looks
 - Outfit recommendations and anchored “Style With AI” suggestions
-- Local ML-backed category and color suggestions during item upload
+- AI suggestions when a piece is added by hand, and color suggestions from the local ML server
 
-ML predictions are suggestions only. Users can review and change generated tags before saving an item.
+AI and ML predictions are suggestions only. Users can review and change generated tags before saving an item.
 
 ## Current Architecture
 
 - **Frontend:** React, Vite, and TypeScript under `frontend/`
-- **Backend:** FastAPI service under `backend/`, with email/password JWT authentication, closet items, photo uploads, drafts, signed image links, saved looks and the calendar; PostgreSQL 18 from the pgvector image, a worker and Caddy in root Docker Compose
+- **Backend:** FastAPI service under `backend/`, with email/password JWT authentication, closet items, photo uploads, drafts, signed image links, saved looks and the calendar; PostgreSQL 18 from the pgvector image, a worker, Caddy and an optional garment extraction service in root Docker Compose
 - **Closet items and their photos:** PostgreSQL and the server disk, through the backend
 - **Saved looks and the calendar:** PostgreSQL, through the backend
-- **Image processing:** The browser resizes photos before upload. It does not remove backgrounds; the image-processing model will return items without one
+- **Image processing:** Photos for the pipeline are uploaded as they are. The browser resizes only the image of a piece added or edited by hand, and does not remove backgrounds; the pipeline cuts the garments out
 - **ML inference:** A local Python service provides category and color prediction endpoints
 - **Development orchestration:** `scripts/start-ml-backend.mjs` starts the Python service as part of the combined local workflow
-- **ML workspace:** `ml/` contains datasets, experiment definitions, model contracts, and Python scripts
+- **ML workspace:** `ml/` contains datasets, experiment definitions, model contracts, Python scripts, and the garment extraction service
 
 The Vite development server proxies category and color prediction requests to the local ML server on port `8001`.
 The FastAPI backend uses port `8000`, so both can run at the same time. See the
 [port table](AGENTS.md#local-ports).
 
-By the end of Semester A the photo-processing pipeline also runs on the server.
 Semester B adds the recommendation system and the AI chat. Importing the data that the
 older version kept in the browser waits for Semester B.
 
-The frontend uses the backend for login, sign-up, closet items, saved looks and the
-calendar. Photo processing runs through a PostgreSQL jobs table and a separate worker,
-without Redis or Celery. By default the worker returns a made-up draft;
-`PIPELINE_ADAPTER=ml_server` makes it call the local ML server instead.
+The frontend uses the backend for login, sign-up, closet items, photo uploads and draft
+review, AI suggestions, saved looks and the calendar. Photo processing runs through a
+PostgreSQL jobs table and a separate worker, without Redis or Celery. By default the
+worker returns a made-up draft;
+`PIPELINE_ADAPTER=ml_server` makes it call the local ML server instead, and
+`PIPELINE_ADAPTER=stages` runs the three pipeline stages, which can also run on the VM
+([Turning on the photo pipeline](#turning-on-the-photo-pipeline)).
 The app runs on the university VM at https://armoire.cis.bgu.ac.il; see
 [Deploying to the VM](#deploying-to-the-vm). The ML server is not set up there for now.
 
@@ -139,7 +142,14 @@ Compose without printing resolved credentials.
 | `POSTGRES_USER` | Database login, defaults to `digital_closet` |
 | `POSTGRES_DB` | Database name, defaults to `digital_closet` |
 | `PROJECT_NAME` | API title, defaults to `Digital Closet` |
-| `PIPELINE_ADAPTER` | Photo analysis: `fake` (made-up drafts, the default) or `ml_server` (needs `npm run dev:ml`) |
+| `PIPELINE_ADAPTER` | Photo analysis: `fake` (made-up drafts, the default), `ml_server` (needs `npm run dev:ml`) or `stages` (the three stages below) |
+| `PHOTO_UPLOAD_EMAILS` | Accounts that may upload photos to the pipeline, with commas between them; empty (the default) means everyone |
+| `SEGMENTATION_STAGE`, `SEGMENTATION_URL` | `fake` (default) or `service`, and the address of the garment extraction service, defaults to `http://host.docker.internal:8002` |
+| `CATALOG_STAGE`, `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` | `fake` (default) or `openrouter`, which needs the key and costs about $0.04 a garment; the model defaults to `bytedance-seed/seedream-5-5` |
+| `ATTRIBUTES_STAGE`, `OLLAMA_URL`, `OLLAMA_MODEL` | `fake` (default) or `ollama`, which needs the server's address and also turns on the AI suggestions; the model defaults to `muse-glimmer-1.5:latest` |
+| `OLLAMA_VERIFY_TLS`, `OLLAMA_TIMEOUT_SECONDS` | `false` only for a self-signed certificate, defaults to `true`; seconds to wait for each answer, defaults to `90` |
+| `ROBOFLOW_API_KEY`, `COMPOSE_PROFILES` | Key for the garment extraction service's hosted mode; `COMPOSE_PROFILES=garments` runs that service in Docker |
+| `ML_SERVER_URL` | ML server address for `PIPELINE_ADAPTER=ml_server`, defaults to `http://host.docker.internal:8001` |
 | `FRONTEND_HOST` | Allowed CORS origin, defaults to `http://localhost:5173` |
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | Positive token lifetime, defaults to `11520` |
 | `POSTGRES_SERVER`, `POSTGRES_PORT` | Compose fixes these to `db` and `5432`; used by direct Python runs too |
@@ -205,7 +215,7 @@ Start the frontend by itself:
 npm run dev
 ```
 
-This opens the Vite frontend on port `5173`. Local ML suggestions will not work unless the Python backend is also running.
+This opens the Vite frontend on port `5173`. The local color suggestions will not work unless the ML server is also running.
 
 ## Frontend and ML Setup (Python 3.12)
 
@@ -222,7 +232,7 @@ python -m pip install --upgrade pip
 pip install -r ml\requirements.txt
 ```
 
-> **Current limitation:** `ml/requirements.txt` is being cleaned up and may not yet include every package required by the active category/color backend. Coordinate with the project owner if installation reports a missing Python dependency.
+> `ml/requirements.txt` lists the packages the category/color server imports, but does not pin their versions.
 
 After installing the ML environment and obtaining the required model artifacts,
 start the frontend and local ML service with:
@@ -277,10 +287,10 @@ in your editor.
 
 ## Current ML Status
 
-- The broad category model in use is served by the local ML server.
+- The broad category model is served by the local ML server. Only the backend's `PIPELINE_ADAPTER=ml_server` uses it.
 - The canonical RGB13 color mapper is served by the local ML server.
-- The Add Item and replacement-image flows can request category and color suggestions from the ML server.
-- Additional category and type model experiments exist under `ml/models/` and `ml/scripts/`, but they are not necessarily in use.
+- Adding a piece by hand and replacing a piece's image request color suggestions from the ML server. The other AI suggestions come from the vision model, through the backend.
+- Additional category and type model experiments are archived under `ml/archive/` and are not in use.
 - `ml/experiments/` contains development sets, frozen evaluation definitions, holdouts, and generated experiment outputs.
 - Experiment names such as `v2`, `current`, and `final` include historical context. Check the ML server's model paths and experiment ground truth before assuming that a model or output is current.
 
@@ -401,7 +411,7 @@ docker run --rm --entrypoint sh -v digital-closet_media_data:/data/media -v ~/ar
 
 ## Known Onboarding Gaps
 
-- The Python requirements file is still being cleaned up.
+- The Python requirements file does not pin versions.
 - Distribution of local model binaries is being formalized.
 - Some historical ML names still use `v2`, `current`, `final`, or experiment-specific naming even when parts of those files support the current pipeline.
 - Raw and held-out image datasets require a separate authorized handoff because they are not stored in normal Git.
@@ -413,10 +423,10 @@ For the backend, use the separate Docker setup and backend checks above.
 - [ ] Clone the repository.
 - [ ] Run `npm ci` inside `frontend/`.
 - [ ] Create `.venv-type-v2` with Python 3.12.
-- [ ] Install `ml/requirements.txt` and resolve any documented missing backend dependency with the project owner.
+- [ ] Install `ml/requirements.txt`.
 - [ ] Obtain the required category and RGB13 color model binaries.
 - [ ] Place the model binaries at their documented paths.
 - [ ] Run `npm start`.
 - [ ] Confirm the frontend opens on port `5173`.
 - [ ] Confirm the ML server starts on port `8001`.
-- [ ] Verify that `/api/category-prediction` and `/api/color-prediction` requests reach the ML server during an item upload.
+- [ ] Verify that a `/api/color-prediction` request reaches the ML server when you add a piece by hand.

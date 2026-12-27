@@ -49,7 +49,8 @@ An item:
   "brand": null,
   "notes": null,
   "created_at": "2026-12-17T08:53:56Z",
-  "updated_at": "2026-12-17T08:53:56Z"
+  "updated_at": "2026-12-17T08:53:56Z",
+  "image_urls": {"cutout": "/api/v1/media/items/...?expires=...&sig=..."}
 }
 ```
 
@@ -97,7 +98,8 @@ with a short `error` message for the user.
 ## Drafts
 
 A job that is `ready_for_review` lists its drafts in `draft_ids`. Each draft is one
-garment the pipeline found; the user edits it, then approves or rejects it.
+garment the pipeline found; the user edits it, then approves or rejects it. The list
+is empty when the pipeline found no garment in the photo.
 
 | Route | What it does |
 | --- | --- |
@@ -231,5 +233,6 @@ JSON is reported as `body`.
 | 409 | `conflict` | Changing your email to one already in use, reviewing a draft that is no longer pending, or planning a look twice on one day |
 | 413 | `too_large` | An uploaded photo over 15 MB |
 | 422 | `validation_error` | Invalid fields; see `fields` |
+| 503 | `error` | `POST /item-suggestions/` when the model is turned off or does not answer |
 
 Show `message` to the user when there is no better text for the `code`.

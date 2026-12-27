@@ -7,9 +7,9 @@ The `ml/` workspace supports the local ML features currently integrated into Dig
 - Broad eight-class wardrobe category prediction
 - Canonical RGB13 color prediction, with separate Gold/Silver routing where supported
 - A local Python HTTP backend serving category and color endpoints
-- AI-assisted category and color suggestions during Add Item and replacement-image flows
+- Color suggestions when a piece is added by hand or its image is replaced
 
-Predictions are suggestions only. The frontend keeps category and color fields editable, and users review them before saving.
+The website no longer asks for category predictions; only the backend's `PIPELINE_ADAPTER=ml_server` uses them. Predictions are suggestions only. The frontend keeps category and color fields editable, and users review them before saving.
 
 ## Current Runtime
 
@@ -37,8 +37,9 @@ These trained binaries are local-only and intentionally ignored by Git. Their re
 
 The backend is started together with Vite by the root `npm start` command. See the root [`README.md`](../README.md) for complete local setup instructions.
 
-A separate GPU service, [`garment_extraction/`](garment_extraction/README.md), cuts every
-garment out of one photo. The backend calls it with `SEGMENTATION_STAGE=service`.
+A separate service, [`garment_extraction/`](garment_extraction/README.md), cuts every
+garment out of one photo, on our GPU or in a hosted mode without one.
+The backend calls it with `SEGMENTATION_STAGE=service`.
 
 ## ML Folder Structure
 
@@ -46,7 +47,7 @@ garment out of one photo. The backend calls it with `SEGMENTATION_STAGE=service`
 ml/
 ├── dataset/       Canonical labels, frozen splits, and local image collections
 ├── experiments/   Frozen evaluation definitions, development sets, and generated outputs
-├── garment_extraction/  GPU service: one photo in, cut-out garments out
+├── garment_extraction/  Service: one photo in, cut-out garments out
 ├── models/        Tracked model contracts plus local-only trained binaries
 ├── scripts/       Runtime, preparation, training, evaluation, and historical scripts
 ├── ARTIFACTS.md   Local model and dataset handoff contract
@@ -157,7 +158,6 @@ The legacy RGB14 model and thresholds now live under `ml/archive/color_rgb14/`. 
 
 | Script | Status |
 | --- | --- |
-| `evaluate_color_benchmark_30_rgb13.py` | Historical and currently not runnable because its old ground-truth/detail inputs were removed |
 | `evaluate_color_rgb13_test_v2.py` | Historical evaluator with old hard-coded split counts; update before reuse |
 | `ml/archive/category_v2/scripts/train_category_v2.py` | Dormant V2 trainer referencing historical test inputs that are no longer present |
 | `ml/archive/type_models/scripts/train_type_baselines.py` | Type experiment requiring historical test-label contract updates before reuse |
