@@ -331,25 +331,43 @@ BGU VPN.
 - The VM's settings and secrets are in `~/armoire/.env` on the VM. They are made on the
   VM and never committed. A new required setting in `.env.example` must be added there
   too before deploying.
-- Every merge to `main` deploys by itself: the Deploy workflow
-  (`.github/workflows/deploy.yml`) runs `scripts/deploy.sh` on the self-hosted GitHub
-  runner installed on the VM, which fetches work from GitHub over port 443. Watch each
-  deploy in the repository's Actions tab, or rerun the last one from there with "Run
-  workflow". `scripts/deploy.sh` rebuilds the images and restarts what changed; the
-  database and photos stay in their volumes.
+- Every merge to `main` deploys by itself. Every minute the VM runs
+  `scripts/auto-deploy.sh` from its own clone, `~/armoire/digital-closet`. When `main` has
+  a new commit, it runs `scripts/deploy.sh`, which rebuilds the images and restarts what
+  changed; the database and photos stay in their volumes. A failed deploy is tried again
+  after 15 minutes, or as soon as there is a newer commit.
+- https://armoire.cis.bgu.ac.il/version.txt shows the commit that is live. The Deploy
+  workflow (`.github/workflows/deploy.yml`) waits for it after each merge, so the
+  repository's Actions tab shows whether the deploy worked. The reason for a failure is in
+  `~/armoire/deploy.log` on the VM.
+- To deploy without a new commit, for example after changing `~/armoire/.env`, run
+  `bash ~/armoire/digital-closet/scripts/auto-deploy.sh now` on the VM.
+- **Never connect a self-hosted GitHub runner to this repository.** It is public, so a
+  stranger's pull request could run commands on the VM. The VM only reads from GitHub.
 - The photo pipeline is off (made-up drafts) until `~/armoire/.env` turns it on; see
   [Turning on the photo pipeline](#turning-on-the-photo-pipeline).
-- The runner runs as a service in `~/actions-runner` on the VM
-  (`sudo ./svc.sh status` there shows whether it is running).
 - To try the deployed app over the VPN without the public name, open an SSH tunnel with
   `ssh -L 8443:127.0.0.1:8080 studadmin@132.73.84.247` and go to http://localhost:8443.
+
+The VM's setup for deploys, done once:
+
+```bash
+git clone https://github.com/raz439/digital-closet ~/armoire/digital-closet
+bash ~/armoire/digital-closet/scripts/auto-deploy.sh now
+```
+
+Then this line, added with `crontab -e`:
+
+```bash
+* * * * * bash $HOME/armoire/digital-closet/scripts/auto-deploy.sh >> $HOME/armoire/deploy.log 2>&1
+```
 
 ### Turning on the photo pipeline
 
 The VM has no GPU, so the `garments` container runs the
 [garment extraction service](ml/garment_extraction/README.md#hosted-mode) in its hosted
 mode. Add these lines to `~/armoire/.env` on the VM, replacing any that are already there,
-and rerun the Deploy workflow:
+and [deploy again](#deploying-to-the-vm) with `auto-deploy.sh now`:
 
 ```sh
 COMPOSE_PROFILES=garments
@@ -373,7 +391,7 @@ OLLAMA_VERIFY_TLS=false
 - Each garment costs about $0.04 on OpenRouter. With `CATALOG_STAGE=fake` the drafts show
   the cut-outs instead, for free.
 - A missing key stops the deploy with an unhealthy container. To turn everything off
-  again, set `COMPOSE_PROFILES=` and `PIPELINE_ADAPTER=fake`, and rerun the workflow.
+  again, set `COMPOSE_PROFILES=` and `PIPELINE_ADAPTER=fake`, and run `auto-deploy.sh now`.
 - To see what happened to a photo, run `docker logs --tail 50 digital-closet-worker-1` or
   `docker logs --tail 50 digital-closet-garments-1` on the VM.
 
@@ -391,12 +409,12 @@ updates, not against losing the VM. The log is `~/armoire/backup.log`.
 The crontab line, added once with `crontab -e`:
 
 ```bash
-0 3 * * * bash $HOME/actions-runner/_work/digital-closet/digital-closet/scripts/backup.sh >> $HOME/armoire/backup.log 2>&1
+0 3 * * * bash $HOME/armoire/digital-closet/scripts/backup.sh >> $HOME/armoire/backup.log 2>&1
 ```
 
 To restore a night, replace `NIGHT` with its folder name. This replaces the live
 data, so stop the site first with `docker stop digital-closet-caddy-1`, and run
-`scripts/deploy.sh` (or rerun the Deploy workflow) afterwards to start it again.
+`auto-deploy.sh now` afterwards to start it again.
 
 ```bash
 docker exec -i digital-closet-db-1 sh -c 'pg_restore --username="$POSTGRES_USER" --dbname="$POSTGRES_DB" --clean --if-exists --no-owner' < ~/armoire/backups/NIGHT/database.dump

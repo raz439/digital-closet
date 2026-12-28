@@ -1,29 +1,30 @@
 name: Deploy
 
-# Every merge to main deploys to the university VM. The job runs on the
-# self-hosted runner installed on the VM, which fetches work from GitHub
-# over port 443, so GitHub never needs to reach into the VM.
+# The university VM deploys main by itself (scripts/auto-deploy.sh). This job runs
+# on GitHub's own computers and only waits until the live site reports the merged
+# commit, so a failed deploy shows up as a red run here. Never use a self-hosted
+# runner: the repository is public, so a stranger's pull request could run on it.
 on:
   push:
     branches: [main]
-  workflow_dispatch:
 
-# One deploy at a time; a newer merge waits for the running deploy to finish.
+# A newer merge replaces the commit this job waits for.
 concurrency:
   group: deploy
-  cancel-in-progress: false
+  cancel-in-progress: true
 
-permissions:
-  contents: read
+permissions: {}
 
 jobs:
   deploy:
     name: deploy
-    runs-on: [self-hosted, armoire]
-    timeout-minutes: 20
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v7
-      - name: Build and restart the app
-        run: bash scripts/deploy.sh
+      - name: Wait for the live site to run this commit
+        run: |
+          until [ "$(curl --silent --max-time 10 https://armoire.cis.bgu.ac.il/version.txt)" = "$GITHUB_SHA" ]; do
+            sleep 10
+          done
       - name: Check the live site
         run: curl --fail --silent --show-error --retry 5 --retry-all-errors https://armoire.cis.bgu.ac.il/api/health

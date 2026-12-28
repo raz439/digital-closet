@@ -10,6 +10,12 @@
 		}
 		reverse_proxy backend:8000
 	}
+	# The commit that is live, written by scripts/deploy.sh.
+	handle /version.txt {
+		root * /status
+		header Cache-Control no-store
+		file_server
+	}
 	handle {
 		root * /srv
 		try_files {path} /index.html
