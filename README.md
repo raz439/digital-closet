@@ -209,6 +209,14 @@ cd <repository-folder>/frontend
 npm ci
 ```
 
+Turn on the automatic install, once per clone:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+From then on, when a `git pull` changes the frontend's packages, Git runs `npm ci` for you.
+
 Start the frontend by itself:
 
 ```bash
@@ -422,6 +430,7 @@ For the backend, use the separate Docker setup and backend checks above.
 
 - [ ] Clone the repository.
 - [ ] Run `npm ci` inside `frontend/`.
+- [ ] Run `git config core.hooksPath .githooks`, so later pulls install new packages by themselves.
 - [ ] Create `.venv-type-v2` with Python 3.12.
 - [ ] Install `ml/requirements.txt`.
 - [ ] Obtain the required category and RGB13 color model binaries.

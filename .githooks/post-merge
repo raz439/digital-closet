@@ -1,0 +1,17 @@
+#!/bin/sh
+# Git runs this by itself after `git pull`. If the pull changed the frontend's
+# packages, it installs them, so nobody has to remember `npm ci`.
+# Turn it on once per clone: git config core.hooksPath .githooks
+
+# Nothing to do when the pull left the package list alone.
+if git diff --quiet ORIG_HEAD HEAD -- frontend/package-lock.json; then
+  exit 0
+fi
+
+echo "The frontend packages changed, running npm ci..."
+if (cd frontend && npm ci); then
+  echo "Packages are up to date. If npm run dev is running, restart it."
+else
+  echo "npm ci failed. Your pull worked, but run npm ci in frontend/ yourself." >&2
+  exit 1
+fi
