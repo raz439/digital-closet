@@ -336,10 +336,9 @@ BGU VPN.
   a new commit, it runs `scripts/deploy.sh`, which rebuilds the images and restarts what
   changed; the database and photos stay in their volumes. A failed deploy is tried again
   after 15 minutes, or as soon as there is a newer commit.
-- https://armoire.cis.bgu.ac.il/version.txt shows the commit that is live. The Deploy
-  workflow (`.github/workflows/deploy.yml`) waits for it after each merge, so the
-  repository's Actions tab shows whether the deploy worked. The reason for a failure is in
-  `~/armoire/deploy.log` on the VM.
+- https://armoire.cis.bgu.ac.il/version.txt shows the commit that is live. If it isn't
+  your merge after a few minutes, the reason is in `~/armoire/deploy.log` on the VM.
+  GitHub Actions can't check this: its computers can't reach the site.
 - To deploy without a new commit, for example after changing `~/armoire/.env`, run
   `bash ~/armoire/digital-closet/scripts/auto-deploy.sh now` on the VM.
 - **Never connect a self-hosted GitHub runner to this repository.** It is public, so a
