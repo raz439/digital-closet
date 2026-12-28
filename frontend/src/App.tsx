@@ -12,7 +12,7 @@ import {
   getCategoryLabel,
 } from './lib/wardrobe';
 import { Navigation, type View } from './components/Navigation';
-import { FilterBar, Filters } from './components/FilterBar';
+import { FilterBar, Filters, SortOrder } from './components/FilterBar';
 import { ClosetGrid } from './components/ClosetGrid';
 import { UploadModal } from './components/UploadModal';
 import { PhotoReviewModal } from './components/PhotoReviewModal';
@@ -107,6 +107,7 @@ export default function App() {
   const [loadingOutfits, setLoadingOutfits] = useState(true);
   const [outfitsError, setOutfitsError] = useState<string | null>(null);
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
+  const [sortOrder, setSortOrder] = useState<SortOrder>('newest');
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [showUpload, setShowUpload] = useState(false);
   const [showPhotoReview, setShowPhotoReview] = useState(false);
@@ -242,6 +243,9 @@ export default function App() {
     }
     return true;
   });
+  // The closet is kept newest first.
+  if (sortOrder === 'oldest') filteredItems.reverse();
+  if (sortOrder === 'name') filteredItems.sort((a, b) => a.name.localeCompare(b.name));
 
   const handleAddItem = async (item: Omit<ClothingItem, 'id' | 'created_at'>) => {
     const newItem = await createItem(item);
@@ -566,7 +570,12 @@ export default function App() {
           {view === 'closet' && (
             <>
               <div className="mb-8 border-b border-stone-100 pb-6">
-                <FilterBar filters={filters} onChange={setFilters} />
+                <FilterBar
+                  filters={filters}
+                  onChange={setFilters}
+                  sort={sortOrder}
+                  onSortChange={setSortOrder}
+                />
               </div>
               <ClosetGrid
                 items={filteredItems}
