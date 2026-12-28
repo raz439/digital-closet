@@ -20,6 +20,9 @@ export interface VisibleImageBounds {
   height: number;
   sourceWidth?: number;
   sourceHeight?: number;
+  /** The garment's width at every row from its top to its bottom, as parts of the photo's
+   * width: from edge to edge, and only the part at the center, between the sleeves. */
+  rowWidths?: { full: number; center: number }[];
 }
 
 export const FULL_IMAGE_BOUNDS: VisibleImageBounds = { x: 0, y: 0, width: 1, height: 1 };
@@ -30,6 +33,8 @@ const ALPHA_THRESHOLD = 64;
 const BACKGROUND_DISTANCE = 18;
 const LIGHTEST_BACKGROUND = 215;
 const MEASURE_SIDE = 400;
+// Light spots in a pattern can look like background. Gaps this narrow are the garment.
+const GARMENT_GAP = 0.03;
 
 function openDatabase(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -287,6 +292,23 @@ export function measureGarment(image: HTMLImageElement): VisibleImageBounds | nu
   const vertical = extent(rows);
   const horizontal = extent(columns);
   if (vertical.start < 0 || horizontal.start < 0) return null;
+
+  const center = horizontal.start + horizontal.size / 2;
+  const rowWidths = Array.from({ length: vertical.size }, (_, index) => {
+    const row = (vertical.start + index) * width;
+    const parts: { start: number; end: number }[] = [];
+    for (let x = horizontal.start; x < horizontal.start + horizontal.size; x += 1) {
+      if (!isGarment(row + x)) continue;
+      const last = parts[parts.length - 1];
+      if (last && x - last.end <= GARMENT_GAP * width) last.end = x + 1;
+      else parts.push({ start: x, end: x + 1 });
+    }
+    if (parts.length === 0) return { full: 0, center: 0 };
+    // An open front or a curved waistband has no garment at the center: use its outer edges.
+    const full = { start: parts[0].start, end: parts[parts.length - 1].end };
+    const body = parts.find((part) => part.start <= center && part.end >= center) ?? full;
+    return { full: (full.end - full.start) / width, center: (body.end - body.start) / width };
+  });
   return {
     x: horizontal.start / width,
     y: vertical.start / height,
@@ -294,6 +316,7 @@ export function measureGarment(image: HTMLImageElement): VisibleImageBounds | nu
     height: vertical.size / height,
     sourceWidth: naturalWidth,
     sourceHeight: naturalHeight,
+    rowWidths,
   };
 }
 
