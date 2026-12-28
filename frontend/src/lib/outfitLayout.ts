@@ -1,5 +1,6 @@
 import { Category, ClothingItem, normalizeCategory } from './wardrobe';
 import {
+  type CanvasGarment,
   getCanvasGarment,
   getOutfitCanvasSizeForCategory,
   type OutfitCanvasSize,
@@ -65,6 +66,7 @@ export function getOutfitCanvasSize(item: ClothingItem): OutfitCanvasSize {
 }
 
 const itemType = (item: DefaultLookLayoutItem) => item.sub_category?.trim().toLowerCase() ?? '';
+const isBodysuit = (item: DefaultLookLayoutItem) => itemType(item) === 'bodysuit';
 const isShortBottom = (item: DefaultLookLayoutItem) =>
   ['shorts', 'skirt', 'mini skirt', 'midi skirt', 'maxi skirt'].some((type) =>
     itemType(item).includes(type),
@@ -183,6 +185,7 @@ const defaultLayerPriority = (item: DefaultLookLayoutItem, allItems: DefaultLook
     (category === 'knitwear' && hasTop)
   )
     return 0;
+  if (isBodysuit(item)) return 9; // Tucked in, behind the bottom.
   if (category === 'bottoms' || category === 'dresses') return 10;
   if (category === 'tops' || category === 'knitwear') return 11;
   return 20;
@@ -211,10 +214,31 @@ export function addItemToDefaultLookLayout(
   );
 }
 
-// Where tops end and bottoms begin, and the ground under the shoes.
-const WAIST_Y = 0.41;
-const GROUND_Y = 0.94;
-const TOP_MARGIN = 0.05;
+// The lines of the body that wears the look, the same in every look.
+const SHOULDER_Y = 0.14;
+const WAIST_Y = 0.375;
+const GROUND_Y = 0.92;
+
+/** Where the garment's center belongs on the body, or null for bags and accessories. */
+function getWornCenterY(item: DefaultLookLayoutItem, garment: CanvasGarment): number | null {
+  const half = garment.visibleHeight / 2;
+  switch (normalizeCategory(item.category)) {
+    case 'tops':
+    case 'knitwear':
+      // Short tops end at the waist. Longer ones begin at the shoulders and hang below it.
+      return Math.max(SHOULDER_Y + half, WAIST_Y - half + garment.belowHem);
+    case 'jackets-coats':
+    case 'outerwear':
+    case 'dresses':
+      return SHOULDER_Y + half;
+    case 'bottoms':
+      return WAIST_Y + 0.01 + half;
+    case 'shoes':
+      return GROUND_Y - half;
+    default:
+      return null;
+  }
+}
 
 /** A new piece's default layout at its real size, once its photo is measured. */
 export function sizeDefaultLayout(
@@ -223,15 +247,9 @@ export function sizeDefaultLayout(
   bounds: VisibleImageBounds,
 ): OutfitCanvasLayout {
   const garment = getCanvasGarment(item, bounds);
-  const half = garment.visibleHeight / 2;
-  const category = normalizeCategory(item.category);
-  let centerY = layout.y;
-  if (['tops', 'knitwear', 'jackets-coats', 'outerwear'].includes(category))
-    centerY = Math.max(TOP_MARGIN + half, WAIST_Y - half);
-  if (category === 'bottoms') centerY = WAIST_Y + 0.01 + half;
-  if (category === 'dresses') centerY = Math.max(TOP_MARGIN + half, 0.46);
-  // Under a short bottom the default place is higher; keep it there.
-  if (category === 'shoes' && layout.y >= 0.84) centerY = GROUND_Y - half;
+  // Under a short bottom the shoes' default place is higher; keep it there.
+  const isRaisedShoe = normalizeCategory(item.category) === 'shoes' && layout.y < 0.84;
+  const centerY = (isRaisedShoe ? null : getWornCenterY(item, garment)) ?? layout.y;
   return {
     ...layout,
     x: layout.x - garment.visibleCenterOffsetX,
@@ -291,7 +309,7 @@ const RECOMMENDATION_SLOTS: Record<RecommendationSlot, OutfitCanvasLayout> = {
   TOP_MAIN: { x: 0.5, y: 0.27, scale: 1, zIndex: 25, rotation: 0 },
   BOTTOM_LONG: { x: 0.5, y: 0.59, scale: 1, zIndex: 30, rotation: 0 },
   BOTTOM_SHORT: { x: 0.5, y: 0.56, scale: 1, zIndex: 30, rotation: 0 },
-  DRESS_MAIN: { x: 0.48, y: 0.46, scale: 1, zIndex: 30, rotation: 0 },
+  DRESS_MAIN: { x: 0.5, y: 0.46, scale: 1, zIndex: 30, rotation: 0 },
   SHOES_MAIN: { x: 0.37, y: 0.85, scale: 1, zIndex: 40, rotation: 0 },
   LAYER_LEFT: { x: 0.26, y: 0.3, scale: 1, zIndex: 10, rotation: 0 },
   LAYER_RIGHT: { x: 0.76, y: 0.3, scale: 1, zIndex: 11, rotation: 0 },
@@ -310,13 +328,13 @@ const RECOMMENDATION_TEMPLATE_SLOTS: Record<
 > = {
   TOP_BOTTOM: {},
   TOP_BOTTOM_LAYER: {
-    TOP_MAIN: { x: 0.52, y: 0.27, scale: 1, zIndex: 25, rotation: 0 },
-    BOTTOM_LONG: { x: 0.52, y: 0.59, scale: 1, zIndex: 30, rotation: 0 },
-    BOTTOM_SHORT: { x: 0.52, y: 0.56, scale: 1, zIndex: 30, rotation: 0 },
+    TOP_MAIN: { x: 0.5, y: 0.27, scale: 1, zIndex: 25, rotation: 0 },
+    BOTTOM_LONG: { x: 0.5, y: 0.59, scale: 1, zIndex: 30, rotation: 0 },
+    BOTTOM_SHORT: { x: 0.5, y: 0.56, scale: 1, zIndex: 30, rotation: 0 },
     SHOES_MAIN: { x: 0.36, y: 0.86, scale: 1, zIndex: 40, rotation: 0 },
   },
   DRESS: {
-    DRESS_MAIN: { x: 0.48, y: 0.46, scale: 1, zIndex: 30, rotation: 0 },
+    DRESS_MAIN: { x: 0.5, y: 0.46, scale: 1, zIndex: 30, rotation: 0 },
     SHOES_MAIN: { x: 0.34, y: 0.86, scale: 1, zIndex: 40, rotation: 0 },
     LAYER_LEFT: { x: 0.25, y: 0.29, scale: 1, zIndex: 10, rotation: 0 },
     LAYER_RIGHT: { x: 0.75, y: 0.29, scale: 1, zIndex: 11, rotation: 0 },
@@ -363,12 +381,20 @@ export function createRecommendationTemplateLayouts(
     layouts[item.id] = {
       ...base,
       x: base.x + positionOffset - garment.visibleCenterOffsetX,
-      y: base.y + Math.abs(positionOffset) / 2 - garment.visibleCenterOffsetY,
+      y:
+        (getWornCenterY(item, garment) ?? base.y) +
+        Math.abs(positionOffset) / 2 -
+        garment.visibleCenterOffsetY,
       scale: garment.scale,
     };
   };
 
   assign(mainTop, 'TOP_MAIN');
+  if (mainTop && !isBodysuit(mainTop)) {
+    // A top that hangs below the waist covers the waistband.
+    const { visibleHeight, belowHem } = getCanvasGarment(mainTop, visibleBounds[mainTop.id]);
+    if (SHOULDER_Y + visibleHeight - belowHem > WAIST_Y) layouts[mainTop.id].zIndex = 35;
+  }
   assign(bottoms[0], bottoms[0] && isShortBottom(bottoms[0]) ? 'BOTTOM_SHORT' : 'BOTTOM_LONG');
   assign(dresses[0], 'DRESS_MAIN');
   assign(shoes[0], 'SHOES_MAIN');

@@ -21,7 +21,8 @@ export interface VisibleImageBounds {
   sourceWidth?: number;
   sourceHeight?: number;
   /** The garment's width at every row from its top to its bottom, as parts of the photo's
-   * width: from edge to edge, and only the part at the center, between the sleeves. */
+   * width: from edge to edge, and only the part at the center, between the sleeves. The
+   * center is 0 where nothing is there, such as an open front or below the hem. */
   rowWidths?: { full: number; center: number }[];
 }
 
@@ -304,10 +305,12 @@ export function measureGarment(image: HTMLImageElement): VisibleImageBounds | nu
       else parts.push({ start: x, end: x + 1 });
     }
     if (parts.length === 0) return { full: 0, center: 0 };
-    // An open front or a curved waistband has no garment at the center: use its outer edges.
     const full = { start: parts[0].start, end: parts[parts.length - 1].end };
-    const body = parts.find((part) => part.start <= center && part.end >= center) ?? full;
-    return { full: (full.end - full.start) / width, center: (body.end - body.start) / width };
+    const body = parts.find((part) => part.start <= center && part.end >= center);
+    return {
+      full: (full.end - full.start) / width,
+      center: body ? (body.end - body.start) / width : 0,
+    };
   });
   return {
     x: horizontal.start / width,

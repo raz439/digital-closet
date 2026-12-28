@@ -92,7 +92,7 @@ function widthBetween(
   const rows = bounds.rowWidths ?? [];
   const widths = rows
     .slice(Math.floor(from * rows.length), Math.ceil(to * rows.length))
-    .map((row) => row[part])
+    .map((row) => row[part] || row.full)
     .sort((a, b) => a - b);
   return widths[Math.floor(share * (widths.length - 1))] ?? 0;
 }
@@ -129,6 +129,7 @@ function getGarmentHeight(item: SizedItem, bounds?: VisibleImageBounds): number 
     category === 'outerwear' ||
     (category === 'knitwear' && type !== 'knit vest') ||
     type === 'long sleeve top' ||
+    (type === 'button-up shirt' && !normalize(item.sleeve_length).startsWith('short')) ||
     normalize(item.sleeve_length).startsWith('long');
   let body = 0;
   if (bounds?.rowWidths && hasLongSleeves) {
@@ -140,7 +141,11 @@ function getGarmentHeight(item: SizedItem, bounds?: VisibleImageBounds): number 
       ),
     );
   } else if (bounds) {
-    body = widthBetween(bounds, 'full', 0.5, 0.92, 0.25);
+    // A bodysuit's lower half is its leg openings.
+    body =
+      type === 'bodysuit'
+        ? widthBetween(bounds, 'full', 0.35, 0.55, 0.25)
+        : widthBetween(bounds, 'full', 0.5, 0.92, 0.25);
   }
 
   switch (category) {
@@ -157,7 +162,7 @@ function getGarmentHeight(item: SizedItem, bounds?: VisibleImageBounds): number 
     case 'dresses': {
       const usual = DRESS_LENGTH_CM[length] ?? (type === 'jumpsuit' ? 145 : 105);
       const dressWaist = bounds ? widthBetween(bounds, 'center', 0.2, 0.5, 0.15) : 0;
-      return heightFromBody(bounds, dressWaist, 36 * fit, usual, 0.2);
+      return heightFromBody(bounds, dressWaist, 34 * fit, usual, 0.2);
     }
     case 'bottoms': {
       const usual = LEG_LENGTH_CM[length] ?? (type === 'skirt' ? 55 : 104);
@@ -224,12 +229,22 @@ export function getOutfitCanvasSizeForCategory(category: Category | string): Out
   }
 }
 
+/** Where the body ends, from 0 at the garment's top to 1 at its lowest point. */
+function getHem(bounds?: VisibleImageBounds): number {
+  const rows = bounds?.rowWidths ?? [];
+  const hem = rows.reduce((last, row, index) => (row.center > 0 ? index + 1 : last), 0);
+  // Much higher up it is not a hem, but a garment that is open at the front.
+  return hem > 0.7 * rows.length ? hem / rows.length : 1;
+}
+
 export interface CanvasGarment {
   /** The layout scale that shows the garment at its real size. */
   scale: number;
   /** The garment without its photo's margins, as parts of the canvas. */
   visibleWidth: number;
   visibleHeight: number;
+  /** How far sleeves hang below the body's hem. */
+  belowHem: number;
   visibleCenterOffsetX: number;
   visibleCenterOffsetY: number;
 }
@@ -248,6 +263,7 @@ export function getCanvasGarment(item: SizedItem, bounds?: VisibleImageBounds): 
     scale,
     visibleWidth: boxWidth * garment.width * scale,
     visibleHeight: boxHeight * garment.height * scale,
+    belowHem: boxHeight * garment.height * scale * (1 - getHem(bounds)),
     visibleCenterOffsetX: boxWidth * garment.offsetX * scale,
     visibleCenterOffsetY: boxHeight * garment.offsetY * scale,
   };

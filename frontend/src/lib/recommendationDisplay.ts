@@ -4,8 +4,6 @@ import { hasWhiteColor } from './lookImageRendering';
 import { createRecommendationTemplateLayouts } from './outfitLayout';
 import type { OutfitCanvasLayout } from './outfitLayout';
 import type { RecommendationContext, RecommendedOutfit } from './outfitRecommendations';
-import { createRecommendationCoreLayouts } from './recommendationLayout';
-import type { RecommendationLayoutItem } from './recommendationLayout';
 import { normalizeCategory } from './wardrobe';
 import type { ClothingItem } from './wardrobe';
 
@@ -14,29 +12,22 @@ import type { ClothingItem } from './wardrobe';
 // They live here, not in OutfitRecommendations.tsx, so that file only exports
 // React components (needed for fast refresh while developing).
 
-export const getRecommendationLayoutItems = (
-  outfit: RecommendedOutfit,
-): RecommendationLayoutItem[] => {
-  const entries: RecommendationLayoutItem[] = [];
-  if (outfit.top) entries.push({ item: outfit.top, role: 'core-top' });
-  if (outfit.bottom) entries.push({ item: outfit.bottom, role: 'core-bottom' });
-  if (outfit.dress) entries.push({ item: outfit.dress, role: 'core-one-piece' });
-  if (outfit.shoes) entries.push({ item: outfit.shoes, role: 'shoes' });
-  if (outfit.bag) entries.push({ item: outfit.bag, role: 'bag' });
-  if (outfit.jacket) entries.push({ item: outfit.jacket, role: 'layer' });
-  if (outfit.knitwearLayer) entries.push({ item: outfit.knitwearLayer, role: 'layer' });
-  outfit.accessories.forEach((item) => entries.push({ item, role: 'accessory' }));
-  return entries;
-};
-
 export const getItemsFromRecommendation = (outfit: RecommendedOutfit): ClothingItem[] =>
-  getRecommendationLayoutItems(outfit).map(({ item }) => item);
+  [
+    outfit.top,
+    outfit.bottom,
+    outfit.dress,
+    outfit.shoes,
+    outfit.bag,
+    outfit.jacket,
+    outfit.knitwearLayer,
+    ...outfit.accessories,
+  ].filter((item): item is ClothingItem => Boolean(item));
 
 export const getRecommendationPieces = async (
   outfit: RecommendedOutfit,
 ): Promise<LookbookCompositionPiece[]> => {
-  const layoutItems = getRecommendationLayoutItems(outfit);
-  const items = layoutItems.map(({ item }) => item);
+  const items = getItemsFromRecommendation(outfit);
   const bounds = Object.fromEntries(
     await Promise.all(
       items.map(
@@ -51,9 +42,7 @@ export const getRecommendationPieces = async (
       ),
     ),
   );
-  const templateLayouts = createRecommendationTemplateLayouts(items, bounds);
-  const coreLayouts = createRecommendationCoreLayouts(layoutItems, bounds);
-  const layouts = { ...templateLayouts, ...coreLayouts };
+  const layouts = createRecommendationTemplateLayouts(items, bounds);
   return items.map((item) => ({
     id: item.id,
     imageRef: item.high_quality_cutout_url || item.image_url,
