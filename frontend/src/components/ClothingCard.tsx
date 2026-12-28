@@ -1,6 +1,9 @@
+import { useState } from 'react';
 import { ArchiveRestore, Heart, Trash2, ImagePlus } from 'lucide-react';
 import { ClothingItem } from '../lib/wardrobe';
-import { useResolvedImageUrl } from '../lib/imageStorage';
+import { getCardTransform } from '../lib/garmentScale';
+import { measureGarment, useResolvedImageUrl } from '../lib/imageStorage';
+import type { VisibleImageBounds } from '../lib/imageStorage';
 
 interface ClothingCardProps {
   item: ClothingItem;
@@ -33,6 +36,8 @@ export function ClothingCard({
 
   const resolvedImageUrl = useResolvedImageUrl(item.preview_url || item.image_url || '');
   const hasImage = resolvedImageUrl.trim() !== '';
+  // Undefined until the photo loads; null when the garment cannot be told from the background.
+  const [bounds, setBounds] = useState<VisibleImageBounds | null>();
 
   return (
     <div
@@ -44,12 +49,17 @@ export function ClothingCard({
       {/* Image container */}
       <div className="relative aspect-[3/4] overflow-hidden border border-stone-100 bg-stone-50/50 transition-colors duration-300 group-hover:border-stone-200">
         {hasImage ? (
-          <img
-            src={resolvedImageUrl}
-            alt={item.name}
-            className="h-full w-full object-contain object-center transition-transform duration-500 group-hover:scale-[1.02]"
-            loading="lazy"
-          />
+          <div className="h-full w-full transition-transform duration-500 group-hover:scale-[1.02]">
+            <img
+              src={resolvedImageUrl}
+              alt={item.name}
+              onLoad={(event) => setBounds(measureGarment(event.currentTarget))}
+              onError={() => setBounds(null)}
+              style={{ transform: bounds ? getCardTransform(item, bounds) : undefined }}
+              className={`h-full w-full object-contain object-center transition-opacity duration-200 ${bounds === undefined ? 'opacity-0' : ''}`}
+              loading="lazy"
+            />
+          </div>
         ) : (
           <div className="flex h-full w-full flex-col items-center justify-center bg-stone-100">
             <ImagePlus className="mb-2 h-8 w-8 text-stone-300" strokeWidth={1} />

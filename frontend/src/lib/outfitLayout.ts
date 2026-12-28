@@ -1,5 +1,12 @@
 import { Category, ClothingItem, normalizeCategory } from './wardrobe';
+import {
+  getCanvasGarment,
+  getOutfitCanvasSizeForCategory,
+  type OutfitCanvasSize,
+} from './garmentScale';
 import type { VisibleImageBounds } from './imageStorage';
+
+export { getOutfitCanvasSizeForCategory };
 
 export interface OutfitCanvasLayout {
   x: number;
@@ -7,10 +14,6 @@ export interface OutfitCanvasLayout {
   scale: number;
   zIndex: number;
   rotation: number;
-}
-export interface OutfitCanvasSize {
-  width: number;
-  height: number;
 }
 type DefaultLookLayoutItem = Pick<ClothingItem, 'id' | 'category'> &
   Pick<Partial<ClothingItem>, 'sub_category'>;
@@ -59,29 +62,6 @@ export function getDefaultOutfitLayoutForCategory(
 
 export function getOutfitCanvasSize(item: ClothingItem): OutfitCanvasSize {
   return getOutfitCanvasSizeForCategory(item.category);
-}
-
-export function getOutfitCanvasSizeForCategory(category: Category | string): OutfitCanvasSize {
-  switch (normalizeCategory(category)) {
-    case 'tops':
-    case 'knitwear':
-      return { width: 42, height: 35 };
-    case 'bottoms':
-      return { width: 41, height: 46 };
-    case 'dresses':
-      return { width: 55, height: 68 };
-    case 'shoes':
-      return { width: 38, height: 22 };
-    case 'bags':
-      return { width: 28, height: 29 };
-    case 'jackets-coats':
-    case 'outerwear':
-      return { width: 40, height: 53 };
-    case 'accessories':
-      return { width: 21, height: 20 };
-    default:
-      return { width: 42, height: 46 };
-  }
 }
 
 const itemType = (item: DefaultLookLayoutItem) => item.sub_category?.trim().toLowerCase() ?? '';
@@ -231,6 +211,56 @@ export function addItemToDefaultLookLayout(
   );
 }
 
+// Where tops end and bottoms begin, and the ground under the shoes.
+const WAIST_Y = 0.41;
+const GROUND_Y = 0.94;
+const TOP_MARGIN = 0.05;
+
+/** A new piece's default layout at its real size, once its photo is measured. */
+export function sizeDefaultLayout(
+  layout: OutfitCanvasLayout,
+  item: ClothingItem,
+  bounds: VisibleImageBounds,
+): OutfitCanvasLayout {
+  const garment = getCanvasGarment(item, bounds);
+  const half = garment.visibleHeight / 2;
+  const category = normalizeCategory(item.category);
+  let centerY = layout.y;
+  if (['tops', 'knitwear', 'jackets-coats', 'outerwear'].includes(category))
+    centerY = Math.max(TOP_MARGIN + half, WAIST_Y - half);
+  if (category === 'bottoms') centerY = WAIST_Y + 0.01 + half;
+  if (category === 'dresses') centerY = Math.max(TOP_MARGIN + half, 0.46);
+  // Under a short bottom the default place is higher; keep it there.
+  if (category === 'shoes' && layout.y >= 0.84) centerY = GROUND_Y - half;
+  return {
+    ...layout,
+    x: layout.x - garment.visibleCenterOffsetX,
+    y: centerY - garment.visibleCenterOffsetY,
+    scale: garment.scale,
+  };
+}
+
+/** The same place on the canvas, at the piece's real size. */
+export function resizeLayout(
+  layout: OutfitCanvasLayout,
+  item: ClothingItem,
+  bounds: VisibleImageBounds,
+): OutfitCanvasLayout {
+  const { scale, visibleCenterOffsetX, visibleCenterOffsetY } = getCanvasGarment(item, bounds);
+  // The garment's center moves with the scale, because photos are not always centered.
+  const shift = layout.scale / scale - 1;
+  const angle = (layout.rotation * Math.PI) / 180;
+  // Canvas parts are 3 wide for 4 high, so turn the shift in equal units.
+  const dx = visibleCenterOffsetX * shift * 3;
+  const dy = visibleCenterOffsetY * shift * 4;
+  return {
+    ...layout,
+    x: layout.x + (dx * Math.cos(angle) - dy * Math.sin(angle)) / 3,
+    y: layout.y + (dx * Math.sin(angle) + dy * Math.cos(angle)) / 4,
+    scale,
+  };
+}
+
 export function createDefaultLookLayouts(
   items: DefaultLookLayoutItem[],
 ): Record<string, OutfitCanvasLayout> {
@@ -294,155 +324,7 @@ const RECOMMENDATION_TEMPLATE_SLOTS: Record<
   },
 };
 
-interface RecommendationVisualTarget {
-  primary: 'width' | 'height';
-  target: number;
-  secondaryMax: number;
-  minScale: number;
-  maxScale: number;
-  fallbackScale: number;
-}
-
-const RECOMMENDATION_VISUAL_TARGETS: Record<RecommendationSlot, RecommendationVisualTarget> = {
-  TOP_MAIN: {
-    primary: 'height',
-    target: 0.27,
-    secondaryMax: 0.37,
-    minScale: 0.78,
-    maxScale: 1.55,
-    fallbackScale: 1.05,
-  },
-  BOTTOM_LONG: {
-    primary: 'height',
-    target: 0.43,
-    secondaryMax: 0.38,
-    minScale: 0.75,
-    maxScale: 1.5,
-    fallbackScale: 1.26,
-  },
-  BOTTOM_SHORT: {
-    primary: 'height',
-    target: 0.3,
-    secondaryMax: 0.38,
-    minScale: 0.75,
-    maxScale: 1.5,
-    fallbackScale: 1.1,
-  },
-  DRESS_MAIN: {
-    primary: 'height',
-    target: 0.56,
-    secondaryMax: 0.48,
-    minScale: 0.75,
-    maxScale: 1.5,
-    fallbackScale: 1.22,
-  },
-  SHOES_MAIN: {
-    primary: 'width',
-    target: 0.28,
-    secondaryMax: 0.16,
-    minScale: 0.7,
-    maxScale: 1.45,
-    fallbackScale: 0.92,
-  },
-  LAYER_LEFT: {
-    primary: 'height',
-    target: 0.41,
-    secondaryMax: 0.42,
-    minScale: 0.75,
-    maxScale: 1.5,
-    fallbackScale: 1.2,
-  },
-  LAYER_RIGHT: {
-    primary: 'height',
-    target: 0.41,
-    secondaryMax: 0.42,
-    minScale: 0.75,
-    maxScale: 1.5,
-    fallbackScale: 1.2,
-  },
-  BAG_RIGHT: {
-    primary: 'width',
-    target: 0.2,
-    secondaryMax: 0.22,
-    minScale: 0.7,
-    maxScale: 1.45,
-    fallbackScale: 0.84,
-  },
-  BAG_LEFT: {
-    primary: 'width',
-    target: 0.2,
-    secondaryMax: 0.22,
-    minScale: 0.7,
-    maxScale: 1.45,
-    fallbackScale: 0.84,
-  },
-  ACCESSORY_TOP_LEFT: {
-    primary: 'width',
-    target: 0.135,
-    secondaryMax: 0.15,
-    minScale: 0.65,
-    maxScale: 1.35,
-    fallbackScale: 0.68,
-  },
-  ACCESSORY_TOP_RIGHT: {
-    primary: 'width',
-    target: 0.135,
-    secondaryMax: 0.15,
-    minScale: 0.65,
-    maxScale: 1.35,
-    fallbackScale: 0.68,
-  },
-  ACCESSORY_SIDE_LEFT: {
-    primary: 'width',
-    target: 0.135,
-    secondaryMax: 0.15,
-    minScale: 0.65,
-    maxScale: 1.35,
-    fallbackScale: 0.68,
-  },
-  ACCESSORY_SIDE_RIGHT: {
-    primary: 'width',
-    target: 0.135,
-    secondaryMax: 0.15,
-    minScale: 0.65,
-    maxScale: 1.35,
-    fallbackScale: 0.68,
-  },
-  BELT_WAIST: {
-    primary: 'width',
-    target: 0.24,
-    secondaryMax: 0.11,
-    minScale: 0.65,
-    maxScale: 1.35,
-    fallbackScale: 0.66,
-  },
-};
-
 export type RecommendationVisibleBounds = Record<string, VisibleImageBounds>;
-
-function recommendationScale(
-  item: ClothingItem,
-  slot: RecommendationSlot,
-  visibleBounds: RecommendationVisibleBounds,
-): number {
-  const bounds = visibleBounds[item.id];
-  const target = RECOMMENDATION_VISUAL_TARGETS[slot];
-  if (!bounds?.sourceWidth || !bounds.sourceHeight || bounds.width <= 0 || bounds.height <= 0)
-    return target.fallbackScale;
-
-  const canvasSize = getOutfitCanvasSizeForCategory(item.category);
-  const wrapperAspect = canvasSize.width / ((canvasSize.height * 4) / 3);
-  const sourceAspect = bounds.sourceWidth / bounds.sourceHeight;
-  const fittedWidth = sourceAspect >= wrapperAspect ? 1 : sourceAspect / wrapperAspect;
-  const fittedHeight = sourceAspect >= wrapperAspect ? wrapperAspect / sourceAspect : 1;
-  const visibleWidth = (canvasSize.width / 100) * fittedWidth * bounds.width;
-  const visibleHeight = (canvasSize.height / 100) * fittedHeight * bounds.height;
-  const primarySize = target.primary === 'width' ? visibleWidth : visibleHeight;
-  const secondarySize = target.primary === 'width' ? visibleHeight : visibleWidth;
-  const primaryScale = target.target / primarySize;
-  const secondaryScale = target.secondaryMax / secondarySize;
-  return Math.max(target.minScale, Math.min(target.maxScale, primaryScale, secondaryScale));
-}
 
 /** Fixed slots used only for transient AI recommendation previews. */
 export function createRecommendationTemplateLayouts(
@@ -477,12 +359,12 @@ export function createRecommendationTemplateLayouts(
   const assign = (item: ClothingItem | undefined, slot: RecommendationSlot, positionOffset = 0) => {
     if (!item) return;
     const base = RECOMMENDATION_TEMPLATE_SLOTS[template][slot] ?? RECOMMENDATION_SLOTS[slot];
+    const garment = getCanvasGarment(item, visibleBounds[item.id]);
     layouts[item.id] = {
       ...base,
-      x: base.x + positionOffset,
-      y: base.y + Math.abs(positionOffset) / 2,
-      scale: recommendationScale(item, slot, visibleBounds),
-      rotation: 0,
+      x: base.x + positionOffset - garment.visibleCenterOffsetX,
+      y: base.y + Math.abs(positionOffset) / 2 - garment.visibleCenterOffsetY,
+      scale: garment.scale,
     };
   };
 
@@ -547,26 +429,9 @@ export function createRecommendationTemplateLayouts(
     .filter((item) => !assigned.has(item.id))
     .forEach((item, index) => {
       const fallback = getDefaultOutfitLayoutForCategory(item.category, index);
-      const category = normalizeCategory(item.category);
-      const fallbackSlot: RecommendationSlot =
-        category === 'bottoms'
-          ? isShortBottom(item)
-            ? 'BOTTOM_SHORT'
-            : 'BOTTOM_LONG'
-          : category === 'dresses'
-            ? 'DRESS_MAIN'
-            : category === 'shoes'
-              ? 'SHOES_MAIN'
-              : category === 'bags'
-                ? 'BAG_RIGHT'
-                : category === 'accessories'
-                  ? 'ACCESSORY_SIDE_RIGHT'
-                  : category === 'jackets-coats' || category === 'outerwear'
-                    ? 'LAYER_LEFT'
-                    : 'TOP_MAIN';
       layouts[item.id] = {
         ...fallback,
-        scale: recommendationScale(item, fallbackSlot, visibleBounds),
+        scale: getCanvasGarment(item, visibleBounds[item.id]).scale,
         rotation: 0,
         zIndex: 60 + index,
       };
@@ -578,7 +443,7 @@ export function clampOutfitLayout(layout: OutfitCanvasLayout): OutfitCanvasLayou
   return {
     x: Math.min(0.94, Math.max(0.06, layout.x)),
     y: Math.min(0.94, Math.max(0.06, layout.y)),
-    scale: Math.min(1.6, Math.max(0.6, layout.scale)),
+    scale: Math.min(4, Math.max(0.2, layout.scale)),
     zIndex: Math.round(layout.zIndex),
     rotation: layout.rotation,
   };
