@@ -24,7 +24,12 @@ export interface VisibleImageBounds {
 
 export const FULL_IMAGE_BOUNDS: VisibleImageBounds = { x: 0, y: 0, width: 1, height: 1 };
 const visibleBoundsCache = new Map<string, Promise<VisibleImageBounds>>();
-const ALPHA_THRESHOLD = 12;
+// Large enough to skip soft shadows around a garment without a background.
+const ALPHA_THRESHOLD = 64;
+// How far a pixel's color must be from a plain light background to be the garment.
+const BACKGROUND_DISTANCE = 18;
+const LIGHTEST_BACKGROUND = 215;
+const MEASURE_SIDE = 400;
 
 function openDatabase(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -229,6 +234,69 @@ export async function resolveImageDataForSnapshot(
   }
 }
 
+/**
+ * Where the garment is inside its photo: the part that is not transparent, or not the
+ * plain light background. Null when the background is neither, such as a room.
+ */
+export function measureGarment(image: HTMLImageElement): VisibleImageBounds | null {
+  const { naturalWidth, naturalHeight } = image;
+  const shrink = Math.min(1, MEASURE_SIDE / Math.max(naturalWidth, naturalHeight));
+  const width = Math.round(naturalWidth * shrink);
+  const height = Math.round(naturalHeight * shrink);
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext('2d', { willReadFrequently: true });
+  if (!context || width === 0 || height === 0) return null;
+  context.drawImage(image, 0, 0, width, height);
+  const pixels = context.getImageData(0, 0, width, height).data;
+
+  const border: number[] = [];
+  for (let x = 0; x < width; x += 1) border.push(x, (height - 1) * width + x);
+  for (let y = 0; y < height; y += 1) border.push(y * width, y * width + width - 1);
+  const median = (channel: number) =>
+    border.map((pixel) => pixels[pixel * 4 + channel]).sort((a, b) => a - b)[border.length >> 1];
+  const background = [median(0), median(1), median(2)];
+  const isTransparent = median(3) <= ALPHA_THRESHOLD;
+  const isGarment = (pixel: number) =>
+    isTransparent
+      ? pixels[pixel * 4 + 3] > ALPHA_THRESHOLD
+      : background.some(
+          (value, channel) => Math.abs(pixels[pixel * 4 + channel] - value) > BACKGROUND_DISTANCE,
+        );
+  if (!isTransparent) {
+    const plain = border.filter((pixel) => !isGarment(pixel)).length / border.length;
+    if (Math.min(...background) < LIGHTEST_BACKGROUND || plain < 0.8) return null;
+  }
+
+  const rows = new Array<number>(height).fill(0);
+  const columns = new Array<number>(width).fill(0);
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      if (!isGarment(y * width + x)) continue;
+      rows[y] += 1;
+      columns[x] += 1;
+    }
+  }
+  // A single pixel in a row or a column is noise.
+  const extent = (counts: number[]) => {
+    const start = counts.findIndex((count) => count > 1);
+    const end = counts.length - [...counts].reverse().findIndex((count) => count > 1);
+    return { start, size: end - start };
+  };
+  const vertical = extent(rows);
+  const horizontal = extent(columns);
+  if (vertical.start < 0 || horizontal.start < 0) return null;
+  return {
+    x: horizontal.start / width,
+    y: vertical.start / height,
+    width: horizontal.size / width,
+    height: vertical.size / height,
+    sourceWidth: naturalWidth,
+    sourceHeight: naturalHeight,
+  };
+}
+
 export function getVisibleImageBounds(
   storedUrl: string,
   fallbackStoredUrl = '',
@@ -242,43 +310,13 @@ export function getVisibleImageBounds(
       const image = new Image();
       image.src = resolvedUrl;
       await image.decode();
-      const canvas = document.createElement('canvas');
-      canvas.width = image.naturalWidth;
-      canvas.height = image.naturalHeight;
-      const context = canvas.getContext('2d', { willReadFrequently: true });
-      if (!context || canvas.width === 0 || canvas.height === 0) {
-        return {
+      return (
+        measureGarment(image) ?? {
           ...FULL_IMAGE_BOUNDS,
           sourceWidth: image.naturalWidth,
           sourceHeight: image.naturalHeight,
-        };
-      }
-      context.drawImage(image, 0, 0);
-      const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
-      let minX = canvas.width;
-      let minY = canvas.height;
-      let maxX = -1;
-      let maxY = -1;
-      for (let y = 0; y < canvas.height; y += 1) {
-        for (let x = 0; x < canvas.width; x += 1) {
-          if (pixels[(y * canvas.width + x) * 4 + 3] <= ALPHA_THRESHOLD) continue;
-          minX = Math.min(minX, x);
-          minY = Math.min(minY, y);
-          maxX = Math.max(maxX, x);
-          maxY = Math.max(maxY, y);
         }
-      }
-      if (maxX < minX || maxY < minY) {
-        return { ...FULL_IMAGE_BOUNDS, sourceWidth: canvas.width, sourceHeight: canvas.height };
-      }
-      return {
-        x: minX / canvas.width,
-        y: minY / canvas.height,
-        width: (maxX + 1 - minX) / canvas.width,
-        height: (maxY + 1 - minY) / canvas.height,
-        sourceWidth: canvas.width,
-        sourceHeight: canvas.height,
-      };
+      );
     })
     .catch((error) => {
       console.warn('Could not calculate visible image bounds; using the full image bounds.', error);

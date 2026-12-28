@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
-import { ArrowDown, ArrowUp, Check, RotateCw, Save, Sparkles, Undo2, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Check, RotateCw, Ruler, Save, Sparkles, Undo2, X } from 'lucide-react';
 import {
   Category,
   ClothingItem,
@@ -18,6 +18,8 @@ import {
   createDefaultLookLayouts,
   getDefaultOutfitLayoutForCategory,
   getOutfitCanvasSizeForCategory,
+  resizeLayout,
+  sizeDefaultLayout,
 } from '../lib/outfitLayout';
 import type { OutfitCanvasLayout } from '../lib/outfitLayout';
 import { SelectDropdown } from './SelectDropdown';
@@ -164,6 +166,10 @@ export function OutfitBuilder({
   });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  // New pieces that still need their real size, which waits for their photo to load.
+  const unsizedIds = useRef(
+    new Set(existingOutfit ? [] : initialIds.filter((id) => !initialLayouts[id])),
+  );
   const canvasRef = useRef<HTMLDivElement>(null);
   const [canvasDimensions, setCanvasDimensions] = useState({ width: 0, height: 0 });
   const dragRef = useRef<{ id: string; pointerId: number; recorded: boolean } | null>(null);
@@ -237,6 +243,7 @@ export function OutfitBuilder({
       return;
     }
 
+    unsizedIds.current.add(item.id);
     const nextSelectedIds = [...selectedIds, item.id];
     setSelectedIds(nextSelectedIds);
     setLayouts((prev) => {
@@ -315,7 +322,15 @@ export function OutfitBuilder({
     let active = true;
     selectedPieces.forEach((piece) => {
       void getVisibleImageBounds(piece.imageUrl, piece.fallbackImageUrl).then((bounds) => {
-        if (active) setVisibleBounds((current) => ({ ...current, [piece.id]: bounds }));
+        if (!active) return;
+        setVisibleBounds((current) => ({ ...current, [piece.id]: bounds }));
+        const item = allItems.find((candidate) => candidate.id === piece.id);
+        if (!item || !unsizedIds.current.delete(piece.id)) return;
+        setLayouts((current) =>
+          current[piece.id]
+            ? { ...current, [piece.id]: sizeDefaultLayout(current[piece.id], item, bounds) }
+            : current,
+        );
       });
     });
     return () => {
@@ -326,6 +341,20 @@ export function OutfitBuilder({
     // the pieces really change.
     // eslint-disable-next-line react-hooks/exhaustive-deps -- see comment above
   }, [selectedImagesKey]);
+
+  /** Give every piece its real size, keeping it where it is on the canvas. */
+  const fitSizes = () => {
+    recordForUndo();
+    setLayouts((current) => {
+      const next = { ...current };
+      for (const id of selectedIds) {
+        const item = allItems.find((candidate) => candidate.id === id);
+        if (item && visibleBounds[id] && next[id])
+          next[id] = resizeLayout(next[id], item, visibleBounds[id]);
+      }
+      return next;
+    });
+  };
 
   const removeSelected = (itemId: string) => {
     recordForUndo();
@@ -615,6 +644,17 @@ export function OutfitBuilder({
                   <p className="hidden text-[9px] uppercase tracking-[0.1em] text-stone-300 sm:block">
                     Select · drag · resize
                   </p>
+                )}
+                {selectedPieces.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={fitSizes}
+                    title="Give every piece its real size next to the others"
+                    className="-my-2 flex items-center gap-1.5 py-2 text-[10px] uppercase tracking-[0.14em] text-stone-600 transition-colors hover:text-stone-900 touch:-my-3 touch:py-3"
+                  >
+                    <Ruler className="h-3.5 w-3.5" strokeWidth={1.5} />
+                    Fit sizes
+                  </button>
                 )}
                 <button
                   type="button"
