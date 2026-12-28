@@ -49,10 +49,14 @@ builds and restarts the Compose stack with `docker-compose.prod.yml`, where Cadd
 also serves the built website (`frontend/Dockerfile`) and gets its HTTPS certificate
 on port 443 (`Caddyfile.prod`), the only port open to the internet. The VM's settings
 and secrets live in `~/armoire/.env` on the VM, never in the repository. Managing the
-VM needs the BGU VPN. Every merge to `main` deploys automatically: the Deploy workflow
-(`.github/workflows/deploy.yml`) runs `scripts/deploy.sh` on a self-hosted GitHub
-runner on the VM. Don't merge during a live demo. `scripts/backup.sh` backs up the
-database and photos every night to `~/armoire/backups` on the VM.
+VM needs the BGU VPN. Every merge to `main` deploys automatically: every minute the VM
+runs `scripts/auto-deploy.sh`, which checks `main` and runs `scripts/deploy.sh` when
+there is a new commit. The Deploy workflow (`.github/workflows/deploy.yml`) only watches
+the live site from GitHub's computers and fails if the commit doesn't go live. The
+repository is public, so never connect a self-hosted GitHub runner to it: a stranger's
+pull request could run commands on the VM. Don't merge during a live demo.
+`scripts/backup.sh` backs up the database and photos every night to `~/armoire/backups`
+on the VM.
 See [README.md](README.md#deploying-to-the-vm).
 
 ## Repo map
@@ -64,7 +68,7 @@ See [README.md](README.md#deploying-to-the-vm).
 | `ml/` | Dataset metadata, experiments, model contracts, Python ML scripts and the garment extraction service. TensorFlow today, moving to PyTorch |
 | `docs/api-contract.md` | The backend routes the frontend uses, their answers and the shared error shape |
 | `.githooks/` | Runs `npm ci` after a `git pull` that changed the frontend's packages. Turned on once per clone (see [README.md](README.md#frontend-setup)) |
-| `scripts/` | `start-ml-backend.mjs` starts the local Python ML server, `deploy.sh` deploys to the VM and `backup.sh` is the VM's nightly backup |
+| `scripts/` | `start-ml-backend.mjs` starts the local Python ML server, `auto-deploy.sh` deploys new commits on `main` to the VM through `deploy.sh`, and `backup.sh` is the VM's nightly backup |
 | `docker-compose.yml` | Local database, backend, worker and Caddy services, an optional garment extraction service, health checks and PostgreSQL volume |
 | `Caddyfile` | Proxies `/api` and `/api/*` to the backend; other paths return 404 |
 | `docker-compose.prod.yml`, `Caddyfile.prod`, `frontend/Dockerfile` | Production additions for the VM: Caddy serves the built website and HTTPS on port 443 |
