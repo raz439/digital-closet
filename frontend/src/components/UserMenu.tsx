@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
-import { LogOut, Settings, UserRound } from 'lucide-react';
+import { Archive, LogOut, Settings, UserRound } from 'lucide-react';
 import { useAuth } from '../lib/auth';
+import type { View } from './Navigation';
 
 interface UserMenuProps {
-  settingsOpen: boolean;
-  onOpenSettings: () => void;
+  activeView: View;
+  onViewChange: (view: View) => void;
 }
 
-/** The person icon in the top bar: who is logged in, Settings and Log out. */
-export function UserMenu({ settingsOpen, onOpenSettings }: UserMenuProps) {
+/** The person icon in the top bar: who is logged in, Archive, Settings and Log out. */
+export function UserMenu({ activeView, onViewChange }: UserMenuProps) {
   const { state, logOut } = useAuth();
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -46,7 +47,9 @@ export function UserMenu({ settingsOpen, onOpenSettings }: UserMenuProps) {
         aria-label="Account"
         aria-expanded={open}
         className={`-mr-2 flex h-10 w-10 items-center justify-center transition-colors duration-200 ${
-          open || settingsOpen ? 'text-stone-800' : 'text-stone-500 hover:text-stone-800'
+          open || activeView === 'archive' || activeView === 'settings'
+            ? 'text-stone-800'
+            : 'text-stone-500 hover:text-stone-800'
         }`}
       >
         <UserRound className="h-[18px] w-[18px]" strokeWidth={1.5} />
@@ -63,18 +66,26 @@ export function UserMenu({ settingsOpen, onOpenSettings }: UserMenuProps) {
               </p>
             </div>
           )}
-          <button
-            type="button"
-            onClick={() => {
-              setOpen(false);
-              onOpenSettings();
-            }}
-            aria-current={settingsOpen ? 'page' : undefined}
-            className={itemClass}
-          >
-            <Settings className="h-4 w-4 text-stone-400" strokeWidth={1.5} />
-            Settings
-          </button>
+          {(
+            [
+              ['archive', 'Archive', Archive],
+              ['settings', 'Settings', Settings],
+            ] as const
+          ).map(([view, label, Icon]) => (
+            <button
+              key={view}
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                onViewChange(view);
+              }}
+              aria-current={activeView === view ? 'page' : undefined}
+              className={itemClass}
+            >
+              <Icon className="h-4 w-4 text-stone-400" strokeWidth={1.5} />
+              {label}
+            </button>
+          ))}
           <button type="button" onClick={logOut} className={itemClass}>
             <LogOut className="h-4 w-4 text-stone-400" strokeWidth={1.5} />
             Log out

@@ -27,6 +27,10 @@ change and delete the current user's clothing items. Another user's item answers
 `taxonomy/clothing.json`; a change is checked together with the stored values.
 `GET /items` filters by category, type, color, style, season and favorite,
 searches name, brand and notes (`q`), and sorts by newest, oldest or name.
+An item can be archived (`archived`, migration `d5e9f2a3b4c6`): it stays in saved
+looks and the calendar, and `GET /items` returns it unless `archived=false` is sent.
+The site hides archived items from the closet and from suggestions; the Semester B
+recommendation system must skip them too.
 
 BE-4 gives every error one shape, `{"error": {"code", "message", "fields"}}`,
 from the handlers in `app/core/errors.py`. Routes raise `HTTPException` as usual, or

@@ -33,6 +33,8 @@ import {
 interface OutfitsPageProps {
   outfits: Outfit[];
   allItems: ClothingItem[];
+  /** The items that are not archived; only these are suggested. */
+  activeItems: ClothingItem[];
   loading: boolean;
   onBuildOutfit: () => void;
   onDeleteOutfit: (id: string) => void;
@@ -90,6 +92,7 @@ const toLookbookPieces = (entries: ResolvedLookPiece[]) =>
 export function OutfitsPage({
   outfits,
   allItems,
+  activeItems,
   loading,
   onBuildOutfit,
   onDeleteOutfit,
@@ -427,7 +430,7 @@ export function OutfitsPage({
       {/* AI recommendations view */}
       {view === 'recommendations' && (
         <OutfitRecommendations
-          items={allItems}
+          items={activeItems}
           onSaveOutfit={handleSaveFromRecommendations}
           onEditOutfit={onEditRecommendation}
         />

@@ -42,6 +42,7 @@ function toDraft(draft: ServerDraft): Draft {
       seasons: values.seasons ?? [],
       details: values.details ?? {},
       favorite: values.favorite ?? false,
+      archived: false,
       brand: values.brand ?? null,
       notes: values.notes ?? null,
       created_at: draft.created_at,

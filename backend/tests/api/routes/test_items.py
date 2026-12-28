@@ -162,3 +162,28 @@ def test_list_filters_search_and_sort(client: TestClient, db: Session) -> None:
     assert r.json()["count"] == 2
     assert [item["id"] for item in r.json()["data"]] == [shirt_id]
     assert client.get(ITEMS, headers=headers, params={"sort": "x"}).status_code == 422
+
+
+def test_archived_item_can_be_filtered_and_restored(
+    client: TestClient, db: Session
+) -> None:
+    headers = new_user_headers(client, db)
+    item = client.post(ITEMS, headers=headers, json=SHIRT).json()
+    assert item["archived"] is False
+
+    def count(**params: Any) -> int:
+        count: int = client.get(ITEMS, headers=headers, params=params).json()["count"]
+        return count
+
+    for archived in (True, False):
+        r = client.patch(
+            f"{ITEMS}{item['id']}", headers=headers, json={"archived": archived}
+        )
+        assert r.status_code == 200
+        assert r.json()["archived"] is archived
+        assert (count(archived=True), count(archived=False)) == (
+            int(archived),
+            int(not archived),
+        )
+        # Without the filter, archived items are listed too: saved looks need them.
+        assert count() == 1

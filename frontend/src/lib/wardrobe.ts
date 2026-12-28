@@ -324,6 +324,8 @@ export interface ClothingItem {
   brand: string;
   notes: string;
   favorite: boolean;
+  /** Hidden from the closet and from suggestions; stays in looks and the calendar. */
+  archived?: boolean;
   created_at: string;
   sub_category?: string;
   colors?: string[];

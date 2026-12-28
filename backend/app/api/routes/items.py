@@ -71,6 +71,7 @@ def read_items(
     style: str | None = None,
     season: str | None = None,
     favorite: bool | None = None,
+    archived: bool | None = None,
     q: str | None = Query(default=None, max_length=100),
     sort: Literal["newest", "oldest", "name"] = "newest",
     skip: int = Query(default=0, ge=0),
@@ -93,6 +94,8 @@ def read_items(
             conditions.append(col(column).contains([value]))
     if favorite is not None:
         conditions.append(col(ClothingItem.favorite) == favorite)
+    if archived is not None:
+        conditions.append(col(ClothingItem.archived) == archived)
     if q:
         conditions.append(
             or_(
