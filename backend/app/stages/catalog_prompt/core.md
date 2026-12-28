@@ -47,8 +47,11 @@ Presentation:
   direction, open lace, mesh and crochet, metallic finish, sheer transparency. Never replace it with a
   smoother or more luxurious-looking version.
 - Remove the background, people, body parts, mannequin parts, hangers and props.
-- Show the complete item, centered, upright and fully visible, with balanced padding and no cropping,
-  on a plain pure white background. Do not stretch or compress the item to fit the frame. Soft, even
-  studio lighting that keeps the natural shading inside the item; no dramatic lighting, no overexposed
-  whites, no cast shadow, no floor. Avoid a worn-on-body or mannequin look.
+- Show the complete item, centered, upright and fully visible, with balanced padding and no cropping.
+  Do not stretch or compress the item to fit the frame. Soft, even studio lighting that keeps the
+  natural shading inside the item; no dramatic lighting, no overexposed whites. Avoid a worn-on-body
+  or mannequin look.
+- Transparent background: nothing behind the item, no surface under it and no shadow around it. Gaps you
+  can see through, such as inside a handle or between straps, are transparent too. The item itself is
+  solid, also when it is white; only genuinely sheer fabric lets the background through.
 - A real photograph, not an illustration or a 3D render.
