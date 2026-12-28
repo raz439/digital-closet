@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator } from '@playwright/test';
 
 // Fails if the app crashes in the browser (for example a blank white screen),
 // even when the server still sends the page. Requests to other sites (fonts,
@@ -201,6 +201,80 @@ test('a photo becomes pieces to review, which are added or rejected', async ({ p
   await page.getByRole('button', { name: 'Add Piece' }).click();
   await page.getByRole('button', { name: 'Add one piece by hand' }).click();
   await expect(page.getByText('Upload your piece')).toBeVisible();
+});
+
+test('undo takes back changes in the look builder', async ({ page }) => {
+  await page.route(
+    (url) => url.hostname !== '127.0.0.1',
+    (route) => route.abort(),
+  );
+  await page.route('**/api/v1/users/me', (route) =>
+    route.fulfill({
+      json: { id: 'test-user', email: 'test@example.com', full_name: null, is_superuser: false },
+    }),
+  );
+  for (const path of ['outfits', 'calendar', 'drafts']) {
+    await page.route(`**/api/v1/${path}/**`, (route) =>
+      route.fulfill({ json: { data: [], count: 0 } }),
+    );
+  }
+  const item = {
+    id: 'item-1',
+    name: 'White tee',
+    category: 'tops',
+    type: 'T-Shirt',
+    colors: ['white'],
+    styles: ['casual'],
+    seasons: ['summer'],
+    details: {},
+    favorite: false,
+    brand: null,
+    notes: null,
+    created_at: '2026-12-24T10:00:00Z',
+    image_urls: {},
+  };
+  await page.route('**/api/v1/items/**', (route) =>
+    route.fulfill({ json: { data: [item], count: 1 } }),
+  );
+  await page.goto('/');
+  await page.evaluate(() => localStorage.setItem('armoire_access_token', 'test-token'));
+  await page.reload();
+  await page.getByRole('button', { name: 'Looks', exact: true }).click();
+  await page.getByRole('button', { name: 'Create a Look' }).click();
+
+  const undo = page.getByRole('button', { name: 'Undo' });
+  await expect(undo).toBeDisabled();
+  await page.getByRole('button', { name: 'White tee' }).first().click();
+
+  const piece = page.getByRole('button', { name: 'Move White tee', exact: true });
+  const start = (await piece.boundingBox())!;
+  const dragBy = async (handle: Locator, distance: number) => {
+    const box = (await handle.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + distance, box.y + distance, { steps: 5 });
+    await page.mouse.up();
+  };
+
+  await dragBy(piece, 120);
+  const moved = (await piece.boundingBox())!;
+  expect(moved.x).not.toBeCloseTo(start.x, 0);
+  await dragBy(page.getByRole('button', { name: 'Resize White tee' }).last(), 40);
+  expect((await piece.boundingBox())!.width).not.toBeCloseTo(moved.width, 0);
+
+  // Each drag is one step back, and the first step was adding the piece.
+  await undo.click();
+  expect((await piece.boundingBox())!.width).toBeCloseTo(moved.width, 0);
+  // Ctrl+Z does the same, except while typing in a text field.
+  await page.getByPlaceholder('e.g. Autumn Sunday').focus();
+  await page.keyboard.press('Control+KeyZ');
+  expect((await piece.boundingBox())!.x).toBeCloseTo(moved.x, 0);
+  await page.getByPlaceholder('e.g. Autumn Sunday').blur();
+  await page.keyboard.press('Control+KeyZ');
+  await expect.poll(async () => (await piece.boundingBox())!.x).toBeCloseTo(start.x, 0);
+  await undo.click();
+  await expect(piece).toBeHidden();
+  await expect(undo).toBeDisabled();
 });
 
 test('the screens fit a small phone without sideways scrolling', async ({ page }) => {
