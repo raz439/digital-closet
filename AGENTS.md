@@ -63,6 +63,7 @@ See [README.md](README.md#deploying-to-the-vm).
 | `backend/` | FastAPI API (accounts, closet items, photo uploads, drafts, signed image links, saved looks and the calendar), SQLModel schemas and models, Alembic migrations, the photo-processing worker and backend tests |
 | `ml/` | Dataset metadata, experiments, model contracts, Python ML scripts and the garment extraction service. TensorFlow today, moving to PyTorch |
 | `docs/api-contract.md` | The backend routes the frontend uses, their answers and the shared error shape |
+| `.githooks/` | Runs `npm ci` after a `git pull` that changed the frontend's packages. Turned on once per clone (see [README.md](README.md#frontend-setup)) |
 | `scripts/` | `start-ml-backend.mjs` starts the local Python ML server, `deploy.sh` deploys to the VM and `backup.sh` is the VM's nightly backup |
 | `docker-compose.yml` | Local database, backend, worker and Caddy services, an optional garment extraction service, health checks and PostgreSQL volume |
 | `Caddyfile` | Proxies `/api` and `/api/*` to the backend; other paths return 404 |

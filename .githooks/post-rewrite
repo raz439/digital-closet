@@ -1,0 +1,6 @@
+#!/bin/sh
+# `git pull --rebase` ends here instead of in post-merge. Git also runs this
+# after `git commit --amend`, which brings in no new packages.
+if [ "$1" = rebase ]; then
+  exec .githooks/post-merge
+fi
