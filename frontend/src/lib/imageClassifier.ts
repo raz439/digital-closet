@@ -241,7 +241,7 @@ function rgbToHsl({ r, g, b }: RGB): HSL {
 
   const delta = max - min;
   const saturation = lightness > 0.5 ? delta / (2 - max - min) : delta / (max + min);
-  let hue = 0;
+  let hue: number;
 
   switch (max) {
     case red:
