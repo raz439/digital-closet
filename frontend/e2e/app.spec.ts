@@ -44,7 +44,10 @@ test('the app draws the login, Pieces, Looks and Settings screens without errors
   await page.getByRole('button', { name: 'Looks', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'My Looks' })).toBeVisible();
 
+  await page.getByRole('button', { name: 'Account', exact: true }).click();
+  await expect(page.getByText('test@example.com')).toBeVisible();
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Log out' })).toBeHidden();
   await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
   await expect(page.getByLabel('Email', { exact: true })).toHaveValue('test@example.com');
   await expect(page.getByRole('button', { name: 'Export' })).toBeVisible();
@@ -220,9 +223,15 @@ test('the screens fit a small phone without sideways scrolling', async ({ page }
   await page.evaluate(() => localStorage.setItem('armoire_access_token', 'test-token'));
   await page.reload();
 
+  const account = page.getByRole('button', { name: 'Account', exact: true });
   for (const screen of ['Pieces', 'Looks', 'Settings']) {
+    if (screen === 'Settings') await account.click();
     await page.getByRole('button', { name: screen, exact: true }).click();
-    await expect(page.getByRole('button', { name: 'Log out' })).toBeInViewport({ ratio: 1 });
+    await expect(account).toBeInViewport({ ratio: 1 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   }
+
+  await account.click();
+  await page.getByRole('button', { name: 'Log out' }).click();
+  await expect(page.getByRole('button', { name: 'Log in' })).toBeVisible();
 });
