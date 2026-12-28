@@ -247,24 +247,15 @@ export function OutfitBuilder({
     const nextSelectedIds = [...selectedIds, item.id];
     setSelectedIds(nextSelectedIds);
     setLayouts((prev) => {
-      const layoutsWithDefault = addItemToDefaultLookLayout(prev, selectedPieces, item);
-      const newItemLayout = layoutsWithDefault[item.id];
-      const existingZIndexes = Object.values(prev).map((layout) => layout.zIndex);
-
-      if (!existingZIndexes.includes(newItemLayout.zIndex)) {
-        return { ...prev, [item.id]: newItemLayout };
-      }
-
-      const category = normalizeCategory(item.category);
-      const isLayer =
-        category === 'jackets-coats' ||
-        category === 'outerwear' ||
-        (category === 'knitwear' && selectedPieces.some((piece) => piece.category === 'tops'));
-      const zIndex = isLayer
-        ? Math.min(...existingZIndexes) - 1
-        : Math.max(...existingZIndexes) + 1;
-
-      return { ...prev, [item.id]: { ...newItemLayout, zIndex } };
+      const newLayout = addItemToDefaultLookLayout(prev, selectedPieces, item)[item.id];
+      // Move the pieces that belong above the new one up, keeping their order.
+      const next = Object.fromEntries(
+        Object.entries(prev).map(([id, layout]) => [
+          id,
+          layout.zIndex < newLayout.zIndex ? layout : { ...layout, zIndex: layout.zIndex + 1 },
+        ]),
+      );
+      return { ...next, [item.id]: newLayout };
     });
     setActiveCanvasId(item.id);
   };

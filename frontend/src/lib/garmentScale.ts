@@ -1,20 +1,17 @@
-// Shows garments at the size they really are next to each other. Photos leave
-// different margins around the garment, so its place inside the photo is measured
-// (VisibleImageBounds) and its real size is estimated from its type and length.
+// In a look, shows garments as one person would wear them: tops have the same body width
+// and bottoms the same waist, and each garment's own photo gives its length. Closet cards
+// do not compare sizes: every garment fills its card with the same margins.
 
 import type { VisibleImageBounds } from './imageStorage';
 import { type Category, type ClothingItem, normalizeCategory } from './wardrobe';
 
 type SizedItem = Pick<ClothingItem, 'category'> &
-  Partial<Pick<ClothingItem, 'sub_category' | 'item_length' | 'boot_length' | 'bag_size'>>;
-
-/** An estimate for an average adult size, in centimeters, laid flat. */
-interface GarmentSize {
-  height: number;
-  width: number;
-  /** 1 sizes the garment by its height alone, 0 by its width alone. */
-  heightWeight: number;
-}
+  Partial<
+    Pick<
+      ClothingItem,
+      'sub_category' | 'fit' | 'sleeve_length' | 'item_length' | 'boot_length' | 'bag_size'
+    >
+  >;
 
 /** The look canvas is 3:4 and shows this many centimeters from top to bottom. */
 const CANVAS_HEIGHT_CM = 240;
@@ -22,19 +19,27 @@ const CANVAS_ASPECT = 3 / 4;
 // Shoes and accessories would be too small to see at their real size.
 const CANVAS_ENLARGE: Record<string, number> = { shoes: 1.3, bags: 1.15, accessories: 1.5 };
 
-/** On a closet card, the longest garment of each category fills the card. */
+/** The most of a closet card's height and width that a garment fills. */
 const CARD_ASPECT = 3 / 4;
-const CARD_FILL = 0.88;
-const CARD_LONGEST_CM: Record<string, number> = {
-  tops: 74,
-  knitwear: 78,
-  bottoms: 104,
-  dresses: 145,
-  'jackets-coats': 125,
-  outerwear: 125,
-};
-const CARD_SMALL_ITEM_FILL = 0.7;
+const CARD_FILL = { height: 0.82, width: 0.76 };
+const CARD_SMALL_ITEM_FILL = { height: 0.62, width: 0.62 };
+// Tops are short and wide or long and narrow, so they fill the same part of the card's area.
+const CARD_TOP_FILL = { height: 0.82, width: 0.84 };
+const CARD_TOP_AREA = 0.5;
 
+// One person's widths in centimeters, with the garment laid flat.
+const TOP_WIDTH_CM: Record<string, number> = {
+  't-shirt': 42,
+  'button-up shirt': 44,
+  'long sleeve top': 42,
+};
+const FIT_WIDTH: Record<string, number> = { slim: 0.96, loose: 1.08, flowy: 1.08, oversized: 1.16 };
+// The body's part of the width with long sleeves. Sleeves that touch the body hide its edges.
+const BODY_BETWEEN_SLEEVES = { min: 0.58, max: 0.72 };
+
+// Usual lengths in centimeters. They only stop a wrong measurement from giving a
+// garment an impossible length, and size photos that cannot be measured.
+const TOP_LENGTH_CM: Record<string, number> = { cropped: 48, long: 70 };
 const LEG_LENGTH_CM: Record<string, number> = {
   short: 38,
   'knee length': 58,
@@ -73,54 +78,108 @@ const ACCESSORY_CM: Record<string, number> = {
   'gloves & socks': 22,
 };
 
-const byLength = (length: string, cropped: number, regular: number, long: number) =>
-  length === 'cropped' ? cropped : length === 'long' ? long : regular;
+const normalize = (value?: string) => value?.trim().toLowerCase() ?? '';
 
-export function getGarmentSize(item: SizedItem): GarmentSize {
-  const type = item.sub_category?.trim().toLowerCase() ?? '';
-  const length = item.item_length?.trim().toLowerCase() ?? '';
-  switch (normalizeCategory(item.category)) {
-    case 'tops':
-      if (type === 'strapless')
-        return { height: byLength(length, 34, 46, 58), width: 40, heightWeight: 0.6 };
-      if (type === 'tank top')
-        return { height: byLength(length, 44, 60, 74), width: 40, heightWeight: 0.6 };
-      if (type === 'bodysuit') return { height: 72, width: 42, heightWeight: 0.7 };
-      return { height: byLength(length, 44, 62, 74), width: 58, heightWeight: 0.7 };
+/** The garment's width between two heights (0 is its top, 1 its bottom), as a part of its
+ * photo's width. A `share` of the rows there is narrower. */
+function widthBetween(
+  bounds: VisibleImageBounds,
+  part: 'full' | 'center',
+  from: number,
+  to: number,
+  share: number,
+) {
+  const rows = bounds.rowWidths ?? [];
+  const widths = rows
+    .slice(Math.floor(from * rows.length), Math.ceil(to * rows.length))
+    .map((row) => row[part] || row.full)
+    .sort((a, b) => a - b);
+  return widths[Math.floor(share * (widths.length - 1))] ?? 0;
+}
+
+/** The height in centimeters that gives the garment the right body width. */
+function heightFromBody(
+  bounds: VisibleImageBounds | undefined,
+  bodyWidth: number,
+  bodyWidthCm: number,
+  usualHeight: number,
+  leeway = 0.3,
+): number {
+  if (!bounds?.sourceWidth || !bounds.sourceHeight || !bodyWidth) return usualHeight;
+  const height =
+    (bodyWidthCm * bounds.height * bounds.sourceHeight) / (bodyWidth * bounds.sourceWidth);
+  return Math.min(usualHeight * (1 + leeway), Math.max(usualHeight * (1 - leeway), height));
+}
+
+function heightFromLongestSide(bounds: VisibleImageBounds | undefined, longestCm: number): number {
+  if (!bounds?.sourceWidth || !bounds.sourceHeight) return longestCm;
+  const aspect = (bounds.width * bounds.sourceWidth) / (bounds.height * bounds.sourceHeight);
+  return longestCm / Math.max(1, aspect);
+}
+
+/** How tall the garment is, in centimeters, on the person who wears the look. */
+function getGarmentHeight(item: SizedItem, bounds?: VisibleImageBounds): number {
+  const category = normalizeCategory(item.category);
+  const type = normalize(item.sub_category);
+  const length = normalize(item.item_length);
+  const fit = FIT_WIDTH[normalize(item.fit)] ?? 1;
+  const waist = bounds ? widthBetween(bounds, 'full', 0.02, 0.08, 0.5) : 0;
+  const hasLongSleeves =
+    category === 'jackets-coats' ||
+    category === 'outerwear' ||
+    (category === 'knitwear' && type !== 'knit vest') ||
+    type === 'long sleeve top' ||
+    (type === 'button-up shirt' && !normalize(item.sleeve_length).startsWith('short')) ||
+    normalize(item.sleeve_length).startsWith('long');
+  let body = 0;
+  if (bounds?.rowWidths && hasLongSleeves) {
+    body = Math.min(
+      BODY_BETWEEN_SLEEVES.max * bounds.width,
+      Math.max(
+        BODY_BETWEEN_SLEEVES.min * bounds.width,
+        widthBetween(bounds, 'center', 0.5, 0.92, 0.25),
+      ),
+    );
+  } else if (bounds) {
+    // A bodysuit's lower half is its leg openings.
+    body =
+      type === 'bodysuit'
+        ? widthBetween(bounds, 'full', 0.35, 0.55, 0.25)
+        : widthBetween(bounds, 'full', 0.5, 0.92, 0.25);
+  }
+
+  switch (category) {
+    case 'tops': {
+      const usual = type === 'bodysuit' ? 72 : (TOP_LENGTH_CM[length] ?? 60);
+      return heightFromBody(bounds, body, (TOP_WIDTH_CM[type] ?? 38) * fit, usual);
+    }
     case 'knitwear':
-      return { height: byLength(length, 46, 62, 78), width: 60, heightWeight: 0.7 };
+      return heightFromBody(bounds, body, 44 * fit, TOP_LENGTH_CM[length] ?? 62);
     case 'jackets-coats':
     case 'outerwear':
-      if (type === 'coat')
-        return { height: byLength(length, 80, 105, 125), width: 62, heightWeight: 0.85 };
-      return {
-        height: type === 'blazer' ? byLength(length, 52, 72, 85) : byLength(length, 48, 64, 85),
-        width: 62,
-        heightWeight: 0.7,
-      };
-    case 'dresses':
-      return {
-        height: DRESS_LENGTH_CM[length] ?? (type === 'jumpsuit' ? 145 : 105),
-        width: 46,
-        heightWeight: 0.85,
-      };
+      if (type === 'coat') return heightFromBody(bounds, body, 46 * fit, 105);
+      return heightFromBody(bounds, body, 46 * fit, length === 'cropped' ? 52 : 66);
+    case 'dresses': {
+      const usual = DRESS_LENGTH_CM[length] ?? (type === 'jumpsuit' ? 145 : 105);
+      const dressWaist = bounds ? widthBetween(bounds, 'center', 0.2, 0.5, 0.15) : 0;
+      return heightFromBody(bounds, dressWaist, 34 * fit, usual, 0.2);
+    }
     case 'bottoms': {
-      const height = LEG_LENGTH_CM[length] ?? (type === 'skirt' ? 55 : 104);
-      // Long pants match each other's length, however wide the legs are.
-      return { height, width: 46, heightWeight: height > 70 ? 1 : 0.5 };
+      const usual = LEG_LENGTH_CM[length] ?? (type === 'skirt' ? 55 : 104);
+      // Long pants stay close to one length, however wide their waist is.
+      return heightFromBody(bounds, waist, 37, usual, usual > 90 ? 0.05 : 0.3);
     }
     case 'shoes': {
       const bootHeight = type === 'boots' ? (BOOT_HEIGHT_CM[item.boot_length ?? ''] ?? 20) : 0;
-      return { height: bootHeight || 12, width: 26, heightWeight: bootHeight > 25 ? 1 : 0 };
+      return bootHeight > 25 ? bootHeight : heightFromLongestSide(bounds, 26);
     }
-    case 'bags': {
-      const width = BAG_WIDTH_CM[item.bag_size ?? ''] ?? (type === 'clutch' ? 24 : 28);
-      return { height: width, width, heightWeight: 0.4 };
-    }
-    default: {
-      const side = ACCESSORY_CM[type] ?? 20;
-      return { height: side, width: side, heightWeight: 0.5 };
-    }
+    case 'bags':
+      return heightFromLongestSide(
+        bounds,
+        BAG_WIDTH_CM[item.bag_size ?? ''] ?? (type === 'clutch' ? 24 : 28),
+      );
+    default:
+      return heightFromLongestSide(bounds, ACCESSORY_CM[type] ?? 20);
   }
 }
 
@@ -140,18 +199,6 @@ function fitInBox(bounds: VisibleImageBounds | undefined, boxAspect: number) {
     offsetX: photoWidth * (bounds.x + bounds.width / 2 - 0.5),
     offsetY: photoHeight * (bounds.y + bounds.height / 2 - 0.5),
   };
-}
-
-/** How many centimeters the box shows from top to bottom, judged by the garment in it. */
-function boxHeightInCm(
-  size: GarmentSize,
-  garment: ReturnType<typeof fitInBox>,
-  boxAspect: number,
-): number {
-  return (
-    (size.height / garment.height) ** size.heightWeight *
-    (size.width / (garment.width * boxAspect)) ** (1 - size.heightWeight)
-  );
 }
 
 export interface OutfitCanvasSize {
@@ -182,12 +229,22 @@ export function getOutfitCanvasSizeForCategory(category: Category | string): Out
   }
 }
 
+/** Where the body ends, from 0 at the garment's top to 1 at its lowest point. */
+function getHem(bounds?: VisibleImageBounds): number {
+  const rows = bounds?.rowWidths ?? [];
+  const hem = rows.reduce((last, row, index) => (row.center > 0 ? index + 1 : last), 0);
+  // Much higher up it is not a hem, but a garment that is open at the front.
+  return hem > 0.7 * rows.length ? hem / rows.length : 1;
+}
+
 export interface CanvasGarment {
   /** The layout scale that shows the garment at its real size. */
   scale: number;
   /** The garment without its photo's margins, as parts of the canvas. */
   visibleWidth: number;
   visibleHeight: number;
+  /** How far sleeves hang below the body's hem. */
+  belowHem: number;
   visibleCenterOffsetX: number;
   visibleCenterOffsetY: number;
 }
@@ -200,36 +257,33 @@ export function getCanvasGarment(item: SizedItem, bounds?: VisibleImageBounds): 
   const boxHeight = box.height / 100;
   const boxAspect = (boxWidth * CANVAS_ASPECT) / boxHeight;
   const garment = fitInBox(bounds, boxAspect);
-  const heightInCm = boxHeightInCm(getGarmentSize(item), garment, boxAspect);
-  const scale = ((CANVAS_ENLARGE[category] ?? 1) * heightInCm) / (CANVAS_HEIGHT_CM * boxHeight);
+  const heightInCm = (CANVAS_ENLARGE[category] ?? 1) * getGarmentHeight(item, bounds);
+  const scale = heightInCm / (CANVAS_HEIGHT_CM * boxHeight * garment.height);
   return {
     scale,
     visibleWidth: boxWidth * garment.width * scale,
     visibleHeight: boxHeight * garment.height * scale,
+    belowHem: boxHeight * garment.height * scale * (1 - getHem(bounds)),
     visibleCenterOffsetX: boxWidth * garment.offsetX * scale,
     visibleCenterOffsetY: boxHeight * garment.offsetY * scale,
   };
 }
 
-/** The CSS transform that gives a closet card's photo the same scale as the other
- * cards of its category, with the garment in the middle. */
-export function getCardTransform(item: SizedItem, bounds: VisibleImageBounds): string {
+/** The CSS transform that centers the garment on its closet card, with the same margins
+ * as on every other card. */
+export function getCardTransform(
+  item: Pick<ClothingItem, 'category'>,
+  bounds: VisibleImageBounds,
+): string {
   const garment = fitInBox(bounds, CARD_ASPECT);
   const category = normalizeCategory(item.category);
-  const size = getGarmentSize(item);
-  const longest = CARD_LONGEST_CM[category];
-  let scale: number;
-  if (longest) {
-    // Short garments are shown a little larger than they are, so they stay easy to see.
-    const enlarge = (longest / size.height) ** 0.25;
-    scale = Math.min(
-      (CARD_FILL * enlarge * boxHeightInCm(size, garment, CARD_ASPECT)) / longest,
-      CARD_FILL / garment.height,
-      CARD_FILL / garment.width,
-    );
-  } else {
-    const side = CARD_SMALL_ITEM_FILL * (category === 'bags' ? Math.sqrt(size.width / 40) : 1);
-    scale = Math.min(side / garment.height, side / garment.width);
-  }
+  const isTop = ['tops', 'knitwear', 'jackets-coats', 'outerwear'].includes(category);
+  const isSmall = ['shoes', 'bags', 'accessories'].includes(category);
+  const fill = isTop ? CARD_TOP_FILL : isSmall ? CARD_SMALL_ITEM_FILL : CARD_FILL;
+  const scale = Math.min(
+    fill.height / garment.height,
+    fill.width / garment.width,
+    isTop ? Math.sqrt(CARD_TOP_AREA / (garment.height * garment.width)) : Infinity,
+  );
   return `scale(${scale}) translate(${-garment.offsetX * 100}%, ${-garment.offsetY * 100}%)`;
 }
