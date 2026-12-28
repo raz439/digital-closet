@@ -36,7 +36,9 @@ def answer_with(
 @pytest.fixture
 def requests(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, Any]]:
     output = io.BytesIO()
-    Image.new("RGB", (30, 40), "green").save(output, format="PNG")
+    shirt = Image.new("RGBA", (30, 40), (0, 0, 0, 0))
+    shirt.paste("green", (10, 10, 20, 30))
+    shirt.save(output, format="PNG")
     image = base64.b64encode(output.getvalue()).decode()
     return answer_with(monkeypatch, {"data": [{"b64_json": image}]}, 200)
 
@@ -75,6 +77,8 @@ def test_the_models_image_becomes_the_drafts_image(
 
     assert draft.warnings == []
     assert draft.image is not None and draft.image.size == (30, 40)
+    # Only the shirt is solid, so it does not cover other clothes in a look.
+    assert draft.image.getchannel("A").getbbox() == (10, 10, 20, 30)
     assert draft.cutout is garment.image
     assert f"catalog={settings.OPENROUTER_MODEL}/prompt-" in draft.model_version
     assert len(requests) == 1
@@ -90,6 +94,8 @@ def test_the_request_sent_to_openrouter(requests: list[dict[str, Any]]) -> None:
     assert sent["timeout"] == settings.OPENROUTER_TIMEOUT_SECONDS
     assert sent["json"]["model"] == settings.OPENROUTER_MODEL
     assert sent["json"]["aspect_ratio"] == "3:4"
+    assert sent["json"]["background"] == "transparent"
+    assert sent["json"]["output_format"] == "png"
     assert "Image 2" not in sent["json"]["prompt"]
     [image] = sent_images(sent)
     assert image.size == (1536, 768)
