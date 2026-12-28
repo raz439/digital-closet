@@ -58,10 +58,12 @@ export async function uploadPhoto(file: File): Promise<string> {
     return job_id;
   } catch (error) {
     if (error instanceof ApiError && error.status === 413) {
-      throw new Error('This photo is larger than 15 MB. Choose a smaller one.');
+      throw new Error('This photo is larger than 15 MB. Choose a smaller one.', { cause: error });
     }
     if (error instanceof ApiError && error.status === 422) {
-      throw new Error('This file is not a photo we can read. Use a JPEG, PNG or WebP photo.');
+      throw new Error('This file is not a photo we can read. Use a JPEG, PNG or WebP photo.', {
+        cause: error,
+      });
     }
     throw error;
   }
