@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
-import { ArrowDown, ArrowUp, Check, RotateCw, Save, Sparkles, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Check, RotateCw, Save, Sparkles, Undo2, X } from 'lucide-react';
 import {
   Category,
   ClothingItem,
@@ -152,6 +152,10 @@ export function OutfitBuilder({
     ),
   );
   const [activeCanvasId, setActiveCanvasId] = useState<string | null>(initialIds[0] ?? null);
+  // The look before each change, latest last, for the Undo button.
+  const [history, setHistory] = useState<
+    { selectedIds: string[]; layouts: Record<string, OutfitCanvasLayout> }[]
+  >([]);
   const [name, setName] = useState(existingOutfit?.name ?? '');
   const [occasion, setOccasion] = useState<Occasion>(existingOutfit?.occasion ?? 'casual');
   const [season, setSeason] = useState<Season>(() => {
@@ -162,12 +166,13 @@ export function OutfitBuilder({
   const [error, setError] = useState('');
   const canvasRef = useRef<HTMLDivElement>(null);
   const [canvasDimensions, setCanvasDimensions] = useState({ width: 0, height: 0 });
-  const dragRef = useRef<{ id: string; pointerId: number } | null>(null);
+  const dragRef = useRef<{ id: string; pointerId: number; recorded: boolean } | null>(null);
   const transformRef = useRef<
     | {
         kind: 'resize';
         id: string;
         pointerId: number;
+        recorded: boolean;
         centerX: number;
         centerY: number;
         startDistance: number;
@@ -177,6 +182,7 @@ export function OutfitBuilder({
         kind: 'rotate';
         id: string;
         pointerId: number;
+        recorded: boolean;
         centerX: number;
         centerY: number;
         startAngle: number;
@@ -185,7 +191,41 @@ export function OutfitBuilder({
     | null
   >(null);
 
+  const recordForUndo = () => setHistory((prev) => [...prev, { selectedIds, layouts }]);
+
+  /** One undo step per drag, resize or rotate: recorded on its first movement. */
+  const recordGestureOnce = (gesture: { recorded: boolean }) => {
+    if (gesture.recorded) return;
+    gesture.recorded = true;
+    recordForUndo();
+  };
+
+  const undo = () => {
+    const previous = history[history.length - 1];
+    if (!previous) return;
+    setSelectedIds(previous.selectedIds);
+    setLayouts(previous.layouts);
+    setHistory(history.slice(0, -1));
+    if (activeCanvasId && !previous.selectedIds.includes(activeCanvasId)) setActiveCanvasId(null);
+  };
+
+  // Runs after every render, so the shortcut always undoes from the current look.
+  useEffect(() => {
+    const undoOnShortcut = (event: KeyboardEvent) => {
+      // The physical key, so it also works with a Hebrew keyboard layout.
+      if (event.code !== 'KeyZ' || !(event.ctrlKey || event.metaKey)) return;
+      if (event.shiftKey || event.altKey) return;
+      // In a text field, Ctrl+Z undoes typing.
+      if (event.target instanceof HTMLInputElement) return;
+      event.preventDefault();
+      if (!dragRef.current && !transformRef.current) undo();
+    };
+    document.addEventListener('keydown', undoOnShortcut);
+    return () => document.removeEventListener('keydown', undoOnShortcut);
+  });
+
   const handleSelect = (item: ClothingItem) => {
+    recordForUndo();
     if (selectedIds.includes(item.id)) {
       setSelectedIds((prev) => prev.filter((id) => id !== item.id));
       setLayouts((prev) => {
@@ -288,6 +328,7 @@ export function OutfitBuilder({
   }, [selectedImagesKey]);
 
   const removeSelected = (itemId: string) => {
+    recordForUndo();
     setSelectedIds((prev) => prev.filter((id) => id !== itemId));
     setLayouts((prev) => {
       const next = { ...prev };
@@ -300,7 +341,7 @@ export function OutfitBuilder({
   const handlePointerDown = (event: ReactPointerEvent<HTMLButtonElement>, itemId: string) => {
     event.preventDefault();
     event.currentTarget.setPointerCapture(event.pointerId);
-    dragRef.current = { id: itemId, pointerId: event.pointerId };
+    dragRef.current = { id: itemId, pointerId: event.pointerId, recorded: false };
     setActiveCanvasId(itemId);
   };
 
@@ -308,6 +349,7 @@ export function OutfitBuilder({
     const drag = dragRef.current;
     const canvas = canvasRef.current;
     if (!drag || drag.pointerId !== event.pointerId || !canvas) return;
+    recordGestureOnce(drag);
 
     const bounds = canvas.getBoundingClientRect();
     const nextPosition = clampOutfitLayout({
@@ -341,6 +383,7 @@ export function OutfitBuilder({
       kind: 'resize',
       id: itemId,
       pointerId: event.pointerId,
+      recorded: false,
       centerX,
       centerY,
       startDistance: Math.max(1, Math.hypot(event.clientX - centerX, event.clientY - centerY)),
@@ -363,6 +406,7 @@ export function OutfitBuilder({
       kind: 'rotate',
       id: itemId,
       pointerId: event.pointerId,
+      recorded: false,
       centerX,
       centerY,
       startAngle: Math.atan2(event.clientY - centerY, event.clientX - centerX),
@@ -373,6 +417,7 @@ export function OutfitBuilder({
   const handleTransformMove = (event: ReactPointerEvent<HTMLButtonElement>) => {
     const interaction = transformRef.current;
     if (!interaction || interaction.pointerId !== event.pointerId) return;
+    recordGestureOnce(interaction);
 
     if (interaction.kind === 'resize') {
       const distance = Math.hypot(
@@ -409,6 +454,7 @@ export function OutfitBuilder({
   };
 
   const moveLayer = (itemId: string, direction: 'forward' | 'backward') => {
+    recordForUndo();
     setLayouts((prev) => {
       const normalized = normalizeLayerOrder(prev, selectedIds);
       const orderedIds = [...selectedIds].sort(
@@ -561,11 +607,23 @@ export function OutfitBuilder({
           <section className="order-1 flex flex-none flex-col border-b border-stone-100 bg-stone-50/40 p-4 pane:order-none pane:min-h-0 sm:p-5 lg:order-none lg:min-h-0 lg:border-b-0 lg:border-r">
             <div className="mb-4 flex items-center justify-between">
               <p className="text-[10px] uppercase tracking-[0.2em] text-stone-500">Your Look</p>
-              {selectedPieces.length > 0 && (
-                <p className="text-[9px] uppercase tracking-[0.1em] text-stone-300">
-                  Select · drag · resize
-                </p>
-              )}
+              <div className="flex items-center gap-4">
+                {selectedPieces.length > 0 && (
+                  <p className="hidden text-[9px] uppercase tracking-[0.1em] text-stone-300 sm:block">
+                    Select · drag · resize
+                  </p>
+                )}
+                <button
+                  type="button"
+                  onClick={undo}
+                  disabled={history.length === 0}
+                  title="Undo the last change (Ctrl+Z)"
+                  className="-my-2 flex items-center gap-1.5 py-2 text-[10px] uppercase tracking-[0.14em] text-stone-600 transition-colors hover:text-stone-900 disabled:cursor-not-allowed disabled:text-stone-300 touch:-my-3 touch:py-3"
+                >
+                  <Undo2 className="h-3.5 w-3.5" strokeWidth={1.5} />
+                  Undo
+                </button>
+              </div>
             </div>
 
             <div className="flex min-h-0 flex-1 items-center justify-center pane:[container-type:size] lg:[container-type:size]">
