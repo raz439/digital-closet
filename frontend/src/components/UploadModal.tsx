@@ -369,7 +369,7 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
     >
       <div className="absolute inset-0 bg-stone-900/20 backdrop-blur-sm" onClick={onClose} />
 
-      <div className="relative mx-4 max-h-[90vh] w-full max-w-xl overflow-y-auto bg-white shadow-xl">
+      <div className="relative mx-4 max-h-[90dvh] w-full max-w-xl overflow-y-auto bg-white shadow-xl">
         {/* Header */}
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-stone-100 bg-white px-7 py-5">
           <div>
@@ -735,7 +735,7 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
                   <button
                     type="button"
                     onClick={() => setStep('source')}
-                    className="absolute inset-0 flex items-center justify-center bg-stone-900/50 opacity-0 transition-opacity hover:opacity-100"
+                    className="absolute inset-0 flex items-center justify-center bg-stone-900/50 opacity-0 transition-opacity hover:opacity-100 touch:opacity-100"
                   >
                     <span className="text-[9px] tracking-wide text-white">Add Photo</span>
                   </button>

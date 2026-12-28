@@ -29,7 +29,10 @@ export function PhotoStatus({ photoDrafts: { photos, drafts }, onOpen }: PhotoSt
 
   return (
     // Always on the page, so screen readers announce each change of the text.
-    <div role="status" className="fixed bottom-5 right-5 z-40">
+    <div
+      role="status"
+      className="fixed bottom-4 right-4 z-40 max-w-[calc(100vw-2rem)] sm:bottom-5 sm:right-5"
+    >
       {text && (
         <button
           type="button"

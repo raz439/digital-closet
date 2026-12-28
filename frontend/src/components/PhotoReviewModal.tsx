@@ -47,7 +47,7 @@ export function PhotoReviewModal({ photoDrafts, onClose, onAddByHand }: PhotoRev
       >
         <div className="absolute inset-0 bg-stone-900/20 backdrop-blur-sm" onClick={onClose} />
 
-        <div className="relative mx-4 max-h-[90vh] w-full max-w-3xl overflow-y-auto bg-white shadow-xl">
+        <div className="relative mx-4 max-h-[90dvh] w-full max-w-3xl overflow-y-auto bg-white shadow-xl">
           <div className="sticky top-0 z-10 flex items-center justify-between border-b border-stone-100 bg-white px-7 py-5">
             <div>
               <h2 className="text-[13px] font-light uppercase tracking-[0.22em] text-stone-700">

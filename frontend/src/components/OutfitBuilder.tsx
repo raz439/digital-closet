@@ -454,7 +454,7 @@ export function OutfitBuilder({
 
       <div className="relative flex h-full w-full flex-col overflow-hidden bg-white">
         {/* Header */}
-        <div className="flex flex-shrink-0 items-center justify-between border-b border-stone-100 px-7 py-4">
+        <div className="flex flex-shrink-0 items-center justify-between border-b border-stone-100 px-4 py-4 sm:px-7">
           <div className="flex items-center gap-2.5">
             <Sparkles className="h-3.5 w-3.5 text-stone-400" strokeWidth={1.5} />
             <div>
@@ -472,9 +472,10 @@ export function OutfitBuilder({
           </button>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto lg:grid lg:grid-cols-[minmax(0,0.72fr)_minmax(420px,1fr)_minmax(230px,0.42fr)] lg:overflow-hidden">
+        {/* Phone: one column, canvas first. Tablet: closet beside the canvas, details below it. */}
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto pane:grid pane:grid-cols-[250px_minmax(0,1fr)] pane:grid-rows-[minmax(0,1fr)_auto] pane:overflow-hidden lg:grid lg:grid-cols-[minmax(0,0.72fr)_minmax(420px,1fr)_minmax(230px,0.42fr)] lg:grid-rows-1 lg:overflow-hidden">
           {/* Closet items */}
-          <section className="border-b border-stone-100 p-5 sm:p-7 lg:min-w-0 lg:overflow-y-auto lg:border-b-0 lg:border-r">
+          <section className="order-2 border-b border-stone-100 p-4 pane:order-none pane:row-span-2 pane:min-w-0 pane:overflow-y-auto pane:border-b-0 pane:border-r sm:p-5 lg:order-none lg:row-span-1 lg:min-w-0 lg:overflow-y-auto lg:border-b-0 lg:border-r lg:p-7">
             <div className="mb-5 flex items-end justify-between gap-4">
               <div>
                 <p className="text-[10px] uppercase tracking-[0.18em] text-stone-500">Wardrobe</p>
@@ -557,7 +558,7 @@ export function OutfitBuilder({
           </section>
 
           {/* Editorial look canvas */}
-          <section className="flex min-h-[660px] flex-col border-b border-stone-100 bg-stone-50/40 p-4 sm:p-5 lg:min-h-0 lg:border-b-0 lg:border-r">
+          <section className="order-1 flex flex-none flex-col border-b border-stone-100 bg-stone-50/40 p-4 pane:order-none pane:min-h-0 sm:p-5 lg:order-none lg:min-h-0 lg:border-b-0 lg:border-r">
             <div className="mb-4 flex items-center justify-between">
               <p className="text-[10px] uppercase tracking-[0.2em] text-stone-500">Your Look</p>
               {selectedPieces.length > 0 && (
@@ -567,13 +568,13 @@ export function OutfitBuilder({
               )}
             </div>
 
-            <div className="flex min-h-0 flex-1 items-center justify-center">
+            <div className="flex min-h-0 flex-1 items-center justify-center pane:[container-type:size] lg:[container-type:size]">
               <div
                 ref={canvasRef}
                 onPointerDown={(event) => {
                   if (event.target === event.currentTarget) setActiveCanvasId(null);
                 }}
-                className="relative aspect-[3/4] w-full max-w-[760px] flex-none touch-none overflow-hidden border border-stone-100 bg-white shadow-[0_18px_50px_rgba(87,83,78,0.05)] lg:h-full lg:max-h-full lg:w-auto lg:max-w-full"
+                className="relative aspect-[3/4] w-[min(100%,max(260px,75dvh-9rem))] flex-none overflow-hidden border border-stone-100 bg-white shadow-[0_18px_50px_rgba(87,83,78,0.05)] pane:w-[min(100cqw,75cqh)] lg:w-[min(100cqw,75cqh)]"
               >
                 {selectedPieces.length === 0 ? (
                   <div className="absolute inset-0 flex items-center justify-center px-10 text-center">
@@ -719,7 +720,7 @@ export function OutfitBuilder({
                                     onPointerUp={handleTransformEnd}
                                     onPointerCancel={handleTransformEnd}
                                     aria-label={`Resize ${item.name}`}
-                                    className={`pointer-events-auto absolute z-20 h-3 w-3 touch-none rounded-full border border-stone-500 bg-white shadow-sm ${position}`}
+                                    className={`pointer-events-auto absolute z-20 h-3 w-3 touch-none rounded-full border border-stone-500 bg-white shadow-sm touch:h-5 touch:w-5 ${position}`}
                                     style={{ cursor }}
                                   />
                                 ))}
@@ -789,8 +790,8 @@ export function OutfitBuilder({
           </section>
 
           {/* Look details */}
-          <section className="flex min-h-[430px] flex-col lg:min-h-0">
-            <div className="flex-1 space-y-5 p-5 sm:p-7 lg:overflow-y-auto">
+          <section className="order-3 flex flex-col pane:order-none lg:order-none lg:min-h-0">
+            <div className="flex-1 space-y-5 p-4 sm:p-5 lg:overflow-y-auto lg:p-7">
               <div>
                 <p className="text-[10px] uppercase tracking-[0.2em] text-stone-500">
                   Look Details
@@ -798,49 +799,51 @@ export function OutfitBuilder({
                 <p className="mt-1 text-[10px] text-stone-300">Give your edit a finishing touch</p>
               </div>
 
-              <div>
-                <label className="mb-1.5 block text-[10px] uppercase tracking-[0.16em] text-stone-400">
-                  Look Name{' '}
-                  <span className="normal-case tracking-normal text-stone-300">optional</span>
-                </label>
-                <input
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="e.g. Autumn Sunday"
-                  className="w-full border-0 border-b border-stone-200 bg-transparent py-2 text-[12px] text-stone-700 placeholder-stone-300 focus:border-stone-500 focus:outline-none"
-                />
-              </div>
-              <div>
-                <label className="mb-1.5 block text-[10px] uppercase tracking-[0.16em] text-stone-400">
-                  Occasion{' '}
-                  <span className="normal-case tracking-normal text-stone-300">optional</span>
-                </label>
-                <SelectDropdown
-                  value={occasion}
-                  onChange={(value) => setOccasion(value as Occasion)}
-                  options={OCCASION_OPTIONS.map((option) => ({ value: option, label: option }))}
-                  ariaLabel="Occasion"
-                  capitalizeOptions
-                  className="w-full text-[12px]"
-                />
-              </div>
-              <div>
-                <label className="mb-1.5 block text-[10px] uppercase tracking-[0.16em] text-stone-400">
-                  Season{' '}
-                  <span className="normal-case tracking-normal text-stone-300">optional</span>
-                </label>
-                <SelectDropdown
-                  value={season}
-                  onChange={(value) => setSeason(value as Season)}
-                  options={SEASON_OPTIONS.map((option) => ({ value: option, label: option }))}
-                  ariaLabel="Season"
-                  capitalizeOptions
-                  className="w-full text-[12px]"
-                />
+              <div className="space-y-5 pane:grid pane:grid-cols-3 pane:items-end pane:gap-5 pane:space-y-0 lg:block lg:space-y-5">
+                <div>
+                  <label className="mb-1.5 block text-[10px] uppercase tracking-[0.16em] text-stone-400">
+                    Look Name{' '}
+                    <span className="normal-case tracking-normal text-stone-300">optional</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="e.g. Autumn Sunday"
+                    className="w-full border-0 border-b border-stone-200 bg-transparent py-2 text-[12px] text-stone-700 placeholder-stone-300 focus:border-stone-500 focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-[10px] uppercase tracking-[0.16em] text-stone-400">
+                    Occasion{' '}
+                    <span className="normal-case tracking-normal text-stone-300">optional</span>
+                  </label>
+                  <SelectDropdown
+                    value={occasion}
+                    onChange={(value) => setOccasion(value as Occasion)}
+                    options={OCCASION_OPTIONS.map((option) => ({ value: option, label: option }))}
+                    ariaLabel="Occasion"
+                    capitalizeOptions
+                    className="w-full text-[12px]"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-[10px] uppercase tracking-[0.16em] text-stone-400">
+                    Season{' '}
+                    <span className="normal-case tracking-normal text-stone-300">optional</span>
+                  </label>
+                  <SelectDropdown
+                    value={season}
+                    onChange={(value) => setSeason(value as Season)}
+                    options={SEASON_OPTIONS.map((option) => ({ value: option, label: option }))}
+                    ariaLabel="Season"
+                    capitalizeOptions
+                    className="w-full text-[12px]"
+                  />
+                </div>
               </div>
 
-              <div className="border-t border-stone-100 pt-5">
+              <div className="border-t border-stone-100 pt-5 pane:hidden lg:block">
                 <p className="text-[10px] tracking-[0.1em] text-stone-400">
                   {selectedPieces.length} piece{selectedPieces.length !== 1 ? 's' : ''} selected
                 </p>
@@ -851,7 +854,7 @@ export function OutfitBuilder({
             </div>
 
             {/* Save */}
-            <div className="border-t border-stone-100 p-5 sm:px-7">
+            <div className="border-t border-stone-100 p-4 sm:p-5 lg:px-7">
               {error && <p className="mb-2 text-[10px] text-rose-500">{error}</p>}
               <button
                 onClick={handleSave}

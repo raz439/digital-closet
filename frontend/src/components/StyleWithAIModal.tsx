@@ -266,7 +266,7 @@ export function StyleWithAIModal({
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div className="relative flex max-h-[94vh] w-full max-w-6xl flex-col overflow-hidden bg-[#fffefa] shadow-2xl">
+      <div className="relative flex max-h-[94dvh] w-full max-w-6xl flex-col overflow-hidden bg-[#fffefa] shadow-2xl">
         <button
           type="button"
           onClick={onClose}
@@ -362,7 +362,7 @@ export function StyleWithAIModal({
           </section>
 
           <section className="pt-7">
-            <div className="mb-6 flex items-end justify-between gap-4">
+            <div className="mb-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-end sm:gap-4">
               <div>
                 <h3 className="text-[11px] uppercase tracking-[0.2em] text-stone-700">
                   Suggested Looks

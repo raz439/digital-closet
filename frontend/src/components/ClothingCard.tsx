@@ -63,7 +63,7 @@ export function ClothingCard({
                 e.stopPropagation();
                 onDelete(item.id);
               }}
-              className="flex h-7 w-7 items-center justify-center rounded-full bg-white/90 opacity-0 backdrop-blur-sm transition-all duration-200 hover:bg-white group-hover:opacity-100"
+              className="flex h-7 w-7 items-center justify-center rounded-full bg-white/90 opacity-0 backdrop-blur-sm transition-all duration-200 hover:bg-white group-hover:opacity-100 touch:h-9 touch:w-9 touch:opacity-100"
             >
               <Trash2
                 className="h-3 w-3 text-stone-400 transition-colors hover:text-rose-400"
@@ -75,7 +75,7 @@ export function ClothingCard({
                 e.stopPropagation();
                 onToggleFavorite(item.id, item.favorite);
               }}
-              className={`flex h-7 w-7 items-center justify-center rounded-full bg-white/90 backdrop-blur-sm transition-all duration-200 hover:bg-white ${item.favorite ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}
+              className={`flex h-7 w-7 items-center justify-center rounded-full bg-white/90 backdrop-blur-sm transition-all duration-200 hover:bg-white touch:h-9 touch:w-9 ${item.favorite ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 touch:opacity-100'}`}
             >
               <Heart
                 className={`h-3 w-3 transition-colors ${item.favorite ? 'fill-rose-400 text-rose-400' : 'text-stone-400'}`}

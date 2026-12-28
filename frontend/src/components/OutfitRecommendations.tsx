@@ -270,7 +270,7 @@ export function OutfitRecommendations({
       );
     }
     return (
-      <div className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 3xl:grid-cols-5">
         {ideas.map((outfit, index) => {
           const key = `${prefix}-${getItemsFromRecommendation(outfit)
             .map((item) => item.id)
@@ -297,7 +297,7 @@ export function OutfitRecommendations({
 
   return (
     <div className="space-y-16 pb-12">
-      <section className="rounded-sm bg-[#F3EFE8] px-6 py-9 sm:px-10 sm:py-11">
+      <section className="rounded-sm bg-[#F3EFE8] px-5 py-8 sm:px-10 sm:py-11">
         <div className="max-w-3xl">
           <div className="flex items-center gap-2.5">
             <Sparkles className="h-4 w-4 text-stone-500" strokeWidth={1.4} />
@@ -348,7 +348,7 @@ export function OutfitRecommendations({
       </section>
 
       <section className="border-t border-stone-100 pt-12">
-        <div className="mb-8 flex items-end justify-between">
+        <div className="mb-8 flex items-end justify-between gap-4">
           <div>
             <h2 className="text-[13px] font-light uppercase tracking-[0.2em] text-stone-700">
               Ideas for You
@@ -363,7 +363,7 @@ export function OutfitRecommendations({
             title="Refresh ideas"
             aria-label="Refresh ideas"
             disabled={generalPool.length <= 6}
-            className="flex items-center gap-1.5 text-[9px] uppercase tracking-[0.13em] text-stone-400 transition-colors hover:text-stone-700 disabled:opacity-30"
+            className="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-[9px] uppercase tracking-[0.13em] text-stone-400 transition-colors hover:text-stone-700 disabled:opacity-30"
           >
             <RefreshCw className="h-3 w-3" strokeWidth={1.5} />
             Refresh Ideas
@@ -378,7 +378,7 @@ export function OutfitRecommendations({
             if (event.target === event.currentTarget) setPreview(null);
           }}
         >
-          <div className="relative flex max-h-full w-full max-w-5xl flex-col overflow-hidden bg-white shadow-2xl md:flex-row">
+          <div className="relative flex max-h-full w-full max-w-5xl flex-col overflow-y-auto bg-white shadow-2xl md:flex-row">
             <button
               type="button"
               onClick={() => setPreview(null)}
@@ -387,10 +387,10 @@ export function OutfitRecommendations({
             >
               <X className="h-4 w-4" strokeWidth={1.5} />
             </button>
-            <div className="relative mx-auto aspect-[3/4] min-h-0 w-full max-w-[620px] flex-1 overflow-hidden bg-stone-50/40 md:h-[min(82vh,820px)] md:w-auto">
+            <div className="relative mx-auto aspect-[3/4] w-[min(100%,45dvh)] flex-none overflow-hidden bg-stone-50/40 md:w-[min(100vw-21rem,61dvh,615px)]">
               <LookbookComposition pieces={preview.pieces} />
             </div>
-            <div className="flex w-full flex-col justify-end border-t border-stone-100 p-7 md:w-64 md:border-l md:border-t-0 md:p-8">
+            <div className="flex w-full flex-col justify-end border-t border-stone-100 p-5 sm:p-7 md:w-64 md:flex-none md:border-l md:border-t-0 md:p-8">
               <h2 className="text-lg font-light tracking-[0.08em] text-stone-700">
                 {getLookLabel(preview.outfit, preview.context)}
               </h2>
