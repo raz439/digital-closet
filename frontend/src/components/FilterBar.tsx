@@ -18,9 +18,13 @@ export interface Filters {
   search: string;
 }
 
+export type SortOrder = 'newest' | 'oldest' | 'name';
+
 interface FilterBarProps {
   filters: Filters;
   onChange: (filters: Filters) => void;
+  sort: SortOrder;
+  onSortChange: (sort: SortOrder) => void;
 }
 
 const categories: { value: Category | 'all'; label: string }[] = [
@@ -54,7 +58,13 @@ const seasons: { value: Season | 'all'; label: string }[] = [
   { value: 'all year', label: 'All Year' },
 ];
 
-export function FilterBar({ filters, onChange }: FilterBarProps) {
+const sortOrders: { value: SortOrder; label: string }[] = [
+  { value: 'newest', label: 'Newest First' },
+  { value: 'oldest', label: 'Oldest First' },
+  { value: 'name', label: 'Name A–Z' },
+];
+
+export function FilterBar({ filters, onChange, sort, onSortChange }: FilterBarProps) {
   const typeOptions = filters.category === 'all' ? [] : getTypeOptions(filters.category);
 
   const handleCategoryChange = (category: Category | 'all') => {
@@ -138,6 +148,17 @@ export function FilterBar({ filters, onChange }: FilterBarProps) {
           onChange={(season) => onChange({ ...filters, season: season as Season | 'all' })}
           options={seasons}
           ariaLabel="Filter by season"
+          className="text-[10px] uppercase tracking-[0.12em]"
+        />
+
+        <div className="hidden h-3 w-px bg-stone-200 sm:block" />
+
+        {/* Sort */}
+        <SelectDropdown
+          value={sort}
+          onChange={(value) => onSortChange(value as SortOrder)}
+          options={sortOrders}
+          ariaLabel="Sort pieces"
           className="text-[10px] uppercase tracking-[0.12em]"
         />
 

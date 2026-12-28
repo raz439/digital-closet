@@ -235,3 +235,51 @@ test('the screens fit a small phone without sideways scrolling', async ({ page }
   await page.getByRole('button', { name: 'Log out' }).click();
   await expect(page.getByRole('button', { name: 'Log in' })).toBeVisible();
 });
+
+test('the closet can be sorted', async ({ page }) => {
+  await page.route(
+    (url) => url.hostname !== '127.0.0.1',
+    (route) => route.abort(),
+  );
+  await page.route('**/api/v1/users/me', (route) =>
+    route.fulfill({
+      json: { id: 'test-user', email: 'test@example.com', full_name: null, is_superuser: false },
+    }),
+  );
+  for (const path of ['outfits', 'calendar', 'drafts']) {
+    await page.route(`**/api/v1/${path}/**`, (route) =>
+      route.fulfill({ json: { data: [], count: 0 } }),
+    );
+  }
+  // The backend answers newest first.
+  const items = ['Coat 2', 'Blouse', 'Coat 1'].map((name, index) => ({
+    id: `item-${index}`,
+    name,
+    category: 'tops',
+    type: 'T-Shirt',
+    colors: ['white'],
+    styles: ['casual'],
+    seasons: ['summer'],
+    details: {},
+    favorite: false,
+    brand: null,
+    notes: null,
+    created_at: `2026-12-2${5 - index}T10:00:00Z`,
+    image_urls: {},
+  }));
+  await page.route('**/api/v1/items/**', (route) =>
+    route.fulfill({ json: { data: items, count: items.length } }),
+  );
+  await page.goto('/');
+  await page.evaluate(() => localStorage.setItem('armoire_access_token', 'test-token'));
+  await page.reload();
+
+  const names = page.getByText(/^(Coat \d|Blouse)$/);
+  await expect(names).toHaveText(['Coat 2', 'Blouse', 'Coat 1']);
+  await page.getByRole('button', { name: 'Sort pieces' }).click();
+  await page.getByRole('option', { name: 'Oldest First' }).click();
+  await expect(names).toHaveText(['Coat 1', 'Blouse', 'Coat 2']);
+  await page.getByRole('button', { name: 'Sort pieces' }).click();
+  await page.getByRole('option', { name: 'Name A–Z' }).click();
+  await expect(names).toHaveText(['Blouse', 'Coat 1', 'Coat 2']);
+});
