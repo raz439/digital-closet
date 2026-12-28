@@ -87,4 +87,4 @@ Do not create a speculative second shoe when only one is documented.
 
 ### Shoe-Specific Validation
 
-Verify pair count, authentic geometry, correct sole and heel dimensions, realistic perspective, original construction details, and a pure white background.
+Verify pair count, authentic geometry, correct sole and heel dimensions, realistic perspective, original construction details, and a fully transparent background.
