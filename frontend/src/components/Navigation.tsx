@@ -1,7 +1,7 @@
 import { Shirt, Layers, Plus } from 'lucide-react';
 import { UserMenu } from './UserMenu';
 
-export type View = 'closet' | 'outfits' | 'settings';
+export type View = 'closet' | 'outfits' | 'archive' | 'settings';
 
 interface NavigationProps {
   activeView: View;
@@ -60,10 +60,7 @@ export function Navigation({ activeView, onViewChange, onUploadClick }: Navigati
               Add<span className="hidden sm:inline"> Piece</span>
             </span>
           </button>
-          <UserMenu
-            settingsOpen={activeView === 'settings'}
-            onOpenSettings={() => onViewChange('settings')}
-          />
+          <UserMenu activeView={activeView} onViewChange={onViewChange} />
         </div>
       </div>
     </header>

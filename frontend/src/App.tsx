@@ -116,7 +116,6 @@ export default function App() {
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
   const [sortOrder, setSortOrder] = useState<SortOrder>('newest');
   const [favoritesOnly, setFavoritesOnly] = useState(false);
-  const [showArchive, setShowArchive] = useState(false);
   const [showUpload, setShowUpload] = useState(false);
   const [showPhotoReview, setShowPhotoReview] = useState(false);
   const photoDrafts = usePhotoDrafts((item) =>
@@ -216,7 +215,13 @@ export default function App() {
 
   // Looks and the calendar use all items; suggestions use only the active ones.
   const activeItems = useMemo(() => items.filter((item) => !item.archived), [items]);
+  const showArchive = view === 'archive';
   const closetItems = showArchive ? items.filter((item) => item.archived) : activeItems;
+
+  const pendingDeleteItem = items.find((item) => item.id === pendingDeleteId);
+  const pendingDeleteLookCount = outfits.filter((outfit) =>
+    outfit.outfit_items?.some((outfitItem) => outfitItem.clothing_item_id === pendingDeleteId),
+  ).length;
 
   const filteredItems = closetItems.filter((item) => {
     if (favoritesOnly && !item.favorite) return false;
@@ -536,7 +541,7 @@ export default function App() {
         <main className="mx-auto max-w-6xl px-4 pb-24 pt-24 sm:px-6 2xl:max-w-[86vw]">
           {/* Page header */}
           <div className="mb-8">
-            {view === 'closet' ? (
+            {view === 'closet' || showArchive ? (
               <div className="flex items-end justify-between">
                 <div>
                   <h1 className="mb-1 text-2xl font-light tracking-wide text-stone-800">
@@ -568,16 +573,6 @@ export default function App() {
                     >
                       ♡ Favorites
                     </button>
-                    <button
-                      type="button"
-                      aria-pressed={showArchive}
-                      onClick={() => setShowArchive((current) => !current)}
-                      className={`ml-4 uppercase tracking-[0.14em] transition-colors ${
-                        showArchive ? 'text-stone-700' : 'text-stone-400 hover:text-stone-600'
-                      }`}
-                    >
-                      {showArchive ? '← Back to closet' : 'Archive'}
-                    </button>
                   </p>
                 </div>
               </div>
@@ -602,7 +597,7 @@ export default function App() {
           </div>
 
           {/* Closet view */}
-          {view === 'closet' && (
+          {(view === 'closet' || showArchive) && (
             <>
               <div className="mb-8 border-b border-stone-100 pb-6">
                 <FilterBar
@@ -699,9 +694,9 @@ export default function App() {
             setDetailsItem(null);
             handleEditItem(item);
           }}
-          onSetArchived={(item, archived) => {
+          onRestore={(item) => {
             setDetailsItem(null);
-            void handleSetArchived(item.id, archived);
+            void handleSetArchived(item.id, false);
           }}
           onStyleWithAI={(item) => {
             setDetailsItem(null);
@@ -758,37 +753,52 @@ export default function App() {
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-sm bg-white p-7 shadow-2xl">
-            <p className="text-[12px] leading-relaxed text-stone-600">
-              Are you sure you want to delete this item?
-              {(() => {
-                const lookCount = outfits.filter((outfit) =>
-                  outfit.outfit_items?.some(
-                    (outfitItem) => outfitItem.clothing_item_id === pendingDeleteId,
-                  ),
-                ).length;
-                return lookCount > 0
-                  ? ` It will also be removed from ${lookCount} saved look${lookCount === 1 ? '' : 's'}.`
-                  : '';
-              })()}
+          <div className="w-full max-w-md bg-white p-7 shadow-2xl">
+            <p className="text-[13px] text-stone-800">
+              {pendingDeleteItem?.archived
+                ? 'Are you sure you want to delete this item?'
+                : 'Archive this item or delete it?'}
             </p>
-            <div className="mt-7 flex justify-end gap-3">
-              <button
-                type="button"
-                onClick={() => setPendingDeleteId(null)}
-                className="px-4 py-2 text-[10px] uppercase tracking-[0.14em] text-stone-400 transition-colors hover:text-stone-700"
-              >
-                Cancel
-              </button>
+            {!pendingDeleteItem?.archived && (
+              <p className="mt-3 text-[12px] leading-relaxed text-stone-600">
+                In the archive it stays in your looks, and you can restore it at any time.
+              </p>
+            )}
+            <p className="mt-3 text-[12px] leading-relaxed text-stone-600">
+              Deleting is permanent
+              {pendingDeleteLookCount > 0 &&
+                ` and removes it from ${pendingDeleteLookCount} saved look${pendingDeleteLookCount === 1 ? '' : 's'}`}
+              .
+            </p>
+            <div className="mt-7 flex flex-col gap-2 sm:flex-row-reverse sm:items-center">
+              {!pendingDeleteItem?.archived && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    void handleSetArchived(pendingDeleteId, true);
+                    setPendingDeleteId(null);
+                  }}
+                  className="whitespace-nowrap border border-stone-800 bg-stone-800 px-4 py-3 text-[10px] uppercase tracking-[0.14em] text-white transition-colors hover:bg-stone-700 sm:py-2"
+                >
+                  Move to archive
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => {
                   handleDelete(pendingDeleteId);
                   setPendingDeleteId(null);
                 }}
-                className="bg-stone-800 px-5 py-2 text-[10px] uppercase tracking-[0.14em] text-white transition-colors hover:bg-stone-700"
+                className="whitespace-nowrap border border-rose-300 px-4 py-3 text-[10px] uppercase tracking-[0.14em] text-rose-700 transition-colors hover:border-rose-500 sm:py-2"
               >
-                Delete
+                Delete for good
+              </button>
+              <button
+                type="button"
+                onClick={() => setPendingDeleteId(null)}
+                className="px-4 py-3 text-[10px] uppercase tracking-[0.14em] text-stone-400 transition-colors hover:text-stone-700 sm:mr-auto sm:py-2 sm:pl-0"
+              >
+                Cancel
               </button>
             </div>
           </div>

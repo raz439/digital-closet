@@ -51,7 +51,7 @@ export function ClosetGrid({
           Nothing in the archive
         </p>
         <p className="max-w-[260px] text-[11px] leading-relaxed text-stone-400">
-          Open a piece and choose Move to archive to put it away without deleting it
+          When you delete a piece, you can choose to move it here instead
         </p>
       </div>
     );

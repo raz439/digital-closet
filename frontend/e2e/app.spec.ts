@@ -420,7 +420,7 @@ test('an archived piece leaves the closet and can be restored', async ({ page })
   await page.evaluate(() => localStorage.setItem('armoire_access_token', 'test-token'));
   await page.reload();
 
-  await page.getByText('White tee').click();
+  await page.getByRole('button', { name: 'Delete White tee' }).click();
   await page.getByRole('button', { name: 'Move to archive' }).click();
   await expect(page.getByText('White tee')).toBeHidden();
 
@@ -433,9 +433,10 @@ test('an archived piece leaves the closet and can be restored', async ({ page })
   await expect(page.getByText('White tee')).toBeHidden();
   await page.reload();
 
+  await page.getByRole('button', { name: 'Account', exact: true }).click();
   await page.getByRole('button', { name: 'Archive', exact: true }).click();
   await page.getByRole('button', { name: 'Restore White tee' }).click();
   await expect(page.getByText('Nothing in the archive')).toBeVisible();
-  await page.getByRole('button', { name: 'Back to closet' }).click();
+  await page.getByRole('button', { name: 'Pieces', exact: true }).click();
   await expect(page.getByText('White tee')).toBeVisible();
 });

@@ -74,6 +74,7 @@ export function ClothingCard({
               </button>
             )}
             <button
+              aria-label={`Delete ${item.name}`}
               onClick={(e) => {
                 e.stopPropagation();
                 onDelete(item.id);
