@@ -28,6 +28,7 @@ export interface ServerItem {
   seasons: string[];
   details: Record<string, string>;
   favorite: boolean;
+  archived: boolean;
   brand: string | null;
   notes: string | null;
   created_at: string;
@@ -56,6 +57,7 @@ export function toServer(item: Omit<ClothingItem, 'id' | 'created_at'>) {
     seasons: [...new Set(asList(clean.season))],
     details: clean.sub_category ? details : {},
     favorite: clean.favorite,
+    archived: clean.archived ?? false,
     brand: clean.brand?.trim() || null,
     notes: clean.notes?.trim() || null,
   };
@@ -75,6 +77,7 @@ export function fromServer(item: ServerItem): ClothingItem {
     season: item.seasons as Season[],
     ...item.details,
     favorite: item.favorite,
+    archived: item.archived,
     brand: item.brand ?? '',
     notes: item.notes ?? '',
     created_at: item.created_at,
@@ -130,6 +133,10 @@ export async function updateItem(item: ClothingItem): Promise<ClothingItem> {
 
 export async function setFavorite(id: string, favorite: boolean): Promise<void> {
   await apiRequest(`/items/${id}`, { method: 'PATCH', json: { favorite } });
+}
+
+export async function setArchived(id: string, archived: boolean): Promise<void> {
+  await apiRequest(`/items/${id}`, { method: 'PATCH', json: { archived } });
 }
 
 export async function deleteItem(id: string): Promise<void> {

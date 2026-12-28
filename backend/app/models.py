@@ -360,6 +360,11 @@ class ClothingItem(SQLModel, table=True):
         default=False,
         sa_column=Column(Boolean(), nullable=False, server_default=false()),
     )
+    # Archived items leave the closet but stay in saved looks and the calendar.
+    archived: bool = Field(
+        default=False,
+        sa_column=Column(Boolean(), nullable=False, server_default=false()),
+    )
     brand: str | None = Field(default=None, sa_column=Column(Text(), nullable=True))
     notes: str | None = Field(default=None, sa_column=Column(Text(), nullable=True))
     image_paths: dict[str, Any] = Field(
@@ -402,6 +407,7 @@ class ClothingItemCreate(SQLModel):
     seasons: list[TaxonomyValue] = Field(default_factory=list, max_length=20)
     details: dict[str, TaxonomyValue] = Field(default_factory=dict, max_length=20)
     favorite: bool = False
+    archived: bool = False
     brand: ItemText | None = None
     notes: ItemText | None = None
 
@@ -424,6 +430,7 @@ class ClothingItemUpdate(SQLModel):
         dict[str, TaxonomyValue] | None, BeforeValidator(reject_null)
     ] = Field(default=None, max_length=20)
     favorite: Annotated[bool | None, BeforeValidator(reject_null)] = None
+    archived: Annotated[bool | None, BeforeValidator(reject_null)] = None
     brand: ItemText | None = None
     notes: ItemText | None = None
 
@@ -438,6 +445,7 @@ class ClothingItemPublic(SQLModel):
     seasons: list[str]
     details: dict[str, Any]
     favorite: bool
+    archived: bool
     brand: str | None
     notes: str | None
     created_at: datetime

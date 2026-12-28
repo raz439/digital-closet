@@ -46,6 +46,7 @@ An item:
   "seasons": ["summer"],
   "details": {"fit": "slim"},
   "favorite": false,
+  "archived": false,
   "brand": null,
   "notes": null,
   "created_at": "2026-12-17T08:53:56Z",
@@ -68,6 +69,7 @@ fields.
 | `category`, `type` | Exact value |
 | `color`, `style`, `season` | The item's list contains this value |
 | `favorite` | `true` or `false` |
+| `archived` | `true` or `false`; without it, archived items are listed too |
 | `q` | Text in the name, brand or notes, any letter case |
 | `sort` | `newest` (default), `oldest` or `name` |
 | `skip`, `limit` | Paging: skip this many, then return up to `limit` (1-100, default 100). `count` is the total before paging |

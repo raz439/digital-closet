@@ -111,6 +111,7 @@ def test_database_defaults(item_db: Session, owner: User) -> None:
     assert all(row[field] == [] for field in ARRAY_FIELDS)
     assert all(row[field] == {} for field in JSON_FIELDS)
     assert row["favorite"] is False
+    assert row["archived"] is False
     assert all(
         row[field] is None for field in ("type", "brand", "notes", "source_draft_id")
     )
@@ -156,6 +157,7 @@ def test_independent_defaults_and_multiple_manual_items(
             *ARRAY_FIELDS,
             *JSON_FIELDS,
             "favorite",
+            "archived",
             "created_at",
             "updated_at",
         )
@@ -171,6 +173,7 @@ def test_required_columns(
         **dict.fromkeys(ARRAY_FIELDS, "{}"),
         **dict.fromkeys(JSON_FIELDS, "{}"),
         "favorite": False,
+        "archived": False,
         "created_at": now,
         "updated_at": now,
     }
@@ -498,6 +501,7 @@ def test_database_schema_contract(item_db: Session) -> None:
         "seasons": ARRAY,
         "details": JSONB,
         "favorite": Boolean,
+        "archived": Boolean,
         "brand": Text,
         "notes": Text,
         "image_paths": JSONB,

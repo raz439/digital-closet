@@ -536,7 +536,10 @@ export function OutfitBuilder({
             <div className="min-w-0 space-y-8">
               {WARDROBE_CATEGORIES.map((category) => {
                 const categoryItems = allItems.filter(
-                  (item) => normalizeCategory(item.category) === category.value,
+                  (item) =>
+                    normalizeCategory(item.category) === category.value &&
+                    // An archived piece is offered only in a look that already has it.
+                    (!item.archived || initialIds.includes(item.id)),
                 );
                 if (categoryItems.length === 0) return null;
 

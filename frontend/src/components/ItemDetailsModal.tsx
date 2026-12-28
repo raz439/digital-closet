@@ -20,6 +20,7 @@ interface ItemDetailsModalProps {
   item: ClothingItem;
   onClose: () => void;
   onEdit: (item: ClothingItem) => void;
+  onSetArchived: (item: ClothingItem, archived: boolean) => void;
   onStyleWithAI: (item: ClothingItem) => void;
   onStyle: (item: ClothingItem) => void;
 }
@@ -45,6 +46,7 @@ export function ItemDetailsModal({
   item: storedItem,
   onClose,
   onEdit,
+  onSetArchived,
   onStyleWithAI,
   onStyle,
 }: ItemDetailsModalProps) {
@@ -156,19 +158,32 @@ export function ItemDetailsModal({
             >
               EDIT ITEM
             </button>
+            {!item.archived && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => onStyle(item)}
+                  className="whitespace-nowrap border border-stone-800 bg-stone-800 px-2 py-3 text-[10px] tracking-[0.1em] text-white transition-colors hover:bg-stone-700 sm:py-2.5 sm:text-[8px]"
+                >
+                  STYLE THIS ITEM
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onStyleWithAI(item)}
+                  className="whitespace-nowrap border border-stone-800 bg-stone-800 px-2 py-3 text-[10px] tracking-[0.1em] text-white transition-colors hover:bg-stone-700 sm:py-2.5 sm:text-[8px]"
+                >
+                  STYLE WITH AI
+                </button>
+              </>
+            )}
             <button
               type="button"
-              onClick={() => onStyle(item)}
-              className="whitespace-nowrap border border-stone-800 bg-stone-800 px-2 py-3 text-[10px] tracking-[0.1em] text-white transition-colors hover:bg-stone-700 sm:py-2.5 sm:text-[8px]"
+              onClick={() => onSetArchived(item, !item.archived)}
+              className={`whitespace-nowrap border border-stone-300 px-2 py-3 text-[10px] tracking-[0.1em] text-stone-600 transition-colors hover:border-stone-500 hover:text-stone-800 sm:py-2.5 sm:text-[8px] ${
+                item.archived ? 'sm:col-span-2' : 'sm:col-span-3'
+              }`}
             >
-              STYLE THIS ITEM
-            </button>
-            <button
-              type="button"
-              onClick={() => onStyleWithAI(item)}
-              className="whitespace-nowrap border border-stone-800 bg-stone-800 px-2 py-3 text-[10px] tracking-[0.1em] text-white transition-colors hover:bg-stone-700 sm:py-2.5 sm:text-[8px]"
-            >
-              STYLE WITH AI
+              {item.archived ? 'RESTORE TO CLOSET' : 'MOVE TO ARCHIVE'}
             </button>
           </div>
         </div>

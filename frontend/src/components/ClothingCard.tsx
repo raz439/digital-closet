@@ -1,4 +1,4 @@
-import { Heart, Trash2, ImagePlus } from 'lucide-react';
+import { ArchiveRestore, Heart, Trash2, ImagePlus } from 'lucide-react';
 import { ClothingItem } from '../lib/wardrobe';
 import { useResolvedImageUrl } from '../lib/imageStorage';
 
@@ -6,6 +6,7 @@ interface ClothingCardProps {
   item: ClothingItem;
   onToggleFavorite: (id: string, current: boolean) => void;
   onDelete: (id: string) => void;
+  onRestore?: (id: string) => void;
   onViewDetails?: (item: ClothingItem) => void;
   selectable?: boolean;
   selected?: boolean;
@@ -16,6 +17,7 @@ export function ClothingCard({
   item,
   onToggleFavorite,
   onDelete,
+  onRestore,
   onViewDetails,
   selectable,
   selected,
@@ -58,6 +60,19 @@ export function ClothingCard({
         {/* Hover actions */}
         {!selectable && (
           <div className="absolute bottom-0 left-0 right-0 flex items-center justify-end gap-1.5 p-2">
+            {onRestore && (
+              <button
+                aria-label={`Restore ${item.name}`}
+                title="Restore to closet"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onRestore(item.id);
+                }}
+                className="flex h-7 w-7 items-center justify-center rounded-full bg-white/90 text-stone-400 backdrop-blur-sm transition-colors duration-200 hover:bg-white hover:text-stone-700 touch:h-9 touch:w-9"
+              >
+                <ArchiveRestore className="h-3 w-3" strokeWidth={1.5} />
+              </button>
+            )}
             <button
               onClick={(e) => {
                 e.stopPropagation();

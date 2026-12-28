@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import {
   ClothingItem,
   Outfit,
@@ -26,7 +26,14 @@ import { OutfitBuilder } from './components/OutfitBuilder';
 import { OutfitsPage } from './components/OutfitsPage';
 import { cleanupOrphanedImages, getImageId, saveImages } from './lib/imageStorage';
 import { getDefaultOutfitLayout, type OutfitCanvasLayout } from './lib/outfitLayout';
-import { createItem, deleteItem, fetchItems, setFavorite, updateItem } from './lib/closetApi';
+import {
+  createItem,
+  deleteItem,
+  fetchItems,
+  setArchived,
+  setFavorite,
+  updateItem,
+} from './lib/closetApi';
 import {
   createOutfit,
   deleteOutfit,
@@ -109,6 +116,7 @@ export default function App() {
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
   const [sortOrder, setSortOrder] = useState<SortOrder>('newest');
   const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const [showArchive, setShowArchive] = useState(false);
   const [showUpload, setShowUpload] = useState(false);
   const [showPhotoReview, setShowPhotoReview] = useState(false);
   const photoDrafts = usePhotoDrafts((item) =>
@@ -206,7 +214,11 @@ export default function App() {
     };
   }, []);
 
-  const filteredItems = items.filter((item) => {
+  // Looks and the calendar use all items; suggestions use only the active ones.
+  const activeItems = useMemo(() => items.filter((item) => !item.archived), [items]);
+  const closetItems = showArchive ? items.filter((item) => item.archived) : activeItems;
+
+  const filteredItems = closetItems.filter((item) => {
     if (favoritesOnly && !item.favorite) return false;
     const itemCategory = normalizeCategory(item.category);
     if (filters.category !== 'all' && itemCategory !== normalizeCategory(filters.category))
@@ -259,6 +271,19 @@ export default function App() {
     } catch (error) {
       console.error('Error toggling favorite:', error);
       setItems((prev) => prev.map((i) => (i.id === id ? { ...i, favorite: current } : i)));
+      window.alert(`Could not update this piece: ${errorMessage(error)}`);
+    }
+  };
+
+  const handleSetArchived = async (id: string, archived: boolean) => {
+    const show = (value: boolean) =>
+      setItems((prev) => prev.map((i) => (i.id === id ? { ...i, archived: value } : i)));
+    show(archived);
+    try {
+      await setArchived(id, archived);
+    } catch (error) {
+      console.error('Error archiving item:', error);
+      show(!archived);
       window.alert(`Could not update this piece: ${errorMessage(error)}`);
     }
   };
@@ -515,14 +540,14 @@ export default function App() {
               <div className="flex items-end justify-between">
                 <div>
                   <h1 className="mb-1 text-2xl font-light tracking-wide text-stone-800">
-                    My Pieces
+                    {showArchive ? 'Archive' : 'My Pieces'}
                   </h1>
                   {itemsError && <p className="mb-1 text-[11px] text-red-700">{itemsError}</p>}
                   <p className="text-[10px] uppercase tracking-[0.14em] text-stone-400">
                     {loadingItems
                       ? 'Loading...'
-                      : `${items.length} piece${items.length !== 1 ? 's' : ''}${
-                          filteredItems.length !== items.length
+                      : `${closetItems.length} piece${closetItems.length !== 1 ? 's' : ''}${
+                          filteredItems.length !== closetItems.length
                             ? ` · ${filteredItems.length} shown`
                             : ''
                         }`}
@@ -542,6 +567,16 @@ export default function App() {
                       }`}
                     >
                       ♡ Favorites
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={showArchive}
+                      onClick={() => setShowArchive((current) => !current)}
+                      className={`ml-4 uppercase tracking-[0.14em] transition-colors ${
+                        showArchive ? 'text-stone-700' : 'text-stone-400 hover:text-stone-600'
+                      }`}
+                    >
+                      {showArchive ? '← Back to closet' : 'Archive'}
                     </button>
                   </p>
                 </div>
@@ -584,6 +619,7 @@ export default function App() {
                 onDelete={setPendingDeleteId}
                 onViewDetails={setDetailsItem}
                 onAddItem={openPhotoReview}
+                onRestore={showArchive ? (id) => handleSetArchived(id, false) : undefined}
                 hasActiveFilters={activeCount > 0}
               />
             </>
@@ -598,6 +634,7 @@ export default function App() {
             <OutfitsPage
               outfits={outfits}
               allItems={items}
+              activeItems={activeItems}
               loading={loadingOutfits}
               onBuildOutfit={() => {
                 setEditingOutfit(null);
@@ -662,6 +699,10 @@ export default function App() {
             setDetailsItem(null);
             handleEditItem(item);
           }}
+          onSetArchived={(item, archived) => {
+            setDetailsItem(null);
+            void handleSetArchived(item.id, archived);
+          }}
           onStyleWithAI={(item) => {
             setDetailsItem(null);
             setStyleWithAIItem(item);
@@ -681,7 +722,7 @@ export default function App() {
       {styleWithAIItem && (
         <StyleWithAIModal
           anchorItem={styleWithAIItem}
-          allItems={items}
+          allItems={activeItems}
           onClose={() => setStyleWithAIItem(null)}
           onEditLook={(outfitItems, layouts) => {
             setStyleWithAIItem(null);

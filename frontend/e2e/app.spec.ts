@@ -357,3 +357,85 @@ test('the closet can be sorted', async ({ page }) => {
   await page.getByRole('option', { name: 'Name A–Z' }).click();
   await expect(names).toHaveText(['Blouse', 'Coat 1', 'Coat 2']);
 });
+
+test('an archived piece leaves the closet and can be restored', async ({ page }) => {
+  await page.route(
+    (url) => url.hostname !== '127.0.0.1',
+    (route) => route.abort(),
+  );
+  await page.route('**/api/v1/users/me', (route) =>
+    route.fulfill({
+      json: { id: 'test-user', email: 'test@example.com', full_name: null, is_superuser: false },
+    }),
+  );
+  const item = {
+    id: 'item-1',
+    name: 'White tee',
+    category: 'tops',
+    type: 'T-Shirt',
+    colors: ['white'],
+    styles: ['casual'],
+    seasons: ['summer'],
+    details: {},
+    favorite: false,
+    archived: false,
+    brand: null,
+    notes: null,
+    created_at: '2026-12-24T10:00:00Z',
+    image_urls: {
+      cutout: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',
+    },
+  };
+  const look = {
+    id: 'look-1',
+    name: 'Summer look',
+    occasion: 'casual',
+    season: 'summer',
+    created_at: '2026-12-24T10:00:00Z',
+    items: [
+      {
+        clothing_item_id: 'item-1',
+        position: 0,
+        x: 0.5,
+        y: 0.5,
+        scale: 1,
+        rotation: 0,
+        z_index: 0,
+      },
+    ],
+  };
+  for (const [path, data] of Object.entries({ outfits: [look], calendar: [], drafts: [] })) {
+    await page.route(`**/api/v1/${path}/**`, (route) =>
+      route.fulfill({ json: { data, count: data.length } }),
+    );
+  }
+  await page.route('**/api/v1/items/**', (route) => {
+    if (route.request().method() !== 'PATCH') {
+      return route.fulfill({ json: { data: [item], count: 1 } });
+    }
+    Object.assign(item, route.request().postDataJSON());
+    return route.fulfill({ json: item });
+  });
+  await page.goto('/');
+  await page.evaluate(() => localStorage.setItem('armoire_access_token', 'test-token'));
+  await page.reload();
+
+  await page.getByText('White tee').click();
+  await page.getByRole('button', { name: 'Move to archive' }).click();
+  await expect(page.getByText('White tee')).toBeHidden();
+
+  // The look keeps the piece, but a new look does not offer it.
+  await page.reload();
+  await page.getByRole('button', { name: 'Looks', exact: true }).click();
+  await expect(page.getByAltText('White tee')).toBeVisible();
+  await page.getByRole('button', { name: 'New Look' }).click();
+  await expect(page.getByText('Tap to select')).toBeVisible();
+  await expect(page.getByText('White tee')).toBeHidden();
+  await page.reload();
+
+  await page.getByRole('button', { name: 'Archive', exact: true }).click();
+  await page.getByRole('button', { name: 'Restore White tee' }).click();
+  await expect(page.getByText('Nothing in the archive')).toBeVisible();
+  await page.getByRole('button', { name: 'Back to closet' }).click();
+  await expect(page.getByText('White tee')).toBeVisible();
+});

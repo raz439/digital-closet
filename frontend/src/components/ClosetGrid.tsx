@@ -9,6 +9,8 @@ interface ClosetGridProps {
   onDelete: (id: string) => void;
   onViewDetails?: (item: ClothingItem) => void;
   onAddItem?: () => void;
+  /** Set only in the archive view. */
+  onRestore?: (id: string) => void;
   selectable?: boolean;
   selectedIds?: string[];
   onSelect?: (item: ClothingItem) => void;
@@ -22,6 +24,7 @@ export function ClosetGrid({
   onDelete,
   onViewDetails,
   onAddItem,
+  onRestore,
   selectable,
   selectedIds,
   onSelect,
@@ -37,6 +40,19 @@ export function ClosetGrid({
             <div className="h-2 w-1/2 rounded bg-stone-50/50" />
           </div>
         ))}
+      </div>
+    );
+  }
+
+  if (items.length === 0 && !hasActiveFilters && onRestore) {
+    return (
+      <div className="flex flex-col items-center justify-center py-24 text-center">
+        <p className="mb-2 text-[13px] uppercase tracking-[0.14em] text-stone-400">
+          Nothing in the archive
+        </p>
+        <p className="max-w-[260px] text-[11px] leading-relaxed text-stone-400">
+          Open a piece and choose Move to archive to put it away without deleting it
+        </p>
       </div>
     );
   }
@@ -85,6 +101,7 @@ export function ClosetGrid({
           item={item}
           onToggleFavorite={onToggleFavorite}
           onDelete={onDelete}
+          onRestore={onRestore}
           onViewDetails={onViewDetails}
           selectable={selectable}
           selected={selectedIds?.includes(item.id)}
