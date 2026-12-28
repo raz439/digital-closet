@@ -72,7 +72,7 @@ export function ItemDetailsModal({
       onClick={onClose}
     >
       <div
-        className="relative grid max-h-[90vh] w-full max-w-4xl overflow-y-auto bg-white shadow-2xl md:grid-cols-[1.15fr_1fr]"
+        className="relative grid max-h-[90dvh] w-full max-w-4xl overflow-y-auto bg-white shadow-2xl md:grid-cols-[1.15fr_1fr]"
         onClick={(event) => event.stopPropagation()}
       >
         <button
@@ -84,7 +84,7 @@ export function ItemDetailsModal({
           <X className="h-5 w-5" strokeWidth={1.5} />
         </button>
 
-        <div className="flex min-h-[360px] items-center justify-center bg-stone-50/50 p-8 md:min-h-[620px]">
+        <div className="flex min-h-[220px] items-center justify-center bg-stone-50/50 p-6 md:min-h-[620px] md:p-8">
           {hasImage ? (
             <img
               src={resolvedImageUrl}
@@ -92,7 +92,7 @@ export function ItemDetailsModal({
               onError={() =>
                 setFailedImageUrls((current) => new Set(current).add(resolvedImageUrl))
               }
-              className="h-full max-h-[560px] w-full object-contain object-center"
+              className="h-full max-h-[42dvh] w-full object-contain object-center md:max-h-[560px]"
             />
           ) : (
             <div className="flex flex-col items-center text-stone-300">
@@ -102,7 +102,7 @@ export function ItemDetailsModal({
           )}
         </div>
 
-        <div className="flex flex-col px-8 py-10 md:px-10 md:py-14">
+        <div className="flex flex-col px-6 py-8 md:px-10 md:py-14">
           <div className="mb-6 border-b border-stone-100 pb-6 pr-8">
             <p className="mb-2 text-[9px] uppercase tracking-[0.18em] text-stone-400">
               {getCategoryLabel(normalizeCategory(item.category))}
@@ -148,25 +148,25 @@ export function ItemDetailsModal({
             </div>
           )}
 
-          <div className="mt-auto grid grid-cols-[0.8fr_1.1fr_1.1fr] items-stretch gap-1.5 pt-12">
+          <div className="mt-auto grid items-stretch gap-2 pt-10 sm:grid-cols-[0.8fr_1.1fr_1.1fr] sm:gap-1.5 md:pt-12">
             <button
               type="button"
               onClick={() => onEdit(item)}
-              className="whitespace-nowrap border border-stone-800 bg-stone-800 px-2 py-2.5 text-[8px] tracking-[0.1em] text-white transition-colors hover:bg-stone-700"
+              className="whitespace-nowrap border border-stone-800 bg-stone-800 px-2 py-3 text-[10px] tracking-[0.1em] text-white transition-colors hover:bg-stone-700 sm:py-2.5 sm:text-[8px]"
             >
               EDIT ITEM
             </button>
             <button
               type="button"
               onClick={() => onStyle(item)}
-              className="whitespace-nowrap border border-stone-800 bg-stone-800 px-2 py-2.5 text-[8px] tracking-[0.1em] text-white transition-colors hover:bg-stone-700"
+              className="whitespace-nowrap border border-stone-800 bg-stone-800 px-2 py-3 text-[10px] tracking-[0.1em] text-white transition-colors hover:bg-stone-700 sm:py-2.5 sm:text-[8px]"
             >
               STYLE THIS ITEM
             </button>
             <button
               type="button"
               onClick={() => onStyleWithAI(item)}
-              className="whitespace-nowrap border border-stone-800 bg-stone-800 px-2 py-2.5 text-[8px] tracking-[0.1em] text-white transition-colors hover:bg-stone-700"
+              className="whitespace-nowrap border border-stone-800 bg-stone-800 px-2 py-3 text-[10px] tracking-[0.1em] text-white transition-colors hover:bg-stone-700 sm:py-2.5 sm:text-[8px]"
             >
               STYLE WITH AI
             </button>

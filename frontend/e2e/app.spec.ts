@@ -199,3 +199,30 @@ test('a photo becomes pieces to review, which are added or rejected', async ({ p
   await page.getByRole('button', { name: 'Add one piece by hand' }).click();
   await expect(page.getByText('Upload your piece')).toBeVisible();
 });
+
+test('the screens fit a small phone without sideways scrolling', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.route(
+    (url) => url.hostname !== '127.0.0.1',
+    (route) => route.abort(),
+  );
+  await page.route('**/api/v1/users/me', (route) =>
+    route.fulfill({
+      json: { id: 'test-user', email: 'test@example.com', full_name: null, is_superuser: false },
+    }),
+  );
+  for (const path of ['items', 'outfits', 'calendar', 'drafts']) {
+    await page.route(`**/api/v1/${path}/**`, (route) =>
+      route.fulfill({ json: { data: [], count: 0 } }),
+    );
+  }
+  await page.goto('/');
+  await page.evaluate(() => localStorage.setItem('armoire_access_token', 'test-token'));
+  await page.reload();
+
+  for (const screen of ['Pieces', 'Looks', 'Settings']) {
+    await page.getByRole('button', { name: screen, exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Log out' })).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  }
+});

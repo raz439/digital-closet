@@ -174,7 +174,7 @@ export function WeatherCard() {
 
   return (
     <aside
-      className="relative w-full max-w-[330px] border border-stone-100 bg-[#fffefa] px-4 py-3.5"
+      className="relative w-full border border-stone-100 bg-[#fffefa] px-4 py-3.5 sm:max-w-[330px]"
       aria-label="Local weather"
     >
       <div className="flex items-start justify-between gap-5">

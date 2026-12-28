@@ -66,12 +66,12 @@ export function FilterBar({ filters, onChange }: FilterBarProps) {
   return (
     <div className="space-y-5">
       {/* Category pills */}
-      <div className="flex flex-wrap gap-1.5">
+      <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
         {categories.map((cat) => (
           <button
             key={cat.value}
             onClick={() => handleCategoryChange(cat.value)}
-            className={`px-3 py-1.5 text-[10px] uppercase tracking-[0.14em] transition-all duration-200 ${
+            className={`shrink-0 whitespace-nowrap px-3 py-1.5 text-[10px] uppercase tracking-[0.14em] transition-all duration-200 touch:py-2.5 ${
               filters.category === cat.value
                 ? 'bg-stone-800 text-white'
                 : 'text-stone-400 hover:bg-stone-50 hover:text-stone-700'
@@ -83,7 +83,7 @@ export function FilterBar({ filters, onChange }: FilterBarProps) {
       </div>
 
       {/* Secondary filters */}
-      <div className="flex flex-wrap items-center gap-5">
+      <div className="flex flex-wrap items-center gap-3 sm:gap-5">
         {/* Type */}
         {filters.category !== 'all' && (
           <SelectDropdown
@@ -121,7 +121,7 @@ export function FilterBar({ filters, onChange }: FilterBarProps) {
           }}
         />
 
-        <div className="h-3 w-px bg-stone-200" />
+        <div className="hidden h-3 w-px bg-stone-200 sm:block" />
 
         {/* Style */}
         <SelectDropdown
@@ -142,13 +142,13 @@ export function FilterBar({ filters, onChange }: FilterBarProps) {
         />
 
         {/* Search */}
-        <div className="ml-auto">
+        <div className="min-w-[8rem] flex-1 sm:ml-auto sm:flex-none">
           <input
             type="text"
             placeholder="Search..."
             value={filters.search}
             onChange={(e) => onChange({ ...filters, search: e.target.value })}
-            className="w-32 border-0 border-b border-stone-200 bg-transparent pb-0.5 text-[10px] tracking-wide text-stone-500 placeholder-stone-300 focus:border-stone-500 focus:outline-none"
+            className="w-full border-0 border-b border-stone-200 bg-transparent pb-0.5 text-[10px] tracking-wide text-stone-500 placeholder-stone-300 focus:border-stone-500 focus:outline-none sm:w-32"
           />
         </div>
       </div>

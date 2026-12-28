@@ -504,7 +504,7 @@ export default function App() {
       <div ref={pageContentRef}>
         <Navigation activeView={view} onViewChange={setView} onUploadClick={openPhotoReview} />
 
-        <main className="mx-auto max-w-6xl px-6 pb-24 pt-24">
+        <main className="mx-auto max-w-6xl px-4 pb-24 pt-24 sm:px-6 2xl:max-w-[86vw]">
           {/* Page header */}
           <div className="mb-8">
             {view === 'closet' ? (

@@ -254,7 +254,7 @@ export function OutfitsPage({
 
   if (loading) {
     return (
-      <div className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 3xl:grid-cols-5">
         {Array.from({ length: 6 }).map((_, i) => (
           <div key={i} className="animate-pulse">
             <div className="mb-4 aspect-[3/4] bg-stone-50" />
@@ -269,10 +269,10 @@ export function OutfitsPage({
   return (
     <div>
       {/* Tab switcher */}
-      <div className="mb-8 flex border-b border-stone-100">
+      <div className="mb-8 flex overflow-x-auto border-b border-stone-100">
         <button
           onClick={() => setView('saved')}
-          className={`flex items-center gap-2 px-4 py-3 text-[10px] uppercase tracking-[0.16em] transition-colors ${
+          className={`flex items-center gap-1.5 whitespace-nowrap px-2.5 py-3 text-[10px] uppercase tracking-[0.1em] transition-colors sm:gap-2 sm:px-4 sm:tracking-[0.16em] ${
             view === 'saved'
               ? 'border-b-2 border-stone-700 text-stone-700'
               : 'text-stone-400 hover:text-stone-600'
@@ -284,7 +284,7 @@ export function OutfitsPage({
         </button>
         <button
           onClick={() => setView('recommendations')}
-          className={`flex items-center gap-2 px-4 py-3 text-[10px] uppercase tracking-[0.16em] transition-colors ${
+          className={`flex items-center gap-1.5 whitespace-nowrap px-2.5 py-3 text-[10px] uppercase tracking-[0.1em] transition-colors sm:gap-2 sm:px-4 sm:tracking-[0.16em] ${
             view === 'recommendations'
               ? 'border-b-2 border-stone-700 text-stone-700'
               : 'text-stone-400 hover:text-stone-600'
@@ -295,7 +295,7 @@ export function OutfitsPage({
         </button>
         <button
           onClick={() => setView('calendar')}
-          className={`flex items-center gap-2 px-4 py-3 text-[10px] uppercase tracking-[0.16em] transition-colors ${
+          className={`flex items-center gap-1.5 whitespace-nowrap px-2.5 py-3 text-[10px] uppercase tracking-[0.1em] transition-colors sm:gap-2 sm:px-4 sm:tracking-[0.16em] ${
             view === 'calendar'
               ? 'border-b-2 border-stone-700 text-stone-700'
               : 'text-stone-400 hover:text-stone-600'
@@ -340,7 +340,7 @@ export function OutfitsPage({
                 </button>
               </div>
 
-              <div className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 3xl:grid-cols-5">
                 {outfits.map((outfit) => {
                   const entries = getOutfitItems(outfit);
                   const seasonLabel = Array.isArray(outfit.season)
@@ -372,7 +372,7 @@ export function OutfitsPage({
                           }}
                           aria-label={`Delete ${displayName}`}
                           title="Delete look"
-                          className="absolute right-3 top-3 z-[100] flex h-8 w-8 items-center justify-center rounded-full border border-stone-200/80 bg-white/90 text-stone-400 opacity-0 shadow-sm backdrop-blur-sm transition-all hover:border-rose-200 hover:text-rose-500 focus:opacity-100 focus:outline-none focus-visible:ring-1 focus-visible:ring-stone-400 group-hover:opacity-100"
+                          className="absolute right-3 top-3 z-[100] flex h-8 w-8 items-center justify-center rounded-full border border-stone-200/80 bg-white/90 text-stone-400 opacity-0 shadow-sm backdrop-blur-sm transition-all hover:border-rose-200 hover:text-rose-500 focus:opacity-100 focus:outline-none focus-visible:ring-1 focus-visible:ring-stone-400 group-hover:opacity-100 touch:opacity-100"
                         >
                           <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} />
                         </button>
@@ -477,7 +477,7 @@ export function OutfitsPage({
                 {WEEKDAYS.map((weekday) => (
                   <div
                     key={weekday}
-                    className="border-b border-r border-stone-100 py-2 text-center text-[9px] uppercase tracking-[0.14em] text-stone-400"
+                    className="border-b border-r border-stone-100 py-2 text-center text-[9px] uppercase text-stone-400 sm:tracking-[0.14em]"
                   >
                     {weekday}
                   </div>
@@ -507,7 +507,7 @@ export function OutfitsPage({
                         setSelectedDateKey(dateKey);
                         setShowDayLookPicker(false);
                       }}
-                      className={`relative min-h-24 border-b border-r border-stone-200/70 p-2 text-left transition-colors hover:bg-stone-50 ${selectedDateKey === dateKey ? 'bg-stone-50' : 'bg-[#FCFBF9]'}`}
+                      className={`relative min-h-24 border-b border-r border-stone-200/70 p-1 text-left transition-colors hover:bg-stone-50 sm:p-2 ${selectedDateKey === dateKey ? 'bg-stone-50' : 'bg-[#FCFBF9]'}`}
                     >
                       <span
                         className={`inline-flex h-6 w-6 items-center justify-center text-[10px] ${isToday ? 'rounded-full bg-stone-800 text-white' : 'text-stone-500'}`}
@@ -519,7 +519,7 @@ export function OutfitsPage({
                           {assigned.slice(0, 3).map((outfit, previewIndex) => (
                             <span
                               key={outfit.id}
-                              className={`relative block h-12 w-9 overflow-hidden border border-white bg-stone-50/60 ${previewIndex > 0 ? '-ml-2' : ''}`}
+                              className={`relative block h-12 w-9 overflow-hidden border border-white bg-stone-50/60 ${previewIndex > 0 ? '-ml-2 max-sm:hidden' : ''}`}
                               style={{ zIndex: previewIndex }}
                             >
                               <LookbookComposition
@@ -528,8 +528,14 @@ export function OutfitsPage({
                               />
                             </span>
                           ))}
+                          {/* A phone cell has room for one preview. */}
+                          {assigned.length > 1 && (
+                            <span className="ml-0.5 text-[8px] text-stone-500 sm:hidden">
+                              +{assigned.length - 1}
+                            </span>
+                          )}
                           {assigned.length > 3 && (
-                            <span className="ml-1 text-[8px] text-stone-500">
+                            <span className="ml-1 hidden text-[8px] text-stone-500 sm:inline">
                               +{assigned.length - 3}
                             </span>
                           )}
@@ -547,7 +553,7 @@ export function OutfitsPage({
                     if (event.target === event.currentTarget) setSelectedDateKey(null);
                   }}
                 >
-                  <div className="relative max-h-[85vh] w-full max-w-3xl overflow-y-auto bg-white p-6 shadow-2xl sm:p-8">
+                  <div className="relative max-h-[85dvh] w-full max-w-3xl overflow-y-auto bg-white p-4 shadow-2xl sm:p-8">
                     <button
                       type="button"
                       onClick={() => setSelectedDateKey(null)}
@@ -666,7 +672,7 @@ export function OutfitsPage({
                 if (event.target === event.currentTarget) setSelectedOutfit(null);
               }}
             >
-              <div className="relative flex max-h-full w-full max-w-5xl flex-col overflow-hidden bg-white shadow-2xl md:flex-row">
+              <div className="relative flex max-h-full w-full max-w-5xl flex-col overflow-y-auto bg-white shadow-2xl md:flex-row">
                 <button
                   type="button"
                   onClick={() => setSelectedOutfit(null)}
@@ -675,10 +681,10 @@ export function OutfitsPage({
                 >
                   <X className="h-4 w-4" strokeWidth={1.5} />
                 </button>
-                <div className="relative mx-auto aspect-[3/4] h-[min(65vh,620px)] min-h-0 w-auto max-w-full flex-none overflow-hidden bg-stone-50/40 md:h-[min(82vh,820px)]">
+                <div className="relative mx-auto aspect-[3/4] w-[min(100%,45dvh)] flex-none overflow-hidden bg-stone-50/40 md:w-[min(100vw-21rem,61dvh,615px)]">
                   <LookbookComposition pieces={toLookbookPieces(entries)} mode="saved" />
                 </div>
-                <div className="flex w-full flex-col justify-end border-t border-stone-100 p-7 md:w-64 md:border-l md:border-t-0 md:p-8">
+                <div className="flex w-full flex-col justify-end border-t border-stone-100 p-5 sm:p-7 md:w-64 md:flex-none md:border-l md:border-t-0 md:p-8">
                   <h2 className="text-lg font-light tracking-[0.08em] text-stone-700">
                     {displayName}
                   </h2>
@@ -766,7 +772,7 @@ export function OutfitsPage({
                 if (event.target === event.currentTarget) setSchedulingOutfit(null);
               }}
             >
-              <div className="w-full max-w-md bg-white p-7 shadow-2xl">
+              <div className="max-h-full w-full max-w-md overflow-y-auto bg-white p-5 shadow-2xl sm:p-7">
                 <h3 className="text-[13px] font-light tracking-[0.08em] text-stone-700">
                   Add to Calendar
                 </h3>
@@ -816,7 +822,7 @@ export function OutfitsPage({
                         key={dateKey}
                         type="button"
                         onClick={() => addLookToDate(dateKey, schedulingOutfit)}
-                        className={`relative mx-auto flex h-10 w-10 items-center justify-center rounded-full text-[10px] transition-colors hover:bg-stone-100 ${isToday ? 'border border-stone-700 text-stone-800' : 'text-stone-500'}`}
+                        className={`relative mx-auto flex h-10 w-full max-w-10 items-center justify-center rounded-full text-[10px] transition-colors hover:bg-stone-100 ${isToday ? 'border border-stone-700 text-stone-800' : 'text-stone-500'}`}
                       >
                         {day}
                         {assignedCount > 0 && (
