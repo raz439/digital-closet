@@ -51,10 +51,9 @@ on port 443 (`Caddyfile.prod`), the only port open to the internet. The VM's set
 and secrets live in `~/armoire/.env` on the VM, never in the repository. Managing the
 VM needs the BGU VPN. Every merge to `main` deploys automatically: every minute the VM
 runs `scripts/auto-deploy.sh`, which checks `main` and runs `scripts/deploy.sh` when
-there is a new commit. The Deploy workflow (`.github/workflows/deploy.yml`) only watches
-the live site from GitHub's computers and fails if the commit doesn't go live. The
-repository is public, so never connect a self-hosted GitHub runner to it: a stranger's
-pull request could run commands on the VM. Don't merge during a live demo.
+there is a new commit. https://armoire.cis.bgu.ac.il/version.txt shows the commit that is
+live. The repository is public, so never connect a self-hosted GitHub runner to it: a
+stranger's pull request could run commands on the VM. Don't merge during a live demo.
 `scripts/backup.sh` backs up the database and photos every night to `~/armoire/backups`
 on the VM.
 See [README.md](README.md#deploying-to-the-vm).
