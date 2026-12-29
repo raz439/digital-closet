@@ -13,9 +13,8 @@ from sqlmodel import Session, SQLModel
 from app.core.security import get_password_hash
 from app.models import ClothingItem, DraftGarment, ProcessingJob, UploadPhoto, User
 from tests.utils.migrations import (
+    ALL_TABLES,
     BE1,
-    BE2_TABLES,
-    BE9_TABLES,
     GUARDS,
     HEAD,
     TRIGGERS,
@@ -60,8 +59,7 @@ def test_fresh_upgrade_and_complete_model_parity(empty_database: Engine) -> None
         assert set(inspect(connection).get_table_names()) == {
             "user",
             "alembic_version",
-            *BE2_TABLES,
-            *BE9_TABLES,
+            *ALL_TABLES,
         }
         assert (
             connection.execute(
@@ -84,9 +82,9 @@ def test_fresh_upgrade_and_complete_model_parity(empty_database: Engine) -> None
             f'CREATE TABLE "{schema}"."user" (LIKE public."user" INCLUDING ALL)'
         )
         connection.execution_options(schema_translate_map={None: schema})
-        for name in (*BE2_TABLES, *BE9_TABLES):
+        for name in ALL_TABLES:
             SQLModel.metadata.tables[name].create(connection)
-        for name in (*BE2_TABLES, *BE9_TABLES):
+        for name in ALL_TABLES:
             query = text(
                 "SELECT c.conname, c.contype, pg_get_constraintdef(c.oid) "
                 "FROM pg_constraint c JOIN pg_class t ON t.oid = c.conrelid "

@@ -12,6 +12,7 @@ from app.models import (
     OutfitItem,
     OutfitItemPublic,
     OutfitPublic,
+    PipelineStep,
     UploadPhoto,
     User,
     UserCreate,
@@ -132,12 +133,18 @@ def owned_file_paths(*, session: Session, owner_id: uuid.UUID) -> list[str]:
             col(DraftGarment.cutout_path).is_not(None),
         )
     ).all()
+    steps = session.exec(
+        select(PipelineStep)
+        .join(UploadPhoto, col(UploadPhoto.id) == col(PipelineStep.upload_id))
+        .where(UploadPhoto.owner_id == owner_id)
+    ).all()
     item_images = session.exec(
         select(ClothingItem.image_paths).where(ClothingItem.owner_id == owner_id)
     ).all()
     return [
         *originals,
         *(path for path in cutouts if path is not None),
+        *{p for step in steps for p in step.input_images + step.output_images},
         *(p for paths in item_images for p in paths.values() if isinstance(p, str)),
     ]
 

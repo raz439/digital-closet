@@ -3,15 +3,24 @@ safely: each claims a job with FOR UPDATE SKIP LOCKED."""
 
 import logging
 import time
+import uuid
 from datetime import timedelta
 
+from PIL import Image
 from sqlmodel import Session, col, select
 
+from app import trace
 from app.cleanup import run_cleanup
 from app.core.db import engine
-from app.models import DraftGarment, ProcessingJob, UploadPhoto, get_datetime_utc
+from app.models import (
+    DraftGarment,
+    PipelineStep,
+    ProcessingJob,
+    UploadPhoto,
+    get_datetime_utc,
+)
 from app.pipeline import process_photo
-from app.storage import media_path, save_cutout
+from app.storage import media_path, save_cutout, save_step_image
 
 logger = logging.getLogger(__name__)
 
@@ -76,6 +85,45 @@ def claim_next_job(session: Session) -> ProcessingJob | None:
     return job
 
 
+class StepRecorder:
+    """Saves the pipeline's steps for the admin panel. Each one gets its own
+    transaction, so the steps of a failed attempt are kept."""
+
+    def __init__(self, upload_id: uuid.UUID, attempt: int) -> None:
+        self.upload_id = upload_id
+        self.attempt = attempt
+        # Keeps the images, so that a picture used by several steps is saved once.
+        self.saved: list[tuple[Image.Image, str]] = []
+
+    def __call__(self, step: trace.Step) -> None:
+        row = PipelineStep(
+            upload_id=self.upload_id,
+            attempt=self.attempt,
+            garment=step.garment,
+            name=step.name,
+            model=step.model,
+            prompt=step.prompt,
+            answer=step.answer,
+            input_images=[self.image_path(image) for image in step.inputs],
+            output_images=[self.image_path(image) for image in step.outputs],
+            error=step.error,
+            started_at=step.started_at,
+            seconds=step.seconds,
+            cost_usd=step.cost_usd,
+        )
+        with Session(engine) as session:
+            session.add(row)
+            session.commit()
+
+    def image_path(self, image: Image.Image) -> str:
+        for saved, path in self.saved:
+            if saved is image:
+                return path
+        path = save_step_image(image)
+        self.saved.append((image, path))
+        return path
+
+
 def run_job(session: Session, job: ProcessingJob) -> None:
     """Run the pipeline outside any transaction, then save all drafts and the
     job's new status together."""
@@ -86,9 +134,11 @@ def run_job(session: Session, job: ProcessingJob) -> None:
         )
     ).one()
     photo = media_path(upload.original_file_path)
+    recorder = StepRecorder(upload.id, job.attempts)
     session.commit()
     try:
-        results = process_photo(photo)
+        with trace.recording(recorder):
+            results = process_photo(photo)
         # If the job fails after this, the nightly cleanup deletes the files.
         cutouts = [save_cutout(r.image) if r.image else None for r in results]
     except Exception:

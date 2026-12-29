@@ -103,6 +103,15 @@ waits less. It answers 503 unless `ATTRIBUTES_STAGE=ollama`, so made-up values a
 The worker saves each garment's catalog image as the draft's `cutout_path`. The stages
 also return the original cut-out, so the user can go back to it when the catalog image
 is wrong; saving it needs a new `draft_garment` column, in its own pull request.
+Each step of the stages is saved in the `pipeline_step` table (migration
+`e6f1a3b5c7d9`) for the admin panel, which is not built yet: the model, prompt, answer,
+pictures in and out, time, cost and error. A stage wraps its work in `trace.step()`
+(`app/trace.py`), and the worker saves every step on its own, so a failed attempt keeps
+its steps and a photo never fails because of a step that could not be saved. A new model
+call in a stage needs its own `trace.step()`. The pictures are WebP copies, at most
+1024 px. The garment extraction service is one step, because it does not report its own
+model calls yet. Prompts, answers and pictures are deleted after 30 days; times, costs
+and errors stay.
 Draft routes (`app/api/routes/drafts.py`) list, read and edit the user's drafts
 and approve or reject them. Approving locks the draft row, checks the merged
 values against the taxonomy, sets the draft `approved` and inserts the item in
@@ -116,7 +125,8 @@ deleted); deleting an item, or a user, deletes their files. Each item also gets 
 `preview`, a WebP at most 400 px wide of the cutout (or else the photo), made
 whenever that image changes; `python -m app.backfill_previews` adds missing ones.
 The worker runs the file cleanup (`app/cleanup.py`) when it starts and then once a
-day: drafts drop their cutout once approved or rejected, or after 30 days, and
+day: drafts drop their cutout once approved or rejected, or after 30 days, old steps
+drop their pictures, prompts and answers, and
 files under `MEDIA_ROOT` that no record points to are deleted once they are over
 an hour old (a route saves a new file before the database points to it).
 `python -m app.cleanup --dry-run` shows what it would delete.

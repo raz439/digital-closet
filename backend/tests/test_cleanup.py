@@ -6,7 +6,14 @@ from sqlmodel import Session, select
 
 from app import storage
 from app.cleanup import ORPHAN_GRACE_SECONDS, run_cleanup
-from app.models import ClothingItem, DraftGarment, UploadPhoto, User, get_datetime_utc
+from app.models import (
+    ClothingItem,
+    DraftGarment,
+    PipelineStep,
+    UploadPhoto,
+    User,
+    get_datetime_utc,
+)
 from tests.utils.user import create_random_user
 
 
@@ -85,3 +92,53 @@ def test_cleanup_deletes_only_old_files_no_record_points_to(db: Session) -> None
     ).all()
     assert sorted(c for c in cutouts if c) == [recent_cutout]
     assert run_cleanup(db).cutouts_released == 0
+
+
+def test_old_steps_lose_their_pictures_and_prompts_but_keep_their_numbers(
+    db: Session,
+) -> None:
+    user: User = create_random_user(db)
+    upload = UploadPhoto(
+        owner_id=user.id,
+        original_file_path=old_file("originals"),
+        original_filename="a.jpg",
+    )
+    db.add(upload)
+    db.flush()
+
+    def step(age_days: int) -> PipelineStep:
+        row = PipelineStep(
+            upload_id=upload.id,
+            attempt=1,
+            name="make_catalog_image",
+            prompt="Make a photo",
+            answer="{}",
+            input_images=[old_file("steps")],
+            output_images=[old_file("steps")],
+            started_at=get_datetime_utc() - timedelta(days=age_days),
+            seconds=20,
+            cost_usd=0.036,
+        )
+        db.add(row)
+        return row
+
+    recent, old = step(29), step(31)
+    db.commit()
+    recent_files = recent.input_images + recent.output_images
+    old_files = old.input_images + old.output_images
+
+    run_cleanup(db, dry_run=True)
+    assert all(exists(p) for p in recent_files + old_files)
+    run_cleanup(db)
+
+    db.expire_all()
+    assert all(exists(p) for p in recent_files)
+    assert not any(exists(p) for p in old_files)
+    assert recent.prompt == "Make a photo"
+    assert (old.prompt, old.answer, old.input_images, old.output_images) == (
+        None,
+        None,
+        [],
+        [],
+    )
+    assert (old.seconds, old.cost_usd) == (20, 0.036)

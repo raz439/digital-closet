@@ -13,6 +13,7 @@ import httpx
 from PIL import Image
 from pydantic import BaseModel, ConfigDict
 
+from app import trace
 from app.core.config import settings
 from app.stages.contract import Attributes, check_category
 from app.taxonomy import Category, get_taxonomy
@@ -61,7 +62,15 @@ def ollama_attributes(image: Image.Image, category: str) -> Attributes:
     """Ask the vision model. Any failure raises, and the draft then keeps only
     its category."""
     rules = get_taxonomy().categories[category]
-    return parse_answer(ask_ollama(ollama_request(image, rules)), rules)
+    request = ollama_request(image, rules)
+    with trace.step(
+        "read_details",
+        model=settings.OLLAMA_MODEL,
+        prompt=request["prompt"],
+        inputs=[image],
+    ) as step:
+        step.answer = ask_ollama(request)
+        return parse_answer(step.answer, rules)
 
 
 def ollama_category(image: Image.Image) -> str:

@@ -17,7 +17,8 @@ BE2 = "7b6e2f4a9c10"
 BE2_TABLES = ("upload_photo", "processing_job", "draft_garment", "clothing_item")
 BE9 = "c4d8e1f2a3b5"
 BE9_TABLES = ("outfit", "outfit_item", "calendar_entry")
-HEAD = "d5e9f2a3b4c6"
+ALL_TABLES = (*BE2_TABLES, *BE9_TABLES, "pipeline_step")
+HEAD = "e6f1a3b5c7d9"
 GUARDS = {"guard_draft_garment_review", "guard_clothing_item_source"}
 TRIGGERS = {"trg_draft_garment_review", "trg_clothing_item_source"}
 

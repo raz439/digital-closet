@@ -277,6 +277,60 @@ class DraftGarment(SQLModel, table=True):
     )
 
 
+class PipelineStep(SQLModel, table=True):
+    """What one step of the pipeline did with a photo, for the admin panel: a model
+    call, or work by our own code. Every attempt keeps its own steps."""
+
+    __tablename__ = "pipeline_step"
+    __table_args__ = (
+        PrimaryKeyConstraint("id", name="pk_pipeline_step"),
+        ForeignKeyConstraint(
+            ["upload_id"],
+            ["upload_photo.id"],
+            name="fk_pipeline_step_upload_id_upload_photo",
+            ondelete="CASCADE",
+        ),
+        CheckConstraint("seconds >= 0", name="ck_pipeline_step_seconds_nonnegative"),
+        Index("ix_pipeline_step_upload_started", "upload_id", "started_at"),
+    )
+
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    upload_id: uuid.UUID = Field(nullable=False)
+    attempt: int = Field(sa_column=Column(Integer(), nullable=False))
+    # Which garment of the photo, from 0. Null for steps on the whole photo.
+    garment: int | None = Field(
+        default=None, sa_column=Column(Integer(), nullable=True)
+    )
+    name: str = Field(sa_column=Column(Text(), nullable=False))
+    # Null when our own code did the work, or when the call gave no answer.
+    model: str | None = Field(default=None, sa_column=Column(Text(), nullable=True))
+    prompt: str | None = Field(default=None, sa_column=Column(Text(), nullable=True))
+    answer: str | None = Field(default=None, sa_column=Column(Text(), nullable=True))
+    # Paths under MEDIA_ROOT. A picture that one step made and another used has the
+    # same path in both. The uploaded photo itself is not listed.
+    input_images: list[str] = Field(
+        default_factory=list,
+        sa_column=Column(
+            ARRAY(Text()), nullable=False, server_default=text("'{}'::text[]")
+        ),
+    )
+    output_images: list[str] = Field(
+        default_factory=list,
+        sa_column=Column(
+            ARRAY(Text()), nullable=False, server_default=text("'{}'::text[]")
+        ),
+    )
+    error: str | None = Field(default=None, sa_column=Column(Text(), nullable=True))
+    started_at: datetime = Field(
+        sa_column=Column(DateTime(timezone=True), nullable=False)
+    )
+    seconds: float = Field(sa_column=Column(Float(), nullable=False))
+    # Null when the provider did not say, and for free models.
+    cost_usd: float | None = Field(
+        default=None, sa_column=Column(Float(), nullable=True)
+    )
+
+
 class ClothingItem(SQLModel, table=True):
     __tablename__ = "clothing_item"
     __table_args__ = (

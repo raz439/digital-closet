@@ -16,6 +16,7 @@ from app.core.errors import FieldValidationError
 ALLOWED_FORMATS = {"JPEG": "jpg", "PNG": "png", "WEBP": "webp"}
 # Closet cards and looks show the preview; the full image stays for zooming in.
 PREVIEW_WIDTH = 400
+STEP_IMAGE_SIDE = 1024
 
 
 class UploadTooLargeError(Exception):
@@ -91,6 +92,15 @@ def save_cutout(image: Image.Image) -> str:
     output = io.BytesIO()
     image.save(output, format="PNG")
     return save_file("cutouts", output.getvalue(), "png")
+
+
+def save_step_image(image: Image.Image) -> str:
+    """Save a picture for the admin panel: smaller than the original, to save disk."""
+    small = image.convert("RGBA" if "A" in image.getbands() else "RGB")
+    small.thumbnail((STEP_IMAGE_SIDE, STEP_IMAGE_SIDE))
+    output = io.BytesIO()
+    small.save(output, format="WEBP", quality=90)
+    return save_file("steps", output.getvalue(), "webp")
 
 
 def delete_file(relative_path: str) -> None:
