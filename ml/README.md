@@ -35,7 +35,7 @@ The deployed runtime artifacts are:
 
 These trained binaries are local-only and intentionally ignored by Git. Their required paths, hashes, sizes, installation steps, and missing-file behavior are documented in [`ARTIFACTS.md`](ARTIFACTS.md).
 
-The backend is started together with Vite by the root `npm start` command. See the root [`README.md`](../README.md) for complete local setup instructions.
+The backend is started together with Vite by the root `npm start` command. See the [setup guide](../docs/setup.md) for complete local setup instructions.
 
 A separate service, [`garment_extraction/`](garment_extraction/README.md), cuts every
 garment out of one photo, on our GPU or in a hosted mode without one.
@@ -113,7 +113,7 @@ Treat experiment files according to their role:
 - **Historical experiments** such as the original 10-image color extraction runs document earlier development stages. Their names do not imply deployment status.
 - **Generated outputs** are generally ignored by Git unless they contain approved manual ground truth or another explicitly retained dependency.
 
-Do not modify a frozen holdout, external evaluation set, or canonical ground-truth file without coordinating with the team.
+Do not modify a frozen holdout, external evaluation set, or canonical ground-truth file without coordinating with the team. Record each experiment's method and conclusions, but do not commit every generated prediction table, cache, or debug image.
 
 ## Models
 
@@ -175,7 +175,7 @@ Archived trainers retain their original path assumptions; do not run them in pla
 
 Use these documents rather than duplicating the full setup process here:
 
-- [Root project setup and development commands](../README.md)
+- [Setup guide](../docs/setup.md) and [development commands](../AGENTS.md#commands)
 - [Local model and dataset artifacts](ARTIFACTS.md)
 - [Python dependency list](requirements.txt)
 

@@ -2,7 +2,7 @@
 
 Read the shared [root instructions](../AGENTS.md) first. See the
 [backend README](README.md) for the folder map and template origin, and the
-[root README](../README.md#backend) for setup and environment variables.
+[setup guide](../docs/setup.md#backend) for setup and environment variables.
 
 ## Current status
 
@@ -153,11 +153,11 @@ follows their jobs in the background and shows the drafts to edit, approve or re
 
 BE-8 put the app on the university VM: HTTPS, a deploy on every merge to `main` and a
 nightly backup of the database and photos that keeps the newest 2 nights. See
-[Deploying to the VM](../README.md#deploying-to-the-vm).
+[Deploying to the VM](../docs/deployment.md#deploying-to-the-vm).
 
 The VM can run the full photo flow: a `garments` container runs the garment extraction
 service without a GPU, and `PHOTO_UPLOAD_EMAILS` limits who may upload photos. See
-[Turning on the photo pipeline](../README.md#turning-on-the-photo-pipeline). Not done
+[Turning on the photo pipeline](../docs/deployment.md#turning-on-the-photo-pipeline). Not done
 yet: saving the original cut-out, and connecting a category model. The `ml_server`
 adapter works on laptops only, because the ML server is not set up on the VM for now.
 Semester B adds the recommendation system and the AI chat. Not implemented yet, and not

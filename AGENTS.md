@@ -21,9 +21,10 @@ predictions. It runs on laptops only: the team is not setting it up on the VM un
 is clear whether an own model is needed.
 
 Add Piece sends photos to the photo-processing pipeline, and the user reviews the
-drafts it returns. The pipeline returns made-up drafts until settings turn the real
-stages on, which on the VM is done in its `.env` (see
-[Turning on the photo pipeline](README.md#turning-on-the-photo-pipeline)).
+drafts it returns. The browser uploads those photos as they are; it resizes only the
+image of a piece added or edited by hand. The pipeline returns made-up drafts until
+settings turn the real stages on, which on the VM is done in its `.env` (see
+[Turning on the photo pipeline](docs/deployment.md#turning-on-the-photo-pipeline)).
 Semester B adds the recommendation system and the AI chat. Importing the data that the
 older version kept in the browser waits for Semester B.
 
@@ -56,7 +57,7 @@ live. The repository is public, so never connect a self-hosted GitHub runner to 
 stranger's pull request could run commands on the VM. Don't merge during a live demo.
 `scripts/backup.sh` backs up the database and photos every night to `~/armoire/backups`
 on the VM.
-See [README.md](README.md#deploying-to-the-vm).
+See [docs/deployment.md](docs/deployment.md).
 
 ## Repo map
 
@@ -66,13 +67,14 @@ See [README.md](README.md#deploying-to-the-vm).
 | `backend/` | FastAPI API (accounts, closet items, photo uploads, drafts, signed image links, saved looks, the calendar and the admin panel), SQLModel schemas and models, Alembic migrations, the photo-processing worker and backend tests |
 | `ml/` | Dataset metadata, experiments, model contracts, Python ML scripts and the garment extraction service. TensorFlow today, moving to PyTorch |
 | `docs/api-contract.md` | The backend routes the frontend uses, their answers and the shared error shape |
-| `.githooks/` | Runs `npm ci` after a `git pull` that changed the frontend's packages. Turned on once per clone (see [README.md](README.md#frontend-setup)) |
+| `docs/setup.md`, `docs/deployment.md` | Setup on a laptop with every environment variable, and running the app on the VM |
+| `.githooks/` | Runs `npm ci` after a `git pull` that changed the frontend's packages. Turned on once per clone (see [docs/setup.md](docs/setup.md#frontend)) |
 | `scripts/` | `start-ml-backend.mjs` starts the local Python ML server, `auto-deploy.sh` deploys new commits on `main` to the VM through `deploy.sh`, and `backup.sh` is the VM's nightly backup |
 | `docker-compose.yml` | Local database, backend, worker and Caddy services, an optional garment extraction service, health checks and PostgreSQL volume |
 | `Caddyfile` | Proxies `/api` and `/api/*` to the backend; other paths return 404 |
 | `docker-compose.prod.yml`, `Caddyfile.prod`, `frontend/Dockerfile` | Production additions for the VM: Caddy serves the built website and HTTPS on port 443 |
 
-See [README.md](README.md) for setup and startup, and
+See [docs/setup.md](docs/setup.md) for setup and startup, and
 [backend/README.md](backend/README.md) for the backend folder map and template origin.
 
 ## Commands
@@ -139,10 +141,15 @@ A new check goes in both places: the script (`scripts/check.sh` or
 
 ## How we work
 
-- Never push to `main`. Every change goes through a branch and a pull request.
+- Never push to `main`. Every change goes through a branch, started from the latest
+  `main`, and a pull request.
 - One branch per task, named by type: `feature/...`, `fix/...`, `refactor/...`, `chore/...`.
 - Keep pull requests small and about one thing, ideally under 400 changed lines.
-- Never commit secrets (`.env`), model files or datasets.
+- Never commit secrets (`.env`), model files or datasets. The repository is public, so
+  don't write server addresses, user names or login steps in it either.
+- Put each fact in one place: `README.md` presents the project to people, `docs/` holds
+  the guides, `ml/README.md` the ML workflow, and the `AGENTS.md` files the rules for
+  coding agents.
 - Itay is responsible for GitHub Actions; do not implement that task here.
 
 ## Not decided yet

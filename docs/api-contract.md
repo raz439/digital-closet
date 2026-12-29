@@ -20,6 +20,11 @@ Update this file in the same pull request that changes a route below.
 
 Every other route needs the header `Authorization: Bearer <access_token>`.
 
+Sign-up always creates a regular user. The site doesn't use these routes: administrators
+manage accounts with `GET` and `POST /users/`, and `PATCH` and `DELETE /users/{id}`;
+`GET /users/{id}` also answers a user's own account; and `POST /login/test-token` checks a
+token. There is no email verification, password reset or refresh token yet.
+
 ## Closet items
 
 Each user sees and changes only their own items. Another user's item answers
