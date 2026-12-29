@@ -5,6 +5,7 @@ from collections.abc import Iterable, Sequence
 from pathlib import Path
 from typing import Any
 
+from app import trace
 from app.stages.attributes import read_attributes
 from app.stages.catalog_image import make_catalog_image
 from app.stages.contract import Attributes, CatalogImage, DraftResult, Garment
@@ -24,7 +25,11 @@ def staged_process_photo(photo_path: Path) -> list[DraftResult]:
     """One draft for each garment. A segmentation failure fails the attempt (the
     worker retries); a failure in a later stage only adds a warning, so one
     garment or a busy model server never loses the whole photo."""
-    return [garment_draft(garment) for garment in find_garments(photo_path)]
+    drafts = []
+    for number, garment in enumerate(find_garments(photo_path)):
+        with trace.garment(number):
+            drafts.append(garment_draft(garment))
+    return drafts
 
 
 def garment_draft(garment: Garment) -> DraftResult:

@@ -11,6 +11,7 @@ from pathlib import Path
 import httpx
 from PIL import Image, ImageChops, ImageFilter
 
+from app import trace
 from app.core.config import settings
 from app.stages.contract import CatalogImage, Garment
 from app.taxonomy import get_taxonomy
@@ -42,35 +43,47 @@ def openrouter_catalog_image(garment: Garment) -> CatalogImage:
     photo = blurred_photo(garment)
     if photo is not None:
         images.append(photo)
-    response = httpx.post(
-        API_URL,
-        headers={"Authorization": f"Bearer {settings.OPENROUTER_API_KEY}"},
-        json={
-            "model": settings.OPENROUTER_MODEL,
-            "prompt": build_prompt(garment.category, with_photo=photo is not None),
-            "input_references": [
-                {"type": "image_url", "image_url": {"url": jpeg_data_url(image)}}
-                for image in images
-            ],
-            "resolution": "1K",
-            "aspect_ratio": "3:4",  # Like the closet cards.
-            "output_format": "png",  # JPEG cannot be transparent.
-            "background": "transparent",  # So clothes can overlap in a look.
-            "n": 1,
-        },
-        timeout=settings.OPENROUTER_TIMEOUT_SECONDS,
+    prompt = build_prompt(garment.category, with_photo=photo is not None)
+    with trace.step(
+        "make_catalog_image",
+        model=settings.OPENROUTER_MODEL,
+        prompt=prompt,
+        inputs=[garment.image] if photo is None else [garment.image, photo],
+    ) as step:
+        response = httpx.post(
+            API_URL,
+            headers={"Authorization": f"Bearer {settings.OPENROUTER_API_KEY}"},
+            json={
+                "model": settings.OPENROUTER_MODEL,
+                "prompt": prompt,
+                "input_references": [
+                    {"type": "image_url", "image_url": {"url": jpeg_data_url(image)}}
+                    for image in images
+                ],
+                "resolution": "1K",
+                "aspect_ratio": "3:4",  # Like the closet cards.
+                "output_format": "png",  # JPEG cannot be transparent.
+                "background": "transparent",  # So clothes can overlap in a look.
+                "n": 1,
+            },
+            timeout=settings.OPENROUTER_TIMEOUT_SECONDS,
+        )
+        if response.is_error:
+            # The body says why, such as no credit left or a refused image.
+            raise RuntimeError(
+                f"OpenRouter answered {response.status_code}: {response.text[:300]}"
+            )
+        answer = response.json()
+        # Before reading the image: a broken image costs money too.
+        step.cost_usd = (answer.get("usage") or {}).get("cost")
+        data = base64.b64decode(answer["data"][0]["b64_json"])
+        with Image.open(io.BytesIO(data)) as image:
+            catalog = image.convert("RGBA")
+        step.outputs = [catalog]
+    return CatalogImage(
+        image=catalog,
+        model_version=f"{settings.OPENROUTER_MODEL}/prompt-{PROMPT_VERSION}",
     )
-    if response.is_error:
-        # The body says why, such as no credit left or a refused image.
-        raise RuntimeError(
-            f"OpenRouter answered {response.status_code}: {response.text[:300]}"
-        )
-    data = base64.b64decode(response.json()["data"][0]["b64_json"])
-    with Image.open(io.BytesIO(data)) as image:
-        return CatalogImage(
-            image=image.convert("RGBA"),
-            model_version=f"{settings.OPENROUTER_MODEL}/prompt-{PROMPT_VERSION}",
-        )
 
 
 def build_prompt(category: str, *, with_photo: bool) -> str:
@@ -96,17 +109,20 @@ def blurred_photo(garment: Garment) -> Image.Image | None:
         return None
     if "A" not in cutout.getbands():
         return None  # Nothing was cut out, so nothing would be blurred.
-    mask = Image.new("L", original.size)
-    mask.paste(cutout.getchannel("A"), box)
-    photo = original.convert("RGB")
-    photo.thumbnail((MAX_SIDE, MAX_SIDE))
-    # Shrinking to a fixed size blurs a face equally in small and large photos.
-    small = photo.copy()
-    small.thumbnail((BLURRED_SIDE, BLURRED_SIDE))
-    blurred = small.filter(ImageFilter.GaussianBlur(1)).resize(
-        photo.size, Image.Resampling.BICUBIC
-    )
-    return Image.composite(photo, blurred, sharp_area(mask).resize(photo.size))
+    with trace.step("blur_photo", inputs=[cutout]) as step:
+        mask = Image.new("L", original.size)
+        mask.paste(cutout.getchannel("A"), box)
+        photo = original.convert("RGB")
+        photo.thumbnail((MAX_SIDE, MAX_SIDE))
+        # Shrinking to a fixed size blurs a face equally in small and large photos.
+        small = photo.copy()
+        small.thumbnail((BLURRED_SIDE, BLURRED_SIDE))
+        blurred = small.filter(ImageFilter.GaussianBlur(1)).resize(
+            photo.size, Image.Resampling.BICUBIC
+        )
+        result = Image.composite(photo, blurred, sharp_area(mask).resize(photo.size))
+        step.outputs = [result]
+    return result
 
 
 def sharp_area(mask: Image.Image) -> Image.Image:

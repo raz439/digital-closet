@@ -4,7 +4,9 @@ delete without deleting anything:
     docker compose exec backend python -m app.cleanup --dry-run
 
 1. A draft keeps its cutout until it is approved or rejected, or for 30 days.
-2. Files under MEDIA_ROOT that no record points to are deleted, once they are
+2. The pipeline's steps keep their pictures, prompts and answers for 30 days; the
+   times, costs and errors stay.
+3. Files under MEDIA_ROOT that no record points to are deleted, once they are
    over an hour old: routes save a new file before the database points to it,
    so a younger file may still be on its way in.
 """
@@ -15,15 +17,22 @@ import time
 from dataclasses import dataclass
 from datetime import timedelta
 
-from sqlmodel import Session, col, or_, select
+from sqlmodel import Session, col, func, or_, select
 
 from app.core.config import settings
 from app.core.db import engine
-from app.models import ClothingItem, DraftGarment, UploadPhoto, get_datetime_utc
+from app.models import (
+    ClothingItem,
+    DraftGarment,
+    PipelineStep,
+    UploadPhoto,
+    get_datetime_utc,
+)
 
 logger = logging.getLogger(__name__)
 
 DRAFT_CUTOUT_DAYS = 30
+STEP_CONTENT_DAYS = 30
 ORPHAN_GRACE_SECONDS = 3600
 
 
@@ -56,8 +65,37 @@ def release_draft_cutouts(session: Session, *, dry_run: bool) -> list[str]:
     return released
 
 
+def release_step_content(session: Session, *, dry_run: bool) -> set[str]:
+    """Forget the pictures, prompts and answers of steps over 30 days old."""
+    cutoff = get_datetime_utc() - timedelta(days=STEP_CONTENT_DAYS)
+    steps = session.exec(
+        select(PipelineStep).where(
+            col(PipelineStep.started_at) < cutoff,
+            or_(
+                col(PipelineStep.prompt).is_not(None),
+                col(PipelineStep.answer).is_not(None),
+                func.cardinality(PipelineStep.input_images) > 0,
+                func.cardinality(PipelineStep.output_images) > 0,
+            ),
+        )
+    ).all()
+    released = {p for s in steps for p in s.input_images + s.output_images}
+    if not dry_run:
+        for step in steps:
+            step.prompt = step.answer = None
+            step.input_images = []
+            step.output_images = []
+            session.add(step)
+        session.commit()
+    return released
+
+
 def referenced_paths(session: Session) -> set[str]:
     paths = set(session.exec(select(UploadPhoto.original_file_path)).all())
+    for images in session.exec(
+        select(PipelineStep.input_images, PipelineStep.output_images)
+    ).all():
+        paths.update(*images)
     paths.update(
         path
         for path in session.exec(select(DraftGarment.cutout_path)).all()
@@ -72,9 +110,10 @@ def run_cleanup(session: Session, *, dry_run: bool = False) -> CleanupReport:
     report = CleanupReport()
     released = release_draft_cutouts(session, dry_run=dry_run)
     report.cutouts_released = len(released)
+    old_step_images = release_step_content(session, dry_run=dry_run)
     # Read the records before listing files: a file saved after this read is
     # younger than the grace period, so it is never deleted by mistake.
-    keep = referenced_paths(session) - set(released)
+    keep = referenced_paths(session) - set(released) - old_step_images
     too_new = time.time() - ORPHAN_GRACE_SECONDS
     root = settings.MEDIA_ROOT
     for path in root.rglob("*"):

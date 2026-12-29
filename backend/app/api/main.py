@@ -1,6 +1,7 @@
 from fastapi import APIRouter
 
 from app.api.routes import (
+    admin,
     calendar,
     drafts,
     items,
@@ -22,3 +23,4 @@ api_router.include_router(suggestions.router)
 api_router.include_router(media.router)
 api_router.include_router(outfits.router)
 api_router.include_router(calendar.router)
+api_router.include_router(admin.router)

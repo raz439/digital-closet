@@ -205,6 +205,29 @@ def test_service(service, caplog):
     assert "from 0 to 1000" in request["prompt"] and "pixel" not in request["prompt"]
 
 
+def picture(call):
+    return np.asarray(Image.open(io.BytesIO(base64.b64decode(call["picture"]))).convert("RGB")).astype(int)
+
+
+def test_every_model_call_is_reported(service):
+    asked = []
+    calls = service(good_sam, good_ollama([SHIRT], asked)).json()["calls"]
+    assert [(c["name"], c["prompt"]) for c in calls[:3]] == [
+        ("find_person", "person"), ("list_garments", asked[0]["prompt"]), ("find_garment", "white t-shirt")]
+    person, listed, shirt = calls[:3]
+    assert person["area"] == [0, 0, *SIZE] and json.loads(person["answer"]) == {"found": 0, "scores": []} and person["picture"] is None
+    assert listed["model"] == "muse-glimmer-1.5:latest" and listed["area"] is None
+    assert json.loads(listed["answer"])["items"][0]["sam_prompt"] == "white t-shirt"
+    assert shirt["model"] == "sam-3" and json.loads(shirt["answer"]) == {"found": 1, "scores": [0.9]}
+    left, top, right, bottom = shirt["area"]
+    pixels = picture(shirt)
+    assert pixels.shape[:2] == (bottom - top, right - left)
+    middle, corner = pixels[pixels.shape[0] // 2, pixels.shape[1] // 2], pixels[3, 3]
+    assert middle[2] - middle[0] > 80 and abs(corner[2] - corner[0]) < 40  # What SAM found is blue.
+    assert all(c["error"] is None and c["seconds"] >= 0 for c in calls)
+    assert [c["after"] for c in calls] == sorted(c["after"] for c in calls)
+
+
 def test_boxes_are_scaled_to_the_photo():
     reader = hosted.OllamaReader(httpx.Client(transport=httpx.MockTransport(good_ollama([SHIRT]))), "https://ollama.test", "m")
     from garment_extraction.qwen import read_photo
@@ -232,7 +255,11 @@ def test_photo_without_a_garment(service):
 def test_failed_call_is_not_an_empty_photo(service, caplog, bad, server_name):
     response = service(bad, good_ollama([SHIRT])) if server_name == "sam" else service(good_sam, bad)
     assert response.status_code == 502
-    assert "items" not in response.json()
+    body = response.json()
+    assert "items" not in body
+    # The report ends with the call that failed.
+    assert [bool(c["error"]) for c in body["calls"]] == [False] * (len(body["calls"]) - 1) + [True]
+    assert body["calls"][-1]["error"] == body["detail"]
     assert KEY not in response.text + caplog.text
 
 

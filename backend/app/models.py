@@ -277,6 +277,60 @@ class DraftGarment(SQLModel, table=True):
     )
 
 
+class PipelineStep(SQLModel, table=True):
+    """What one step of the pipeline did with a photo, for the admin panel: a model
+    call, or work by our own code. Every attempt keeps its own steps."""
+
+    __tablename__ = "pipeline_step"
+    __table_args__ = (
+        PrimaryKeyConstraint("id", name="pk_pipeline_step"),
+        ForeignKeyConstraint(
+            ["upload_id"],
+            ["upload_photo.id"],
+            name="fk_pipeline_step_upload_id_upload_photo",
+            ondelete="CASCADE",
+        ),
+        CheckConstraint("seconds >= 0", name="ck_pipeline_step_seconds_nonnegative"),
+        Index("ix_pipeline_step_upload_started", "upload_id", "started_at"),
+    )
+
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    upload_id: uuid.UUID = Field(nullable=False)
+    attempt: int = Field(sa_column=Column(Integer(), nullable=False))
+    # Which garment of the photo, from 0. Null for steps on the whole photo.
+    garment: int | None = Field(
+        default=None, sa_column=Column(Integer(), nullable=True)
+    )
+    name: str = Field(sa_column=Column(Text(), nullable=False))
+    # Null when our own code did the work.
+    model: str | None = Field(default=None, sa_column=Column(Text(), nullable=True))
+    prompt: str | None = Field(default=None, sa_column=Column(Text(), nullable=True))
+    answer: str | None = Field(default=None, sa_column=Column(Text(), nullable=True))
+    # Paths under MEDIA_ROOT. A picture that one step made and another used has the
+    # same path in both.
+    input_images: list[str] = Field(
+        default_factory=list,
+        sa_column=Column(
+            ARRAY(Text()), nullable=False, server_default=text("'{}'::text[]")
+        ),
+    )
+    output_images: list[str] = Field(
+        default_factory=list,
+        sa_column=Column(
+            ARRAY(Text()), nullable=False, server_default=text("'{}'::text[]")
+        ),
+    )
+    error: str | None = Field(default=None, sa_column=Column(Text(), nullable=True))
+    started_at: datetime = Field(
+        sa_column=Column(DateTime(timezone=True), nullable=False)
+    )
+    seconds: float = Field(sa_column=Column(Float(), nullable=False))
+    # Null when the provider did not say, and for free models.
+    cost_usd: float | None = Field(
+        default=None, sa_column=Column(Float(), nullable=True)
+    )
+
+
 class ClothingItem(SQLModel, table=True):
     __tablename__ = "clothing_item"
     __table_args__ = (
@@ -707,3 +761,79 @@ class Token(SQLModel):
 # Contents of JWT token
 class TokenPayload(SQLModel):
     sub: uuid.UUID
+
+
+class AdminGarment(SQLModel):
+    """What the user got for one garment, before their own edits."""
+
+    name: str
+    category: str | None
+    type: str | None
+    colors: list[str]
+    warnings: list[str]
+    image_url: str | None
+
+
+class AdminPhoto(SQLModel):
+    """One uploaded photo in the admin panel, of any user."""
+
+    id: uuid.UUID
+    owner: str
+    created_at: datetime
+    status: str
+    attempts: int
+    error: str | None
+    photo_url: str
+    garments: list[AdminGarment]
+    # The steps that failed in the last attempt.
+    failed_steps: list[str]
+    # Null when no step was recorded, such as for photos older than the recording.
+    ai_calls: int | None
+    seconds: float | None
+    cost_usd: float | None
+
+
+class AdminPhotos(SQLModel):
+    data: list[AdminPhoto]
+    count: int
+
+
+class AdminStep(SQLModel):
+    attempt: int
+    garment: int | None
+    name: str
+    model: str | None
+    prompt: str | None
+    answer: str | None
+    input_urls: list[str]
+    output_urls: list[str]
+    error: str | None
+    started_at: datetime
+    seconds: float
+    cost_usd: float | None
+
+
+class AdminPhotoDetail(AdminPhoto):
+    steps: list[AdminStep]
+
+
+class AdminStepTotals(SQLModel):
+    name: str
+    model: str | None
+    runs: int
+    failed: int
+    seconds: float
+    slowest: float
+    cost_usd: float
+
+
+class AdminDay(SQLModel):
+    day: date
+    cost_usd: float
+
+
+class AdminTotals(SQLModel):
+    photos: int
+    average_seconds: float
+    steps: list[AdminStepTotals]
+    days: list[AdminDay]

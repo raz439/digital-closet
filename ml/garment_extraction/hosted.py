@@ -16,6 +16,7 @@ from PIL import Image
 
 from .errors import ModelError
 from .qwen import accessory_question, colors, instruction, outfit_instruction, taxonomy, type_question
+from .report import marked, model_call
 from .settings import confidence
 
 ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
@@ -106,7 +107,7 @@ class RoboflowSegmenter:
         self.regions = {}
         self.calls = 0
 
-    def ask(self, prompt, roi, turns, threshold):
+    def ask(self, prompt, roi, turns, threshold, call):
         """The size of the image that was sent, and (score, run-length mask) for each object."""
         crop = self.photo.crop(roi)
         if turns:
@@ -123,15 +124,22 @@ class RoboflowSegmenter:
         logger.info("SAM call %s: %.1f seconds", self.calls, perf_counter() - started)
         try:
             [result] = answer["prompt_results"]
-            return size, [(float(p["confidence"]), p["masks"]) for p in result["predictions"]]
+            predictions = [(float(p["confidence"]), p["masks"]) for p in result["predictions"]]
         except (KeyError, TypeError, ValueError) as error:
             raise ModelError("SAM 3 (Roboflow) answered in an unexpected format") from error
+        found = [(score, rle) for score, rle in predictions if score > threshold]
+        call["answer"] = json.dumps({"found": len(found), "scores": [round(score, 3) for score, _ in found]})
+        if found:
+            call["picture"] = marked(crop, [decode_rle(rle, size) for _, rle in found])
+        return size, predictions
 
     def __call__(self, prompt, roi, turns=0, threshold=None, limit=40):
         threshold = confidence if threshold is None else threshold
         key = (tuple(roi), turns, prompt, threshold)
         if key not in self.regions:
-            self.regions[key] = self.ask(prompt, roi, turns, threshold)
+            name = "find_person" if prompt == "person" else "find_garment"
+            with model_call(name, "sam-3", prompt, roi, turns) as call:
+                self.regions[key] = self.ask(prompt, roi, turns, threshold, call)
         size, predictions = self.regions[key]
         predictions = [p for p in predictions if p[0] > threshold]
         if len(predictions) > limit:
@@ -208,7 +216,11 @@ class OllamaReader:
     def __init__(self, client: httpx.Client, url: str, model: str):
         self.client, self.url, self.model = client, url.rstrip("/") + "/api/generate", model
 
-    def ask(self, photo, prompt, answer_format) -> str:
+    def ask(self, name, photo, prompt, answer_format) -> str:
+        with model_call(name, self.model, prompt) as call:
+            return self.send(photo, prompt, answer_format, call)
+
+    def send(self, photo, prompt, answer_format, call) -> str:
         started = perf_counter()
         answer = post(self.client, "The Ollama server", self.url, {
             "model": self.model,
@@ -223,6 +235,7 @@ class OllamaReader:
         # A cut-off or empty answer must fail here: the parsing in qwen.py may read it as "nothing found".
         try:
             text = answer["response"]
+            call["answer"] = str(text)
             fields = json.loads(text)
             if not set(answer_format["required"]) <= set(fields) or not isinstance(fields.get("items", []), list):
                 raise ValueError
@@ -232,14 +245,14 @@ class OllamaReader:
 
     def infer(self, photo, capture_type):
         extra = "" if capture_type in ("single", "hanger") else outfit_instruction
-        text = self.ask(photo, HOSTED_INSTRUCTION + extra, INVENTORY_FORMAT)
+        text = self.ask("list_garments", photo, HOSTED_INSTRUCTION + extra, INVENTORY_FORMAT)
         return drop_objects(text), dict(processed_size=(BOX_SCALE, BOX_SCALE))
 
     def accessories(self, photo):
-        return self.ask(photo, accessory_question, ACCESSORY_FORMAT)
+        return self.ask("check_accessories", photo, accessory_question, ACCESSORY_FORMAT)
 
     def type(self, photo):
-        return self.ask(photo, type_question, TYPE_FORMAT)
+        return self.ask("check_type", photo, type_question, TYPE_FORMAT)
 
 
 class HostedModels:

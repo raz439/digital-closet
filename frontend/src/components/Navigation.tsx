@@ -1,7 +1,7 @@
 import { Shirt, Layers, Plus } from 'lucide-react';
 import { UserMenu } from './UserMenu';
 
-export type View = 'closet' | 'outfits' | 'archive' | 'settings';
+export type View = 'closet' | 'outfits' | 'archive' | 'settings' | 'admin';
 
 interface NavigationProps {
   activeView: View;

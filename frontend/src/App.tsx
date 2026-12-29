@@ -13,6 +13,7 @@ import {
 } from './lib/wardrobe';
 import { Navigation, type View } from './components/Navigation';
 import { FilterBar, Filters, SortOrder } from './components/FilterBar';
+import { AdminPage } from './components/AdminPage';
 import { ClosetGrid } from './components/ClosetGrid';
 import { UploadModal } from './components/UploadModal';
 import { PhotoReviewModal } from './components/PhotoReviewModal';
@@ -42,6 +43,8 @@ import {
   updateOutfit,
 } from './lib/outfitsApi';
 import { ApiError } from './lib/api';
+import { useAuth } from './lib/auth';
+import { clearHash, useHash } from './lib/useHash';
 import { usePhotoDrafts } from './lib/usePhotoDrafts';
 import { createWardrobeBackup } from './lib/wardrobeBackup';
 
@@ -106,7 +109,12 @@ function errorMessage(error: unknown): string {
 }
 
 export default function App() {
-  const [view, setView] = useState<View>('closet');
+  const { state: auth } = useAuth();
+  const isAdmin = auth.status === 'signed-in' && auth.user.is_superuser;
+  const [mainView, setView] = useState<View>('closet');
+  // The admin panel keeps its place in the address; the other views do not.
+  const hash = useHash();
+  const view = isAdmin && hash.split('/')[0] === 'admin' ? 'admin' : mainView;
   const [items, setItems] = useState<ClothingItem[]>([]);
   const [outfits, setOutfits] = useState<Outfit[]>([]);
   const [loadingItems, setLoadingItems] = useState(true);
@@ -518,6 +526,15 @@ export default function App() {
     }
   };
 
+  const changeView = (next: View) => {
+    if (next === 'admin') {
+      window.location.hash = 'admin';
+      return;
+    }
+    if (window.location.hash) clearHash();
+    setView(next);
+  };
+
   const openPhotoReview = () => {
     // Image links in the drafts expire, so fetch fresh ones.
     void photoDrafts.refresh();
@@ -536,65 +553,71 @@ export default function App() {
   return (
     <div className="min-h-screen bg-white">
       <div ref={pageContentRef}>
-        <Navigation activeView={view} onViewChange={setView} onUploadClick={openPhotoReview} />
+        <Navigation activeView={view} onViewChange={changeView} onUploadClick={openPhotoReview} />
 
         <main className="mx-auto max-w-6xl px-4 pb-24 pt-24 sm:px-6 2xl:max-w-[86vw]">
+          {view === 'admin' && <AdminPage path={hash} />}
+
           {/* Page header */}
-          <div className="mb-8">
-            {view === 'closet' || showArchive ? (
-              <div className="flex items-end justify-between">
-                <div>
-                  <h1 className="mb-1 text-2xl font-light tracking-wide text-stone-800">
-                    {showArchive ? 'Archive' : 'My Pieces'}
-                  </h1>
-                  {itemsError && <p className="mb-1 text-[11px] text-red-700">{itemsError}</p>}
-                  <p className="text-[10px] uppercase tracking-[0.14em] text-stone-400">
-                    {loadingItems
-                      ? 'Loading...'
-                      : `${closetItems.length} piece${closetItems.length !== 1 ? 's' : ''}${
-                          filteredItems.length !== closetItems.length
-                            ? ` · ${filteredItems.length} shown`
-                            : ''
-                        }`}
-                    {activeCount > 0 && (
+          {view !== 'admin' && (
+            <div className="mb-8">
+              {view === 'closet' || showArchive ? (
+                <div className="flex items-end justify-between">
+                  <div>
+                    <h1 className="mb-1 text-2xl font-light tracking-wide text-stone-800">
+                      {showArchive ? 'Archive' : 'My Pieces'}
+                    </h1>
+                    {itemsError && <p className="mb-1 text-[11px] text-red-700">{itemsError}</p>}
+                    <p className="text-[10px] uppercase tracking-[0.14em] text-stone-400">
+                      {loadingItems
+                        ? 'Loading...'
+                        : `${closetItems.length} piece${closetItems.length !== 1 ? 's' : ''}${
+                            filteredItems.length !== closetItems.length
+                              ? ` · ${filteredItems.length} shown`
+                              : ''
+                          }`}
+                      {activeCount > 0 && (
+                        <button
+                          onClick={() => setFilters(DEFAULT_FILTERS)}
+                          className="ml-2 text-stone-500 underline underline-offset-2 transition-colors hover:text-stone-700"
+                        >
+                          clear
+                        </button>
+                      )}
                       <button
-                        onClick={() => setFilters(DEFAULT_FILTERS)}
-                        className="ml-2 text-stone-500 underline underline-offset-2 transition-colors hover:text-stone-700"
+                        type="button"
+                        onClick={() => setFavoritesOnly((current) => !current)}
+                        className={`ml-4 transition-colors ${
+                          favoritesOnly ? 'text-stone-700' : 'text-stone-400 hover:text-stone-600'
+                        }`}
                       >
-                        clear
+                        ♡ Favorites
                       </button>
+                    </p>
+                  </div>
+                </div>
+              ) : view === 'settings' ? (
+                <h1 className="text-2xl font-light tracking-wide text-stone-800">Settings</h1>
+              ) : (
+                <div className="flex flex-col items-start justify-between gap-5 sm:flex-row sm:gap-8">
+                  <div className="pt-1">
+                    <h1 className="mb-1 text-2xl font-light tracking-wide text-stone-800">
+                      My Looks
+                    </h1>
+                    {outfitsError && (
+                      <p className="mb-1 text-[11px] text-red-700">{outfitsError}</p>
                     )}
-                    <button
-                      type="button"
-                      onClick={() => setFavoritesOnly((current) => !current)}
-                      className={`ml-4 transition-colors ${
-                        favoritesOnly ? 'text-stone-700' : 'text-stone-400 hover:text-stone-600'
-                      }`}
-                    >
-                      ♡ Favorites
-                    </button>
-                  </p>
+                    <p className="text-[10px] uppercase tracking-[0.14em] text-stone-400">
+                      {loadingOutfits
+                        ? 'Loading...'
+                        : `${outfits.length} look${outfits.length !== 1 ? 's' : ''} saved`}
+                    </p>
+                  </div>
+                  <WeatherCard />
                 </div>
-              </div>
-            ) : view === 'settings' ? (
-              <h1 className="text-2xl font-light tracking-wide text-stone-800">Settings</h1>
-            ) : (
-              <div className="flex flex-col items-start justify-between gap-5 sm:flex-row sm:gap-8">
-                <div className="pt-1">
-                  <h1 className="mb-1 text-2xl font-light tracking-wide text-stone-800">
-                    My Looks
-                  </h1>
-                  {outfitsError && <p className="mb-1 text-[11px] text-red-700">{outfitsError}</p>}
-                  <p className="text-[10px] uppercase tracking-[0.14em] text-stone-400">
-                    {loadingOutfits
-                      ? 'Loading...'
-                      : `${outfits.length} look${outfits.length !== 1 ? 's' : ''} saved`}
-                  </p>
-                </div>
-                <WeatherCard />
-              </div>
-            )}
-          </div>
+              )}
+            </div>
+          )}
 
           {/* Closet view */}
           {(view === 'closet' || showArchive) && (

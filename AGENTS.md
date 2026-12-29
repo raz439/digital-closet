@@ -63,7 +63,7 @@ See [README.md](README.md#deploying-to-the-vm).
 | Path | What is in it |
 | --- | --- |
 | `frontend/` | The React + TypeScript + Vite app, and its taxonomy check scripts |
-| `backend/` | FastAPI API (accounts, closet items, photo uploads, drafts, signed image links, saved looks and the calendar), SQLModel schemas and models, Alembic migrations, the photo-processing worker and backend tests |
+| `backend/` | FastAPI API (accounts, closet items, photo uploads, drafts, signed image links, saved looks, the calendar and the admin panel), SQLModel schemas and models, Alembic migrations, the photo-processing worker and backend tests |
 | `ml/` | Dataset metadata, experiments, model contracts, Python ML scripts and the garment extraction service. TensorFlow today, moving to PyTorch |
 | `docs/api-contract.md` | The backend routes the frontend uses, their answers and the shared error shape |
 | `.githooks/` | Runs `npm ci` after a `git pull` that changed the frontend's packages. Turned on once per clone (see [README.md](README.md#frontend-setup)) |

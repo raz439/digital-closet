@@ -440,3 +440,163 @@ test('an archived piece leaves the closet and can be restored', async ({ page })
   await page.getByRole('button', { name: 'Pieces', exact: true }).click();
   await expect(page.getByText('White tee')).toBeVisible();
 });
+
+test('an admin follows a photo through its steps', async ({ page }) => {
+  await page.route(
+    (url) => url.hostname !== '127.0.0.1',
+    (route) => route.abort(),
+  );
+  let isAdmin = false;
+  await page.route('**/api/v1/users/me', (route) =>
+    route.fulfill({
+      json: {
+        id: 'test-user',
+        email: 'test@example.com',
+        full_name: null,
+        is_superuser: isAdmin,
+      },
+    }),
+  );
+  for (const path of ['items', 'outfits', 'calendar', 'drafts']) {
+    await page.route(`**/api/v1/${path}/**`, (route) =>
+      route.fulfill({ json: { data: [], count: 0 } }),
+    );
+  }
+  const picture = (name: string) =>
+    `data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" id="${name}"/>`;
+  const photo = {
+    id: 'photo-1',
+    owner: 'Dana',
+    created_at: '2026-12-28T10:00:00Z',
+    status: 'ready_for_review',
+    attempts: 1,
+    error: null,
+    photo_url: picture('photo'),
+    garments: [
+      {
+        name: 'Red tee',
+        category: 'tops',
+        type: 'T-Shirt',
+        colors: ['red'],
+        warnings: ['The details could not be detected'],
+        image_url: picture('catalog'),
+      },
+    ],
+    failed_steps: ['read_details'],
+    ai_calls: 4,
+    seconds: 84,
+    cost_usd: 0.036,
+  };
+  const step = (name: string, start: number, values: object) => ({
+    attempt: 1,
+    garment: 0,
+    name,
+    model: name,
+    prompt: null,
+    answer: null,
+    input_urls: [],
+    output_urls: [],
+    error: null,
+    started_at: new Date(Date.parse(photo.created_at) + start * 1000).toISOString(),
+    seconds: 20,
+    cost_usd: null,
+    ...values,
+  });
+  const steps = [
+    step('find_person', 0, { garment: null, input_urls: [picture('photo')], seconds: 2 }),
+    step('find_garment', 2, {
+      garment: null,
+      model: 'sam-3',
+      prompt: 'red tee',
+      input_urls: [picture('part')],
+      output_urls: [picture('marked')],
+      seconds: 2,
+    }),
+    step('cut_out_garments', 4, {
+      garment: null,
+      model: null,
+      input_urls: [picture('photo')],
+      output_urls: [picture('cutout')],
+      answer: '[{"category": "tops"}]',
+      seconds: 40,
+    }),
+    step('make_catalog_image', 44, {
+      model: 'maker/seedream-5-5',
+      prompt: 'Draw this shirt',
+      input_urls: [picture('cutout')],
+      output_urls: [picture('catalog')],
+      cost_usd: 0.036,
+    }),
+    step('read_details', 64, { input_urls: [picture('catalog')], error: 'TimeoutError: busy' }),
+  ];
+  const fine = { ...photo, id: 'photo-2', owner: 'Noa', failed_steps: [] };
+  await page.route('**/api/v1/admin/photos', (route) =>
+    route.fulfill({ json: { data: [photo, fine], count: 2 } }),
+  );
+  await page.route('**/api/v1/admin/photos/photo-1', (route) =>
+    route.fulfill({ json: { ...photo, steps } }),
+  );
+  await page.route('**/api/v1/admin/totals', (route) =>
+    route.fulfill({
+      json: {
+        photos: 2,
+        average_seconds: 84,
+        steps: [
+          {
+            name: 'make_catalog_image',
+            model: 'maker/seedream-5-5',
+            runs: 2,
+            failed: 0,
+            seconds: 40,
+            slowest: 25,
+            cost_usd: 0.072,
+          },
+        ],
+        days: [{ day: '2026-12-28', cost_usd: 0.072 }],
+      },
+    }),
+  );
+
+  // Other users have no link to the panel, and its address shows their closet.
+  await page.goto('/#admin');
+  await page.evaluate(() => localStorage.setItem('armoire_access_token', 'test-token'));
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'My Pieces' })).toBeVisible();
+  await page.getByRole('button', { name: 'Account', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Settings', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Admin', exact: true })).toBeHidden();
+
+  isAdmin = true;
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Account', exact: true }).click();
+  await page.getByRole('button', { name: 'Admin', exact: true }).click();
+  await expect(page.getByRole('row')).toHaveCount(3);
+  await page.getByRole('link', { name: 'Had a problem 1' }).click();
+  await expect(page.getByRole('row')).toHaveCount(2);
+  await page.getByRole('row', { name: 'Dana' }).getByRole('link').click();
+
+  await expect(page.getByRole('heading', { name: 'Red tee', exact: true })).toBeVisible();
+  await expect(page.getByText('Step 5 failed: Read the details')).toBeVisible();
+  await page.getByRole('button', { name: /Find "red tee"/ }).click();
+  await expect(page.getByText('The part of the photo that was sent')).toBeVisible();
+  await expect(page.getByText('What it found, in blue')).toBeVisible();
+  await page.getByRole('button', { name: /Make the catalog image/ }).click();
+  await expect(page.getByText('Draw this shirt')).toBeVisible();
+  await expect(page.getByText('The cut-out, from step 3')).toBeVisible();
+
+  // The address keeps the chosen step, and Back returns to the filtered list.
+  await page.reload();
+  await expect(page.getByText('Step 4 of 5')).toBeVisible();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(page.getByText('TimeoutError: busy')).toBeVisible();
+  await page.setViewportSize({ width: 320, height: 568 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await page.goBack();
+  await expect(page.getByRole('row')).toHaveCount(2);
+
+  await page.getByRole('link', { name: 'Totals' }).click();
+  await expect(page.getByText('$0.036 for each photo')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await page.getByRole('button', { name: 'Pieces', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'My Pieces' })).toBeVisible();
+});
