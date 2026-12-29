@@ -13,12 +13,14 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi.responses import JSONResponse
 from PIL import Image, ImageOps, UnidentifiedImageError
 from pillow_heif import register_heif_opener
 
 from .errors import ModelError
 from .extract import extract_items
 from .qwen import read_photo
+from .report import Report, current
 from .sam import find_person
 
 TAXONOMY_PATH = Path(__file__).resolve().parents[2] / "taxonomy" / "clothing.json"
@@ -104,8 +106,10 @@ def health() -> dict:
     return {"status": "ok"}
 
 
-@app.post("/api/garment-extraction")
-def garment_extraction(file: UploadFile = File()) -> dict:
+@app.post("/api/garment-extraction", response_model=None)
+def garment_extraction(file: UploadFile = File()) -> dict | JSONResponse:
+    report = Report()
+    current.set(report)  # Only for this request: each one runs in a context of its own.
     photo = open_photo(file.file.read())
     with one_photo_at_a_time:
         try:
@@ -113,10 +117,10 @@ def garment_extraction(file: UploadFile = File()) -> dict:
         except ModelError as error:
             # Never an empty list: that means there is no garment in the photo.
             logger.error("the photo failed: %s", error)
-            raise HTTPException(502, str(error)) from error
+            return JSONResponse({"detail": str(error), "calls": report.calls}, 502)
         finally:
             app.state.models.finish()
-    return {"model_version": app.state.models.version, "items": items}
+    return {"model_version": app.state.models.version, "items": items, "calls": report.calls}
 
 
 if __name__ == "__main__":
