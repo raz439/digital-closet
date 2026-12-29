@@ -16,6 +16,7 @@ from PIL import Image
 
 from garment_extraction import hosted, server
 from garment_extraction.errors import ModelError
+from garment_extraction.sam import RESCUE_PROMPTS
 
 KEY = "secret-key"
 SETTINGS = {"ROBOFLOW_API_KEY": KEY, "OLLAMA_URL": "https://ollama.test/"}
@@ -245,9 +246,57 @@ def test_phone_is_not_an_accessory(name, kept):
     assert [i["sam_prompt"] for i in items] == ["white t-shirt"] + [name] * kept
 
 
+def general_sam(asked, found=None):
+    """Finds nothing, except one general name on the given try, counted from 1. Notes the names of every call."""
+    def handler(request):
+        names = [prompt["text"] for prompt in json.loads(request.content)["prompts"]]
+        asked.append(names)
+        image = sent_image(request)
+        mask = np.zeros(image.size[::-1], bool)
+        mask[image.height // 4 : image.height * 3 // 4, image.width // 4 : image.width * 3 // 4] = True
+        number = sum(len(names) > 1 for names in asked)
+        results = [dict(prompt_index=i, predictions=[dict(confidence=0.9, masks=rle(mask))] if (name, number) == found else [])
+                   for i, name in enumerate(names)]
+        # The order of the answers must not matter.
+        return httpx.Response(200, json={"prompt_results": results[::-1]})
+
+    return handler
+
+
 def test_photo_without_a_garment(service):
-    response = service(lambda request: sam_answer(), good_ollama([]))
+    """The vision model saw none either, so one call with every general name is enough."""
+    asked = []
+    response = service(general_sam(asked), good_ollama([]))
     assert response.status_code == 200 and response.json()["items"] == []
+    assert asked == [["person"], list(RESCUE_PROMPTS)]
+    last = response.json()["calls"][-1]
+    assert last["name"] == "find_any_garment" and last["prompt"] == ", ".join(RESCUE_PROMPTS)
+    assert json.loads(last["answer"]) == {"found": 0, "scores": {}} and last["picture"] is None
+
+
+def test_listed_garment_that_sam_cannot_find(service):
+    """There is something to find, so the general names are tried in all four directions."""
+    asked = []
+    response = service(general_sam(asked), good_ollama([SHIRT]))
+    assert response.json()["items"] == []
+    assert [names for names in asked if len(names) > 1] == [list(RESCUE_PROMPTS)] * 4
+    assert [c["turns"] for c in response.json()["calls"] if c["name"] == "find_any_garment"] == [0, 2, 1, 3]
+
+
+@pytest.mark.parametrize("listed, found", [([], ("dress", 1)), ([SHIRT], ("dress", 1)), ([SHIRT], ("bag", 2))])
+def test_general_name_finds_the_garment(service, listed, found):
+    asked = []
+    body = service(general_sam(asked, found), good_ollama(listed)).json()
+    assert [i["category"] for i in body["items"]] == [{"dress": "Dresses & Jumpsuits", "bag": "Bags"}[found[0]]]
+    assert sum(len(names) > 1 for names in asked) == found[1]
+    [call] = [c for c in body["calls"] if c["name"] == "find_any_garment" and c["picture"]]
+    assert json.loads(call["answer"]) == {"found": 1, "scores": {found[0]: [0.9]}}
+
+
+def test_missing_answer_for_one_of_the_names():
+    segment = segmenter(Image.new("RGB", SIZE), lambda request: sam_answer())
+    with pytest.raises(ModelError):
+        segment.ask_together(["skirt", "pants"], (0, 0, *SIZE))
 
 
 @pytest.mark.parametrize("bad", BAD_ANSWERS)

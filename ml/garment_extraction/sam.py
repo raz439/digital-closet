@@ -30,11 +30,16 @@ RESCUE_PROMPTS = {"skirt":("bottoms","Skirt"),"pants":("bottoms","Pants"),"short
                   "dress":("dresses","Dress"),"shirt":("tops","Other"),"sweater":("knitwear","Sweater"),
                   "jacket":("jackets-coats","Jacket"),"shoes":("shoes","Other"),"bag":("bags","Other")}
 
-def rescue_single_item(segmenter, photo, full_frame):
-    """Find the central item when the Qwen name gave no mask. Tries generic names and four orientations."""
+def rescue_single_item(segmenter, photo, full_frame, garment_listed):
+    """Find the central item when the Qwen name gave no mask. Tries generic names and four orientations.
+
+    When Qwen listed no garment there is probably none, so only the upright photo is tried.
+    """
     options=[]
     h,w=photo.height,photo.width
-    for turns in (0,2,1,3):
+    for turns in (0,2,1,3) if garment_listed else (0,):
+        if hasattr(segmenter,"ask_together"):  # Hosted: one paid call for all the names, not one each.
+            segmenter.ask_together(RESCUE_PROMPTS,full_frame,turns)
         for prompt,labels in RESCUE_PROMPTS.items():
             for score,mask in segmenter(prompt,full_frame,turns):
                 area=np.count_nonzero(mask)/mask.size
