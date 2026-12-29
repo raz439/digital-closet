@@ -320,8 +320,8 @@ Before committing, review `git status` and verify that canonical workbooks or ma
 ## Deploying to the VM
 
 The app runs on the university VM at https://armoire.cis.bgu.ac.il. Only port 443 is
-open to the internet; logging in to the VM (`ssh studadmin@132.73.84.247`) needs the
-BGU VPN.
+open to the internet; logging in to the VM needs the BGU VPN. The repository is public,
+so the VM's address and user name are not written here; ask Itay or Raz for them.
 
 - `docker-compose.prod.yml` adds production settings on top of `docker-compose.yml`:
   Caddy is built from `frontend/Dockerfile`, so it also serves the website, and it
@@ -346,7 +346,7 @@ BGU VPN.
 - The photo pipeline is off (made-up drafts) until `~/armoire/.env` turns it on; see
   [Turning on the photo pipeline](#turning-on-the-photo-pipeline).
 - To try the deployed app over the VPN without the public name, open an SSH tunnel with
-  `ssh -L 8443:127.0.0.1:8080 studadmin@132.73.84.247` and go to http://localhost:8443.
+  `ssh -L 8443:127.0.0.1:8080 USER@VM_ADDRESS` and go to http://localhost:8443.
 
 The VM's setup for deploys, done once:
 
@@ -397,7 +397,7 @@ OLLAMA_VERIFY_TLS=false
 ### Backups
 
 `scripts/backup.sh` runs on the VM every night at 03:00 (Israel time) from the
-`studadmin` crontab. Each night gets a folder in `~/armoire/backups`, named by date,
+VM user's crontab. Each night gets a folder in `~/armoire/backups`, named by date,
 with a full copy of the database (`database.dump`) and a snapshot of the photos
 (`photos/`). Photos never change once saved, so a photo already in the previous
 night's snapshot is hard-linked rather than copied, and the photos take about one
