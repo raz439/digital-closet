@@ -11,7 +11,7 @@ To check your changes before a pull request, follow the checklists in
 
 Choose the tools for the part you are running:
 
-- Node.js 24 (pinned in `frontend/.nvmrc`; with nvm, run `nvm use` inside `frontend/`)
+- Node.js 24 (pinned in `frontend/.nvmrc`; with nvm, run `nvm install` inside `frontend/`)
 - npm
 - Python 3.12 for the local ML service, in the root `.venv-type-v2/` environment
 - Python 3.14 and uv for host-side backend development, in `backend/.venv/`
@@ -113,12 +113,13 @@ paste secrets into logs or issue descriptions.
 | `TEST_DATABASE_URL` | Required only for tests; points to a disposable PostgreSQL database ending in `_test` |
 
 Use a password manager or `python -c "import secrets; print(secrets.token_urlsafe(32))"`
-to generate each secret separately. Use single quotes around secret values in `.env`
-if they contain `$` to prevent interpolation. Compose supplies database fields
-separately, so the application constructs and escapes its connection URL. For a
-manually supplied `DATABASE_URL`, URL-encode special characters in credentials.
-Changing `.env` does not rotate an existing database password or existing admin
-password; these values bootstrap a fresh installation.
+to generate each secret separately (on macOS and Linux the command is `python3`). Use
+single quotes around secret values in `.env` if they contain `$` to prevent
+interpolation. Compose supplies database fields separately, so the application
+constructs and escapes its connection URL. For a manually supplied `DATABASE_URL`,
+URL-encode special characters in credentials. Changing `.env` does not rotate an
+existing database password or existing admin password; these values bootstrap a fresh
+installation.
 
 ## Frontend
 
@@ -149,7 +150,7 @@ backend above, and the local color suggestions need the ML server below.
 
 The combined frontend/ML command expects `.venv-type-v2` at the repository root.
 This is separate from the backend environment in `backend/.venv/`; do not share their
-dependencies. In the following commands, `python` must resolve to Python 3.12.
+dependencies. In the Windows commands, `python` must resolve to Python 3.12.
 
 Create and prepare it in Windows PowerShell:
 
@@ -158,6 +159,15 @@ python -m venv .venv-type-v2
 .\.venv-type-v2\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 pip install -r ml\requirements.txt
+```
+
+Or in a macOS/Linux terminal:
+
+```sh
+python3.12 -m venv .venv-type-v2
+source .venv-type-v2/bin/activate
+python -m pip install --upgrade pip
+pip install -r ml/requirements.txt
 ```
 
 > `ml/requirements.txt` lists the packages the category/color server imports, but does not pin their versions.
