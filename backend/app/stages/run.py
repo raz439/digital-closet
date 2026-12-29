@@ -1,6 +1,5 @@
 """Runs the three stages on one photo and turns each garment into a draft."""
 
-import json
 import logging
 from collections.abc import Iterable, Sequence
 from pathlib import Path
@@ -26,15 +25,8 @@ def staged_process_photo(photo_path: Path) -> list[DraftResult]:
     """One draft for each garment. A segmentation failure fails the attempt (the
     worker retries); a failure in a later stage only adds a warning, so one
     garment or a busy model server never loses the whole photo."""
-    with trace.step("find_garments") as step:
-        garments = find_garments(photo_path)
-        step.model = garments[0].model_version if garments else None
-        step.answer = json.dumps(
-            [{"category": g.category, "box": g.box} for g in garments]
-        )
-        step.outputs = [g.image for g in garments]
     drafts = []
-    for number, garment in enumerate(garments):
+    for number, garment in enumerate(find_garments(photo_path)):
         with trace.garment(number):
             drafts.append(garment_draft(garment))
     return drafts

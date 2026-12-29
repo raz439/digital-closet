@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Archive, LogOut, Settings, UserRound } from 'lucide-react';
+import { Activity, Archive, LogOut, Settings, UserRound } from 'lucide-react';
 import { useAuth } from '../lib/auth';
 import type { View } from './Navigation';
 
@@ -8,7 +8,10 @@ interface UserMenuProps {
   onViewChange: (view: View) => void;
 }
 
-/** The person icon in the top bar: who is logged in, Archive, Settings and Log out. */
+/**
+ * The person icon in the top bar: who is logged in, Archive, Settings and Log out,
+ * and Admin for admins.
+ */
 export function UserMenu({ activeView, onViewChange }: UserMenuProps) {
   const { state, logOut } = useAuth();
   const [open, setOpen] = useState(false);
@@ -47,7 +50,7 @@ export function UserMenu({ activeView, onViewChange }: UserMenuProps) {
         aria-label="Account"
         aria-expanded={open}
         className={`-mr-2 flex h-10 w-10 items-center justify-center transition-colors duration-200 ${
-          open || activeView === 'archive' || activeView === 'settings'
+          open || ['archive', 'settings', 'admin'].includes(activeView)
             ? 'text-stone-800'
             : 'text-stone-500 hover:text-stone-800'
         }`}
@@ -70,6 +73,7 @@ export function UserMenu({ activeView, onViewChange }: UserMenuProps) {
             [
               ['archive', 'Archive', Archive],
               ['settings', 'Settings', Settings],
+              ...(user?.is_superuser ? [['admin', 'Admin', Activity] as const] : []),
             ] as const
           ).map(([view, label, Icon]) => (
             <button

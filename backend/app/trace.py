@@ -37,6 +37,8 @@ class Step:
     garment: int | None = None
     started_at: datetime = field(default_factory=get_datetime_utc)
     seconds: float = 0
+    # False when other steps already say what happened.
+    keep: bool = True
 
 
 _save: ContextVar[Callable[[Step], None] | None] = ContextVar("save", default=None)
@@ -63,6 +65,17 @@ def garment(number: int) -> Generator[None]:
         _garment.reset(token)
 
 
+def record(step: Step) -> None:
+    """Save a step that has ended. A photo must never fail because its record could
+    not be saved."""
+    save = _save.get()
+    if save is not None and step.keep:
+        try:
+            save(step)
+        except Exception:
+            logger.exception("the step %s could not be recorded", step.name)
+
+
 @contextmanager
 def step(
     name: str,
@@ -72,20 +85,15 @@ def step(
     inputs: Sequence[Image.Image] = (),
 ) -> Generator[Step]:
     """Time the work inside. The caller fills in the rest, and an exception is
-    recorded and raised again."""
+    recorded and raised again. A caller that moves started_at shortens the time."""
     current = Step(name, model, prompt, inputs, garment=_garment.get())
-    started = time.monotonic()
+    started, started_at = time.monotonic(), current.started_at
     try:
         yield current
     except Exception as error:
         current.error = f"{type(error).__name__}: {error}"[:MAX_ERROR]
         raise
     finally:
-        current.seconds = time.monotonic() - started
-        save = _save.get()
-        if save is not None:
-            try:
-                save(current)
-            except Exception:
-                # A photo must never fail because its record could not be saved.
-                logger.exception("the step %s could not be recorded", name)
+        moved = (current.started_at - started_at).total_seconds()
+        current.seconds = max(0, time.monotonic() - started - moved)
+        record(current)

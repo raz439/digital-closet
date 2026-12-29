@@ -302,12 +302,12 @@ class PipelineStep(SQLModel, table=True):
         default=None, sa_column=Column(Integer(), nullable=True)
     )
     name: str = Field(sa_column=Column(Text(), nullable=False))
-    # Null when our own code did the work, or when the call gave no answer.
+    # Null when our own code did the work.
     model: str | None = Field(default=None, sa_column=Column(Text(), nullable=True))
     prompt: str | None = Field(default=None, sa_column=Column(Text(), nullable=True))
     answer: str | None = Field(default=None, sa_column=Column(Text(), nullable=True))
     # Paths under MEDIA_ROOT. A picture that one step made and another used has the
-    # same path in both. The uploaded photo itself is not listed.
+    # same path in both.
     input_images: list[str] = Field(
         default_factory=list,
         sa_column=Column(
@@ -761,3 +761,79 @@ class Token(SQLModel):
 # Contents of JWT token
 class TokenPayload(SQLModel):
     sub: uuid.UUID
+
+
+class AdminGarment(SQLModel):
+    """What the user got for one garment, before their own edits."""
+
+    name: str
+    category: str | None
+    type: str | None
+    colors: list[str]
+    warnings: list[str]
+    image_url: str | None
+
+
+class AdminPhoto(SQLModel):
+    """One uploaded photo in the admin panel, of any user."""
+
+    id: uuid.UUID
+    owner: str
+    created_at: datetime
+    status: str
+    attempts: int
+    error: str | None
+    photo_url: str
+    garments: list[AdminGarment]
+    # The steps that failed in the last attempt.
+    failed_steps: list[str]
+    # Null when no step was recorded, such as for photos older than the recording.
+    ai_calls: int | None
+    seconds: float | None
+    cost_usd: float | None
+
+
+class AdminPhotos(SQLModel):
+    data: list[AdminPhoto]
+    count: int
+
+
+class AdminStep(SQLModel):
+    attempt: int
+    garment: int | None
+    name: str
+    model: str | None
+    prompt: str | None
+    answer: str | None
+    input_urls: list[str]
+    output_urls: list[str]
+    error: str | None
+    started_at: datetime
+    seconds: float
+    cost_usd: float | None
+
+
+class AdminPhotoDetail(AdminPhoto):
+    steps: list[AdminStep]
+
+
+class AdminStepTotals(SQLModel):
+    name: str
+    model: str | None
+    runs: int
+    failed: int
+    seconds: float
+    slowest: float
+    cost_usd: float
+
+
+class AdminDay(SQLModel):
+    day: date
+    cost_usd: float
+
+
+class AdminTotals(SQLModel):
+    photos: int
+    average_seconds: float
+    steps: list[AdminStepTotals]
+    days: list[AdminDay]

@@ -104,14 +104,19 @@ The worker saves each garment's catalog image as the draft's `cutout_path`. The 
 also return the original cut-out, so the user can go back to it when the catalog image
 is wrong; saving it needs a new `draft_garment` column, in its own pull request.
 Each step of the stages is saved in the `pipeline_step` table (migration
-`e6f1a3b5c7d9`) for the admin panel, which is not built yet: the model, prompt, answer,
-pictures in and out, time, cost and error. A stage wraps its work in `trace.step()`
+`e6f1a3b5c7d9`) for the admin panel: the model, prompt, answer, pictures in and out,
+time, cost and error. A stage wraps its work in `trace.step()`
 (`app/trace.py`), and the worker saves every step on its own, so a failed attempt keeps
 its steps and a photo never fails because of a step that could not be saved. A new model
 call in a stage needs its own `trace.step()`. The pictures are WebP copies, at most
-1024 px. The garment extraction service is one step, because it does not report its own
-model calls yet. Prompts, answers and pictures are deleted after 30 days; times, costs
+1024 px. The garment extraction service lists its own model calls in its answer, also in
+a `502`; `app/stages/segmentation.py` saves each one as a step, and the time after the
+last call as `cut_out_garments`. When the service reports no calls (no answer, or its
+`local` mode), all its work is one `find_garments` step. Prompts, answers and pictures are deleted after 30 days; times, costs
 and errors stay.
+The admin routes (`app/api/routes/admin.py`) show every user's photos with these steps,
+and the totals, to admins only (`is_superuser`). The page is `AdminPage.tsx` in the
+frontend; a new step needs its label in `STEP_KINDS` (`frontend/src/lib/adminApi.ts`).
 Draft routes (`app/api/routes/drafts.py`) list, read and edit the user's drafts
 and approve or reject them. Approving locks the draft row, checks the merged
 values against the taxonomy, sets the draft `approved` and inserts the item in

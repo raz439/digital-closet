@@ -1,0 +1,257 @@
+// The admin panel's data: what the pipeline did with every user's photos. The
+// backend answers only admins.
+
+import { apiRequest } from './api';
+
+export interface AdminGarment {
+  name: string;
+  category: string | null;
+  type: string | null;
+  colors: string[];
+  warnings: string[];
+  image_url: string | null;
+}
+
+export interface AdminPhoto {
+  id: string;
+  owner: string;
+  created_at: string;
+  status: 'queued' | 'processing' | 'ready_for_review' | 'failed';
+  attempts: number;
+  error: string | null;
+  photo_url: string;
+  garments: AdminGarment[];
+  failed_steps: string[];
+  /** These three are null when no step was recorded. */
+  ai_calls: number | null;
+  seconds: number | null;
+  cost_usd: number | null;
+}
+
+export interface AdminStep {
+  attempt: number;
+  garment: number | null;
+  name: string;
+  /** Null when our own code did the work. */
+  model: string | null;
+  prompt: string | null;
+  answer: string | null;
+  input_urls: string[];
+  output_urls: string[];
+  error: string | null;
+  started_at: string;
+  seconds: number;
+  cost_usd: number | null;
+}
+
+export interface AdminPhotoDetail extends AdminPhoto {
+  steps: AdminStep[];
+}
+
+export interface AdminStepTotals {
+  name: string;
+  model: string | null;
+  runs: number;
+  failed: number;
+  seconds: number;
+  slowest: number;
+  cost_usd: number;
+}
+
+export interface AdminTotals {
+  photos: number;
+  average_seconds: number;
+  steps: AdminStepTotals[];
+  days: { day: string; cost_usd: number }[];
+}
+
+export function fetchAdminPhotos(): Promise<{ data: AdminPhoto[]; count: number }> {
+  return apiRequest('/admin/photos');
+}
+
+export function fetchAdminPhoto(id: string): Promise<AdminPhotoDetail> {
+  return apiRequest(`/admin/photos/${encodeURIComponent(id)}`);
+}
+
+export function fetchAdminTotals(): Promise<AdminTotals> {
+  return apiRequest('/admin/totals');
+}
+
+interface StepKind {
+  label: string;
+  note: string;
+  color: string;
+  /** What to call the model, when its own name says too little. */
+  model?: string;
+  runsOn: string;
+  paid?: boolean;
+  /** What the user got when this step failed. */
+  afterFailure: string;
+}
+
+const SAM = {
+  color: '#4463a8',
+  model: 'SAM 3',
+  runsOn: 'Roboflow, free credits',
+  afterFailure: 'Without garments, the whole photo has to be tried again.',
+};
+const UNIVERSITY = {
+  color: '#0a7b5a',
+  runsOn: 'University server',
+  afterFailure: 'Without garments, the whole photo has to be tried again.',
+};
+
+const STEP_KINDS: Record<string, StepKind> = {
+  find_person: {
+    ...SAM,
+    label: 'Is someone wearing it?',
+    note: 'SAM looks for a person first, because worn clothes are handled differently from a single garment.',
+  },
+  list_garments: {
+    ...UNIVERSITY,
+    label: 'List the garments',
+    note: 'The model lists every garment it can see, with a short name and a box around each. SAM then searches for these names.',
+  },
+  check_accessories: {
+    ...UNIVERSITY,
+    label: 'Bag or sunglasses?',
+    note: 'A second question, asked when the list has no bag or no sunglasses. SAM searches for one only after a clear yes.',
+  },
+  check_type: {
+    ...UNIVERSITY,
+    label: 'Is the top a dress?',
+    note: 'Checks that the top is not really the upper half of a dress or a jumpsuit.',
+  },
+  find_garment: {
+    ...SAM,
+    label: 'Find a garment',
+    note: 'SAM gets one name and a part of the photo, and marks where it sees that garment. A second search for the same name is usually a closer look, for cleaner edges. If nothing is found, it tries general names, such as skirt, with the photo turned four ways. The scores say how sure it is, from 0 to 1.',
+  },
+  cut_out_garments: {
+    label: 'Cut out the garments',
+    note: 'Our code picks the best marked area for each garment, fixes its edges and removes everything else.',
+    color: '#a8a29e',
+    runsOn: 'Our own code, no AI',
+    afterFailure: 'Without garments, the whole photo has to be tried again.',
+  },
+  // When the garment service did not say which models it called.
+  find_garments: {
+    label: 'Find and cut out the garments',
+    note: 'The garment service did not say which models it called, so all its work is one step. This happens when it does not answer at all.',
+    color: '#4463a8',
+    model: 'Garment service',
+    runsOn: 'Garment service',
+    afterFailure: 'Without garments, the whole photo has to be tried again.',
+  },
+  blur_photo: {
+    label: 'Blur the rest of the photo',
+    note: 'Our code blurs everything except the garment, so the next model does not get the face.',
+    color: '#a8a29e',
+    runsOn: 'Our own code, no AI',
+    afterFailure: 'The user got the cut-out instead of a catalog image.',
+  },
+  make_catalog_image: {
+    label: 'Make the catalog image',
+    note: 'The model draws the garment as a clean catalog photo.',
+    color: '#b07f1f',
+    runsOn: 'OpenRouter',
+    paid: true,
+    afterFailure: 'The user got the cut-out instead of a catalog image.',
+  },
+  read_details: {
+    ...UNIVERSITY,
+    label: 'Read the details',
+    note: 'The model reads the type, colors, style, season and name from the picture.',
+    afterFailure: 'The user got only the category, and had to fill in the rest.',
+  },
+};
+
+/** How to show a step. A step this page does not know yet shows its own name. */
+export function stepKind(name: string): StepKind {
+  return (
+    STEP_KINDS[name] ?? {
+      label: name.replace(/_/g, ' '),
+      note: '',
+      color: '#57534e',
+      runsOn: 'Unknown',
+      afterFailure: '',
+    }
+  );
+}
+
+/** The step's name in the list of a photo, where a search says what it looked for. */
+export function stepLabel(steps: AdminStep[], index: number): string {
+  const step = steps[index];
+  if (step.name !== 'find_garment' || !step.prompt) return stepKind(step.name).label;
+  const again = steps
+    .slice(0, index)
+    .some(
+      (other) =>
+        other.name === step.name && other.prompt === step.prompt && other.attempt === step.attempt,
+    );
+  return `Find "${step.prompt}"${again ? ' again' : ''}`;
+}
+
+export function modelLabel({ name, model }: { name: string; model: string | null }): string {
+  if (model === null) return 'Our code';
+  // "bytedance-seed/seedream-5-5" and "muse-glimmer-1.5:latest" without the extras.
+  return stepKind(name).model ?? model.replace(/^.*\/|:latest$/g, '');
+}
+
+export function formatSeconds(seconds: number): string {
+  if (seconds < 59.95) return `${seconds.toFixed(1)} s`;
+  const whole = Math.round(seconds);
+  return `${Math.floor(whole / 60)} min ${whole % 60} s`;
+}
+
+export function formatCost(usd: number): string {
+  return usd === 0 ? '$0' : `$${usd.toFixed(3)}`;
+}
+
+export function stepCost(step: AdminStep): string {
+  if (step.cost_usd !== null) return formatCost(step.cost_usd);
+  if (step.error) return 'Failed';
+  return stepKind(step.name).paid ? 'Unknown' : 'Free';
+}
+
+export function formatDay(date: Date): string {
+  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+
+export function formatMoment(iso: string): string {
+  const date = new Date(iso);
+  const time = date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  return `${formatDay(date)} at ${time}`;
+}
+
+export interface PhotoResult {
+  label: string;
+  tone: 'good' | 'warning' | 'bad';
+}
+
+/** How the photo ended, in a few words. Anything but "good" counts as a problem. */
+export function photoResult(photo: AdminPhoto): PhotoResult {
+  if (photo.status === 'failed') return { label: 'Failed', tone: 'bad' };
+  if (photo.status === 'processing') return { label: 'Being processed', tone: 'good' };
+  if (photo.status === 'queued') {
+    return photo.attempts > 0
+      ? { label: 'Waiting for another try', tone: 'warning' }
+      : { label: 'Waiting', tone: 'good' };
+  }
+  if (photo.failed_steps.includes('make_catalog_image')) {
+    return { label: 'Catalog image failed', tone: 'bad' };
+  }
+  if (photo.failed_steps.includes('read_details')) {
+    return { label: 'Reading the details failed', tone: 'bad' };
+  }
+  if (photo.failed_steps.length > 0) return { label: 'A step failed', tone: 'bad' };
+  if (photo.garments.length === 0) return { label: 'No garments found', tone: 'warning' };
+  if (photo.attempts > 1) return { label: `Worked on try ${photo.attempts}`, tone: 'warning' };
+  return { label: 'Worked', tone: 'good' };
+}
+
+export const TONE_CLASS: Record<PhotoResult['tone'], string> = {
+  good: 'text-stone-600',
+  warning: 'text-amber-700',
+  bad: 'text-red-700',
+};

@@ -207,6 +207,26 @@ link answers `403`.
 Approving a draft gives the new item its own copy of the draft's image. Deleting
 an item deletes its image files.
 
+## Admin panel
+
+Admins only (`is_superuser`); anyone else gets `403`. These routes show the photos of
+all users.
+
+| Route | What it does |
+| --- | --- |
+| `GET /admin/photos` | The newest 200 photos: `{"data": [photo, ...], "count": n}`, where `count` is all photos |
+| `GET /admin/photos/{id}` | One photo with every recorded step of the pipeline, in order, in `steps` |
+| `GET /admin/totals` | `{"photos", "average_seconds", "steps": [...], "days": [...]}`: calls, failures, time and cost for each step and model, and the cost of each day in Israel time |
+
+A photo has `id`, `owner` (name or email), `created_at`, `status`, `attempts`, `error`,
+`photo_url`, `garments` (what the user got, before their own edits), `failed_steps` (in
+the last attempt), `ai_calls`, `seconds` and `cost_usd`. The last three are `null` when
+no step was recorded. A step has `attempt`, `garment` (from 0, `null` for the whole
+photo), `name`, `model` (`null` for our own code), `prompt`, `answer`, `input_urls`,
+`output_urls`, `error`, `started_at`, `seconds` and `cost_usd`. After 30 days a step
+keeps only its times, cost and error. Deleting an account removes its photos from the
+totals too.
+
 ## Errors
 
 Every error answer has the same shape:
