@@ -106,6 +106,9 @@ def test_the_prompt_and_format_cover_the_whole_category(category: Any) -> None:
     assert f"'{category.label}'" in prompt
     assert properties["sub_category"]["enum"] == list(category.types)
     assert schema["required"] == list(properties)
+    # The model must know the colors the format allows, or it picks a wrong one.
+    assert f"{list(get_taxonomy().colors)}" in prompt
+    assert properties["colors"]["items"]["enum"] == list(get_taxonomy().colors)
     for name, rules in category.types.items():
         assert f"- {name}: " in prompt
         for key, values in rules.attributes.items():

@@ -2,6 +2,7 @@
 
 ATTRIBUTES_STAGE picks how: fake, or ollama, a vision model on an Ollama server.
 The prompt and the answer format are the ones compared on real photos in ML-1.
+The color rules were added later, after comparing 20 mostly light items.
 """
 
 import base64
@@ -168,10 +169,18 @@ def build_prompt(category: Category) -> str:
         f"Fields per type:\n{fields_per_type}\n"
         "3. For every item also give: colors (1-3 values, most dominant first), "
         "style and season.\n"
+        # Without the list, the model starts a word such as "light" or "pale", which
+        # the format blocks, and it ends on a wrong color such as "pink".
+        f"Choose colors ONLY from: {list(get_taxonomy().colors)}. Give the basic "
+        "color, never a shade: light blue, pale blue, navy and denim are blue; "
+        "cream and off-white are white; mustard and pale yellow are yellow; olive, "
+        "mint and pistachio are green; lilac and lavender are purple.\n"
         "4. name: a short English display name for the item, as a shopper would see "
         "it in a wardrobe app. 2-5 words, only the first word capitalized, built as "
         "<main color> <one key detail if useful> <item noun>, e.g. 'White T-shirt', "
         "'Black tailored pants', 'Gold sequin clutch', 'Beige knit cardigan'. "
+        "Only the colors field is limited to the basic colors: in the name, say the "
+        "shade when it is clear, e.g. 'Light blue linen shirt', 'Navy pleated skirt'. "
         "Do not invent brands or details you cannot see.\n"
         "Answer with one JSON object only."
     )
