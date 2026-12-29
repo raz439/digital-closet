@@ -6,7 +6,7 @@ Technical identifiers and folder names remain unchanged.
 Adapted from `fastapi/full-stack-fastapi-template` commit `a79cf1c`.
 The original [LICENSE](LICENSE) is preserved unchanged.
 
-See the [root README](../README.md#backend) for setup, environment
+See the [setup guide](../docs/setup.md#backend) for setup, environment
 variables and startup. Read [backend/AGENTS.md](AGENTS.md)
 for backend architecture, development commands, validation and safety rules.
 
