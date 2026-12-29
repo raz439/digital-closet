@@ -409,7 +409,8 @@ function StepDetails({ photo, number }: { photo: AdminPhotoDetail; number: numbe
 }
 
 function pictureName(step: AdminStep): string {
-  if (step.name === 'find_person' || step.name === 'find_garment') return 'What it found, in blue';
+  if (['find_person', 'find_garment', 'find_any_garment'].includes(step.name))
+    return 'What it found, in blue';
   if (step.name === 'cut_out_garments' || step.name === 'find_garments') return 'The cut-out';
   if (step.name === 'blur_photo') return 'The blurred photo';
   if (step.name === 'make_catalog_image') return 'The catalog image';

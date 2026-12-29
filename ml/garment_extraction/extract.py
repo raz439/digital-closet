@@ -416,7 +416,7 @@ def extract_items(photo, image_type, qwen_inventory, accessories, type_answer, s
     # Rescue: a single or hanger photo from which nothing was extracted.
     if final_settings["rescue_single"] and not final and inventory["image_type"] in ("single","hanger"):
         started=perf_counter()
-        best=rescue_single_item(segmenter,photo,full_frame)
+        best=rescue_single_item(segmenter,photo,full_frame,garment_listed=bool(qwen_inventory["items"]))
         extra["rescue"]=dict(attempted=True,seconds=perf_counter()-started,
                           found=None if best is None else {k:v for k,v in best.items() if k!="mask"})
         if best:

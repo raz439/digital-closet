@@ -107,8 +107,9 @@ class RoboflowSegmenter:
         self.regions = {}
         self.calls = 0
 
-    def ask(self, prompt, roi, turns, threshold, call):
-        """The size of the image that was sent, and (score, run-length mask) for each object."""
+    def ask(self, prompts, roi, turns, threshold, call):
+        """One call for up to 16 names. The size of the image that was sent, and for each name its
+        (score, run-length mask) pairs."""
         crop = self.photo.crop(roi)
         if turns:
             crop = Image.fromarray(np.rot90(np.asarray(crop), turns).copy())
@@ -117,21 +118,37 @@ class RoboflowSegmenter:
         started = perf_counter()
         answer = post(self.client, "SAM 3 (Roboflow)", SAM_URL, {
             "image": {"type": "base64", "value": data},
-            "prompts": [{"type": "text", "text": prompt}],
+            "prompts": [{"type": "text", "text": prompt} for prompt in prompts],
             "format": "rle",
             "output_prob_thresh": threshold,
         }, {"Authorization": f"Bearer {self.key}"})
         logger.info("SAM call %s: %.1f seconds", self.calls, perf_counter() - started)
         try:
-            [result] = answer["prompt_results"]
-            predictions = [(float(p["confidence"]), p["masks"]) for p in result["predictions"]]
-        except (KeyError, TypeError, ValueError) as error:
+            results = sorted(answer["prompt_results"], key=lambda result: result.get("prompt_index", 0))
+            if len(results) != len(prompts):
+                raise ValueError
+            predictions = [[(float(p["confidence"]), p["masks"]) for p in result["predictions"]] for result in results]
+        except (AttributeError, KeyError, TypeError, ValueError) as error:
             raise ModelError("SAM 3 (Roboflow) answered in an unexpected format") from error
-        found = [(score, rle) for score, rle in predictions if score > threshold]
-        call["answer"] = json.dumps({"found": len(found), "scores": [round(score, 3) for score, _ in found]})
+        found = [(prompt, score, rle) for prompt, pairs in zip(prompts, predictions) for score, rle in pairs if score > threshold]
+        scores = {prompt: [round(score, 3) for name, score, _ in found if name == prompt] for prompt in prompts}
+        call["answer"] = json.dumps({
+            "found": len(found),
+            "scores": scores[prompts[0]] if len(prompts) == 1 else {name: values for name, values in scores.items() if values},
+        })
         if found:
-            call["picture"] = marked(crop, [decode_rle(rle, size) for _, rle in found])
+            call["picture"] = marked(crop, [decode_rle(rle, size) for _, _, rle in found])
         return size, predictions
+
+    def ask_together(self, prompts, roi, turns=0):
+        """Ask for several names in one call and keep the answers, so that asking for each one is free."""
+        prompts = [prompt for prompt in prompts if (tuple(roi), turns, prompt, confidence) not in self.regions]
+        if not prompts:
+            return
+        with model_call("find_any_garment", "sam-3", ", ".join(prompts), roi, turns) as call:
+            size, predictions = self.ask(prompts, roi, turns, confidence, call)
+        for prompt, pairs in zip(prompts, predictions):
+            self.regions[tuple(roi), turns, prompt, confidence] = size, pairs
 
     def __call__(self, prompt, roi, turns=0, threshold=None, limit=40):
         threshold = confidence if threshold is None else threshold
@@ -139,7 +156,8 @@ class RoboflowSegmenter:
         if key not in self.regions:
             name = "find_person" if prompt == "person" else "find_garment"
             with model_call(name, "sam-3", prompt, roi, turns) as call:
-                self.regions[key] = self.ask(prompt, roi, turns, threshold, call)
+                size, [predictions] = self.ask([prompt], roi, turns, threshold, call)
+            self.regions[key] = size, predictions
         size, predictions = self.regions[key]
         predictions = [p for p in predictions if p[0] > threshold]
         if len(predictions) > limit:

@@ -125,7 +125,12 @@ const STEP_KINDS: Record<string, StepKind> = {
   find_garment: {
     ...SAM,
     label: 'Find a garment',
-    note: 'SAM gets one name and a part of the photo, and marks where it sees that garment. A second search for the same name is usually a closer look, for cleaner edges. If nothing is found, it tries general names, such as skirt, with the photo turned four ways. The scores say how sure it is, from 0 to 1.',
+    note: 'SAM gets one name and a part of the photo, and marks where it sees that garment. A second search for the same name is usually a closer look, for cleaner edges. The scores say how sure it is, from 0 to 1.',
+  },
+  find_any_garment: {
+    ...SAM,
+    label: 'Try general names',
+    note: 'Nothing was found by name, so SAM gets nine general names in one call, such as skirt and shoes. If the university model did list a garment, this is repeated with the photo turned.',
   },
   cut_out_garments: {
     label: 'Cut out the garments',

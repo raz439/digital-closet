@@ -92,8 +92,10 @@ $env:GARMENT_MODELS = "hosted"; python -m garment_extraction.server
 
 - Every garment name is a separate SAM call, and so is every closer look at a garment. The
   log shows the number for each photo. Roboflow lists SAM 3 at 0.5 credits per 1,000
-  images, and the free plan has 10 credits a month. When a photo without a person gives no
-  mask at all, up to 36 more calls try general names in four directions.
+  images, and the free plan has 10 credits a month.
+- When a photo without a person gives no mask at all, one more call asks for nine general
+  names together, such as skirt and shoes. If the vision model did list a garment, up to
+  three more calls repeat this with the photo turned.
 - A failed or late call answers 502, never an empty `items`, which means "no garment".
 - On 6 real photos (2 outfits, 2 single items, 2 on a hanger) it found every garment the GPU
   mode found, plus tights. 5 photos took 28-36 seconds with 2-3 SAM calls, and an outfit
