@@ -1,8 +1,8 @@
 # Armoire
 
-Armoire is a digital closet, inspired by the wardrobe computer in *Clueless*. Photograph
-your clothes, and it cuts out each garment, makes a clean catalog image of it and fills in
-its details. Then you can browse your closet, build outfits and plan what to wear.
+Armoire is a digital closet. Photograph your clothes, and it cuts out each garment, makes
+a clean catalog image of it and fills in its details. Then you can browse your closet,
+build outfits and plan what to wear.
 
 It runs at https://armoire.cis.bgu.ac.il.
 
