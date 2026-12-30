@@ -38,9 +38,9 @@ class Settings(BaseSettings):
     MEDIA_ROOT: Path = Path("/data/media")
     MAX_UPLOAD_BYTES: int = Field(default=15 * 1024 * 1024, gt=0)
     MAX_UPLOAD_PIXELS: int = Field(default=40_000_000, gt=0)
-    # Photo pipeline adapter: fake (made-up drafts), ml_server (our ML server) or
-    # stages (segmentation, catalog image, attributes: app/stages).
-    PIPELINE_ADAPTER: Literal["fake", "ml_server", "stages"] = "fake"
+    # Photo pipeline adapter: fake (made-up drafts) or stages (segmentation, catalog
+    # image, attributes: app/stages).
+    PIPELINE_ADAPTER: Literal["fake", "stages"] = "fake"
     # Who may upload photos to the pipeline: emails with commas between them, or empty
     # for everyone. Anyone can sign up, and the real stages cost money.
     PHOTO_UPLOAD_EMAILS: str = ""
@@ -64,9 +64,6 @@ class Settings(BaseSettings):
     # For one garment. The model takes about 10 seconds, more while it loads.
     OLLAMA_TIMEOUT_SECONDS: float = Field(default=90, gt=0)
     FAKE_PIPELINE_SECONDS: float = Field(default=2, ge=0)
-    ML_SERVER_URL: str = "http://host.docker.internal:8001"
-    # The first TensorFlow prediction on a laptop CPU can be slow.
-    ML_SERVER_TIMEOUT_SECONDS: float = Field(default=90, gt=0)
 
     FIRST_SUPERUSER: EmailStr
     FIRST_SUPERUSER_PASSWORD: str = Field(min_length=8, max_length=128)

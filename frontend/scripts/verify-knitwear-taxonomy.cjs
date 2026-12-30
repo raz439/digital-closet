@@ -236,9 +236,6 @@ const deps = {
   './SelectDropdown': { SelectDropdown: noop },
   '../lib/imageStorage': { useResolvedImageUrl: (value) => value },
   '../lib/imageProcessing': {},
-  '../lib/colorPrediction': {},
-  '../lib/categoryPrediction': {},
-  '../lib/imageClassifier': {},
 };
 deps['./JacketsAttributeFields'] = load('src/components/JacketsAttributeFields.tsx', deps);
 const fields = load('src/components/KnitwearAttributeFields.tsx', deps);

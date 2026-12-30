@@ -8,7 +8,7 @@ Hashes and sizes below describe the current local artifact snapshot. After recei
 
 ## Runtime Model Artifacts
 
-These are the only local-only model binaries required by the currently deployed local category/color backend.
+These are the only local-only model binaries required by the local category/color server. The app itself does not use them.
 
 | Destination path | Purpose | Required at runtime | Current loader | Tracked by Git | Current size | Current SHA-256 | If missing |
 | --- | --- | --- | --- | --- | ---: | --- | --- |
@@ -73,7 +73,7 @@ These artifacts and their experimental trainers are archived under `ml/archive/`
    ml/models/color/rgb13_v2/color_rgb13_knn_v2.joblib
    ```
 
-4. Verify both files and their hashes before running `npm start`.
+4. Verify both files and their hashes before starting the server (see [Setup](README.md#setup)).
 
 Do not rename the files or place them in a different model directory. Current backend paths are explicit.
 
