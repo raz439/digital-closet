@@ -9,6 +9,7 @@ interface PhotoStatusProps {
 /** Says on every screen how the uploaded photos are doing, and opens the review window. */
 export function PhotoStatus({ photoDrafts: { photos, drafts }, onOpen }: PhotoStatusProps) {
   const working = photos.filter((photo) => !photo.problem).length;
+  const uploading = photos.filter((photo) => !photo.jobId && !photo.problem).length;
   const failed = photos.length - working;
 
   let text = '';
@@ -22,6 +23,9 @@ export function PhotoStatus({ photoDrafts: { photos, drafts }, onOpen }: PhotoSt
     text = failed === 1 ? 'A photo did not work' : `${failed} photos did not work`;
     action = 'See why';
     Icon = AlertCircle;
+  } else if (uploading > 0) {
+    text = uploading === 1 ? 'Uploading your photo' : `Uploading ${uploading} photos`;
+    action = 'Details';
   } else if (working > 0) {
     text = working === 1 ? 'Finding pieces in your photo' : `Finding pieces in ${working} photos`;
     action = 'Details';

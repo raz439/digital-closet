@@ -120,9 +120,12 @@ test('a photo becomes pieces to review, which are added or rejected', async ({ p
       route.fulfill({ json: { data: [], count: 0 } }),
     );
   }
-  await page.route('**/api/v1/photo-uploads/', (route) =>
-    route.fulfill({ status: 202, json: { upload_id: 'upload-1', job_id: 'job-1' } }),
-  );
+  let finishUpload = () => {};
+  const uploadFinished = new Promise<void>((resolve) => (finishUpload = resolve));
+  await page.route('**/api/v1/photo-uploads/', async (route) => {
+    await uploadFinished;
+    await route.fulfill({ status: 202, json: { upload_id: 'upload-1', job_id: 'job-1' } });
+  });
   let checks = 0;
   await page.route('**/api/v1/jobs/job-1', (route) => {
     checks += 1;
@@ -173,7 +176,13 @@ test('a photo becomes pieces to review, which are added or rejected', async ({ p
   // The window closes by itself, and the photo is followed on every screen and
   // after a reload.
   await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(page.getByText('Uploading your photo')).toBeVisible();
+  finishUpload();
   await expect(page.getByText('Finding pieces in your photo')).toBeVisible();
+  // Reload only once the app has saved the uploaded photo.
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem('armoire_photo_jobs')))
+    .toContain('job-1');
   await page.reload();
   await page.getByRole('button', { name: 'Looks', exact: true }).click();
   await page.getByRole('button', { name: '2 new pieces are ready' }).click();
