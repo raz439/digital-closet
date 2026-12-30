@@ -25,7 +25,6 @@ x-backend-environment: &backend-environment
   OLLAMA_MODEL: ${OLLAMA_MODEL:-muse-glimmer-1.5:latest}
   OLLAMA_VERIFY_TLS: ${OLLAMA_VERIFY_TLS:-true}
   OLLAMA_TIMEOUT_SECONDS: ${OLLAMA_TIMEOUT_SECONDS:-90}
-  ML_SERVER_URL: ${ML_SERVER_URL:-http://host.docker.internal:8001}
 
 services:
   db:
@@ -79,7 +78,7 @@ services:
     environment: *backend-environment
     command: ["python", "-m", "app.worker"]
     extra_hosts:
-      # Reach the ML server that runs on the laptop itself (npm run dev:ml).
+      # Reach the garment extraction service when it runs on the computer itself.
       - "host.docker.internal:host-gateway"
     volumes:
       - media_data:/data/media

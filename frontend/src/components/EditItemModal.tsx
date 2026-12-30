@@ -40,7 +40,6 @@ import { BrandAutocomplete } from './BrandAutocomplete';
 import { useResolvedImageUrl } from '../lib/imageStorage';
 import { prepareUploadedImage } from '../lib/imageProcessing';
 import { SelectDropdown } from './SelectDropdown';
-import { predictColors } from '../lib/colorPrediction';
 
 interface EditItemModalProps {
   item: ClothingItem;
@@ -100,10 +99,6 @@ export function EditItemModal({
   const [processingImage, setProcessingImage] = useState(false);
   const [error, setError] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const colorPredictionIdRef = useRef(0);
-  const colorSelectionRevisionRef = useRef(0);
-  const [suggestedColorLabels, setSuggestedColorLabels] = useState<string[]>([]);
-  const [predictingColors, setPredictingColors] = useState(false);
   const patternOptions = getPatternOptions(form.category, form.sub_category);
   const patternValue = getValidPattern(form.category, form.sub_category, form.pattern);
   const itemLengthOptions = getItemLengthOptions(form.category, form.sub_category);
@@ -124,48 +119,12 @@ export function EditItemModal({
   const resolvedImageUrl = useResolvedImageUrl(form.image_url);
 
   const handleColorToggle = (color: string) => {
-    colorSelectionRevisionRef.current += 1;
     setForm((f) => {
       const newColors = f.colors.includes(color)
         ? f.colors.filter((c) => c !== color)
         : [...f.colors, color];
       return { ...f, colors: newColors };
     });
-  };
-
-  const applyReplacementColorPrediction = async (imageUrl: string) => {
-    const predictionId = colorPredictionIdRef.current + 1;
-    colorPredictionIdRef.current = predictionId;
-    const selectionRevision = colorSelectionRevisionRef.current;
-    setPredictingColors(true);
-    if (import.meta.env.DEV) console.debug('[Edit Item AI] color request started');
-
-    try {
-      const prediction = await predictColors(imageUrl);
-      if (predictionId !== colorPredictionIdRef.current) return;
-      if (import.meta.env.DEV)
-        console.debug('[Edit Item AI] color response received', prediction.labels);
-      setSuggestedColorLabels(prediction.labels);
-      if (selectionRevision !== colorSelectionRevisionRef.current) return;
-      setForm((current) =>
-        current.image_url === imageUrl
-          ? {
-              ...current,
-              colors: prediction.colors,
-            }
-          : current,
-      );
-    } catch (predictionError) {
-      console.warn(
-        '[Edit Item AI] color error/fallback; manual colors were preserved.',
-        predictionError,
-      );
-    } finally {
-      if (predictionId === colorPredictionIdRef.current) {
-        setPredictingColors(false);
-        if (import.meta.env.DEV) console.debug('[Edit Item AI] color analysis finished');
-      }
-    }
   };
 
   const handleStyleToggle = (style: Style) => {
@@ -194,9 +153,6 @@ export function EditItemModal({
 
     setProcessingImage(true);
     setError('');
-    colorPredictionIdRef.current += 1;
-    setPredictingColors(false);
-    setSuggestedColorLabels([]);
     try {
       const replacementImage = await prepareUploadedImage(file);
       setForm((current) => ({
@@ -205,7 +161,6 @@ export function EditItemModal({
         original_image_url: '',
         high_quality_cutout_url: '',
       }));
-      void applyReplacementColorPrediction(replacementImage);
     } catch (imageError) {
       console.error('Error preparing replacement image:', imageError);
       setError('Could not process this image. Please try another file.');
@@ -495,17 +450,6 @@ export function EditItemModal({
             <label className="mb-2 block text-[9px] uppercase tracking-[0.16em] text-stone-400">
               Colors
             </label>
-            {form.category !== 'tops' && predictingColors && (
-              <p className="mb-2 text-[9px] text-stone-400">
-                AI is checking the replacement image colors…
-              </p>
-            )}
-            {form.category !== 'tops' && !predictingColors && suggestedColorLabels.length > 0 && (
-              <p className="mb-2 text-[9px] text-stone-400">
-                AI suggested:{' '}
-                <span className="text-stone-600">{suggestedColorLabels.join(', ')}</span>
-              </p>
-            )}
             <div className="flex flex-wrap gap-2">
               {COLOR_OPTIONS.map(({ value: color, hex }) => {
                 const isSelected = form.colors.includes(color);

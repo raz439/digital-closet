@@ -1,4 +1,4 @@
-# Current local category/color inference runtime
+# Local category/color prediction server
 numpy
 pillow
 scikit-learn

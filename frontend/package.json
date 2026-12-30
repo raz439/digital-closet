@@ -8,10 +8,6 @@
   },
   "scripts": {
     "dev": "vite --open --port 5173",
-    "dev:frontend": "vite --open --port 5173",
-    "dev:ml": "node ../scripts/start-ml-backend.mjs",
-    "dev:all": "concurrently --kill-others-on-fail --names FRONTEND,ML --prefix-colors cyan,magenta \"npm:dev:frontend\" \"npm:dev:ml\"",
-    "start": "npm run dev:all",
     "build": "vite build",
     "lint": "eslint . --max-warnings 0",
     "preview": "vite preview",
@@ -34,7 +30,6 @@
     "@types/react-dom": "^18.3.0",
     "@vitejs/plugin-react": "^6.4.0",
     "autoprefixer": "^10.4.18",
-    "concurrently": "^10.0.5",
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.8",

@@ -2,18 +2,19 @@
 
 ## ML Overview
 
-The `ml/` workspace supports the local ML features currently integrated into Digital Closet:
+The `ml/` workspace holds the models the team trained, and the experiments behind them:
 
 - Broad eight-class wardrobe category prediction
 - Canonical RGB13 color prediction, with separate Gold/Silver routing where supported
-- A local Python HTTP backend serving category and color endpoints
-- Color suggestions when a piece is added by hand or its image is replaced
+- A local Python HTTP server for both
 
-The website no longer asks for category predictions; only the backend's `PIPELINE_ADAPTER=ml_server` uses them. Predictions are suggestions only. The frontend keeps category and color fields editable, and users review them before saving.
+The app no longer uses these models. The vision model on the university's Ollama server now gives the category, colors and details (`backend/app/stages/attributes.py`). The models stay here as a record, and to compare against if the team decides it needs its own model.
 
-## Current Runtime
+The one part of `ml/` the app runs is [`garment_extraction/`](garment_extraction/README.md), a separate service that cuts every garment out of one photo, on our GPU or in a hosted mode without one. The backend calls it with `SEGMENTATION_STAGE=service`.
 
-The active local backend is:
+## Local Prediction Server
+
+The server that ran the category and color models is:
 
 ```text
 ml/scripts/serve_category_model.py
@@ -26,7 +27,7 @@ POST /api/category-prediction
 POST /api/color-prediction
 ```
 
-The deployed runtime artifacts are:
+It needs these model files:
 
 | Capability | Runtime artifact | Loaded by |
 | --- | --- | --- |
@@ -35,11 +36,7 @@ The deployed runtime artifacts are:
 
 These trained binaries are local-only and intentionally ignored by Git. Their required paths, hashes, sizes, installation steps, and missing-file behavior are documented in [`ARTIFACTS.md`](ARTIFACTS.md).
 
-The backend is started together with Vite by the root `npm start` command. See the [setup guide](../docs/setup.md) for complete local setup instructions.
-
-A separate service, [`garment_extraction/`](garment_extraction/README.md), cuts every
-garment out of one photo, on our GPU or in a hosted mode without one.
-The backend calls it with `SEGMENTATION_STAGE=service`.
+See [Setup](#setup) for how to start it.
 
 ## ML Folder Structure
 
@@ -117,7 +114,7 @@ Do not modify a frozen holdout, external evaluation set, or canonical ground-tru
 
 ## Models
 
-### Deployed
+### Used by the local prediction server
 
 - `ml/models/category_model.keras` — broad category classifier
 - `ml/models/color/rgb13_v2/color_rgb13_knn_v2.joblib` — canonical RGB13 color mapper
@@ -130,12 +127,12 @@ The corresponding tracked contracts include:
 
 ### Experimental or dormant
 
-- `ml/archive/category_v2/models/category_v2/` contains a dormant category V2 experiment and is not deployed.
-- `ml/archive/type_models/models/type/` and `ml/archive/type_models/models/type_v2/` contain partial type-classifier experiments and are not exposed by the current backend.
+- `ml/archive/category_v2/models/category_v2/` contains a dormant category V2 experiment that no server loads.
+- `ml/archive/type_models/models/type/` and `ml/archive/type_models/models/type_v2/` contain partial type-classifier experiments and no server loads them.
 
 ### Legacy RGB14
 
-The legacy RGB14 model and thresholds now live under `ml/archive/color_rgb14/`. The current website color backend uses RGB13 instead. `ml/models/color/color_rgb14_validation_report.json` remains in place because the current RGB13 trainer reads it. Legacy artifacts should not be substituted for the deployed RGB13 mapper.
+The legacy RGB14 model and thresholds now live under `ml/archive/color_rgb14/`. The local prediction server uses RGB13 instead. `ml/models/color/color_rgb14_validation_report.json` remains in place because the current RGB13 trainer reads it. Legacy artifacts should not be substituted for the RGB13 mapper.
 
 ## Training and Evaluation Scripts
 
@@ -143,10 +140,10 @@ The legacy RGB14 model and thresholds now live under `ml/archive/color_rgb14/`. 
 
 | Script | Current role |
 | --- | --- |
-| `serve_category_model.py` | Active local category/color HTTP backend |
+| `serve_category_model.py` | Local category/color HTTP server; the app doesn't use it |
 | `color_prediction_service.py` | Canonical RGB13 image-to-color inference wrapper |
 | `prepare_dataset.py` | Prepares category train/validation folders from the authoritative workbook and raw images |
-| `train.py` | Trains the deployed baseline category-model architecture from prepared data |
+| `train.py` | Trains the baseline category-model architecture from prepared data |
 | `predict.py` | Runs the baseline category model on one image |
 | `finalize_color_rgb13_no_cream.py` | Maintains the approved RGB13 source/split contract; use only for intentional dataset finalization |
 | `train_color_rgb13_knn_v2.py` | Trains and calibrates the RGB13 kNN mapper from the frozen split |
@@ -173,19 +170,33 @@ Archived trainers retain their original path assumptions; do not run them in pla
 
 ## Setup
 
-Use these documents rather than duplicating the full setup process here:
+You need Python 3.12. Create the environment at the repository root. It is separate from the backend's `backend/.venv/`; do not share their dependencies.
 
-- [Setup guide](../docs/setup.md) and [development commands](../AGENTS.md#commands)
-- [Local model and dataset artifacts](ARTIFACTS.md)
-- [Python dependency list](requirements.txt)
+Windows PowerShell, where `python` must be Python 3.12:
 
-The normal combined development command is:
-
-```bash
-npm start
+```powershell
+python -m venv .venv-type-v2
+.\.venv-type-v2\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install -r ml\requirements.txt
 ```
 
-It expects the root `.venv-type-v2` environment and the deployed model artifacts documented in `ARTIFACTS.md`.
+macOS/Linux:
+
+```sh
+python3.12 -m venv .venv-type-v2
+source .venv-type-v2/bin/activate
+python -m pip install --upgrade pip
+pip install -r ml/requirements.txt
+```
+
+[`requirements.txt`](requirements.txt) does not pin versions.
+
+To start the local prediction server on port 8001, put the model files in place ([`ARTIFACTS.md`](ARTIFACTS.md)) and run, in the same environment:
+
+```sh
+python ml/scripts/serve_category_model.py
+```
 
 ## Local-Only Data
 

@@ -40,7 +40,6 @@ import { TopAttributeFields } from './TopAttributeFields';
 import { BrandAutocomplete } from './BrandAutocomplete';
 import { prepareUploadedImage } from '../lib/imageProcessing';
 import { suggestItem } from '../lib/itemSuggestions';
-import { predictColors, type ColorPrediction } from '../lib/colorPrediction';
 import { SelectDropdown } from './SelectDropdown';
 
 interface UploadModalProps {
@@ -81,15 +80,7 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const colorAnalysisIdRef = useRef(0);
   const aiAnalysisIdRef = useRef(0);
-  const colorSelectionRevisionRef = useRef(0);
-  const colorPredictionCacheRef = useRef<{
-    imageUrl: string;
-    result: Promise<ColorPrediction>;
-  } | null>(null);
-  const [suggestedColorLabels, setSuggestedColorLabels] = useState<string[]>([]);
-  const [predictingColors, setPredictingColors] = useState(false);
 
   // AI tagging state
   const [analyzing, setAnalyzing] = useState(false);
@@ -118,47 +109,6 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
     ? getValidSleeveLength(form.category, form.sleeve_length, form.sub_category)
     : '';
 
-  const getColorPrediction = (imageUrl: string): Promise<ColorPrediction> => {
-    const cached = colorPredictionCacheRef.current;
-    if (cached?.imageUrl === imageUrl) return cached.result;
-
-    const result = predictColors(imageUrl);
-    colorPredictionCacheRef.current = { imageUrl, result };
-    result.catch(() => {
-      if (colorPredictionCacheRef.current?.result === result) {
-        colorPredictionCacheRef.current = null;
-      }
-    });
-    return result;
-  };
-
-  const applyDetectedColors = async (imageUrl: string) => {
-    const analysisId = colorAnalysisIdRef.current + 1;
-    colorAnalysisIdRef.current = analysisId;
-    const selectionRevision = colorSelectionRevisionRef.current;
-    setPredictingColors(true);
-
-    try {
-      const prediction = await getColorPrediction(imageUrl);
-      if (analysisId !== colorAnalysisIdRef.current) return;
-      setSuggestedColorLabels(prediction.labels);
-      if (selectionRevision !== colorSelectionRevisionRef.current) return;
-
-      setForm((f) => ({
-        ...f,
-        colors: f.image_url === imageUrl ? prediction.colors : f.colors,
-        color: f.image_url === imageUrl ? prediction.colors[0] : f.color,
-      }));
-    } catch (err) {
-      console.warn(
-        'Canonical color prediction failed; manual color selection remains available.',
-        err,
-      );
-    } finally {
-      if (analysisId === colorAnalysisIdRef.current) setPredictingColors(false);
-    }
-  };
-
   const handleImageFile = async (file: File) => {
     if (processingUpload) return;
     if (!file.type.startsWith('image/')) {
@@ -172,10 +122,6 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
     setAnalyzing(false);
     setAnalyzeError('');
     setAiTags(null);
-    colorAnalysisIdRef.current += 1;
-    colorPredictionCacheRef.current = null;
-    setPredictingColors(false);
-    setSuggestedColorLabels([]);
     try {
       const finalImageUrl = await prepareUploadedImage(file);
       setPreview(finalImageUrl);
@@ -185,7 +131,6 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
         image_url: finalImageUrl,
         has_image: true,
       }));
-      applyDetectedColors(finalImageUrl);
     } catch (error) {
       console.error('Error compressing uploaded image:', error);
       setError('Could not process this image. Please try another file.');
@@ -230,11 +175,6 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
   const applyAiTags = () => {
     if (!aiTags) return;
     const validatedTags = normalizeAITags(aiTags);
-    // These colors replace the separate color prediction, so stop waiting for it.
-    colorAnalysisIdRef.current += 1;
-    setPredictingColors(false);
-    setSuggestedColorLabels([]);
-    colorSelectionRevisionRef.current += 1;
     setForm((f) => ({
       ...f,
       name: f.name || aiName,
@@ -354,7 +294,6 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
   };
 
   const toggleColor = (color: string) => {
-    colorSelectionRevisionRef.current += 1;
     setForm((f) => ({
       ...f,
       colors: f.colors.includes(color) ? f.colors.filter((c) => c !== color) : [...f.colors, color],
@@ -885,15 +824,6 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
               <label className="mb-2 block text-[9px] uppercase tracking-[0.16em] text-stone-400">
                 Colors
               </label>
-              {form.category !== 'tops' && predictingColors && (
-                <p className="mb-2 text-[9px] text-stone-400">AI is checking the garment colors…</p>
-              )}
-              {form.category !== 'tops' && !predictingColors && suggestedColorLabels.length > 0 && (
-                <p className="mb-2 text-[9px] text-stone-400">
-                  AI suggested:{' '}
-                  <span className="text-stone-600">{suggestedColorLabels.join(', ')}</span>
-                </p>
-              )}
               <div className="flex flex-wrap gap-1.5">
                 {COLOR_OPTIONS.map(({ value: c, hex }) => {
                   const isSelected = form.colors.includes(c);

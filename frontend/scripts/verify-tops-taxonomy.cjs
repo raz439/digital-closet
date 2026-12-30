@@ -249,9 +249,6 @@ const deps = {
   './SelectDropdown': { SelectDropdown: noop },
   '../lib/imageStorage': { useResolvedImageUrl: (value) => value },
   '../lib/imageProcessing': {},
-  '../lib/colorPrediction': {},
-  '../lib/categoryPrediction': {},
-  '../lib/imageClassifier': {},
 };
 const fields = load('src/components/TopAttributeFields.tsx', deps);
 deps['./JacketsAttributeFields'] = load('src/components/JacketsAttributeFields.tsx', deps);
@@ -303,18 +300,8 @@ function nodes(root) {
           sub_category: type,
         };
       }
-      states[kind === 'Upload' ? 7 : 4] = ['Brown'];
-      states[kind === 'Upload' ? 8 : 5] = false;
       tree = render();
       const controls = nodes(tree);
-      assert.equal(
-        controls.some((n) =>
-          React.Children.toArray(n.props.children).some(
-            (child) => typeof child === 'string' && child.includes('AI suggested:'),
-          ),
-        ),
-        false,
-      );
       const expectedOrder = [
         'Fit',
         ...(e.lengths.length ? ['Item length'] : []),
@@ -385,8 +372,6 @@ function nodes(root) {
         states[3] = 'test-image';
         states[formIndex] = { ...states[formIndex], ...item };
       }
-      states[kind === 'Upload' ? 7 : 4] = ['Brown'];
-      states[kind === 'Upload' ? 8 : 5] = false;
       const controls = nodes(render());
       assert.equal(
         controls.some((n) => n.type === fields.TopAttributeFields),
@@ -407,18 +392,10 @@ function nodes(root) {
         ...(t.getItemLengthOptions(category, item.sub_category).length ? ['Item length'] : []),
       ];
       assert.deepEqual(order, expectedOrder, `${kind}/${category} unchanged field order`);
-      assert.equal(
-        controls.some((n) =>
-          React.Children.toArray(n.props.children).some(
-            (child) => typeof child === 'string' && child.includes('AI suggested:'),
-          ),
-        ),
-        true,
-      );
     }
   }
   console.log(
-    'PASS Tops field order, consistent responsive grid, hidden Tops AI color text, and unchanged non-Tops rendering.',
+    'PASS Tops field order, consistent responsive grid, and unchanged non-Tops rendering.',
   );
   // Exercise both selection modes in the actual shared dropdown.
   global.document = { body: {} };

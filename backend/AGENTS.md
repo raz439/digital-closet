@@ -51,14 +51,7 @@ commit. A failure requeues the job until its third attempt, then marks it
 processing for over 10 minutes, and repeats that every minute, so a worker that
 crashes and restarts quickly does not leave its job stuck. `PIPELINE_ADAPTER`
 picks the adapter: `fake` (one made-up draft after `FAKE_PIPELINE_SECONDS`, the
-default) or `ml_server` (BE-7): the worker sends the photo, at most 1024 px, to
-our ML server (`npm run dev:ml` on the laptop, reached from Docker as
-`ML_SERVER_URL`, `http://host.docker.internal:8001`) and builds one draft from its
-category and colors. A category failure fails the attempt; a color failure only
-adds a warning. Type and details are left for the user. On a laptop CPU the color
-step takes about a minute (it removes the background first), so a draft takes
-about 60 seconds.
-`PIPELINE_ADAPTER=stages` runs the photo through three stages in `app/stages/`, one
+default) or `stages`, which runs the photo through three stages in `app/stages/`, one
 file and one owner each: `segmentation.py` (find and cut out every garment, with its
 category), `catalog_image.py` (make a catalog photo of it) and `attributes.py` (type,
 details, colors, styles, seasons and name). `contract.py` defines what they pass on.
@@ -158,8 +151,7 @@ nightly backup of the database and photos that keeps the newest 2 nights. See
 The VM can run the full photo flow: a `garments` container runs the garment extraction
 service without a GPU, and `PHOTO_UPLOAD_EMAILS` limits who may upload photos. See
 [Turning on the photo pipeline](../docs/deployment.md#turning-on-the-photo-pipeline). Not done
-yet: saving the original cut-out, and connecting a category model. The `ml_server`
-adapter works on laptops only, because the ML server is not set up on the VM for now.
+yet: saving the original cut-out.
 Semester B adds the recommendation system and the AI chat. Not implemented yet, and not
 yet assigned to a semester: the vector extension and vector columns.
 

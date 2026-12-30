@@ -16,9 +16,9 @@ Before changing anything in backend/, read backend/AGENTS.md.
 The app runs on the university VM (see Deployment) and on each developer's laptop.
 Login, sign-up, closet items and their photos, saved looks and the calendar use the
 FastAPI backend and PostgreSQL, with image files on the server disk served through
-short-lived signed links. A separate Python ML server returns category and color
-predictions. It runs on laptops only: the team is not setting it up on the VM until it
-is clear whether an own model is needed.
+short-lived signed links. The vision model on the university's Ollama server gives the
+category, colors and details. The app no longer uses the category and color models the
+team trained; they stay in `ml/` as a record of the experiments.
 
 Add Piece sends photos to the photo-processing pipeline, and the user reviews the
 drafts it returns. The browser uploads those photos as they are; it resizes only the
@@ -34,14 +34,12 @@ older version kept in the browser waits for Semester B.
 | --- | --- | --- |
 | 5173 | Frontend (Vite) | `npm run dev` in `frontend/` |
 | 8000 | FastAPI backend | `docker compose up` |
-| 8001 | ML server (category and color predictions) | `npm run dev:ml` or `npm start` in `frontend/` |
 | 8002 | Garment extraction service (local mode needs a GPU, hosted mode does not) | See `ml/garment_extraction/README.md`. On the VM it is the `garments` container, with no published port |
 | 8080 | Caddy, forwards `/api` to the backend | `docker compose up` |
 
-The frontend reaches the ML server through the Vite proxy for
-`/api/category-prediction` and `/api/color-prediction`, and the backend through
-the Vite proxy for `/api/v1`, which goes to Caddy on port 8080. See [backend/AGENTS.md](backend/AGENTS.md)
-for backend architecture, agreed plans, rules and the backend checklist.
+The frontend reaches the backend through the Vite proxy for `/api/v1`, which goes to
+Caddy on port 8080. See [backend/AGENTS.md](backend/AGENTS.md) for backend
+architecture, agreed plans, rules and the backend checklist.
 
 ## Deployment
 
@@ -69,7 +67,7 @@ See [docs/deployment.md](docs/deployment.md).
 | `docs/api-contract.md` | The backend routes the frontend uses, their answers and the shared error shape |
 | `docs/setup.md`, `docs/deployment.md` | Setup on a laptop with every environment variable, and running the app on the VM |
 | `.githooks/` | Runs `npm ci` after a `git pull` that changed the frontend's packages. Turned on once per clone (see [docs/setup.md](docs/setup.md#frontend)) |
-| `scripts/` | `start-ml-backend.mjs` starts the local Python ML server, `auto-deploy.sh` deploys new commits on `main` to the VM through `deploy.sh`, and `backup.sh` is the VM's nightly backup |
+| `scripts/` | `auto-deploy.sh` deploys new commits on `main` to the VM through `deploy.sh`, and `backup.sh` is the VM's nightly backup |
 | `docker-compose.yml` | Local database, backend, worker and Caddy services, an optional garment extraction service, health checks and PostgreSQL volume |
 | `Caddyfile` | Proxies `/api` and `/api/*` to the backend; other paths return 404 |
 | `docker-compose.prod.yml`, `Caddyfile.prod`, `frontend/Dockerfile` | Production additions for the VM: Caddy serves the built website and HTTPS on port 443 |
@@ -85,10 +83,6 @@ Run from `frontend/`, with Node 24 (see `frontend/.nvmrc`):
 | --- | --- |
 | `npm ci` | Install dependencies |
 | `npm run dev` | Start the app on port 5173 |
-| `npm run dev:frontend` | Start only the frontend; equivalent to `npm run dev` |
-| `npm run dev:ml` | Start only the local Python ML server |
-| `npm run dev:all` | Start the frontend and ML server together; also used by `npm start` |
-| `npm start` | Start the app and the local ML server together |
 | `npm run typecheck` | Check TypeScript types |
 | `npm run lint` | Run ESLint. Any error or warning fails |
 | `npm run build` | Make a production build |

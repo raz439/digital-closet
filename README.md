@@ -42,7 +42,7 @@ the first two.
 | Website | React, TypeScript, Vite, Tailwind CSS |
 | Backend | Python, FastAPI, SQLModel, and a separate worker that processes the photos |
 | Data | PostgreSQL, and private image files served through short-lived links |
-| AI | The photo pipeline above, and our own category and color models in `ml/` |
+| AI | The three models above. `ml/` keeps our earlier experiments with our own models |
 | Hosting | A university server with Docker Compose and Caddy; every merge to `main` deploys itself |
 
 ## Run it on your computer
@@ -73,13 +73,13 @@ You need Docker, Node.js 24 and Git.
    ```
 
 On your computer, photos give a made-up draft until you connect the AI services. The
-[setup guide](docs/setup.md) covers that, Windows, every setting and the local ML server.
+[setup guide](docs/setup.md) covers that, Windows and every setting.
 
 ## Documentation
 
 | Document | What is in it |
 | --- | --- |
-| [docs/setup.md](docs/setup.md) | Full setup, environment variables and the ML server |
+| [docs/setup.md](docs/setup.md) | Full setup and environment variables |
 | [docs/deployment.md](docs/deployment.md) | Running the app on the server, the photo pipeline settings and backups |
 | [docs/api-contract.md](docs/api-contract.md) | The backend routes and their answers |
 | [backend/README.md](backend/README.md) | The backend's folders and database migrations |

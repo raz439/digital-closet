@@ -262,9 +262,6 @@ const deps = {
   './SelectDropdown': { SelectDropdown: noop },
   '../lib/imageStorage': { useResolvedImageUrl: (value) => value },
   '../lib/imageProcessing': {},
-  '../lib/colorPrediction': {},
-  '../lib/categoryPrediction': {},
-  '../lib/imageClassifier': {},
 };
 deps['./JacketsAttributeFields'] = load('src/components/JacketsAttributeFields.tsx', deps);
 const fields = load('src/components/ShoeAttributeFields.tsx', deps);
@@ -308,8 +305,8 @@ function nodes(root) {
     states[0] = 'tagging';
     states[1] = { ...states[1], ...base, boot_length: 'ankle', bag_size: 'small' };
     states[3] = 'image';
-    states[11] = { ...ai, subCategory, bootLength: value, bagSize: 'invalid' };
-    states[12] = 'use';
+    states[9] = { ...ai, subCategory, bootLength: value, bagSize: 'invalid' };
+    states[10] = 'use';
     nodes(render())
       .find(
         (n) =>
