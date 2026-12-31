@@ -13,6 +13,7 @@ from sqlmodel import Session, col, select
 from app import crud, pipeline, worker
 from app.core.config import settings
 from app.models import PipelineStep, ProcessingJob, UploadPhoto, User
+from app.stages import segmentation
 from app.storage import media_path
 from tests.scripts.test_worker import read_job, upload_photo
 
@@ -27,6 +28,9 @@ def stages(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(settings, "OPENROUTER_API_KEY", "sk-secret")
     monkeypatch.setattr(settings, "ATTRIBUTES_STAGE", "ollama")
     monkeypatch.setattr(settings, "OLLAMA_URL", "http://ollama.test")
+    # The garments in these tests are only 6 x 6 pixels.
+    monkeypatch.setattr(segmentation, "MIN_SHORT_SIDE", 6)
+    monkeypatch.setattr(segmentation, "MIN_LONG_SIDE", 6)
 
 
 def answer(
@@ -200,6 +204,23 @@ def test_a_failed_call_inside_the_garment_service_is_the_failed_step(
         ("find_person", None),
         ("list_garments", late),
     ]
+
+
+@pytest.mark.usefixtures("stages")
+def test_a_garment_that_is_too_small_gets_no_draft(
+    client: TestClient, db: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _, job_id = upload_photo(client, db)
+    answer(monkeypatch, garments_answer())
+    monkeypatch.setattr(segmentation, "MIN_LONG_SIDE", 7)
+    assert worker.run_next_job() is True
+
+    job = read_job(db, job_id)
+    assert job.status == "ready_for_review"
+    # Nothing is paid for it, and the admin panel says why it is missing.
+    [find] = saved_steps(db, job)
+    assert find.output_images == []
+    assert (find.answer or "").count("too small to use: 6 x 6 pixels") == 2
 
 
 @pytest.mark.usefixtures("stages")

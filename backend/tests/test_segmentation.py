@@ -97,7 +97,7 @@ def test_every_label_of_the_taxonomy_is_known(
     monkeypatch: pytest.MonkeyPatch, photo: Path
 ) -> None:
     categories = get_taxonomy().categories
-    items = [item(c.label, (0, 0, 5, 5)) for c in categories.values()]
+    items = [item(c.label, (0, 0, 80, 80)) for c in categories.values()]
     answer_with(monkeypatch, garments_answer(*items))
     found = segmentation.find_garments(photo)
     assert [garment.category for garment in found] == list(categories)
@@ -119,6 +119,26 @@ def test_the_original_is_upright(
 def test_a_photo_without_garments(monkeypatch: pytest.MonkeyPatch, photo: Path) -> None:
     answer_with(monkeypatch, garments_answer())
     assert segmentation.find_garments(photo) == []
+
+
+@pytest.mark.parametrize(
+    "size, kept",
+    [
+        ((12, 28), False),  # An earring on the live site, which became a "watch".
+        ((112, 53), True),  # A choker on the live site.
+        ((40, 40), False),
+        ((250, 20), True),  # A thin belt.
+        ((250, 14), False),  # Seedream refuses it.
+        ((15, 64), True),
+    ],
+)
+def test_a_garment_that_is_too_small_is_left_out(
+    monkeypatch: pytest.MonkeyPatch, photo: Path, size: tuple[int, int], kept: bool
+) -> None:
+    small = item("Accessories", (0, 0, *size))
+    answer_with(monkeypatch, garments_answer(small, SHIRT))
+    found = segmentation.find_garments(photo)
+    assert [g.category for g in found] == ["accessories"] * kept + ["tops"]
 
 
 @pytest.mark.parametrize(
