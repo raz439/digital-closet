@@ -90,8 +90,9 @@ Settings, from the environment or from the `.env` file in the repository root (n
 $env:GARMENT_MODELS = "hosted"; python -m garment_extraction.server
 ```
 
-- Every garment name is a separate SAM call, and so is every closer look at a garment. The
-  log shows the number for each photo. Roboflow lists SAM 3 at 0.5 credits per 1,000
+- All the garment names of a photo go in one SAM call, up to 16 names. Every closer look at
+  a garment is a call of its own, because it sends a different part of the photo. The log
+  shows the number of calls for each photo. Roboflow lists SAM 3 at 0.5 credits per 1,000
   images, and the free plan has 10 credits a month.
 - When a photo without a person gives no mask at all, one more call asks for nine general
   names together, such as skirt and shoes. If the vision model did list a garment, up to
@@ -99,7 +100,8 @@ $env:GARMENT_MODELS = "hosted"; python -m garment_extraction.server
 - A failed or late call answers 502, never an empty `items`, which means "no garment".
 - On 6 real photos (2 outfits, 2 single items, 2 on a hanger) it found every garment the GPU
   mode found, plus tights. 5 photos took 28-36 seconds with 2-3 SAM calls, and an outfit
-  with 5 garments took 65 seconds with 11. Most of that is the Ollama server reading the photo.
+  with 5 garments took 65 seconds with 11, when each name was still a call of its own.
+  Most of that is the Ollama server reading the photo.
 - A phone or a camera in the hand is left out, by the question and again in code.
 
 ## API
@@ -117,7 +119,7 @@ $env:GARMENT_MODELS = "hosted"; python -m garment_extraction.server
   "calls": [
     {"name": "find_garment", "model": "sam-3", "prompt": "white t-shirt",
      "area": [60, 40, 620, 700], "turns": 0, "answer": "{\"found\": 1, \"scores\": [0.9]}",
-     "picture": "<base64 JPEG>", "error": null, "after": 26.1, "seconds": 1.9}
+     "pictures": ["<base64 JPEG>"], "error": null, "after": 26.1, "seconds": 1.9}
   ]
 }
 ```
@@ -130,9 +132,11 @@ $env:GARMENT_MODELS = "hosted"; python -m garment_extraction.server
   and in the hosted mode a model that failed answers 502.
 - `calls` lists every call to a hosted model, in order, for the backend's admin panel
   (`report.py`). `area` is the part of the photo that was sent (`null` for all of it),
-  after `turns` quarter turns to the left. `picture` is that part with what SAM found in
-  blue. `after` counts seconds from the moment the photo arrived. A 502 has the calls
-  too, and the last one holds the error. In the `local` mode the list is empty.
+  after `turns` quarter turns to the left. `pictures` show that part with what SAM found in
+  blue, one for each name it found. In a call for several names, `prompt` has one name on
+  each line and the `scores` in `answer` are listed by name. `after` counts seconds from
+  the moment the photo arrived. A 502 has the calls too, and the last one holds the error.
+  In the `local` mode the list is empty.
 - `GET /api/health` answers `{"status": "ok"}`.
 
 ## Tests

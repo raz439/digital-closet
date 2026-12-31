@@ -124,6 +124,11 @@ const STEP_KINDS: Record<string, StepKind> = {
     label: 'Is the top a dress?',
     note: 'Checks that the top is not really the upper half of a dress or a jumpsuit.',
   },
+  find_listed_garments: {
+    ...SAM,
+    label: 'Find the listed garments',
+    note: 'SAM gets the name of every garment on the list in one call, and marks where it sees each one. The scores say how sure it is, from 0 to 1. A name without a score was not found.',
+  },
   find_garment: {
     ...SAM,
     label: 'Find a garment',
@@ -189,14 +194,33 @@ export function stepKind(name: string): StepKind {
 /** The step's name in the list of a photo, where a search says what it looked for. */
 export function stepLabel(steps: AdminStep[], index: number): string {
   const step = steps[index];
-  if (step.name !== 'find_garment' || !step.prompt) return stepKind(step.name).label;
-  const again = steps
+  const names = searchedNames(step);
+  if (names.length === 0) return stepKind(step.name).label;
+  const before = steps
     .slice(0, index)
-    .some(
-      (other) =>
-        other.name === step.name && other.prompt === step.prompt && other.attempt === step.attempt,
-    );
-  return `Find "${step.prompt}"${again ? ' again' : ''}`;
+    .filter((other) => other.attempt === step.attempt)
+    .flatMap(searchedNames);
+  const what = names.length === 1 ? `"${names[0]}"` : `${names.length} garments`;
+  return `Find ${what}${names.every((name) => before.includes(name)) ? ' again' : ''}`;
+}
+
+/** The garments that SAM was asked for by name. */
+function searchedNames({ name, prompt }: AdminStep): string[] {
+  if (name === 'find_listed_garments') return prompt?.split('\n') ?? [];
+  return name === 'find_garment' && prompt ? [prompt] : [];
+}
+
+/** What each picture of a search for several names shows; empty for any other step. */
+export function foundNames({ answer, output_urls }: AdminStep): string[] {
+  try {
+    const { scores } = JSON.parse(answer ?? '') as { scores?: Record<string, number[]> };
+    if (!scores || Array.isArray(scores)) return [];
+    const names = Object.keys(scores).filter((name) => scores[name].length > 0);
+    // A picture that could not be saved would shift the names.
+    return names.length === output_urls.length ? names : [];
+  } catch {
+    return [];
+  }
 }
 
 export function modelLabel({ name, model }: { name: string; model: string | null }): string {

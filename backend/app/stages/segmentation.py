@@ -42,7 +42,8 @@ class ServiceAnswer(BaseModel):
 
 class ServiceCall(BaseModel):
     """One model call inside the service. after is how many seconds after the photo
-    arrived it started, and picture a base64 JPEG of what the model marked."""
+    arrived it started, and pictures are base64 JPEGs of what the model marked, one for
+    each name it found."""
 
     name: str
     model: str
@@ -52,7 +53,7 @@ class ServiceCall(BaseModel):
     area: tuple[int, int, int, int] | None = None
     turns: int = 0
     answer: str | None = None
-    picture: str | None = None
+    pictures: list[str] = []
     error: str | None = None
     after: float
     seconds: float
@@ -173,7 +174,7 @@ def record_calls(
                 model=call.model,
                 prompt=call.prompt,
                 inputs=[sent[area, turns]],
-                outputs=read_picture(call.picture),
+                outputs=read_pictures(call.pictures),
                 answer=call.answer,
                 error=call.error,
                 started_at=sent_at + timedelta(seconds=call.after),
@@ -182,15 +183,15 @@ def record_calls(
         )
 
 
-def read_picture(data: str | None) -> list[Image.Image]:
-    if data is None:
-        return []
-    try:
-        with Image.open(io.BytesIO(base64.b64decode(data))) as image:
-            return [image.convert("RGB")]
-    except OSError, ValueError:
-        logger.exception("a picture of the garment service could not be read")
-        return []
+def read_pictures(pictures: list[str]) -> list[Image.Image]:
+    images = []
+    for data in pictures:
+        try:
+            with Image.open(io.BytesIO(base64.b64decode(data))) as image:
+                images.append(image.convert("RGB"))
+        except OSError, ValueError:
+            logger.exception("a picture of the garment service could not be read")
+    return images
 
 
 def read_cutout(data: str) -> Image.Image:

@@ -39,7 +39,7 @@ def rescue_single_item(segmenter, photo, full_frame, garment_listed):
     h,w=photo.height,photo.width
     for turns in (0,2,1,3) if garment_listed else (0,):
         if hasattr(segmenter,"ask_together"):  # Hosted: one paid call for all the names, not one each.
-            segmenter.ask_together(RESCUE_PROMPTS,full_frame,turns)
+            segmenter.ask_together(RESCUE_PROMPTS,full_frame,turns,"find_any_garment")
         for prompt,labels in RESCUE_PROMPTS.items():
             for score,mask in segmenter(prompt,full_frame,turns):
                 area=np.count_nonzero(mask)/mask.size

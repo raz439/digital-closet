@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AlertCircle } from 'lucide-react';
 import {
+  foundNames,
   formatCost,
   formatMoment,
   formatSeconds,
@@ -371,8 +372,11 @@ function StepDetails({ photo, number }: { photo: AdminPhotoDetail; number: numbe
     }
     return `${pictureName(steps[from])}, from step ${from + 1}`;
   };
-  const outputCaption = (index: number) =>
-    step.output_urls.length > 1 ? `Garment ${index + 1}` : pictureName(step);
+  const found = foundNames(step);
+  const outputCaption = (index: number) => {
+    if (found.length > 0) return `"${found[index]}", in blue`;
+    return step.output_urls.length > 1 ? `Garment ${index + 1}` : pictureName(step);
+  };
 
   return (
     <div className="px-6 pb-6">
@@ -440,8 +444,7 @@ function StepDetails({ photo, number }: { photo: AdminPhotoDetail; number: numbe
 }
 
 function pictureName(step: AdminStep): string {
-  if (['find_person', 'find_garment', 'find_any_garment'].includes(step.name))
-    return 'What it found, in blue';
+  if (step.model === 'sam-3') return 'What it found, in blue';
   if (step.name === 'cut_out_garments' || step.name === 'find_garments') return 'The cut-out';
   if (step.name === 'blur_photo') return 'The blurred photo';
   if (step.name === 'make_catalog_image') return 'The catalog image';

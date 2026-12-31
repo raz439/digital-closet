@@ -25,6 +25,7 @@ SAM_URL = "https://serverless.roboflow.com/sam3/concept_segment"
 SAM_TIMEOUT_SECONDS = 60
 # SAM 3 works on 1008 px and draws even smaller masks, so a larger upload is only slower.
 SAM_MAX_SIDE = 1536
+SAM_MAX_NAMES = 16  # Roboflow refuses a call with more.
 OLLAMA_TIMEOUT_SECONDS = 120  # The faculty server is shared, and the model may have to load first.
 # The server spends most of its time reading the photo: 37 seconds at 1024, 14 at 768.
 OLLAMA_MAX_SIDE = 768
@@ -108,7 +109,7 @@ class RoboflowSegmenter:
         self.calls = 0
 
     def ask(self, prompts, roi, turns, threshold, call):
-        """One call for up to 16 names. The size of the image that was sent, and for each name its
+        """One call for up to SAM_MAX_NAMES names. The size of the image that was sent, and for each name its
         (score, run-length mask) pairs."""
         crop = self.photo.crop(roi)
         if turns:
@@ -130,25 +131,27 @@ class RoboflowSegmenter:
             predictions = [[(float(p["confidence"]), p["masks"]) for p in result["predictions"]] for result in results]
         except (AttributeError, KeyError, TypeError, ValueError) as error:
             raise ModelError("SAM 3 (Roboflow) answered in an unexpected format") from error
-        found = [(prompt, score, rle) for prompt, pairs in zip(prompts, predictions) for score, rle in pairs if score > threshold]
-        scores = {prompt: [round(score, 3) for name, score, _ in found if name == prompt] for prompt in prompts}
+        found = [[pair for pair in pairs if pair[0] > threshold] for pairs in predictions]
+        scores = [[round(score, 3) for score, _ in pairs] for pairs in found]
         call["answer"] = json.dumps({
-            "found": len(found),
-            "scores": scores[prompts[0]] if len(prompts) == 1 else {name: values for name, values in scores.items() if values},
+            "found": sum(map(len, found)),
+            "scores": scores[0] if len(prompts) == 1 else dict(zip(prompts, scores)),
         })
-        if found:
-            call["picture"] = marked(crop, [decode_rle(rle, size) for _, _, rle in found])
+        # One picture for each name that was found, in the order of the names.
+        call["pictures"] = [marked(crop, [decode_rle(rle, size) for _, rle in pairs]) for pairs in found if pairs]
         return size, predictions
 
-    def ask_together(self, prompts, roi, turns=0):
+    def ask_together(self, prompts, roi, turns=0, step="find_listed_garments"):
         """Ask for several names in one call and keep the answers, so that asking for each one is free."""
         prompts = [prompt for prompt in prompts if (tuple(roi), turns, prompt, confidence) not in self.regions]
-        if not prompts:
-            return
-        with model_call("find_any_garment", "sam-3", ", ".join(prompts), roi, turns) as call:
-            size, predictions = self.ask(prompts, roi, turns, confidence, call)
-        for prompt, pairs in zip(prompts, predictions):
-            self.regions[tuple(roi), turns, prompt, confidence] = size, pairs
+        if len(prompts) < 2:
+            return  # Asking for a single name is a call of its own anyway.
+        for start in range(0, len(prompts), SAM_MAX_NAMES):
+            names = prompts[start : start + SAM_MAX_NAMES]
+            with model_call(step, "sam-3", "\n".join(names), roi, turns) as call:
+                size, predictions = self.ask(names, roi, turns, confidence, call)
+            for name, pairs in zip(names, predictions):
+                self.regions[tuple(roi), turns, name, confidence] = size, pairs
 
     def __call__(self, prompt, roi, turns=0, threshold=None, limit=40):
         threshold = confidence if threshold is None else threshold

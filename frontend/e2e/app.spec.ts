@@ -617,12 +617,13 @@ test('an admin follows a photo through its steps', async ({ page }) => {
     // The first try was cut off after this step.
     step('find_person', -9, { attempt: 1, garment: null, input_urls: [picture('photo')] }),
     step('find_person', 0, { garment: null, input_urls: [picture('photo')], seconds: 2 }),
-    step('find_garment', 2, {
+    step('find_listed_garments', 2, {
       garment: null,
       model: 'sam-3',
-      prompt: 'red tee',
+      prompt: 'red tee\nthin belt\nblue jeans',
+      answer: '{"found": 2, "scores": {"red tee": [0.9], "thin belt": [], "blue jeans": [0.8]}}',
       input_urls: [picture('part')],
-      output_urls: [picture('marked')],
+      output_urls: [picture('marked-tee'), picture('marked-jeans')],
       seconds: 2,
     }),
     step('cut_out_garments', 4, {
@@ -699,9 +700,10 @@ test('an admin follows a photo through its steps', async ({ page }) => {
   await expect(page.getByText('Step 6 failed: Read the details')).toBeVisible();
   await expect(page.getByText('Try 1 was interrupted after step 1')).toBeVisible();
   await expect(page.getByText('Try 1 was interrupted here')).toBeVisible();
-  await page.getByRole('button', { name: /Find "red tee"/ }).click();
+  await page.getByRole('button', { name: /Find 3 garments/ }).click();
   await expect(page.getByText('The part of the photo that was sent')).toBeVisible();
-  await expect(page.getByText('What it found, in blue')).toBeVisible();
+  await expect(page.getByText('"red tee", in blue')).toBeVisible();
+  await expect(page.getByText('"blue jeans", in blue')).toBeVisible();
   await page.getByRole('button', { name: /Make the catalog image/ }).click();
   await expect(page.getByText('Draw this shirt')).toBeVisible();
   await expect(page.getByText('The cut-out, from step 4')).toBeVisible();

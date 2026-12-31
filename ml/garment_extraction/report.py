@@ -32,10 +32,10 @@ def model_call(name: str, model: str, prompt: str, area=None, turns: int = 0):
     """Time the call inside and add it to the current report, also when it fails.
 
     area and turns say which part of the photo the model got: left, top, right, bottom, then quarter turns to
-    the left. The caller fills in the answer and the picture.
+    the left. The caller fills in the answer and the pictures.
     """
     started = perf_counter()
-    call = dict(name=name, model=model, prompt=prompt, area=area, turns=turns, answer=None, picture=None, error=None)
+    call = dict(name=name, model=model, prompt=prompt, area=area, turns=turns, answer=None, pictures=[], error=None)
     try:
         yield call
     except Exception as error:
