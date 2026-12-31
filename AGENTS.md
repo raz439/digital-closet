@@ -62,7 +62,7 @@ See [docs/deployment.md](docs/deployment.md).
 | Path | What is in it |
 | --- | --- |
 | `frontend/` | The React + TypeScript + Vite app, and its taxonomy check scripts |
-| `backend/` | FastAPI API (accounts, closet items, photo uploads, drafts, signed image links, saved looks, the calendar and the admin panel), SQLModel schemas and models, Alembic migrations, the photo-processing worker and backend tests |
+| `backend/` | FastAPI API (accounts, closet items, photo uploads, drafts, signed image links, saved looks, the calendar, the taste quiz and the admin panel), SQLModel schemas and models, Alembic migrations, the photo-processing worker and backend tests |
 | `ml/` | Dataset metadata, experiments, model contracts, Python ML scripts and the garment extraction service. TensorFlow today, moving to PyTorch |
 | `docs/api-contract.md` | The backend routes the frontend uses, their answers and the shared error shape |
 | `docs/setup.md`, `docs/deployment.md` | Setup on a laptop with every environment variable, and running the app on the VM |

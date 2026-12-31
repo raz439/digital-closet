@@ -636,6 +636,64 @@ class CalendarEntry(SQLModel, table=True):
     )
 
 
+# From "All color" to "Only neutral" on the taste quiz's line; "both" is its middle.
+ColorPreference = Literal[
+    "all_color", "mostly_color", "both", "mostly_neutral", "all_neutral"
+]
+
+# A picture in the taste quiz, named for what it shows: whose clothes, style, season.
+# For example "womens-old-money-winter". The pictures are in the frontend.
+QuizLook = Annotated[
+    str,
+    StringConstraints(
+        pattern=r"^(womens|mens)-[a-z0-9]+(-[a-z0-9]+)*-(summer|midseason|winter)$",
+        max_length=60,
+    ),
+]
+
+
+class TasteQuiz(SQLModel, table=True):
+    """A user's answers to the taste quiz, for the recommendation system."""
+
+    __tablename__ = "taste_quiz"
+    __table_args__ = (
+        PrimaryKeyConstraint("owner_id", name="pk_taste_quiz"),
+        ForeignKeyConstraint(
+            ["owner_id"],
+            ["user.id"],
+            name="fk_taste_quiz_owner_id_user",
+            ondelete="CASCADE",
+        ),
+        CheckConstraint(
+            "color_preference IN ('all_color', 'mostly_color', 'both', "
+            "'mostly_neutral', 'all_neutral')",
+            name="ck_taste_quiz_color_preference",
+        ),
+    )
+
+    owner_id: uuid.UUID = Field(nullable=False)
+    color_preference: str = Field(sa_column=Column(Text(), nullable=False))
+    liked_looks: list[str] = Field(sa_column=Column(ARRAY(Text()), nullable=False))
+    answered_at: datetime = Field(
+        default_factory=get_datetime_utc,
+        sa_column=Column(
+            DateTime(timezone=True), nullable=False, server_default=func.now()
+        ),
+    )
+
+
+class TasteQuizAnswers(SQLModel):
+    color_preference: ColorPreference
+    liked_looks: list[QuizLook] = Field(min_length=1, max_length=200)
+
+
+class TasteQuizPublic(SQLModel):
+    # Empty until the user answers.
+    color_preference: ColorPreference | None = None
+    liked_looks: list[str] = []
+    answered_at: datetime | None = None
+
+
 # Saved looks API schemas. The season must come from taxonomy/clothing.json.
 Occasion = Literal["casual", "work", "party", "date", "travel"]
 

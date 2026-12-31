@@ -9,6 +9,7 @@ from app.api.routes import (
     media,
     outfits,
     suggestions,
+    taste_quiz,
     uploads,
     users,
 )
@@ -23,4 +24,5 @@ api_router.include_router(suggestions.router)
 api_router.include_router(media.router)
 api_router.include_router(outfits.router)
 api_router.include_router(calendar.router)
+api_router.include_router(taste_quiz.router)
 api_router.include_router(admin.router)
