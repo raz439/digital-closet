@@ -196,6 +196,19 @@ An entry is `{"id": "uuid", "outfit_id": "uuid", "day": "2027-01-05"}`. A day ca
 hold several looks, but the same look only once: planning it again answers `409`
 (`conflict`). Planning another user's look answers `404`.
 
+## Taste quiz
+
+| Route | What it does |
+| --- | --- |
+| `GET /taste-quiz/` | The user's answers. Before the first answer, `color_preference` and `answered_at` are `null` and `liked_looks` is empty |
+| `PUT /taste-quiz/` | Save the answers, replacing earlier ones; answers them |
+
+`PUT` sends `{"color_preference": "both", "liked_looks": ["womens-old-money-winter", ...]}`.
+`color_preference` is `all_color`, `mostly_color`, `both`, `mostly_neutral` or
+`all_neutral`. `liked_looks` holds 1 to 200 pictures the user picked, each named for what it
+shows: whose clothes (`womens` or `mens`), the style, and `summer`, `midseason` or `winter`.
+Otherwise the answer is `422` with `fields`.
+
 ## Images
 
 Image files are private. Routes that return a draft or an item first check the

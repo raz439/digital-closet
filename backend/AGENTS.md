@@ -152,6 +152,12 @@ commit. Deleting a garment deletes its `outfit_item` rows (`ON DELETE CASCADE`),
 it leaves every look but the looks stay. A calendar entry belongs to its look's
 owner, and `uq_calendar_entry_outfit_id_day` keeps a look to once per day.
 
+The taste quiz (`app/api/routes/taste_quiz.py`, table `taste_quiz`, migration
+`a8c3d5e7f9b1`) keeps one set of answers per user for the Semester B recommendation
+system: how colorful they dress and the look pictures they picked. A picture's name says
+its style, such as `womens-old-money-winter`. These styles are not the ones in
+`taxonomy/clothing.json`, so the recommendation system will need to match the two.
+
 The frontend uses the backend for login, sign-up and closet items (FE-1), saves
 each item's photo with `POST /items/{id}/image?kind=cutout` (FE-2), and saves looks
 and calendar days with the BE-9 routes. Add Piece uploads photos to the pipeline,
