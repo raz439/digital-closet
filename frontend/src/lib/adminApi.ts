@@ -142,7 +142,7 @@ const STEP_KINDS: Record<string, StepKind> = {
   },
   cut_out_garments: {
     label: 'Cut out the garments',
-    note: 'Our code picks the best marked area for each garment, fixes its edges and removes everything else. A garment marked "left_out" was too small to use, so it got no draft.',
+    note: 'Our code picks the best marked area for each garment, fixes its edges and removes everything else. An item marked "left_out" got no draft, and the reason is next to it.',
     color: '#a8a29e',
     runsOn: 'Our own code, no AI',
     afterFailure: 'Without garments, the whole photo has to be tried again.',
