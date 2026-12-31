@@ -17,11 +17,15 @@ from app.stages.contract import CatalogImage, Garment
 from app.taxonomy import get_taxonomy
 
 API_URL = "https://openrouter.ai/api/v1/images"
-# Raise it when a file in catalog_prompt/ changes: drafts store it with the model.
-PROMPT_VERSION = 6
+# Raise it when a file in catalog_prompt/ or the pictures we send change: drafts store
+# it with the model.
+PROMPT_VERSION = 7
 PROMPTS = Path(__file__).with_name("catalog_prompt")
 LONG_SLEEVES = {"tops", "knitwear", "jackets-coats"}
 MAX_SIDE = 1536
+# The model often returns a neat, front-facing item almost unchanged, whatever the prompt
+# says. A tilted one it has to draw again.
+TILT_DEGREES = 15
 
 # The blurred photo. Sizes are shares of the photo's longer side.
 MASK_SIDE = 384
@@ -43,12 +47,18 @@ def openrouter_catalog_image(garment: Garment) -> CatalogImage:
     photo = blurred_photo(garment)
     if photo is not None:
         images.append(photo)
+    with trace.step(
+        "tilt_pictures",
+        inputs=[garment.image] if photo is None else [garment.image, photo],
+    ) as step:
+        images = [tilted(image) for image in images]
+        step.outputs = images
     prompt = build_prompt(garment.category, with_photo=photo is not None)
     with trace.step(
         "make_catalog_image",
         model=settings.OPENROUTER_MODEL,
         prompt=prompt,
-        inputs=[garment.image] if photo is None else [garment.image, photo],
+        inputs=images,
     ) as step:
         response = httpx.post(
             API_URL,
@@ -144,6 +154,17 @@ def sharp_area(mask: Image.Image) -> Image.Image:
                 grown = ImageChops.lighter(grown, moved)
             area = grown
     return area
+
+
+def tilted(image: Image.Image) -> Image.Image:
+    """The picture turned a little, with its new corners in its average color, so that
+    the photo gets no bright corners."""
+    image = image.convert("RGB")
+    image.thumbnail((MAX_SIDE, MAX_SIDE))
+    average = image.resize((1, 1), Image.Resampling.BOX).getpixel((0, 0))
+    return image.rotate(
+        TILT_DEGREES, Image.Resampling.BICUBIC, expand=True, fillcolor=average
+    )
 
 
 def on_white(image: Image.Image) -> Image.Image:

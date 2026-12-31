@@ -113,19 +113,22 @@ def test_every_step_is_saved_in_order_with_what_went_in_and_out(
     assert [(s.name, s.garment) for s in steps] == [
         ("find_garments", None),
         ("blur_photo", 0),
+        ("tilt_pictures", 0),
         ("make_catalog_image", 0),
         ("read_details", 0),
+        ("tilt_pictures", 1),
         ("make_catalog_image", 1),
         ("read_details", 1),
     ]
-    find, blur, catalog, details = steps[:4]
+    find, blur, tilt, catalog, details = steps[:5]
     assert find.model == "garment-extraction"
     assert '"category": "tops"' in (find.answer or "")
     assert len(find.input_images) == 1 and len(find.output_images) == 2
     # One picture used by several steps is one file, so the panel can link them.
     cutout = find.output_images[0]
     assert blur.model is None and blur.input_images == [cutout]
-    assert catalog.input_images == [cutout, *blur.output_images]
+    assert tilt.input_images == [cutout, *blur.output_images]
+    assert len(tilt.output_images) == 2 and catalog.input_images == tilt.output_images
     assert details.input_images == catalog.output_images
     assert catalog.model == settings.OPENROUTER_MODEL and catalog.cost_usd == 0.036
     assert catalog.prompt and catalog.error is None
