@@ -32,3 +32,6 @@ person_min_centrality = 0.47   # 1 in the middle of the photo, 0 in its corner.
 # In an outfit, clothes that show less than this share of the person are left out. A shirt hem under a sweater was
 # 0.019, and shirts under an open jacket, which stay, were about 0.04 to 0.07 (estimated by eye).
 min_visible_share = 0.03
+# Clothes that show this much or less are probably covered by others, so the catalog image also needs their type. Tops
+# under open jackets were 0.02 to 0.07, and small tops that show completely were 0.08 and 0.10.
+mostly_hidden_share = 0.08

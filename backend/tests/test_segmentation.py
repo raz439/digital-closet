@@ -103,6 +103,26 @@ def test_every_label_of_the_taxonomy_is_known(
     assert [garment.category for garment in found] == list(categories)
 
 
+@pytest.mark.parametrize(
+    ("sent", "kept"),
+    [
+        ({"type": "Tank Top"}, "Tank Top"),
+        ({"type": None}, None),
+        ({}, None),  # A service from before it sent types.
+        ({"type": "Jeans"}, None),  # Not a type of tops.
+    ],
+)
+def test_a_type_that_does_not_fit_never_fails_the_photo(
+    monkeypatch: pytest.MonkeyPatch,
+    photo: Path,
+    sent: dict[str, Any],
+    kept: str | None,
+) -> None:
+    answer_with(monkeypatch, garments_answer({**SHIRT, **sent}))
+    [garment] = segmentation.find_garments(photo)
+    assert garment.type == kept
+
+
 def test_the_original_is_upright(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:

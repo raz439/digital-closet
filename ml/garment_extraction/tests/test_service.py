@@ -92,10 +92,25 @@ def test_outfit(client, monkeypatch):
     body = response.json()
     assert set(body) == {"model_version", "items", "left_out", "calls"} and body["model_version"] == "garment-extraction-1"
     assert [(i["category"], i["colors"]) for i in body["items"]] == [("Tops", ["white"]), ("Bottoms", ["blue"]), ("Bags", [])]
-    assert all(set(i) == {"category", "colors", "confidence", "cutout", "box"} for i in body["items"])
+    assert all(set(i) == {"category", "type", "colors", "confidence", "cutout", "box"} for i in body["items"])
+    assert [i["type"] for i in body["items"]] == [None, None, None]  # Nothing is covered.
     assert prompts == ["outfit"]
     image = Image.open(io.BytesIO(base64.b64decode(body["items"][0]["cutout"])))
     assert image.format == "PNG" and image.mode == "RGBA" and image.size == (120, 120)
+
+
+def test_only_clothes_that_are_mostly_covered_have_a_type(client, monkeypatch):
+    strip = (slice(60, 180), slice(130, 150))  # 5% of the person: under an open jacket, for example.
+    monkeypatch.setitem(MASKS, "white t-shirt", strip)
+    shirt = dict(SHIRT, boxes=[[130, 60, 150, 180]])
+    answer(monkeypatch, "outfit", [shirt, JEANS], bag=True)
+    # The bag is small too, but bags are small even when all of them shows.
+    assert [i["type"] for i in send(client).json()["items"]] == ["T-Shirt", None, None]
+    answer(monkeypatch, "outfit", [dict(shirt, sub_category="Other"), JEANS])
+    assert [i["type"] for i in send(client).json()["items"]] == [None, None]
+    monkeypatch.delitem(MASKS, "person")
+    answer(monkeypatch, "single", [shirt])
+    assert [i["type"] for i in send(client).json()["items"]] == [None]
 
 
 def test_a_shirt_that_hardly_shows_is_left_out(client, monkeypatch):

@@ -35,9 +35,11 @@ MIN_LONG_SIDE = 64
 
 
 class ServiceItem(BaseModel):
-    """category is a label, such as "Tops", and cutout a base64 PNG."""
+    """category is a label, such as "Tops", and cutout a base64 PNG. type is only
+    there for clothes that others mostly cover."""
 
     category: str
+    type: str | None = None
     cutout: str
     box: tuple[int, int, int, int]
 
@@ -143,6 +145,7 @@ def service_garments(photo_path: Path) -> list[Garment]:
                     model_version=answer.model_version,
                     original=original,
                     box=item.box,
+                    type=known_type(ids[item.category], item.type),
                 )
                 for item in answer.items
             ]
@@ -153,6 +156,14 @@ def service_garments(photo_path: Path) -> list[Garment]:
         # Saving the pictures takes a moment, which must not count as the step's time.
         record_calls(calls, original, sent_at)
     return garments
+
+
+def known_type(category: str, name: str | None) -> str | None:
+    """The type only helps the catalog image, so a photo must not fail because of it."""
+    if name is None or name in get_taxonomy().categories[category].types:
+        return name
+    logger.warning("dropped an unknown type of %s: %s", category, name)
+    return None
 
 
 def large_enough(image: Image.Image) -> bool:
@@ -169,7 +180,12 @@ def describe(
     pictures by garment."""
     step.outputs = [g.image for g in garments]
     answer: list[dict[str, Any]] = [
-        {"category": g.category, "box": g.box, "version": g.model_version}
+        {
+            "category": g.category,
+            "type": g.type,
+            "box": g.box,
+            "version": g.model_version,
+        }
         for g in garments
     ]
     for g in too_small:

@@ -19,7 +19,7 @@ from app.taxonomy import get_taxonomy
 API_URL = "https://openrouter.ai/api/v1/images"
 # Raise it when a file in catalog_prompt/ or the pictures we send change: drafts store
 # it with the model.
-PROMPT_VERSION = 7
+PROMPT_VERSION = 8
 PROMPTS = Path(__file__).with_name("catalog_prompt")
 LONG_SLEEVES = {"tops", "knitwear", "jackets-coats"}
 MAX_SIDE = 1536
@@ -53,7 +53,9 @@ def openrouter_catalog_image(garment: Garment) -> CatalogImage:
     ) as step:
         images = [tilted(image) for image in images]
         step.outputs = images
-    prompt = build_prompt(garment.category, with_photo=photo is not None)
+    prompt = build_prompt(
+        garment.category, with_photo=photo is not None, garment_type=garment.type
+    )
     with trace.step(
         "make_catalog_image",
         model=settings.OPENROUTER_MODEL,
@@ -96,18 +98,24 @@ def openrouter_catalog_image(garment: Garment) -> CatalogImage:
     )
 
 
-def build_prompt(category: str, *, with_photo: bool) -> str:
-    """The shared rules, then only the ones for this category, then the stain check."""
+def build_prompt(
+    category: str, *, with_photo: bool, garment_type: str | None = None
+) -> str:
+    """The shared rules, then only the ones for this category, then the garment's type
+    and the stain check."""
     names = ["core"]
     if category in LONG_SLEEVES:
         names.append("long_sleeves")
     names.append(category)
     if with_photo:
         names.append("two_images")
+    if garment_type is not None:
+        # Without it the model invented sleeves for a top that a jacket mostly hid.
+        names.append("garment_type")
     names.append("stains")  # Last, because the model often ignored it higher up.
     label = get_taxonomy().categories[category].label
     text = "\n".join((PROMPTS / f"{n}.md").read_text(encoding="utf-8") for n in names)
-    return text.replace("{category}", label)
+    return text.replace("{category}", label).replace("{type}", garment_type or "")
 
 
 def blurred_photo(garment: Garment) -> Image.Image | None:

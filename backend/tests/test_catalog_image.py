@@ -1,5 +1,6 @@
 import base64
 import io
+from dataclasses import replace
 from typing import Any
 
 import httpx
@@ -178,6 +179,21 @@ def test_the_prompt_has_the_rules_of_one_category(category: str) -> None:
     assert prompt.count("\n## ") == 1
     sleeves = category in ("tops", "knitwear", "jackets-coats")
     assert ("Long sleeves:" in prompt) is sleeves
+
+
+def test_the_prompt_names_the_type_when_it_is_known(
+    requests: list[dict[str, Any]],
+) -> None:
+    known = worn()
+    for garment_type in ("Tank Top", None):
+        catalog_image.make_catalog_image(replace(known, type=garment_type))
+
+    with_type, without = (r["json"]["prompt"] for r in requests)
+    assert 'type is "Tank Top"' in with_type
+    # The stain check stays last, or the model often ignores it.
+    assert with_type.index('"Tank Top"') < with_type.index("Final check, stains:")
+    assert "{" not in with_type
+    assert "item's type is" not in without
 
 
 @pytest.mark.parametrize(
