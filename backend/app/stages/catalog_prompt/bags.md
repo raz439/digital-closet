@@ -1,27 +1,100 @@
 ## BAGS
 
-### Required angle
+### General Presentation
 
-Photograph the bag again from the standard catalog angle, whatever the angle in image 1 is:
+Unlike garments, bags must retain realistic three-dimensional volume.
 
-- The bag stands upright and its front faces the camera, turned only slightly to show its depth.
-- The camera is at the height of the middle of the bag, not above it.
-- The base is level, the sides are even, and the bag looks lightly filled, not collapsed or dented.
-- Handles stand up in an even, natural curve above the bag. A long strap forms one neat loop above or
-  behind it and does not hide the front.
-- Turn the bag to reach this view. Never keep it lying down, tilted or seen from above.
+Use a predominantly front-facing product presentation, allowing a slight three-quarter angle when necessary to reveal depth.
 
-### Keep
+Preserve:
 
-- The height, width, depth and shape of the body. A structured bag stays stiff and a soft bag stays soft.
-- The number, length and thickness of handles, straps and chains, and where they are attached. Never add,
-  remove, shorten or cut one.
-- Closures, metal parts, pockets, stitching, logos and the texture of the material.
+- Original height, width, and depth.
+- Body curvature.
+- Structural stiffness or softness.
+- Handles and straps.
+- Gussets and side panels.
+- Closures, hardware, pockets, and stitching.
+- Authentic material texture.
 
-### By type
+Structured bags must remain structured.
 
-- Clutches and pouches: horizontal, front facing, with no added handle or strap.
-- Backpacks: upright from the front, with the top handle and the front pockets visible.
-- Totes: the full width, with both handles up.
-- Hobo and slouchy bags: the soft upper edge and the natural curve stay, without random dents.
-- Mesh and transparent bags: the openings stay open and see-through.
+Slouchy bags must remain slouchy.
+
+### Clutch Bags
+
+- Present horizontally or in their natural orientation.
+- Preserve original body shape.
+- Keep closures and decorative hardware visible.
+- Do not invent handles or straps.
+
+### Soft Pouches
+
+- Maintain natural folds and gathering.
+- Preserve original soft volume.
+- Do not reshape into a rigid rectangle.
+
+### Backpacks
+
+- Present upright and front-facing.
+- Keep front pockets and zippers visible.
+- Preserve top handle and shoulder straps.
+- Maintain authentic body depth.
+
+### Tote Bags
+
+- Preserve wide body proportions.
+- Arrange handles upward in natural curves.
+- Maintain top opening and side gussets.
+- Do not narrow the bag.
+
+### Shoulder Bags
+
+- Keep the main front face visible.
+- Arrange the strap naturally above the body.
+- Preserve exact strap width and attachment points.
+- Maintain original horizontal or vertical silhouette.
+
+### Hobo Bags
+
+- Retain relaxed, slouchy construction.
+- Preserve soft upper edge.
+- Maintain natural folds.
+- Do not artificially stiffen.
+
+### Structured Handbags
+
+- Keep the bag upright.
+- Preserve rigid body geometry.
+- Arrange handles naturally.
+- Maintain decorative hardware and stitching.
+
+### Mini Bags
+
+- Preserve original compact silhouette.
+- Maintain the correct relationship between handles, straps, and body.
+- Do not artificially enlarge the bag itself.
+
+### Crossbody Bags
+
+- Preserve strap construction and adjustment hardware.
+- Arrange the strap naturally without physically shortening it.
+- Keep the bag body clearly visible.
+
+### Mesh and Transparent Bags
+
+- Preserve genuine transparent sections.
+- Maintain original mesh density.
+- Retain structural trim and handles.
+- Do not fill openings with opaque material.
+
+### Straps and Handles — Mandatory
+
+Never cut, shorten, thicken, replace, duplicate, or invent bag straps or handles.
+
+Their arrangement may be organized, but their original construction must remain accurate.
+
+Preserve chain links, metal rings, buckles, and attachment points.
+
+### Bags Validation
+
+Verify exact original body shape, depth, handle count, strap geometry, closures, hardware, material behavior, and transparency.
