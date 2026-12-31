@@ -141,6 +141,8 @@ test("a user who wears men's clothes sees the men's categories and types", async
   const types = async (category: string) => {
     await page.getByRole('button', { name: category, exact: true }).click();
     await page.getByRole('button', { name: 'Filter by type' }).click();
+    // Reading the options does not wait for the list to open.
+    await expect(page.getByRole('option').first()).toBeVisible();
     const names = await page.getByRole('option').allInnerTexts();
     await page.keyboard.press('Escape');
     return names;
