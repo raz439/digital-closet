@@ -164,6 +164,13 @@ system: how colorful they dress and the look pictures they picked. A picture's n
 its style, such as `womens-old-money-winter`. These styles are not the ones in
 `taxonomy/clothing.json`, so the recommendation system will need to match the two.
 
+The My Style tab (`app/api/routes/style_photos.py`, table `style_photo`, migration
+`b9d4e6f8a1c3`) keeps more of the user's taste for the same system: a photo of each day's
+outfit (`worn`, one a day) and looks they love from anywhere (`loved`, with an optional
+note). Pieces enter the closet only when the user asks: the site then sends the outfit's
+photo to `POST /photo-uploads/` and sets `sent_to_closet`. A new table with files must be added to
+`referenced_paths` in `app/cleanup.py`, or the nightly cleanup deletes them.
+
 The frontend uses the backend for login, sign-up and closet items (FE-1), saves
 each item's photo with `POST /items/{id}/image?kind=cutout` (FE-2), and saves looks
 and calendar days with the BE-9 routes. Add Piece uploads photos to the pipeline,

@@ -10,6 +10,7 @@ from app.models import (
     ClothingItem,
     DraftGarment,
     PipelineStep,
+    StylePhoto,
     UploadPhoto,
     User,
     get_datetime_utc,
@@ -44,6 +45,11 @@ def test_cleanup_deletes_only_old_files_no_record_points_to(db: Session) -> None
             owner_id=user.id, name="Tee", category="tops", image_paths=item_files
         )
     )
+    style_files = {
+        "image_path": old_file("style"),
+        "preview_path": old_file("previews"),
+    }
+    db.add(StylePhoto(owner_id=user.id, kind="loved", **style_files))
 
     def draft(state: str, age_days: int) -> tuple[DraftGarment, str]:
         cutout = old_file("drafts")
@@ -83,6 +89,7 @@ def test_cleanup_deletes_only_old_files_no_record_points_to(db: Session) -> None
         recent_cutout,
         upload.original_file_path,
         *item_files.values(),
+        *style_files.values(),
     ):
         assert exists(kept)
 
