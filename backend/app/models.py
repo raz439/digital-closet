@@ -798,6 +798,8 @@ class AdminPhoto(SQLModel):
     garments: list[AdminGarment]
     # The steps that failed in the last attempt.
     failed_steps: list[str]
+    # The tries that ended without a failed step: the worker stopped in the middle.
+    interrupted: list[int]
     # Null when no step was recorded, such as for photos older than the recording.
     ai_calls: int | None
     seconds: float | None

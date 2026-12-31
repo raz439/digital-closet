@@ -22,6 +22,8 @@ export interface AdminPhoto {
   photo_url: string;
   garments: AdminGarment[];
   failed_steps: string[];
+  /** The tries that ended early although no step failed. */
+  interrupted: number[];
   /** These three are null when no step was recorded. */
   ai_calls: number | null;
   seconds: number | null;
@@ -251,7 +253,10 @@ export function photoResult(photo: AdminPhoto): PhotoResult {
   }
   if (photo.failed_steps.length > 0) return { label: 'A step failed', tone: 'bad' };
   if (photo.garments.length === 0) return { label: 'No garments found', tone: 'warning' };
-  if (photo.attempts > 1) return { label: `Worked on try ${photo.attempts}`, tone: 'warning' };
+  if (photo.attempts > 1) {
+    const why = photo.interrupted.map((number) => `, try ${number} was interrupted`).join('');
+    return { label: `Worked on try ${photo.attempts}${why}`, tone: 'warning' };
+  }
   return { label: 'Worked', tone: 'good' };
 }
 

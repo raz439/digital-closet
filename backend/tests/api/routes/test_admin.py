@@ -108,6 +108,8 @@ def test_a_photo_shows_its_steps_and_what_the_user_got(
     # From the start of the first step to the end of the last one.
     assert detail["seconds"] == pytest.approx(3605)
     assert detail["failed_steps"] == ["make_catalog_image"]
+    # The first try ended with a failed step, so it was not interrupted.
+    assert detail["interrupted"] == []
     # A garment without a catalog image shows its cut-out.
     assert [
         (g["name"], g["image_url"].split("?")[0].split("/")[-1])
@@ -120,6 +122,38 @@ def test_a_photo_shows_its_steps_and_what_the_user_got(
 
     r = client.get(f"{ADMIN}/photos/{uuid.uuid4()}", headers=superuser_token_headers)
     assert r.status_code == 404
+
+
+def test_a_try_that_ended_without_a_failed_step_was_interrupted(
+    client: TestClient, db: Session, superuser_token_headers: dict[str, str]
+) -> None:
+    _, job_id = upload_photo(client, db)
+    job = read_job(db, job_id)
+    # The first try survived an error, and was then cut off. The second one was cut off
+    # before its first step ended.
+    db.add_all(
+        [
+            step(job, "find_garments", 0, attempt=1),
+            step(job, "read_details", 10, attempt=1, error="TimeoutError: busy"),
+            step(job, "blur_photo", 20, attempt=1),
+        ]
+    )
+
+    def interrupted(status: str, attempts: int) -> list[int]:
+        job.status, job.attempts = status, attempts
+        job.started_at = None if status == "queued" else START
+        job.finished_at = None if status in ("queued", "processing") else START
+        db.add(job)
+        db.commit()
+        r = client.get(f"{ADMIN}/photos", headers=superuser_token_headers)
+        [photo] = r.json()["data"]
+        result: list[int] = photo["interrupted"]
+        return result
+
+    assert interrupted("processing", 1) == []
+    assert interrupted("queued", 1) == [1]
+    assert interrupted("ready_for_review", 3) == [1, 2]
+    assert interrupted("failed", 3) == [1, 2, 3]
 
 
 def test_a_photo_without_recorded_steps_is_listed(

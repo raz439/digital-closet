@@ -122,7 +122,12 @@ function startOf(step: AdminStep, steps: AdminStep[]): number {
 /** Steps next to each other for the same try and the same garment. */
 function groupSteps(photo: AdminPhotoDetail) {
   const lastTry = Math.max(0, ...photo.steps.map((step) => step.attempt));
-  const groups: { title: string; steps: { step: AdminStep; number: number }[] }[] = [];
+  const groups: {
+    title: string;
+    steps: { step: AdminStep; number: number }[];
+    /** The try that was cut off after these steps. */
+    interrupted?: number;
+  }[] = [];
   photo.steps.forEach((step, index) => {
     const before = photo.steps[index - 1];
     if (!before || before.attempt !== step.attempt || before.garment !== step.garment) {
@@ -137,7 +142,13 @@ function groupSteps(photo: AdminPhotoDetail) {
         lastTry > 1 ? `Try ${step.attempt}, ${about[0].toLowerCase()}${about.slice(1)}` : about;
       groups.push({ title, steps: [] });
     }
-    groups[groups.length - 1].steps.push({ step, number: index + 1 });
+    const group = groups[groups.length - 1];
+    group.steps.push({ step, number: index + 1 });
+    if (
+      photo.interrupted.includes(step.attempt) &&
+      photo.steps[index + 1]?.attempt !== step.attempt
+    )
+      group.interrupted = step.attempt;
   });
   return groups;
 }
@@ -189,7 +200,7 @@ function StepList({
             : 'No steps were recorded for this photo.'}
         </p>
       )}
-      {groupSteps(photo).map(({ title, steps }) => (
+      {groupSteps(photo).map(({ title, steps, interrupted }) => (
         <div key={steps[0].number}>
           <h3 className="px-1.5 pb-1.5 pt-5 font-sans text-sm font-medium text-stone-800 sm:px-2.5">
             {title}
@@ -231,6 +242,12 @@ function StepList({
               </span>
             </button>
           ))}
+          {interrupted && (
+            <p className="flex items-center gap-2 px-1.5 py-2 text-red-700 sm:px-2.5">
+              <AlertCircle className="h-4 w-4 shrink-0" strokeWidth={1.5} />
+              Try {interrupted} was interrupted here
+            </p>
+          )}
         </div>
       ))}
     </section>
@@ -255,6 +272,20 @@ function WholePhoto({
           </button>
         </Problem>
       )}
+      {photo.interrupted.map((number) => {
+        const last = photo.steps.map((step) => step.attempt).lastIndexOf(number);
+        const where =
+          last === -1
+            ? 'in its first step'
+            : `after step ${last + 1}, ${stepLabel(photo.steps, last)}`;
+        return (
+          <Problem key={number} text={`Try ${number} was interrupted ${where}`}>
+            <p>
+              The program was probably stopped in the middle, by an update of the site or a crash.
+            </p>
+          </Problem>
+        );
+      })}
       <div className="mt-5 grid grid-cols-1 gap-6 sm:grid-cols-2">
         <div>
           <h3 className={headingClass}>Input: the upload</h3>

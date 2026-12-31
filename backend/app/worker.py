@@ -2,6 +2,7 @@
 safely: each claims a job with FOR UPDATE SKIP LOCKED."""
 
 import logging
+import signal
 import time
 import uuid
 from datetime import timedelta
@@ -194,11 +195,20 @@ def run_nightly_cleanup() -> None:
 def main() -> None:
     """Requeue stuck jobs on startup and every minute, so a job left behind by a
     crashed worker that restarted quickly is still picked up again. Clean up
-    unused files on startup and once a day."""
+    unused files on startup and once a day. When told to stop, as on every deploy,
+    finish the current photo first: a cut-off photo starts again from the beginning,
+    and its catalog images are paid for twice."""
     logging.basicConfig(level=logging.INFO)
+    stopping = False
+
+    def stop(*_: object) -> None:
+        nonlocal stopping
+        stopping = True
+
+    signal.signal(signal.SIGTERM, stop)
     logger.info("worker started")
     next_sweep = next_cleanup = time.monotonic()
-    while True:
+    while not stopping:
         if time.monotonic() >= next_cleanup:
             run_nightly_cleanup()
             next_cleanup = time.monotonic() + CLEANUP_SECONDS
@@ -210,6 +220,7 @@ def main() -> None:
             next_sweep = time.monotonic() + SWEEP_SECONDS
         if not run_next_job():
             time.sleep(POLL_SECONDS)
+    logger.info("worker stopped")
 
 
 if __name__ == "__main__":
