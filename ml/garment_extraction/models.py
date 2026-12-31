@@ -5,6 +5,7 @@ The weights go straight to the GPU (device_map), so the computer does not need R
 
 import gc
 import os
+import threading
 from pathlib import Path
 
 import torch
@@ -36,6 +37,7 @@ class Models:
         weights_folder(SAM_FOLDER)
         self.keep_both = torch.cuda.get_device_properties(0).total_memory >= KEEP_BOTH_FROM_BYTES
         self.loaded = {}
+        self.turn = threading.Lock()  # The GPU has room for one photo at a time.
 
     def _get(self, name, load):
         if name not in self.loaded:
@@ -62,7 +64,7 @@ class Models:
         processor, model = self.sam()
         return PromptSegmenter(model, processor, photo)
 
-    def finish(self):
+    def finish(self, photo):
         """Nothing to clean up between photos: a loaded model stays for the next one."""
 
     @staticmethod

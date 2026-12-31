@@ -107,7 +107,8 @@ $env:GARMENT_MODELS = "hosted"; python -m garment_extraction.server
 ## API
 
 `POST /api/garment-extraction`, multipart form, the original photo in the field `file`
-(JPEG, PNG, WebP or HEIC). One photo is processed at a time; others wait.
+(JPEG, PNG, WebP or HEIC). The `local` mode processes one photo at a time, because the GPU
+has no room for more, and others wait. The `hosted` mode takes several photos at once.
 
 ```json
 {

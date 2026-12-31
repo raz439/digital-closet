@@ -47,8 +47,9 @@ class Settings(BaseSettings):
     # Segmentation stage: fake, or service (ml/garment_extraction).
     SEGMENTATION_STAGE: Literal["fake", "service"] = "fake"
     SEGMENTATION_URL: str = "http://host.docker.internal:8002"
-    # For one photo. An outfit takes about a minute, and more while the models load.
-    SEGMENTATION_TIMEOUT_SECONDS: float = Field(default=180, gt=0)
+    # For one photo. An outfit takes about a minute, and more while the models load or
+    # when the photos of several workers wait for each other at the Ollama server.
+    SEGMENTATION_TIMEOUT_SECONDS: float = Field(default=300, gt=0)
     # Catalog image stage: fake, or openrouter (a paid image model, about $0.04 a garment).
     CATALOG_STAGE: Literal["fake", "openrouter"] = "fake"
     OPENROUTER_API_KEY: str = ""

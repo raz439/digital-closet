@@ -1,8 +1,11 @@
 import io
 import os
 import signal
+import threading
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
+from pathlib import Path
 from unittest.mock import patch
 
 import pytest
@@ -14,7 +17,7 @@ from app import pipeline, worker
 from app.core.config import settings
 from app.models import DraftGarment, ProcessingJob, UploadPhoto, get_datetime_utc
 from app.stages import run
-from app.stages.contract import Garment
+from app.stages.contract import DraftResult, Garment
 from app.taxonomy import validate_clothing_values
 from tests.utils.user import authentication_token_from_email
 from tests.utils.utils import random_email
@@ -27,6 +30,10 @@ def upload_photo(client: TestClient, db: Session) -> tuple[dict[str, str], uuid.
     headers = authentication_token_from_email(
         client=client, email=random_email(), db=db
     )
+    return headers, add_photo(client, headers)
+
+
+def add_photo(client: TestClient, headers: dict[str, str]) -> uuid.UUID:
     photo = io.BytesIO()
     Image.new("RGB", (8, 8), "white").save(photo, format="PNG")
     r = client.post(
@@ -34,7 +41,7 @@ def upload_photo(client: TestClient, db: Session) -> tuple[dict[str, str], uuid.
         headers=headers,
         files={"file": ("shirt.png", photo.getvalue())},
     )
-    return headers, uuid.UUID(r.json()["job_id"])
+    return uuid.UUID(r.json()["job_id"])
 
 
 def read_job(db: Session, job_id: uuid.UUID) -> ProcessingJob:
@@ -135,6 +142,72 @@ def test_startup_requeues_jobs_stuck_for_over_ten_minutes(
     db.commit()
     with Session(db.get_bind()) as session:
         assert worker.requeue_stuck_jobs(session) == 1
+    assert read_job(db, job_id).status == "queued"
+
+
+def test_users_take_turns_so_a_big_batch_holds_up_nobody(
+    client: TestClient, db: Session
+) -> None:
+    first_user, first = upload_photo(client, db)
+    batch = [first, *(add_photo(client, first_user) for _ in range(3))]
+    other_user = authentication_token_from_email(
+        client=client, email=random_email(), db=db
+    )
+    late = [add_photo(client, other_user) for _ in range(2)]
+
+    order = []
+    with Session(db.get_bind()) as session:
+        while job := worker.claim_next_job(session):
+            order.append(job.id)
+
+    assert order == [batch[0], late[0], batch[1], late[1], batch[2], batch[3]]
+
+
+def test_two_workers_process_two_photos_at_the_same_time(
+    client: TestClient, db: Session
+) -> None:
+    headers, first = upload_photo(client, db)
+    second = add_photo(client, headers)
+    both_here = threading.Barrier(2, timeout=10)
+
+    def process(photo: Path) -> list[DraftResult]:
+        both_here.wait()  # Fails unless the other photo is in progress too.
+        return pipeline.fake_process_photo(photo)
+
+    with (
+        patch("app.worker.process_photo", side_effect=process),
+        ThreadPoolExecutor() as pool,
+    ):
+        workers = [pool.submit(worker.run_next_job) for _ in range(2)]
+        assert [w.result() for w in workers] == [True, True]
+
+    for job_id in (first, second):
+        job = read_job(db, job_id)
+        assert (job.status, job.attempts) == ("ready_for_review", 1)
+
+
+def test_a_slow_photo_is_not_started_again_by_another_worker(
+    client: TestClient, db: Session
+) -> None:
+    """Starting it again would pay for its catalog images twice."""
+    _, job_id = upload_photo(client, db)
+
+    def process(_photo: Path) -> list[DraftResult]:
+        job = read_job(db, job_id)
+        job.started_at = get_datetime_utc() - timedelta(minutes=11)
+        db.add(job)
+        db.commit()
+        with Session(db.get_bind()) as other_worker:
+            assert worker.requeue_stuck_jobs(other_worker) == 0
+        raise SystemExit  # Now this worker crashes.
+
+    with patch("app.worker.process_photo", side_effect=process):
+        with pytest.raises(SystemExit):
+            worker.run_next_job()
+
+    assert read_job(db, job_id).status == "processing"
+    with Session(db.get_bind()) as other_worker:
+        assert worker.requeue_stuck_jobs(other_worker) == 1
     assert read_job(db, job_id).status == "queued"
 
 

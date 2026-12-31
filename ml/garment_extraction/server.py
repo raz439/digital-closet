@@ -8,7 +8,6 @@ import io
 import json
 import logging
 import os
-import threading
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -28,7 +27,6 @@ LABELS = {c["id"]: c["label"] for c in json.loads(TAXONOMY_PATH.read_text(encodi
 
 logger = logging.getLogger("garment_extraction")
 register_heif_opener()
-one_photo_at_a_time = threading.Lock()
 
 
 def load_models():
@@ -111,16 +109,17 @@ def garment_extraction(file: UploadFile = File()) -> dict | JSONResponse:
     report = Report()
     current.set(report)  # Only for this request: each one runs in a context of its own.
     photo = open_photo(file.file.read())
-    with one_photo_at_a_time:
+    models = app.state.models
+    with models.turn:
         try:
-            items = extract_photo(photo, app.state.models)
+            items = extract_photo(photo, models)
         except ModelError as error:
             # Never an empty list: that means there is no garment in the photo.
             logger.error("the photo failed: %s", error)
             return JSONResponse({"detail": str(error), "calls": report.calls}, 502)
         finally:
-            app.state.models.finish()
-    return {"model_version": app.state.models.version, "items": items, "calls": report.calls}
+            models.finish(photo)
+    return {"model_version": models.version, "items": items, "calls": report.calls}
 
 
 if __name__ == "__main__":

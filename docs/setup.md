@@ -66,8 +66,9 @@ curl --fail http://localhost:8080/api/health
 
 API documentation is at http://localhost:8000/docs. Caddy listens on localhost:8080 and forwards `/api` and
 `/api/*` unchanged to the backend; other paths return 404. This local stack has no
-frontend container. The worker uses the backend image and processes photo jobs from the
-`processing_job` table; by default it returns a made-up draft (`PIPELINE_ADAPTER=fake`).
+frontend container. The workers use the backend image and process photo jobs from the
+`processing_job` table, one photo each; by default they return a made-up draft
+(`PIPELINE_ADAPTER=fake`).
 
 The database uses `pgvector/pgvector:0.8.7-pg18`, has no published host port, and stores
 data in the `postgres_data` named volume mounted at `/var/lib/postgresql` (the PG18
@@ -93,6 +94,7 @@ paste secrets into logs or issue descriptions.
 | `POSTGRES_DB` | Database name, defaults to `digital_closet` |
 | `PROJECT_NAME` | API title, defaults to `Digital Closet` |
 | `PIPELINE_ADAPTER` | Photo analysis: `fake` (made-up drafts, the default) or `stages` (the three stages below) |
+| `WORKER_COUNT` | How many photos are processed at the same time, defaults to `3` |
 | `PHOTO_UPLOAD_EMAILS` | Accounts that may upload photos to the pipeline, with commas between them; empty (the default) means everyone |
 | `SEGMENTATION_STAGE`, `SEGMENTATION_URL` | `fake` (default) or `service`, and the address of the garment extraction service, defaults to `http://host.docker.internal:8002` |
 | `CATALOG_STAGE`, `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` | `fake` (default) or `openrouter`, which needs the key and costs about $0.04 a garment; the model defaults to `bytedance-seed/seedream-5-5` |
