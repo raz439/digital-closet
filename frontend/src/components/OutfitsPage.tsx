@@ -4,6 +4,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Edit3,
+  Heart,
   Plus,
   Trash2,
   Layers,
@@ -20,6 +21,7 @@ import {
 } from '../lib/wardrobe';
 import type { OutfitCanvasLayout } from '../lib/outfitLayout';
 import { OutfitRecommendations } from './OutfitRecommendations';
+import { MyStyleTab } from './MyStyleTab';
 import { LookbookComposition } from './LookbookComposition';
 import { hasWhiteColor } from '../lib/lookImageRendering';
 import { SelectDropdown } from './SelectDropdown';
@@ -31,6 +33,10 @@ import {
 } from '../lib/outfitsApi';
 
 interface OutfitsPageProps {
+  /** Open on the My Style tab: at its top, or at the loved looks. */
+  startAt?: 'style' | 'loved';
+  onFindPieces: (file: File) => Promise<boolean>;
+  onTodaySaved: () => void;
   outfits: Outfit[];
   allItems: ClothingItem[];
   /** The items that are not archived; only these are suggested. */
@@ -52,7 +58,7 @@ interface OutfitsPageProps {
   ) => Promise<void>;
 }
 
-type OutfitView = 'saved' | 'recommendations' | 'calendar';
+type OutfitView = 'saved' | 'recommendations' | 'calendar' | 'style';
 type ResolvedLookPiece = {
   outfitItem: OutfitItem;
   imageUrl: string;
@@ -90,6 +96,9 @@ const toLookbookPieces = (entries: ResolvedLookPiece[]) =>
   }));
 
 export function OutfitsPage({
+  startAt,
+  onFindPieces,
+  onTodaySaved,
   outfits,
   allItems,
   activeItems,
@@ -100,7 +109,7 @@ export function OutfitsPage({
   onEditRecommendation,
   onSaveOutfitFromItems,
 }: OutfitsPageProps) {
-  const [view, setView] = useState<OutfitView>('saved');
+  const [view, setView] = useState<OutfitView>(startAt ? 'style' : 'saved');
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const [selectedOutfit, setSelectedOutfit] = useState<Outfit | null>(null);
   const today = new Date();
@@ -281,7 +290,7 @@ export function OutfitsPage({
               : 'text-stone-400 hover:text-stone-600'
           }`}
         >
-          <Layers className="h-3 w-3" strokeWidth={1.5} />
+          <Layers className="h-3 w-3 max-sm:hidden" strokeWidth={1.5} />
           My Looks
           <span className="ml-1 text-stone-300">{outfits.length}</span>
         </button>
@@ -293,7 +302,7 @@ export function OutfitsPage({
               : 'text-stone-400 hover:text-stone-600'
           }`}
         >
-          <Sparkles className="h-3 w-3" strokeWidth={1.5} />
+          <Sparkles className="h-3 w-3 max-sm:hidden" strokeWidth={1.5} />
           AI Ideas
         </button>
         <button
@@ -304,8 +313,19 @@ export function OutfitsPage({
               : 'text-stone-400 hover:text-stone-600'
           }`}
         >
-          <CalendarDays className="h-3 w-3" strokeWidth={1.5} />
+          <CalendarDays className="h-3 w-3 max-sm:hidden" strokeWidth={1.5} />
           Calendar
+        </button>
+        <button
+          onClick={() => setView('style')}
+          className={`flex items-center gap-1.5 whitespace-nowrap px-2.5 py-3 text-[10px] uppercase tracking-[0.1em] transition-colors sm:gap-2 sm:px-4 sm:tracking-[0.16em] ${
+            view === 'style'
+              ? 'border-b-2 border-stone-700 text-stone-700'
+              : 'text-stone-400 hover:text-stone-600'
+          }`}
+        >
+          <Heart className="h-3 w-3 max-sm:hidden" strokeWidth={1.5} />
+          My Style
         </button>
       </div>
 
@@ -433,6 +453,14 @@ export function OutfitsPage({
           items={activeItems}
           onSaveOutfit={handleSaveFromRecommendations}
           onEditOutfit={onEditRecommendation}
+        />
+      )}
+
+      {view === 'style' && (
+        <MyStyleTab
+          startAtLoved={startAt === 'loved'}
+          onFindPieces={onFindPieces}
+          onTodaySaved={onTodaySaved}
         />
       )}
 

@@ -34,7 +34,7 @@ test('the app draws the login, Pieces, Looks and Settings screens without errors
       },
     }),
   );
-  for (const path of ['items', 'outfits', 'calendar', 'drafts']) {
+  for (const path of ['items', 'outfits', 'calendar', 'drafts', 'style-photos']) {
     await page.route(`**/api/v1/${path}/**`, (route) =>
       route.fulfill({ json: { data: [], count: 0 } }),
     );
@@ -130,7 +130,7 @@ test("a user who wears men's clothes sees the men's categories and types", async
       },
     }),
   );
-  for (const path of ['items', 'outfits', 'calendar', 'drafts']) {
+  for (const path of ['items', 'outfits', 'calendar', 'drafts', 'style-photos']) {
     await page.route(`**/api/v1/${path}/**`, (route) =>
       route.fulfill({ json: { data: [], count: 0 } }),
     );
@@ -193,7 +193,7 @@ test('a photo becomes pieces to review, which are added or rejected', async ({ p
       },
     }),
   );
-  for (const path of ['items', 'outfits', 'calendar']) {
+  for (const path of ['items', 'outfits', 'calendar', 'style-photos']) {
     await page.route(`**/api/v1/${path}/**`, (route) =>
       route.fulfill({ json: { data: [], count: 0 } }),
     );
@@ -306,7 +306,7 @@ test('undo takes back changes in the look builder', async ({ page }) => {
       },
     }),
   );
-  for (const path of ['outfits', 'calendar', 'drafts']) {
+  for (const path of ['outfits', 'calendar', 'drafts', 'style-photos']) {
     await page.route(`**/api/v1/${path}/**`, (route) =>
       route.fulfill({ json: { data: [], count: 0 } }),
     );
@@ -387,7 +387,7 @@ test('the screens fit a small phone without sideways scrolling', async ({ page }
       },
     }),
   );
-  for (const path of ['items', 'outfits', 'calendar', 'drafts']) {
+  for (const path of ['items', 'outfits', 'calendar', 'drafts', 'style-photos']) {
     await page.route(`**/api/v1/${path}/**`, (route) =>
       route.fulfill({ json: { data: [], count: 0 } }),
     );
@@ -402,6 +402,11 @@ test('the screens fit a small phone without sideways scrolling', async ({ page }
     await page.getByRole('button', { name: screen, exact: true }).click();
     await expect(account).toBeInViewport({ ratio: 1 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    if (screen === 'Looks') {
+      await page.getByRole('button', { name: 'My Style' }).click();
+      await expect(page.getByRole('heading', { name: 'This week' })).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    }
   }
 
   await account.click();
@@ -425,7 +430,7 @@ test('the closet can be sorted', async ({ page }) => {
       },
     }),
   );
-  for (const path of ['outfits', 'calendar', 'drafts']) {
+  for (const path of ['outfits', 'calendar', 'drafts', 'style-photos']) {
     await page.route(`**/api/v1/${path}/**`, (route) =>
       route.fulfill({ json: { data: [], count: 0 } }),
     );
@@ -569,7 +574,7 @@ test('an admin follows a photo through its steps', async ({ page }) => {
       },
     }),
   );
-  for (const path of ['items', 'outfits', 'calendar', 'drafts']) {
+  for (const path of ['items', 'outfits', 'calendar', 'drafts', 'style-photos']) {
     await page.route(`**/api/v1/${path}/**`, (route) =>
       route.fulfill({ json: { data: [], count: 0 } }),
     );
@@ -783,7 +788,7 @@ test('the taste quiz opens after sign-up, sends the answers and shows them again
     route.fulfill({ json: { access_token: 'test-token', token_type: 'bearer' } }),
   );
   await page.route('**/api/v1/users/me', (route) => route.fulfill({ json: user }));
-  for (const path of ['items', 'outfits', 'calendar', 'drafts']) {
+  for (const path of ['items', 'outfits', 'calendar', 'drafts', 'style-photos']) {
     await page.route(`**/api/v1/${path}/**`, (route) =>
       route.fulfill({ json: { data: [], count: 0 } }),
     );
@@ -849,7 +854,8 @@ test('the taste quiz opens after sign-up, sends the answers and shows them again
       'mens-athleisure-winter',
     ],
   });
-  await quiz.getByRole('button', { name: 'Go to my closet' }).click();
+  await quiz.getByRole('button', { name: 'Upload looks I love' }).click();
+  await expect(page.getByRole('heading', { name: 'Looks I love' })).toBeInViewport();
 
   // It does not open by itself again, but Settings has it, with the earlier answers.
   await page.reload();
@@ -861,4 +867,129 @@ test('the taste quiz opens after sign-up, sends the answers and shows them again
   await expect(quiz.getByLabel('Mostly neutral')).toBeChecked();
   await next.click();
   await expect(quiz.getByText('1 selected')).toBeVisible();
+});
+
+test('the My Style tab keeps daily outfits and loved looks, and a reminder leads to it', async ({
+  page,
+}) => {
+  await page.route(
+    (url) => url.hostname !== '127.0.0.1',
+    (route) => route.abort(),
+  );
+  await page.route('**/api/v1/users/me', (route) =>
+    route.fulfill({
+      json: {
+        id: 'test-user',
+        email: 'test@example.com',
+        full_name: null,
+        wears: 'womens',
+        is_superuser: false,
+      },
+    }),
+  );
+  for (const path of ['items', 'outfits', 'calendar', 'drafts']) {
+    await page.route(`**/api/v1/${path}/**`, (route) =>
+      route.fulfill({ json: { data: [], count: 0 } }),
+    );
+  }
+  interface Photo {
+    id: string;
+    kind: string | null;
+    day: string | null;
+    note: string | null;
+    sent_to_closet: boolean;
+    image_url: string;
+    preview_url: string;
+  }
+  let photos: Photo[] = [];
+  const image = '/api/v1/media/photo.png';
+  await page.route('**/api/v1/media/**', (route) =>
+    route.fulfill({ contentType: 'image/png', body: 'a photo' }),
+  );
+  await page.route('**/api/v1/style-photos/**', (route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+    const id = url.pathname.split('/')[4];
+    if (request.method() === 'GET') {
+      const data = photos.filter(
+        (photo) =>
+          photo.kind === url.searchParams.get('kind') &&
+          (photo.day ?? '') >= (url.searchParams.get('start') ?? ''),
+      );
+      return route.fulfill({ json: { data, count: data.length } });
+    }
+    if (request.method() === 'DELETE') {
+      photos = photos.filter((photo) => photo.id !== id);
+      return route.fulfill({ json: { message: 'Photo deleted successfully' } });
+    }
+    if (request.method() === 'PATCH') {
+      const photo = photos.find((other) => other.id === id);
+      Object.assign(photo ?? {}, request.postDataJSON());
+      return route.fulfill({ json: photo });
+    }
+    const photo: Photo = {
+      id: `photo-${photos.length + 1}`,
+      kind: url.searchParams.get('kind'),
+      day: url.searchParams.get('day'),
+      note: null,
+      sent_to_closet: false,
+      image_url: image,
+      preview_url: image,
+    };
+    photos = [photo, ...photos];
+    return route.fulfill({ status: 201, json: photo });
+  });
+  let pipelineOpen = false;
+  await page.route('**/api/v1/photo-uploads/', (route) =>
+    pipelineOpen
+      ? route.fulfill({ status: 202, json: { upload_id: 'upload-1', job_id: 'job-1' } })
+      : route.fulfill({
+          status: 403,
+          json: { error: { code: 'forbidden', message: 'Not open to all accounts', fields: {} } },
+        }),
+  );
+  await page.route('**/api/v1/jobs/job-1', (route) =>
+    route.fulfill({ json: { id: 'job-1', status: 'processing', error: null, draft_ids: [] } }),
+  );
+  const file = (name: string) => ({ name, mimeType: 'image/jpeg', buffer: Buffer.from(name) });
+
+  await page.addInitScript(() => localStorage.setItem('armoire_access_token', 'test-token'));
+  await page.goto('/');
+  const reminder = page.getByRole('region', { name: 'Reminder' });
+  await reminder.getByRole('button', { name: 'Add a photo' }).click();
+  await expect(page.getByRole('heading', { name: 'What I wore' })).toBeVisible();
+  await expect(reminder).toBeHidden();
+
+  await page.getByLabel("Add today's outfit").setInputFiles(file('today.jpg'));
+  await expect(page.getByText('Saved for today')).toBeVisible();
+  // A refused photo can be sent again.
+  const send = page.getByRole('button', { name: 'Add these clothes to my closet' });
+  await send.click();
+  await expect(page.getByText('A photo did not work')).toBeVisible();
+  await expect(send).toBeEnabled();
+  pipelineOpen = true;
+  await send.click();
+  await expect(page.getByText('were sent to Add Piece')).toBeVisible();
+
+  // An earlier day can be filled in, opened and deleted.
+  const yesterday = page.getByLabel(/^Add a photo for/).last();
+  await yesterday.setInputFiles(file('yesterday.jpg'));
+  const saved = page.getByRole('button', { name: /^Open / });
+  await expect(saved).toHaveCount(2);
+  await saved.first().click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete photo' }).click();
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(saved).toHaveCount(1);
+
+  await page.getByLabel('Add looks you love').setInputFiles([file('a.jpg'), file('b.jpg')]);
+  await expect(page.getByRole('button', { name: /^Delete look/ })).toHaveCount(2);
+  await page.getByLabel('Note for look 1').fill('The long coat');
+  await page.getByLabel('Note for look 1').press('Enter');
+  await expect.poll(() => photos.find(({ note }) => note === 'The long coat')).toBeTruthy();
+
+  await page.reload();
+  await page.getByRole('button', { name: 'Looks', exact: true }).click();
+  await page.getByRole('button', { name: 'My Style' }).click();
+  await expect(page.getByLabel('Note for look 1')).toHaveValue('The long coat');
+  await expect(page.getByText('Saved for today')).toBeVisible();
 });
