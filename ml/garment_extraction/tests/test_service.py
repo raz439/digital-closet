@@ -98,6 +98,15 @@ def test_outfit(client, monkeypatch):
     assert image.format == "PNG" and image.mode == "RGBA" and image.size == (120, 120)
 
 
+def test_a_shirt_that_hardly_shows_is_left_out(client, monkeypatch):
+    monkeypatch.setitem(MASKS, "white t-shirt", (slice(178, 184), slice(95, 205)))  # Only its hem, above the jeans.
+    answer(monkeypatch, "outfit", [dict(SHIRT, boxes=[[95, 178, 205, 184]]), JEANS])
+    body = send(client).json()
+    assert [i["category"] for i in body["items"]] == ["Bottoms"]
+    [left_out] = body["left_out"]
+    assert left_out["name"] == "white t-shirt" and left_out["reason"].startswith("barely visible: what shows is only 1.")
+
+
 @pytest.mark.parametrize("answered, image_type", [("single", "single"), ("hanger", "hanger"), ("outfit", "single")])
 def test_garment_that_nobody_wears(client, monkeypatch, answered, image_type):
     """Qwen often calls a garment that lies flat an outfit and adds clothes at the edge of the photo."""

@@ -223,6 +223,22 @@ def split_tiny(items, image_type):
     tiny=[x for x in items if image_type=="outfit" and is_tiny_in_outfit(x)]
     return (items,[]) if len(tiny)==len(items) else ([x for x in items if x not in tiny],tiny)
 
+def split_barely_visible(found, image_type, person_pixels, min_share):
+    """The garments to keep, and [(garment, share)] of the clothes of a full look that hardly show.
+
+    share is the garment's visible area compared with the person's. Shoes, bags and accessories are small
+    even when all of them shows, so they always stay.
+    """
+    if image_type!="outfit":
+        return found,[]
+    shares=[np.count_nonzero(x["mask"])/person_pixels for x in found]
+    hidden=[share<min_share and x["item"]["taxonomy"].get("category") in CLOTHING
+            for x,share in zip(found,shares)]
+    if all(hidden):
+        return found,[]
+    return ([x for x,out in zip(found,hidden) if not out],
+            [(x,share) for x,share,out in zip(found,shares,hidden) if out])
+
 def remove_repeated_garments(final, items, one_piece_containment, same_iou):
     """Drop a second copy of a garment. Returns kept entries, {dropped_id: (kept_id, reason)} and {id: new one-piece label}.
 

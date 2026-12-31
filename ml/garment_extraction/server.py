@@ -20,8 +20,9 @@ from .errors import ModelError
 from .extract import extract_items
 from .qwen import read_photo
 from .report import Report, current
-from .rules import split_tiny
+from .rules import split_barely_visible, split_tiny
 from .sam import find_person
+from .settings import min_visible_share
 
 TAXONOMY_PATH = Path(__file__).resolve().parents[2] / "taxonomy" / "clothing.json"
 LABELS = {c["id"]: c["label"] for c in json.loads(TAXONOMY_PATH.read_text(encoding="utf-8"))["categories"]}
@@ -83,6 +84,8 @@ def extract_photo(photo: Image.Image, models) -> tuple[list[dict], list[dict]]:
     segmenter = models.segmenter(photo)
     found = extract_items(photo, image_type, inventory, accessories, type_answer, segmenter)
     logger.info("photo type %s, person %s, %s garments", image_type, person, len(found))
+    person_pixels = person["area"] * photo.width * photo.height if person else 0
+    found, hidden = split_barely_visible(found, image_type, person_pixels, min_visible_share)
     items = []
     for entry in found:
         labels = entry["item"]["taxonomy"]
@@ -100,7 +103,11 @@ def extract_photo(photo: Image.Image, models) -> tuple[list[dict], list[dict]]:
             }
         )
     reason = "jewelry and watches are left out of a full look"
-    return items, [{"name": entry["prompt"], "reason": reason} for entry in tiny]
+    left_out = [{"name": entry["prompt"], "reason": reason} for entry in tiny]
+    for entry, share in hidden:
+        reason = f"barely visible: what shows is only {share:.1%} of the person's size"
+        left_out.append({"name": entry["item"]["prompt"], "reason": reason})
+    return items, left_out
 
 
 @app.get("/api/health")

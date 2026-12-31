@@ -28,3 +28,7 @@ person_min_score = 0.5
 person_min_area = 0.05         # Share of the photo that the person covers.
 person_min_height = 0.3        # Height of the person's box, as a share of the photo height.
 person_min_centrality = 0.47   # 1 in the middle of the photo, 0 in its corner.
+
+# In an outfit, clothes that show less than this share of the person are left out. A shirt hem under a sweater was
+# 0.019, and shirts under an open jacket, which stay, were about 0.04 to 0.07 (estimated by eye).
+min_visible_share = 0.03
