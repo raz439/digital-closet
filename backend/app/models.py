@@ -783,6 +783,8 @@ class AdminGarment(SQLModel):
     colors: list[str]
     warnings: list[str]
     image_url: str | None
+    # The user's decision: pending, approved or rejected.
+    review_state: str
 
 
 class AdminPhoto(SQLModel):

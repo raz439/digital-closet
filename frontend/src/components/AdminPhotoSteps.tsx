@@ -7,6 +7,7 @@ import {
   formatSeconds,
   modelLabel,
   photoResult,
+  REVIEW_LABEL,
   stepCost,
   stepKind,
   stepLabel,
@@ -329,6 +330,11 @@ function Garment({ garment }: { garment: AdminGarment }) {
         <p className="text-stone-800">{garment.name}</p>
         <p className="text-xs text-stone-500">
           {[category, garment.type, ...garment.colors].filter(Boolean).join(', ')}
+        </p>
+        <p
+          className={`text-xs ${garment.review_state === 'rejected' ? 'text-red-700' : 'text-stone-800'}`}
+        >
+          {REVIEW_LABEL[garment.review_state]}
         </p>
         {garment.warnings.map((warning) => (
           <p key={warning} className="text-xs text-red-700">
