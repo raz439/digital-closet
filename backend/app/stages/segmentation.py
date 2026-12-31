@@ -8,8 +8,10 @@ import base64
 import io
 import json
 import logging
+from collections.abc import Sequence
 from datetime import datetime, timedelta
 from pathlib import Path
+from typing import Any
 
 import httpx
 from PIL import Image, ImageOps
@@ -25,6 +27,11 @@ from app.taxonomy import get_taxonomy
 logger = logging.getLogger(__name__)
 
 FAKE_MAX_SIDE = 1024
+# Seedream refuses an image with a side under 15 pixels.
+MIN_SHORT_SIDE = 15
+# With less than this, the models can only guess what the garment is. Only the longer
+# side is held to it, because a real belt is long and thin.
+MIN_LONG_SIDE = 64
 
 
 class ServiceItem(BaseModel):
@@ -66,7 +73,8 @@ class ServiceReport(BaseModel):
 
 
 def find_garments(photo_path: Path) -> list[Garment]:
-    """Every garment in the photo; an empty list when there is none."""
+    """Every garment in the photo that is large enough to use; an empty list when there
+    is none."""
     if settings.SEGMENTATION_STAGE == "service":
         return service_garments(photo_path)
     return fake_garments(photo_path)
@@ -91,7 +99,7 @@ def fake_garments(photo_path: Path) -> list[Garment]:
 
 def service_garments(photo_path: Path) -> list[Garment]:
     """Ask the extraction service. Any failure raises, and the worker then tries the
-    photo again: an empty answer must only mean that the photo has no garment."""
+    photo again: an empty answer must only mean that the photo has no usable garment."""
     data = photo_path.read_bytes()
     with Image.open(io.BytesIO(data)) as photo:
         # The service measures its boxes on the upright photo.
@@ -119,7 +127,7 @@ def service_garments(photo_path: Path) -> list[Garment]:
             response.raise_for_status()
             answer = ServiceAnswer.model_validate_json(response.content)
             ids = {c.label: c.id for c in get_taxonomy().categories.values()}
-            garments = [
+            found = [
                 Garment(
                     image=read_cutout(item.cutout),
                     category=ids[item.category],
@@ -129,21 +137,34 @@ def service_garments(photo_path: Path) -> list[Garment]:
                 )
                 for item in answer.items
             ]
-            describe(step, garments)
+            garments = [g for g in found if large_enough(g.image)]
+            describe(step, garments, [g for g in found if not large_enough(g.image)])
     finally:
         # Saving the pictures takes a moment, which must not count as the step's time.
         record_calls(calls, original, sent_at)
     return garments
 
 
-def describe(step: trace.Step, garments: list[Garment]) -> None:
+def large_enough(image: Image.Image) -> bool:
+    return min(image.size) >= MIN_SHORT_SIDE and max(image.size) >= MIN_LONG_SIDE
+
+
+def describe(
+    step: trace.Step, garments: list[Garment], too_small: Sequence[Garment] = ()
+) -> None:
+    """Only the garments that go on have a picture, because the admin panel numbers the
+    pictures by garment."""
     step.outputs = [g.image for g in garments]
-    step.answer = json.dumps(
-        [
-            {"category": g.category, "box": g.box, "version": g.model_version}
-            for g in garments
-        ]
-    )
+    answer: list[dict[str, Any]] = [
+        {"category": g.category, "box": g.box, "version": g.model_version}
+        for g in garments
+    ]
+    for g in too_small:
+        width, height = g.image.size
+        reason = f"too small to use: {width} x {height} pixels"
+        logger.info("left out a garment (%s), %s", g.category, reason)
+        answer.append({"category": g.category, "box": g.box, "left_out": reason})
+    step.answer = json.dumps(answer)
 
 
 def reported_calls(response: httpx.Response) -> list[ServiceCall]:
