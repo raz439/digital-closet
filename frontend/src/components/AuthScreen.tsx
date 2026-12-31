@@ -51,6 +51,7 @@ export function AuthScreen() {
         mode === 'login'
           ? await logIn(email, password)
           : await signUp(email, password, fullName, wears),
+        mode === 'signup',
       );
     } catch (caught) {
       setError(errorText(caught, mode));

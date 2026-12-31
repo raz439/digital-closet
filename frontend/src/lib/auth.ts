@@ -4,11 +4,12 @@ import type { CurrentUser, Wears } from './api';
 export type AuthState =
   | { status: 'checking' }
   | { status: 'signed-out'; error?: string }
-  | { status: 'signed-in'; user: CurrentUser };
+  /** `newAccount`: they just signed up, so the app opens the taste quiz. */
+  | { status: 'signed-in'; user: CurrentUser; newAccount?: boolean };
 
 export interface AuthContextValue {
   state: AuthState;
-  setUser: (user: CurrentUser) => void;
+  setUser: (user: CurrentUser, newAccount?: boolean) => void;
   logOut: () => void;
   retry: () => void;
 }
