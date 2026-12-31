@@ -184,3 +184,11 @@ def test_the_box_must_have_the_size_of_the_cut_out() -> None:
     assert placed.box == (5, 2, 9, 5)
     with pytest.raises(ValueError, match="does not fit"):
         Garment(cutout, "tops", "seg-1", original=photo, box=(5, 2, 13, 8))
+
+
+def test_a_garment_only_has_a_type_of_its_category() -> None:
+    cutout = Image.new("RGBA", (4, 4))
+    assert Garment(cutout, "tops", "seg-1").type is None
+    assert Garment(cutout, "tops", "seg-1", type="Tank Top").type == "Tank Top"
+    with pytest.raises(ValueError, match="Unknown type 'Jeans' in tops"):
+        Garment(cutout, "tops", "seg-1", type="Jeans")
