@@ -18,7 +18,7 @@ from app.taxonomy import get_taxonomy
 
 API_URL = "https://openrouter.ai/api/v1/images"
 # Raise it when a file in catalog_prompt/ changes: drafts store it with the model.
-PROMPT_VERSION = 5
+PROMPT_VERSION = 6
 PROMPTS = Path(__file__).with_name("catalog_prompt")
 LONG_SLEEVES = {"tops", "knitwear", "jackets-coats"}
 MAX_SIDE = 1536
@@ -87,13 +87,14 @@ def openrouter_catalog_image(garment: Garment) -> CatalogImage:
 
 
 def build_prompt(category: str, *, with_photo: bool) -> str:
-    """The shared rules, then only the ones for this category."""
+    """The shared rules, then only the ones for this category, then the stain check."""
     names = ["core"]
     if category in LONG_SLEEVES:
         names.append("long_sleeves")
     names.append(category)
     if with_photo:
         names.append("two_images")
+    names.append("stains")  # Last, because the model often ignored it higher up.
     label = get_taxonomy().categories[category].label
     text = "\n".join((PROMPTS / f"{n}.md").read_text(encoding="utf-8") for n in names)
     return text.replace("{category}", label)

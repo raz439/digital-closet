@@ -92,7 +92,8 @@ known, it also sends the user's photo with everything except the garment blurred
 the face is not sent; accessories never send it. It asks for a transparent background
 (`"background": "transparent"`), so clothes can overlap in a look; another model must
 support that too. The key goes only in `.env`. The
-prompt is in `app/stages/catalog_prompt/`: shared rules plus one file per category.
+prompt is in `app/stages/catalog_prompt/`: shared rules, one file per category, and the
+stain rule (`stains.md`), which stays last because the model often ignored it higher up.
 After changing it, raise `PROMPT_VERSION` and compare the images again. While
 segmentation is fake the "cut-out" is the whole photo, face included.
 The attributes stage is real with `ATTRIBUTES_STAGE=ollama` (default `fake`): it asks
