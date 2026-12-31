@@ -209,6 +209,20 @@ hold several looks, but the same look only once: planning it again answers `409`
 shows: whose clothes (`womens` or `mens`), the style, and `summer`, `midseason` or `winter`.
 Otherwise the answer is `422` with `fields`.
 
+## My Style photos
+
+| Route | What it does |
+| --- | --- |
+| `GET /style-photos/?kind=&start=` | `{"data": [photo, ...], "count": n}`, newest first. `kind` is `worn` (the outfit of a day) or `loved` (a look the user likes). `start` (`YYYY-MM-DD`, optional) leaves out the outfits of earlier days |
+| `POST /style-photos/?kind=&day=` | Save a photo sent as the form field `file`, checked like a photo upload; answers `201` with the photo. `worn` needs a `day`, and `loved` has none |
+| `PATCH /style-photos/{id}` | Change `note` (up to 500 characters) or `sent_to_closet`; answers the photo |
+| `DELETE /style-photos/{id}` | Delete the photo and its files |
+
+A photo has `id`, `kind`, `day`, `note`, `sent_to_closet`, `created_at`, and the signed links
+`image_url` and `preview_url`. A day holds one outfit: another answers `409` (`conflict`).
+Another user's photo answers `404`. Saving a photo adds nothing to the closet;
+`sent_to_closet` only remembers that the site sent it to `POST /photo-uploads/`.
+
 ## Images
 
 Image files are private. Routes that return a draft or an item first check the

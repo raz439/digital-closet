@@ -25,6 +25,7 @@ from app.models import (
     ClothingItem,
     DraftGarment,
     PipelineStep,
+    StylePhoto,
     UploadPhoto,
     get_datetime_utc,
 )
@@ -103,6 +104,10 @@ def referenced_paths(session: Session) -> set[str]:
     )
     for image_paths in session.exec(select(ClothingItem.image_paths)).all():
         paths.update(p for p in image_paths.values() if isinstance(p, str))
+    for files in session.exec(
+        select(StylePhoto.image_path, StylePhoto.preview_path)
+    ).all():
+        paths.update(p for p in files if p is not None)
     return paths
 
 
