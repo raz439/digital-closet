@@ -145,6 +145,7 @@ def photo_summary(
                 colors=draft.predicted.get("colors") or [],
                 warnings=draft.predicted.get("warnings") or [],
                 image_url=signed_url(image) if image else None,
+                review_state=draft.review_state,
             )
             for draft, image in zip(drafts, images, strict=True)
         ],

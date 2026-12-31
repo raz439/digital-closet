@@ -10,6 +10,7 @@ export interface AdminGarment {
   colors: string[];
   warnings: string[];
   image_url: string | null;
+  review_state: 'pending' | 'approved' | 'rejected';
 }
 
 export interface AdminPhoto {
@@ -283,6 +284,12 @@ export function photoResult(photo: AdminPhoto): PhotoResult {
   }
   return { label: 'Worked', tone: 'good' };
 }
+
+export const REVIEW_LABEL: Record<AdminGarment['review_state'], string> = {
+  pending: 'Waiting for review',
+  approved: 'Approved',
+  rejected: 'Rejected',
+};
 
 export const TONE_CLASS: Record<PhotoResult['tone'], string> = {
   good: 'text-stone-600',

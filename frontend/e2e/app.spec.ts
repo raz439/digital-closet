@@ -590,6 +590,7 @@ test('an admin follows a photo through its steps', async ({ page }) => {
         colors: ['red'],
         warnings: ['The details could not be detected'],
         image_url: picture('catalog'),
+        review_state: 'approved',
       },
     ],
     failed_steps: ['read_details'],
@@ -650,6 +651,7 @@ test('an admin follows a photo through its steps', async ({ page }) => {
     failed_steps: [],
     attempts: 1,
     interrupted: [],
+    garments: photo.garments.map((garment) => ({ ...garment, review_state: 'rejected' })),
   };
   await page.route('**/api/v1/admin/photos', (route) =>
     route.fulfill({ json: { data: [photo, fine], count: 2 } }),
@@ -692,12 +694,17 @@ test('an admin follows a photo through its steps', async ({ page }) => {
   await page.getByRole('button', { name: 'Account', exact: true }).click();
   await page.getByRole('button', { name: 'Admin', exact: true }).click();
   await expect(page.getByRole('row')).toHaveCount(3);
+  // One photo had a problem, and the user rejected the garment of the other one.
+  await page.getByRole('link', { name: 'Rejected 1' }).click();
+  await expect(page.getByRole('row', { name: 'Noa' })).toContainText('Rejected');
+  await expect(page.getByRole('row')).toHaveCount(2);
   await page.getByRole('link', { name: 'Had a problem 1' }).click();
   await expect(page.getByRole('row')).toHaveCount(2);
   await page.getByRole('row', { name: 'Dana' }).getByRole('link').click();
 
   await expect(page.getByRole('heading', { name: 'Red tee', exact: true })).toBeVisible();
   await expect(page.getByText('Step 6 failed: Read the details')).toBeVisible();
+  await expect(page.getByText('Approved', { exact: true })).toBeVisible();
   await expect(page.getByText('Try 1 was interrupted after step 1')).toBeVisible();
   await expect(page.getByText('Try 1 was interrupted here')).toBeVisible();
   await page.getByRole('button', { name: /Find 3 garments/ }).click();

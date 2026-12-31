@@ -66,15 +66,17 @@ def photo(client: TestClient, db: Session) -> uuid.UUID:
     )
     for name in ("Red tee", "Blue shoes"):
         predicted = {"name": name, "category": "tops", "colors": ["red"]}
-        db.add(
-            DraftGarment(
-                upload_id=job.upload_id,
-                owner_id=job.owner_id,
-                predicted=predicted,
-                model_version="test-1",
-            )
+        draft = DraftGarment(
+            upload_id=job.upload_id,
+            owner_id=job.owner_id,
+            predicted=predicted,
+            model_version="test-1",
         )
+        db.add(draft)
         db.flush()
+    # The user has rejected the shoes and not decided about the tee.
+    draft.review_state = "rejected"
+    db.add(draft)
     db.commit()
     return job.upload_id
 
@@ -115,6 +117,8 @@ def test_a_photo_shows_its_steps_and_what_the_user_got(
         (g["name"], g["image_url"].split("?")[0].split("/")[-1])
         for g in detail["garments"]
     ] == [("Red tee", "catalog0.webp"), ("Blue shoes", "cut1.webp")]
+
+    assert [g["review_state"] for g in detail["garments"]] == ["pending", "rejected"]
 
     r = client.get(f"{ADMIN}/photos", headers=superuser_token_headers)
     del detail["steps"]

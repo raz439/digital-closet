@@ -227,7 +227,8 @@ all users.
 | `GET /admin/totals` | `{"photos", "average_seconds", "steps": [...], "days": [...]}`: calls, failures, time and cost for each step and model, and the cost of each day in Israel time |
 
 A photo has `id`, `owner` (name or email), `created_at`, `status`, `attempts`, `error`,
-`photo_url`, `garments` (what the user got, before their own edits), `failed_steps` (in
+`photo_url`, `garments` (what the user got, before their own edits, each with
+its `review_state`: `pending`, `approved` or `rejected`), `failed_steps` (in
 the last attempt), `interrupted` (the attempts that ended early although no step failed,
 such as `[1]`, because the worker stopped), `ai_calls`, `seconds` and `cost_usd`. The last
 three are `null` when no step was recorded. A step has `attempt`, `garment` (from 0, `null` for the whole
