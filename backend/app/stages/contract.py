@@ -28,16 +28,22 @@ class Garment:
     """One item cut out of the user's photo. category is an ID from
     taxonomy/clothing.json, such as "tops". original is the whole photo, and box is
     where image was cut from it: left, top, right, bottom in original's pixels, so
-    image must not be resized after cutting. A stage must work without them."""
+    image must not be resized after cutting. type is one of the category's types, such as
+    "Tank Top", for clothes that others mostly cover, chosen by a model that saw the
+    whole photo. A stage must work without these three."""
 
     image: Image.Image
     category: str
     model_version: str
     original: Image.Image | None = None
     box: tuple[int, int, int, int] | None = None
+    type: str | None = None
 
     def __post_init__(self) -> None:
         check_category(self.category)
+        types = get_taxonomy().categories[self.category].types
+        if self.type is not None and self.type not in types:
+            raise ValueError(f"Unknown type {self.type!r} in {self.category}")
         if self.box is not None:
             left, top, right, bottom = self.box
             if (right - left, bottom - top) != self.image.size:
