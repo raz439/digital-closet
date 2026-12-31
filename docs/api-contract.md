@@ -109,7 +109,7 @@ with a short `error` message for the user.
 
 A job that is `ready_for_review` lists its drafts in `draft_ids`. Each draft is one
 garment the pipeline found; the user edits it, then approves or rejects it. The list
-is empty when the pipeline found no garment in the photo.
+is empty when the pipeline found no garment in the photo, or only ones too small to use.
 
 | Route | What it does |
 | --- | --- |
