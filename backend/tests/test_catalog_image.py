@@ -50,6 +50,13 @@ def sent_images(request: dict[str, Any]) -> list[Image.Image]:
     return [Image.open(io.BytesIO(d)) for d in data]
 
 
+def straight(image: Image.Image, width: int, height: int) -> Image.Image:
+    """A picture that was sent, turned back; its size before the tilt is given."""
+    turned = image.rotate(-catalog_image.TILT_DEGREES, Image.Resampling.BICUBIC)
+    left, top = (image.width - width) // 2, (image.height - height) // 2
+    return turned.crop((left, top, left + width, top + height))
+
+
 def worn(category: str = "tops", scale: int = 1) -> Garment:
     """A red shirt under a "face" of thin black and white stripes that touches it."""
     photo = Image.new("RGB", (300 * scale, 600 * scale), "gray")
@@ -86,6 +93,7 @@ def test_the_models_image_becomes_the_drafts_image(
 
 def test_the_request_sent_to_openrouter(requests: list[dict[str, Any]]) -> None:
     cutout = Image.new("RGBA", (3000, 1500), (0, 0, 0, 0))
+    cutout.paste("red", (1000, 500, 2000, 1000))
     catalog_image.make_catalog_image(Garment(cutout, "bags", "seg-1"))
 
     [sent] = requests
@@ -98,9 +106,26 @@ def test_the_request_sent_to_openrouter(requests: list[dict[str, Any]]) -> None:
     assert sent["json"]["output_format"] == "png"
     assert "Image 2" not in sent["json"]["prompt"]
     [image] = sent_images(sent)
-    assert image.size == (1536, 768)
+    assert max(image.size) == 1536
     # The removed background is sent as white, not as the pixels behind it.
-    assert image.getpixel((0, 0)) == (255, 255, 255)
+    assert image.getpixel((round(image.width * 0.2), image.height // 2)) == (255,) * 3
+
+
+def test_the_pictures_are_tilted_so_the_model_cannot_copy_them(
+    requests: list[dict[str, Any]],
+) -> None:
+    garment = worn()
+    catalog_image.make_catalog_image(garment)
+
+    cutout, photo = sent_images(requests[0])
+    # Both by the same angle, with nothing cut off: 200 x 200 and 300 x 600 before.
+    assert cutout.size == pytest.approx((245, 245), abs=3)
+    assert photo.size == pytest.approx((445, 657), abs=3)
+    # The photo's new corners are not white or black, which would look like an object.
+    corner = photo.getpixel((2, 2))
+    assert isinstance(corner, tuple) and 60 < min(corner) and max(corner) < 220
+    # The draft still keeps the cut-out as it was.
+    assert garment.image.size == (200, 200)
 
 
 @pytest.mark.parametrize("scale", [1, 5])
@@ -112,7 +137,12 @@ def test_the_photo_is_sent_with_the_face_blurred(
 
     [sent] = requests
     assert "Image 2" in sent["json"]["prompt"]
-    _, photo = sent_images(sent)
+    _, tilted = sent_images(sent)
+    # Large photos are made smaller, both before and after the tilt.
+    size = (
+        (300, 600) if scale == 1 else (round(1536 * 300 / 657), round(1536 * 600 / 657))
+    )
+    photo = straight(tilted, *size)
     unit = photo.width / 300
     # Nothing is left of the face's stripes, down to the collar it touches.
     x1, y1, x2, y2 = (round(v * unit) for v in (100, 100, 200, 196))

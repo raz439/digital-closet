@@ -376,11 +376,16 @@ function StepDetails({ photo, number }: { photo: AdminPhotoDetail; number: numbe
       const [whole] = steps.find((other) => other.attempt === step.attempt)!.input_urls;
       return url === whole ? 'The uploaded photo' : 'The part of the photo that was sent';
     }
-    return `${pictureName(steps[from])}, from step ${from + 1}`;
+    const name =
+      steps[from].name === 'tilt_pictures'
+        ? tiltedName(steps[from].output_urls.indexOf(url))
+        : pictureName(steps[from]);
+    return `${name}, from step ${from + 1}`;
   };
   const found = foundNames(step);
   const outputCaption = (index: number) => {
     if (found.length > 0) return `"${found[index]}", in blue`;
+    if (step.name === 'tilt_pictures') return tiltedName(index);
     return step.output_urls.length > 1 ? `Garment ${index + 1}` : pictureName(step);
   };
 
@@ -447,6 +452,11 @@ function StepDetails({ photo, number }: { photo: AdminPhotoDetail; number: numbe
       {step.prompt && <Prompt text={step.prompt} />}
     </div>
   );
+}
+
+/** The cut-out comes first, then the blurred photo when there is one. */
+function tiltedName(index: number): string {
+  return index === 0 ? 'The tilted cut-out' : 'The tilted photo';
 }
 
 function pictureName(step: AdminStep): string {

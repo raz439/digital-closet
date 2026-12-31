@@ -180,6 +180,13 @@ const STEP_KINDS: Record<string, StepKind> = {
     runsOn: 'Our own code, no AI',
     afterFailure: 'The user got the cut-out instead of a catalog image.',
   },
+  tilt_pictures: {
+    label: 'Tilt the pictures',
+    note: 'Our code turns the pictures 15 degrees. The next model often copies a neat item as it is, but a tilted one it has to draw again.',
+    color: '#a8a29e',
+    runsOn: 'Our own code, no AI',
+    afterFailure: 'The user got the cut-out instead of a catalog image.',
+  },
   make_catalog_image: {
     label: 'Make the catalog image',
     note: 'The model draws the garment as a clean catalog photo.',
