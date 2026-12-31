@@ -25,7 +25,13 @@ test('the app draws the login, Pieces, Looks and Settings screens without errors
   // empty closet, no saved looks, an empty calendar and no drafts to review.
   await page.route('**/api/v1/users/me', (route) =>
     route.fulfill({
-      json: { id: 'test-user', email: 'test@example.com', full_name: null, is_superuser: false },
+      json: {
+        id: 'test-user',
+        email: 'test@example.com',
+        full_name: null,
+        wears: null,
+        is_superuser: false,
+      },
     }),
   );
   for (const path of ['items', 'outfits', 'calendar', 'drafts']) {
@@ -87,6 +93,27 @@ test('the login screen explains a wrong password and a server that is down', asy
   );
 });
 
+test('sign-up asks which clothes the user wears and sends the answer', async ({ page }) => {
+  await page.route(
+    (url) => url.hostname !== '127.0.0.1',
+    (route) => route.abort(),
+  );
+  let sent: unknown;
+  await page.route('**/api/v1/users/signup', (route) => {
+    sent = route.request().postDataJSON();
+    return route.fulfill({ status: 500, body: '' });
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Sign up' }).click();
+  await page.getByLabel('Email').fill('test@example.com');
+  await page.getByLabel('Password').fill('test-password');
+  const submit = page.locator('button[type="submit"]');
+  await expect(submit).toBeDisabled();
+  await page.getByText('Both', { exact: true }).click();
+  await submit.click();
+  await expect.poll(() => sent).toMatchObject({ wears: 'both' });
+});
+
 test('a photo becomes pieces to review, which are added or rejected', async ({ page }) => {
   await page.route(
     (url) => url.hostname !== '127.0.0.1',
@@ -112,7 +139,13 @@ test('a photo becomes pieces to review, which are added or rejected', async ({ p
 
   await page.route('**/api/v1/users/me', (route) =>
     route.fulfill({
-      json: { id: 'test-user', email: 'test@example.com', full_name: null, is_superuser: false },
+      json: {
+        id: 'test-user',
+        email: 'test@example.com',
+        full_name: null,
+        wears: null,
+        is_superuser: false,
+      },
     }),
   );
   for (const path of ['items', 'outfits', 'calendar']) {
@@ -219,7 +252,13 @@ test('undo takes back changes in the look builder', async ({ page }) => {
   );
   await page.route('**/api/v1/users/me', (route) =>
     route.fulfill({
-      json: { id: 'test-user', email: 'test@example.com', full_name: null, is_superuser: false },
+      json: {
+        id: 'test-user',
+        email: 'test@example.com',
+        full_name: null,
+        wears: null,
+        is_superuser: false,
+      },
     }),
   );
   for (const path of ['outfits', 'calendar', 'drafts']) {
@@ -294,7 +333,13 @@ test('the screens fit a small phone without sideways scrolling', async ({ page }
   );
   await page.route('**/api/v1/users/me', (route) =>
     route.fulfill({
-      json: { id: 'test-user', email: 'test@example.com', full_name: null, is_superuser: false },
+      json: {
+        id: 'test-user',
+        email: 'test@example.com',
+        full_name: null,
+        wears: null,
+        is_superuser: false,
+      },
     }),
   );
   for (const path of ['items', 'outfits', 'calendar', 'drafts']) {
@@ -326,7 +371,13 @@ test('the closet can be sorted', async ({ page }) => {
   );
   await page.route('**/api/v1/users/me', (route) =>
     route.fulfill({
-      json: { id: 'test-user', email: 'test@example.com', full_name: null, is_superuser: false },
+      json: {
+        id: 'test-user',
+        email: 'test@example.com',
+        full_name: null,
+        wears: null,
+        is_superuser: false,
+      },
     }),
   );
   for (const path of ['outfits', 'calendar', 'drafts']) {
@@ -374,7 +425,13 @@ test('an archived piece leaves the closet and can be restored', async ({ page })
   );
   await page.route('**/api/v1/users/me', (route) =>
     route.fulfill({
-      json: { id: 'test-user', email: 'test@example.com', full_name: null, is_superuser: false },
+      json: {
+        id: 'test-user',
+        email: 'test@example.com',
+        full_name: null,
+        wears: null,
+        is_superuser: false,
+      },
     }),
   );
   const item = {
@@ -462,6 +519,7 @@ test('an admin follows a photo through its steps', async ({ page }) => {
         id: 'test-user',
         email: 'test@example.com',
         full_name: null,
+        wears: null,
         is_superuser: isAdmin,
       },
     }),
