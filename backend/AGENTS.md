@@ -72,7 +72,7 @@ All three have a real version, but the default adapter and each stage's default 
 - A real stage adds a setting that picks it, with the fake as the default, so the
   other two can still run everything on a laptop.
 - A stage raises when it cannot answer, and uses a timeout on every model call, so a
-  photo always ends. `scripts/deploy.sh` waits 10 minutes for the photos in progress, so
+  photo always ends. `scripts/deploy.sh` waits 15 minutes for the photos in progress, so
   all garments together should take less.
 - `run.py` handles failures: segmentation fails the attempt; a failed catalog image
   falls back to the cut-out, and failed attributes leave only the category, each
