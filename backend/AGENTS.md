@@ -84,7 +84,9 @@ sends the photo to the garment extraction service (`ml/garment_extraction`) at
 about 30-70 seconds a photo. To be reached from Docker the service needs
 `GARMENT_HOST=0.0.0.0`; keep that port closed to the internet. A failed call raises, so
 the worker tries the photo again. A cut-out that is too small to use (`MIN_SHORT_SIDE`
-and `MIN_LONG_SIDE` in `segmentation.py`) gets no draft, and its step says why.
+and `MIN_LONG_SIDE` in `segmentation.py`) gets no draft, and its step says why. The service
+itself leaves out jewelry and watches in a photo of a full look (`left_out` in its
+answer), before any model searches for them (decided Dec 31, 2026).
 The catalog image stage is real with `CATALOG_STAGE=openrouter` (default `fake`): it
 sends the cut-out to `OPENROUTER_MODEL` (Seedream 5.5) through OpenRouter, about 20
 seconds and $0.04 a garment, with no retry. When the garment's `original` and `box` are

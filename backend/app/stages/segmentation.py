@@ -42,9 +42,18 @@ class ServiceItem(BaseModel):
     box: tuple[int, int, int, int]
 
 
+class ServiceLeftOut(BaseModel):
+    """An item that the service saw and left out on purpose, such as jewelry in a photo
+    of a full look."""
+
+    name: str
+    reason: str
+
+
 class ServiceAnswer(BaseModel):
     model_version: str
     items: list[ServiceItem]
+    left_out: list[ServiceLeftOut] = []
 
 
 class ServiceCall(BaseModel):
@@ -138,7 +147,8 @@ def service_garments(photo_path: Path) -> list[Garment]:
                 for item in answer.items
             ]
             garments = [g for g in found if large_enough(g.image)]
-            describe(step, garments, [g for g in found if not large_enough(g.image)])
+            too_small = [g for g in found if not large_enough(g.image)]
+            describe(step, garments, too_small, answer.left_out)
     finally:
         # Saving the pictures takes a moment, which must not count as the step's time.
         record_calls(calls, original, sent_at)
@@ -150,7 +160,10 @@ def large_enough(image: Image.Image) -> bool:
 
 
 def describe(
-    step: trace.Step, garments: list[Garment], too_small: Sequence[Garment] = ()
+    step: trace.Step,
+    garments: list[Garment],
+    too_small: Sequence[Garment] = (),
+    left_out: Sequence[ServiceLeftOut] = (),
 ) -> None:
     """Only the garments that go on have a picture, because the admin panel numbers the
     pictures by garment."""
@@ -164,6 +177,7 @@ def describe(
         reason = f"too small to use: {width} x {height} pixels"
         logger.info("left out a garment (%s), %s", g.category, reason)
         answer.append({"category": g.category, "box": g.box, "left_out": reason})
+    answer += [{"name": item.name, "left_out": item.reason} for item in left_out]
     step.answer = json.dumps(answer)
 
 

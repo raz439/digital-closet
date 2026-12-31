@@ -208,6 +208,21 @@ def improve_labels(items):
         improved.append(item if new is old else {**item,"taxonomy":new,"taxonomy_before":old})
     return improved
 
+TINY_IN_OUTFIT = {"Jewelry","Watch"}  # So small in a photo of a full look that the result is usually bad.
+
+def is_tiny_in_outfit(item):
+    """The object's name decides, because the model can put a watch under Jewelry or an earring under Other."""
+    words=label_from_words(item["prompt"])
+    return (words[1] if words else item["taxonomy"].get("sub_category")) in TINY_IN_OUTFIT
+
+def split_tiny(items, image_type):
+    """The items to search for, and the jewelry and watches of a full look that are left out.
+
+    When nothing else is listed they are what the photo is about, so they stay.
+    """
+    tiny=[x for x in items if image_type=="outfit" and is_tiny_in_outfit(x)]
+    return (items,[]) if len(tiny)==len(items) else ([x for x in items if x not in tiny],tiny)
+
 def remove_repeated_garments(final, items, one_piece_containment, same_iou):
     """Drop a second copy of a garment. Returns kept entries, {dropped_id: (kept_id, reason)} and {id: new one-piece label}.
 
