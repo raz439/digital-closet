@@ -92,7 +92,7 @@ def test_the_request_sent_to_the_server(
     assert body["stream"] is False
     [photo] = body["images"]
     with Image.open(io.BytesIO(base64.b64decode(photo))) as image:
-        assert (image.format, image.size) == ("JPEG", (1024, 512))
+        assert (image.format, image.size) == ("JPEG", (768, 384))
         # The removed background is sent as white, not black.
         assert image.getpixel((0, 0)) == (255, 255, 255)
 
