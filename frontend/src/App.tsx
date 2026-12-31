@@ -19,6 +19,7 @@ import { PhotoReviewModal } from './components/PhotoReviewModal';
 import { PhotoStatus } from './components/PhotoStatus';
 import { EditItemModal } from './components/EditItemModal';
 import { ItemDetailsModal } from './components/ItemDetailsModal';
+import { OutfitReminder } from './components/OutfitReminder';
 import { TasteQuizModal } from './components/TasteQuizModal';
 import { StyleWithAIModal } from './components/StyleWithAIModal';
 import { SettingsPage } from './components/SettingsPage';
@@ -129,6 +130,9 @@ export default function App() {
   const [showTasteQuiz, setShowTasteQuiz] = useState(
     auth.status === 'signed-in' && Boolean(auth.newAccount),
   );
+  // Opens Looks on the My Style tab; null opens it on the saved looks.
+  const [styleStart, setStyleStart] = useState<'style' | 'loved' | null>(null);
+  const [todaySaved, setTodaySaved] = useState(false);
   const [showUpload, setShowUpload] = useState(false);
   const [showPhotoReview, setShowPhotoReview] = useState(false);
   const photoDrafts = usePhotoDrafts((item) =>
@@ -538,7 +542,13 @@ export default function App() {
       return;
     }
     if (window.location.hash) clearHash();
+    setStyleStart(null);
     setView(next);
+  };
+
+  const openMyStyle = (start: 'style' | 'loved') => {
+    changeView('outfits');
+    setStyleStart(start);
   };
 
   const openPhotoReview = () => {
@@ -661,6 +671,11 @@ export default function App() {
           {/* Outfits view */}
           {view === 'outfits' && (
             <OutfitsPage
+              // A new key opens the page again on the asked tab, also when it is already open.
+              key={styleStart}
+              startAt={styleStart ?? undefined}
+              onFindPieces={photoDrafts.upload}
+              onTodaySaved={() => setTodaySaved(true)}
               outfits={outfits}
               allItems={items}
               activeItems={activeItems}
@@ -696,10 +711,25 @@ export default function App() {
         </main>
 
         <PhotoStatus photoDrafts={photoDrafts} onOpen={openPhotoReview} />
+        {/* In the same corner as the photos' status, so only one shows. */}
+        {auth.status === 'signed-in' &&
+          !auth.newAccount &&
+          !todaySaved &&
+          photoDrafts.photos.length + photoDrafts.drafts.length === 0 && (
+            <OutfitReminder userId={auth.user.id} onOpen={() => openMyStyle('style')} />
+          )}
       </div>
 
       {/* Modals */}
-      {showTasteQuiz && <TasteQuizModal onClose={() => setShowTasteQuiz(false)} />}
+      {showTasteQuiz && (
+        <TasteQuizModal
+          onClose={() => setShowTasteQuiz(false)}
+          onAddLooks={() => {
+            setShowTasteQuiz(false);
+            openMyStyle('loved');
+          }}
+        />
+      )}
 
       {showUpload && <UploadModal onClose={() => setShowUpload(false)} onSave={handleAddItem} />}
 

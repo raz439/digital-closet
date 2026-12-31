@@ -109,7 +109,8 @@ export function usePhotoDrafts(onApproved: (item: ClothingItem) => void) {
     };
   }, [waitingJobs, refresh]);
 
-  const upload = async (file: File) => {
+  /** Returns whether the photo was accepted; if not, `problem` says why. */
+  const upload = async (file: File): Promise<boolean> => {
     const key = crypto.randomUUID();
     setPhotos((current) => [...current, { key, name: file.name }]);
     let result: Partial<PhotoInProgress>;
@@ -121,6 +122,7 @@ export function usePhotoDrafts(onApproved: (item: ClothingItem) => void) {
     setPhotos((current) =>
       current.map((photo) => (photo.key === key ? { ...photo, ...result } : photo)),
     );
+    return !result.problem;
   };
 
   const removeDraft = (id: string) =>

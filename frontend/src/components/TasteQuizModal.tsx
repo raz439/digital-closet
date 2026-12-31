@@ -25,7 +25,13 @@ const mainButtonClass =
   'flex min-h-[46px] items-center justify-center gap-2 bg-stone-800 px-8 text-[15px] text-white transition-colors hover:bg-stone-700 disabled:bg-stone-300';
 
 /** The pop-up that learns the user's taste: a line from color to neutrals, then looks to pick. */
-export function TasteQuizModal({ onClose }: { onClose: () => void }) {
+export function TasteQuizModal({
+  onClose,
+  onAddLooks,
+}: {
+  onClose: () => void;
+  onAddLooks: () => void;
+}) {
   const pages = lookPagesFor(useWears());
   const end = pages.length + 1;
   // 0 is the color line, then one step per page of looks, then the end screen.
@@ -180,7 +186,7 @@ export function TasteQuizModal({ onClose }: { onClose: () => void }) {
                     Thank you, that helps a lot
                   </h2>
                   <p className="mb-6 mt-2 text-center">
-                    You can change your answers any time in Settings.
+                    Want to show us more? Upload pictures of looks you love.
                   </p>
                   <div className="mb-7 flex w-full max-w-[620px] justify-center gap-2.5">
                     {liked.slice(0, 5).map((look) => (
@@ -192,9 +198,18 @@ export function TasteQuizModal({ onClose }: { onClose: () => void }) {
                       />
                     ))}
                   </div>
-                  <button type="button" onClick={onClose} className={mainButtonClass}>
-                    Go to my closet
-                  </button>
+                  <div className="flex w-full flex-col justify-center gap-3 sm:flex-row">
+                    <button
+                      type="button"
+                      onClick={onClose}
+                      className="min-h-[46px] border border-stone-800 px-8 transition-colors hover:bg-stone-50"
+                    >
+                      Go to my closet
+                    </button>
+                    <button type="button" onClick={onAddLooks} className={mainButtonClass}>
+                      Upload looks I love
+                    </button>
+                  </div>
                 </div>
               )}
             </div>
