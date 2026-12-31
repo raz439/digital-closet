@@ -92,9 +92,12 @@ The catalog image stage is real with `CATALOG_STAGE=openrouter` (default `fake`)
 sends the cut-out to `OPENROUTER_MODEL` (Seedream 5.5) through OpenRouter, about 20
 seconds and $0.04 a garment, with no retry. When the garment's `original` and `box` are
 known, it also sends the user's photo with everything except the garment blurred, so
-the face is not sent; accessories never send it. Both pictures are tilted by 15 degrees
-first (`TILT_DEGREES`), because the model often returned neat, front-facing photos almost
-unchanged. It asks for a transparent background
+the face is not sent; accessories never send it. For clothes that others mostly cover,
+such as a top under an open jacket, the prompt also names the type ("Tank Top"), because
+the model invented sleeves or drew the jacket. Both pictures are tilted by 15 degrees
+first (`TILT_DEGREES`), because the model often returned neat, front-facing photos
+almost unchanged.
+It asks for a transparent background
 (`"background": "transparent"`), so clothes can overlap in a look; another model must
 support that too. The key goes only in `.env`. The
 prompt is in `app/stages/catalog_prompt/`: shared rules, one file per category, and the

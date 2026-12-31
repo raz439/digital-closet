@@ -114,7 +114,7 @@ has no room for more, and others wait. The `hosted` mode takes several photos at
 {
   "model_version": "garment-extraction-1",
   "items": [
-    {"category": "Tops", "colors": ["white"], "confidence": 0.9, "cutout": "<base64 PNG>",
+    {"category": "Tops", "type": null, "colors": ["white"], "confidence": 0.9, "cutout": "<base64 PNG>",
      "box": [120, 80, 560, 640]}
   ],
   "left_out": [{"name": "silver earrings", "reason": "jewelry and watches are left out of a full look"}],
@@ -126,7 +126,10 @@ has no room for more, and others wait. The `hosted` mode takes several photos at
 }
 ```
 
-- `category` is a label and `colors` are values from `taxonomy/clothing.json`.
+- `category` is a label, and `type` and `colors` are values from `taxonomy/clothing.json`.
+  `type` is only for clothes of an outfit photo that other clothes probably cover, such as a top under
+  an open jacket: at most `mostly_hidden_share` of the person's area shows (`settings.py`). It is
+  null for everything else, and when the model is not sure.
 - `colors` can be empty, for example for a bag that was added by the extra check.
 - `box` is where the cutout was taken from: left, top, right, bottom, in pixels of the
   upright photo (after its EXIF rotation). The cutout has exactly that size.

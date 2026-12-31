@@ -20,9 +20,9 @@ from .errors import ModelError
 from .extract import extract_items
 from .qwen import read_photo
 from .report import Report, current
-from .rules import split_barely_visible, split_tiny
+from .rules import CLOTHING, split_barely_visible, split_tiny
 from .sam import find_person
-from .settings import min_visible_share
+from .settings import min_visible_share, mostly_hidden_share
 
 TAXONOMY_PATH = Path(__file__).resolve().parents[2] / "taxonomy" / "clothing.json"
 LABELS = {c["id"]: c["label"] for c in json.loads(TAXONOMY_PATH.read_text(encoding="utf-8"))["categories"]}
@@ -74,6 +74,14 @@ def cutout(photo: Image.Image, mask) -> tuple[str, list[int]]:
     return base64.b64encode(output.getvalue()).decode(), list(box)
 
 
+def hidden_type(labels: dict, share: float) -> str | None:
+    """The type of clothes that other clothes of a full look probably cover, for the catalog image to complete
+    them. share is the visible area compared with the person's. "Other" says nothing about the garment."""
+    if share > mostly_hidden_share or labels["category"] not in CLOTHING or labels["sub_category"] == "Other":
+        return None
+    return labels["sub_category"]
+
+
 def extract_photo(photo: Image.Image, models) -> tuple[list[dict], list[dict]]:
     """The garments, and what was left out on purpose."""
     segmenter = models.segmenter(photo)
@@ -93,9 +101,12 @@ def extract_photo(photo: Image.Image, models) -> tuple[list[dict], list[dict]]:
             logger.warning("skipped a garment without a known category: %s", entry["item"]["prompt"])
             continue
         image, box = cutout(photo, entry["mask"])
+        # 1 when nobody wears it, so nothing covers it.
+        share = entry["mask"].sum() / person_pixels if image_type == "outfit" and person_pixels else 1
         items.append(
             {
                 "category": LABELS[labels["category"]],
+                "type": hidden_type(labels, share),
                 "colors": labels.get("colors", []),
                 "confidence": round(float(entry["score"]), 4),
                 "cutout": image,
