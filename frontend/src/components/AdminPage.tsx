@@ -18,31 +18,57 @@ import {
 } from '../lib/adminApi';
 import { ApiError } from '../lib/api';
 import { AdminPhotoSteps } from './AdminPhotoSteps';
+import { UserFilter } from './UserFilter';
 
 /**
  * The admin panel. Its address says what it shows, so a page can be shared and
  * the Back button works: #admin, #admin/problems, #admin/rejected, #admin/totals
- * and #admin/photo/<id>/<step number>.
+ * and #admin/photo/<id>/<step number>. The lists and the totals can end with a user's
+ * id, such as #admin/rejected/<id>; all photos of a user are #admin/all/<id>.
  */
 export function AdminPage({ path }: { path: string }) {
-  const [, page, photoId, step] = path.split('/');
-  if (page === 'photo' && photoId) {
-    return <PhotoPage key={photoId} id={photoId} step={Number(step) || 0} />;
+  const [, page = 'all', id = '', step] = path.split('/');
+  // A photo's page links back to the list it was opened from.
+  const [list, setList] = useState('admin');
+  if (page !== 'photo' && page !== 'totals' && path !== list) setList(path);
+  if (page === 'photo' && id) {
+    return <PhotoPage key={id} id={id} step={Number(step) || 0} back={`#${list}`} />;
   }
   return (
     <>
       <h1 className="mb-5 text-2xl font-light tracking-wide text-stone-800">Admin</h1>
-      <nav aria-label="Admin pages" className="mb-6 flex border-b border-stone-100">
-        <Tab href="#admin" active={page !== 'totals'}>
-          Photos
-        </Tab>
-        <Tab href="#admin/totals" active={page === 'totals'}>
-          Totals
-        </Tab>
-      </nav>
-      {page === 'totals' ? <TotalsPage /> : <PhotosPage filter={page} />}
+      <div className="mb-6 flex flex-col-reverse gap-x-6 gap-y-3 border-stone-100 sm:flex-row sm:items-center sm:justify-between sm:border-b">
+        <nav
+          aria-label="Admin pages"
+          className="flex border-b border-stone-100 sm:self-end sm:border-b-0"
+        >
+          <Tab href={address('all', id)} active={page !== 'totals'}>
+            Photos
+          </Tab>
+          <Tab href={address('totals', id)} active={page === 'totals'}>
+            Totals
+          </Tab>
+        </nav>
+        <UserFilter
+          value={id}
+          onChange={(user) => {
+            window.location.hash = address(page, user);
+          }}
+        />
+      </div>
+      {/* The key drops one user's data before another's loads. */}
+      {page === 'totals' ? (
+        <TotalsPage key={id} user={id} />
+      ) : (
+        <PhotosPage key={id} filter={page} user={id} />
+      )}
     </>
   );
+}
+
+function address(page: string, user: string): string {
+  if (user) return `#admin/${page}/${user}`;
+  return page === 'all' ? '#admin' : `#admin/${page}`;
 }
 
 function Tab({ href, active, children }: { href: string; active: boolean; children: ReactNode }) {
@@ -106,7 +132,7 @@ function Loaded<T>({
   return children(data);
 }
 
-function PhotoPage({ id, step }: { id: string; step: number }) {
+function PhotoPage({ id, step, back }: { id: string; step: number; back: string }) {
   const load = useCallback(() => fetchAdminPhoto(id), [id]);
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -114,19 +140,20 @@ function PhotoPage({ id, step }: { id: string; step: number }) {
   return (
     <>
       <a
-        href="#admin"
+        href={back}
         className="mb-3 inline-flex min-h-8 items-center text-sm text-stone-600 underline decoration-stone-300 underline-offset-4 transition-colors hover:text-stone-800"
       >
-        Back to all photos
+        Back to the photos
       </a>
       <Loaded load={load}>{(photo) => <AdminPhotoSteps photo={photo} selected={step} />}</Loaded>
     </>
   );
 }
 
-function PhotosPage({ filter }: { filter?: string }) {
+function PhotosPage({ filter, user }: { filter: string; user: string }) {
+  const load = useCallback(() => fetchAdminPhotos(user), [user]);
   return (
-    <Loaded load={fetchAdminPhotos}>
+    <Loaded load={load}>
       {({ data, count }) => {
         const problems = data.filter((photo) => photoResult(photo).tone !== 'good');
         const rejected = data.filter((photo) =>
@@ -136,18 +163,18 @@ function PhotosPage({ filter }: { filter?: string }) {
           filter === 'problems'
             ? [problems, 'No photo had a problem.']
             : filter === 'rejected'
-              ? [rejected, 'Nobody has rejected a garment.']
-              : [data, 'Nobody has uploaded a photo yet.'];
+              ? [rejected, 'No garment was rejected.']
+              : [data, 'No photos yet.'];
         return (
           <>
             <div className="mb-7 flex gap-1.5">
-              <Filter href="#admin" active={shown === data}>
+              <Filter href={address('all', user)} active={shown === data}>
                 All {data.length}
               </Filter>
-              <Filter href="#admin/problems" active={shown === problems}>
+              <Filter href={address('problems', user)} active={shown === problems}>
                 Had a problem {problems.length}
               </Filter>
-              <Filter href="#admin/rejected" active={shown === rejected}>
+              <Filter href={address('rejected', user)} active={shown === rejected}>
                 Rejected {rejected.length}
               </Filter>
             </div>
@@ -313,9 +340,10 @@ function GarmentPicture({ garment }: { garment: AdminGarment }) {
 
 const DAYS_SHOWN = 14;
 
-function TotalsPage() {
+function TotalsPage({ user }: { user: string }) {
+  const load = useCallback(() => fetchAdminTotals(user), [user]);
   return (
-    <Loaded load={fetchAdminTotals}>
+    <Loaded load={load}>
       {(totals) =>
         totals.photos === 0 ? (
           <p className="text-sm text-stone-500">Nothing is recorded yet.</p>
@@ -346,8 +374,8 @@ function Totals({ totals }: { totals: AdminTotals }) {
     <div className="text-sm text-stone-700">
       <p className="mb-5 text-xs text-stone-500">
         {range[0] === range[1]
-          ? `All photos from ${range[0]}.`
-          : `All photos from ${range[0]} to ${range[1]}.`}
+          ? `Photos from ${range[0]}.`
+          : `Photos from ${range[0]} to ${range[1]}.`}
       </p>
       <dl className="grid gap-x-8 gap-y-6 pb-11 sm:grid-cols-3">
         <Stat label="Total cost" value={formatCost(cost)}>

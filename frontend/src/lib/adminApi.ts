@@ -68,16 +68,33 @@ export interface AdminTotals {
   days: { day: string; cost_usd: number }[];
 }
 
-export function fetchAdminPhotos(): Promise<{ data: AdminPhoto[]; count: number }> {
-  return apiRequest('/admin/photos');
+export interface AdminUser {
+  id: string;
+  /** The email address, for a user without a name. */
+  name: string;
+  email: string;
+}
+
+/** The users who have uploaded a photo. */
+export function fetchAdminUsers(): Promise<AdminUser[]> {
+  return apiRequest('/admin/users');
+}
+
+/** The photos of one user, or of everyone when the user is ''. */
+export function fetchAdminPhotos(user: string): Promise<{ data: AdminPhoto[]; count: number }> {
+  return apiRequest(`/admin/photos${ownedBy(user)}`);
 }
 
 export function fetchAdminPhoto(id: string): Promise<AdminPhotoDetail> {
   return apiRequest(`/admin/photos/${encodeURIComponent(id)}`);
 }
 
-export function fetchAdminTotals(): Promise<AdminTotals> {
-  return apiRequest('/admin/totals');
+export function fetchAdminTotals(user: string): Promise<AdminTotals> {
+  return apiRequest(`/admin/totals${ownedBy(user)}`);
+}
+
+function ownedBy(user: string): string {
+  return user && `?owner_id=${encodeURIComponent(user)}`;
 }
 
 interface StepKind {

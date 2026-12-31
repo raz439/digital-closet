@@ -6,7 +6,7 @@ from collections.abc import Sequence
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException
-from sqlmodel import Session, col, func, select
+from sqlmodel import Session, col, func, select, true
 
 from app.api.deps import SessionDep, get_current_active_superuser
 from app.core.media_links import signed_url
@@ -19,6 +19,7 @@ from app.models import (
     AdminStep,
     AdminStepTotals,
     AdminTotals,
+    AdminUser,
     DraftGarment,
     PipelineStep,
     ProcessingJob,
@@ -38,6 +39,10 @@ TIMEZONE = "Asia/Jerusalem"
 # The step with every garment's cut-out. The second name is for a garment service that
 # did not report its own model calls.
 CUT_OUT_STEPS = ("cut_out_garments", "find_garments")
+
+
+def user_name(user: User) -> str:
+    return user.full_name or user.email
 
 
 def garment_images(steps: Sequence[PipelineStep]) -> list[str]:
@@ -70,7 +75,7 @@ def read_photos(
     """Each photo with its steps in order. A few queries for all of them together."""
     ids = [upload.id for upload in uploads]
     owners = {
-        user.id: user.full_name or user.email
+        user.id: user_name(user)
         for user in session.exec(
             select(User).where(col(User.id).in_({u.owner_id for u in uploads}))
         )
@@ -157,15 +162,31 @@ def photo_summary(
     )
 
 
+@router.get("/users", response_model=list[AdminUser])
+def read_photo_users(session: SessionDep) -> Any:
+    """The users who have uploaded a photo, by name."""
+    users = session.exec(
+        select(User).where(col(User.id).in_(select(UploadPhoto.owner_id)))
+    ).all()
+    return sorted(
+        (AdminUser(id=u.id, name=user_name(u), email=u.email) for u in users),
+        key=lambda user: (user.name.casefold(), user.email),
+    )
+
+
 @router.get("/photos", response_model=AdminPhotos)
-def read_all_photos(session: SessionDep) -> Any:
-    """The newest photos of all users; count is how many there are."""
+def read_all_photos(session: SessionDep, owner_id: uuid.UUID | None = None) -> Any:
+    """The newest photos of all users, or of one; count is how many there are."""
+    chosen = col(UploadPhoto.owner_id) == owner_id if owner_id else true()
     uploads = session.exec(
         select(UploadPhoto)
+        .where(chosen)
         .order_by(col(UploadPhoto.created_at).desc())
         .limit(NEWEST_PHOTOS)
     ).all()
-    count = session.exec(select(func.count()).select_from(UploadPhoto)).one()
+    count = session.exec(
+        select(func.count()).select_from(UploadPhoto).where(chosen)
+    ).one()
     return AdminPhotos(
         data=[photo for photo, _ in read_photos(session, uploads)], count=count
     )
@@ -194,9 +215,11 @@ def read_photo(session: SessionDep, upload_id: uuid.UUID) -> Any:
 
 
 @router.get("/totals", response_model=AdminTotals)
-def read_totals(session: SessionDep) -> Any:
-    """Time, cost and failures of all recorded steps. Deleting an account deletes
-    its photos and steps, so they are not in the totals."""
+def read_totals(session: SessionDep, owner_id: uuid.UUID | None = None) -> Any:
+    """Time, cost and failures of all recorded steps, or of one user's. Deleting an
+    account deletes its photos and steps, so they are not in the totals."""
+    photos = select(UploadPhoto.id).where(UploadPhoto.owner_id == owner_id)
+    chosen = col(PipelineStep.upload_id).in_(photos) if owner_id else true()
     seconds = col(PipelineStep.seconds)
     cost = func.coalesce(func.sum(PipelineStep.cost_usd), 0)
     name, model = col(PipelineStep.name), col(PipelineStep.model)
@@ -206,6 +229,7 @@ def read_totals(session: SessionDep) -> Any:
         .execute(
             select(name, model, func.count(), func.count(col(PipelineStep.error)))
             .add_columns(func.sum(seconds), func.max(seconds), cost)
+            .where(chosen)
             .group_by(name, model)
             .order_by(func.sum(seconds).desc())
         )
@@ -213,12 +237,14 @@ def read_totals(session: SessionDep) -> Any:
     )
     start = func.extract("epoch", col(PipelineStep.started_at))
     photo_seconds = session.exec(
-        select(func.max(start + seconds) - func.min(start)).group_by(
-            col(PipelineStep.upload_id)
-        )
+        select(func.max(start + seconds) - func.min(start))
+        .where(chosen)
+        .group_by(col(PipelineStep.upload_id))
     ).all()
     day = func.date(func.timezone(TIMEZONE, PipelineStep.started_at))
-    days = session.exec(select(day, cost).group_by(day).order_by(day)).all()
+    days = session.exec(
+        select(day, cost).where(chosen).group_by(day).order_by(day)
+    ).all()
     return AdminTotals(
         photos=len(photo_seconds),
         average_seconds=float(sum(photo_seconds)) / max(1, len(photo_seconds)),

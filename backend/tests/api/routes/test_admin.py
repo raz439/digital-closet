@@ -1,13 +1,16 @@
 import uuid
 from datetime import UTC, datetime, timedelta
+from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
 from sqlmodel import Session, delete
 
 from app.core.config import settings
-from app.models import DraftGarment, PipelineStep, ProcessingJob, UploadPhoto
-from tests.scripts.test_worker import read_job, upload_photo
+from app.models import DraftGarment, PipelineStep, ProcessingJob, UploadPhoto, User
+from tests.scripts.test_worker import add_photo, read_job, upload_photo
+from tests.utils.user import authentication_token_from_email
+from tests.utils.utils import random_email
 
 ADMIN = f"{settings.API_V1_STR}/admin"
 # 23:30 on Dec 28 in Israel, so a later step belongs to the next day.
@@ -84,7 +87,7 @@ def photo(client: TestClient, db: Session) -> uuid.UUID:
 def test_only_admins_can_open_the_admin_panel(
     client: TestClient, photo: uuid.UUID, normal_user_token_headers: dict[str, str]
 ) -> None:
-    for path in ("photos", f"photos/{photo}", "totals"):
+    for path in ("users", "photos", f"photos/{photo}", "totals"):
         assert client.get(f"{ADMIN}/{path}").status_code == 401
         r = client.get(f"{ADMIN}/{path}", headers=normal_user_token_headers)
         assert r.status_code == 403
@@ -196,3 +199,48 @@ def test_totals_add_up_all_photos(
     db.commit()
     totals = client.get(f"{ADMIN}/totals", headers=superuser_token_headers).json()
     assert totals == {"photos": 0, "average_seconds": 0, "steps": [], "days": []}
+
+
+def test_the_photos_and_totals_of_one_user(
+    client: TestClient,
+    db: Session,
+    photo: uuid.UUID,
+    superuser_token_headers: dict[str, str],
+) -> None:
+    owner = db.get_one(UploadPhoto, photo).owner_id
+    headers = authentication_token_from_email(
+        client=client, email=random_email(), db=db
+    )
+    other = read_job(db, add_photo(client, headers))
+    db.add(step(other, "find_person", 0))
+    named = db.get_one(User, other.owner_id)
+    named.full_name = "Aaron"
+    db.add(named)
+    db.commit()
+
+    def read(path: str, **params: object) -> Any:
+        r = client.get(
+            f"{ADMIN}/{path}", headers=superuser_token_headers, params=params
+        )
+        assert r.status_code == 200
+        return r.json()
+
+    # Only users with photos are listed. One without a name shows the email address.
+    email = db.get_one(User, owner).email
+    users = [
+        {"id": str(named.id), "name": "Aaron", "email": named.email},
+        {"id": str(owner), "name": email, "email": email},
+    ]
+    assert read("users") == users
+
+    assert read("photos")["count"] == 2
+    photos = read("photos", owner_id=owner)
+    assert [p["id"] for p in photos["data"]] == [str(photo)]
+    assert photos["count"] == 1
+    assert read("photos", owner_id=uuid.uuid4()) == {"data": [], "count": 0}
+
+    assert read("totals")["photos"] == 2
+    totals = read("totals", owner_id=named.id)
+    assert (totals["photos"], totals["average_seconds"]) == (1, 10)
+    assert [s["name"] for s in totals["steps"]] == ["find_person"]
+    assert totals["days"] == [{"day": "2026-12-28", "cost_usd": 0}]

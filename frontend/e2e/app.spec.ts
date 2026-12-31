@@ -655,13 +655,24 @@ test('an admin follows a photo through its steps', async ({ page }) => {
     interrupted: [],
     garments: photo.garments.map((garment) => ({ ...garment, review_state: 'rejected' })),
   };
+  await page.route('**/api/v1/admin/users', (route) =>
+    route.fulfill({
+      json: [
+        { id: 'user-1', name: 'Dana', email: 'dana@example.com' },
+        { id: 'user-2', name: 'Noa', email: 'noa@example.com' },
+      ],
+    }),
+  );
   await page.route('**/api/v1/admin/photos', (route) =>
     route.fulfill({ json: { data: [photo, fine], count: 2 } }),
+  );
+  await page.route('**/api/v1/admin/photos?owner_id=user-2', (route) =>
+    route.fulfill({ json: { data: [fine], count: 1 } }),
   );
   await page.route('**/api/v1/admin/photos/photo-1', (route) =>
     route.fulfill({ json: { ...photo, steps } }),
   );
-  await page.route('**/api/v1/admin/totals', (route) =>
+  await page.route('**/api/v1/admin/totals*', (route) =>
     route.fulfill({
       json: {
         photos: 2,
@@ -696,6 +707,25 @@ test('an admin follows a photo through its steps', async ({ page }) => {
   await page.getByRole('button', { name: 'Account', exact: true }).click();
   await page.getByRole('button', { name: 'Admin', exact: true }).click();
   await expect(page.getByRole('row')).toHaveCount(3);
+
+  // Typing a part of an email finds the user, and the other filters keep the choice.
+  const user = page.getByRole('combobox', { name: 'Filter by user' });
+  await user.fill('noa@');
+  await expect(page.getByRole('option')).toHaveCount(1);
+  await user.press('Enter');
+  await expect(page.getByRole('row')).toHaveCount(2);
+  await page.getByRole('link', { name: 'Had a problem 0' }).click();
+  await expect(page.getByText('No photo had a problem.')).toBeVisible();
+  await page.reload();
+  await expect(user).toHaveValue('Noa');
+  await page.getByRole('link', { name: 'Totals' }).click();
+  await expect(page).toHaveURL(/#admin\/totals\/user-2$/);
+  await expect(page.getByText('$0.036 for each photo')).toBeVisible();
+  await page.getByRole('link', { name: 'Photos', exact: true }).click();
+  await user.click();
+  await page.getByRole('option', { name: 'All users' }).click();
+  await expect(page.getByRole('row')).toHaveCount(3);
+
   // One photo had a problem, and the user rejected the garment of the other one.
   await page.getByRole('link', { name: 'Rejected 1' }).click();
   await expect(page.getByRole('row', { name: 'Noa' })).toContainText('Rejected');
