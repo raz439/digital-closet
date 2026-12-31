@@ -7,8 +7,6 @@ import {
   Season,
   ClothingItem,
   AITags,
-  getCategoryLabel,
-  getTypeOptions,
   getValidSubCategory,
   normalizeFit,
   normalizeAITags,
@@ -41,6 +39,8 @@ import { BrandAutocomplete } from './BrandAutocomplete';
 import { prepareUploadedImage } from '../lib/imageProcessing';
 import { suggestItem } from '../lib/itemSuggestions';
 import { SelectDropdown } from './SelectDropdown';
+import { useWears } from '../lib/auth';
+import { categoryLabelFor, typeLabelFor, typesFor } from '../lib/wears';
 
 interface UploadModalProps {
   onClose: () => void;
@@ -50,6 +50,7 @@ interface UploadModalProps {
 type Step = 'source' | 'tagging' | 'tagging-choice' | 'review';
 
 export function UploadModal({ onClose, onSave }: UploadModalProps) {
+  const wears = useWears();
   const [step, setStep] = useState<Step>('source');
   const [form, setForm] = useState({
     name: '',
@@ -90,7 +91,7 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
   const [aiName, setAiName] = useState('');
 
   const hasImage = !!workingImageUrl;
-  const typeOptions = getTypeOptions(form.category);
+  const typeOptions = typesFor(wears, form.category, [form.sub_category]);
   const patternOptions = getPatternOptions(form.category, form.sub_category);
   const patternValue = getValidPattern(form.category, form.sub_category, form.pattern);
   const itemLengthOptions = getItemLengthOptions(form.category, form.sub_category);
@@ -532,13 +533,15 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
                     <div>
                       <span className="text-stone-400">Category:</span>{' '}
                       <span className="capitalize text-stone-700">
-                        {getCategoryLabel(aiTags.category)}
+                        {categoryLabelFor(wears, aiTags.category)}
                       </span>
                     </div>
                     {aiTags.subCategory && (
                       <div>
                         <span className="text-stone-400">Type:</span>{' '}
-                        <span className="capitalize text-stone-700">{aiTags.subCategory}</span>
+                        <span className="capitalize text-stone-700">
+                          {typeLabelFor(wears, aiTags.subCategory)}
+                        </span>
                       </div>
                     )}
                     <div>
@@ -771,7 +774,7 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
                     { value: '', label: 'Select category' },
                     ...CATEGORY_OPTIONS.map((category) => ({
                       value: category,
-                      label: getCategoryLabel(category),
+                      label: categoryLabelFor(wears, category),
                     })),
                   ]}
                   ariaLabel="Category"
@@ -811,7 +814,10 @@ export function UploadModal({ onClose, onSave }: UploadModalProps) {
                   }}
                   options={[
                     { value: '', label: 'Select type' },
-                    ...typeOptions.map((type) => ({ value: type, label: type })),
+                    ...typeOptions.map((type) => ({
+                      value: type,
+                      label: typeLabelFor(wears, type),
+                    })),
                   ]}
                   ariaLabel="Type"
                   className="w-full text-[11px]"

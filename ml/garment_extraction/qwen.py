@@ -6,7 +6,7 @@ from collections import Counter
 
 import numpy as np
 
-taxonomy = {"accessories":["Belt","Scarf","Hat","Sunglasses","Jewelry","Watch","Hair Accessories","Gloves & Socks","Other"],"bags":["Handbag / Shoulder Bag","Clutch","Backpack","Other"],"bottoms":["Jeans","Pants","Sweatpants","Leggings","Skirt","Other"],"dresses":["Dress","Jumpsuit","Other"],"jackets-coats":["Blazer","Coat","Jacket","Other"],"knitwear":["Sweater","Sweatshirt","Hoodie","Cardigan","Knit Vest","Other"],"shoes":["Sneakers","Sandals","Heels","Ballet Flats","Boots","Loafers","Flip Flops","Mules","Other"],"tops":["T-Shirt","Tank Top","Button-Up Shirt","Long Sleeve Top","Bodysuit","Strapless","Other"]}
+taxonomy = {"accessories":["Belt","Scarf","Hat","Sunglasses","Jewelry","Watch","Tie / Bow Tie","Hair Accessories","Gloves & Socks","Other"],"bags":["Handbag / Shoulder Bag","Clutch","Backpack","Other"],"bottoms":["Jeans","Pants","Sweatpants","Leggings","Skirt","Other"],"dresses":["Dress","Jumpsuit","Other"],"jackets-coats":["Blazer","Coat","Jacket","Other"],"knitwear":["Sweater","Sweatshirt","Hoodie","Cardigan","Knit Vest","Other"],"shoes":["Sneakers","Sandals","Heels","Ballet Flats","Boots","Loafers","Flip Flops","Mules","Other"],"tops":["T-Shirt","Tank Top","Button-Up Shirt","Long Sleeve Top","Bodysuit","Strapless","Other"]}
 colors = ["white","beige","brown","black","gray","blue","green","yellow","orange","red","pink","purple","burgundy","gold","silver"]
 
 instruction = """
@@ -25,7 +25,7 @@ Use [] for unknown colors. Describe the visible item independently of the taxono
 
 outfit_instruction = (
     "\nFor an outfit, inspect the main subject from head to feet before returning JSON. "
-    "Check for eyewear, jewelry, bags, belts and visible shoes including partially visible shoes. "
+    "Check for eyewear, jewelry, bags, belts, ties, bow ties and visible shoes including partially visible shoes. "
     "Do not infer invisible components. List upper and lower pieces of a coordinated set separately "
     "if visible seams, hems or a gap support two garments. Distinguish separate layers only when visible. "
     "List each physical garment once, even if different words describe it. "

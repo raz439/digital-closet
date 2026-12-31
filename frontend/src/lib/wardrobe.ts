@@ -195,13 +195,14 @@ export function getValidPattern(
     dots: 'polka dots',
     geometric: 'graphic',
   };
-  if (['tops', 'bottoms', 'dresses', 'knitwear', 'jackets-coats'].includes(category)) {
+  const options = getPatternOptions(category, subCategory);
+  if (options.includes('graphic / printed')) {
     aliases.graphic = 'graphic / printed';
     aliases.printed = 'graphic / printed';
     aliases.geometric = 'graphic / printed';
   }
   const normalized = normalizeOption(pattern);
-  return getValidOption(getPatternOptions(category, subCategory), aliases[normalized] ?? pattern);
+  return getValidOption(options, aliases[normalized] ?? pattern);
 }
 
 export function getValidItemLength(

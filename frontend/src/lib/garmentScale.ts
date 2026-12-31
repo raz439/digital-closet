@@ -74,6 +74,7 @@ const ACCESSORY_CM: Record<string, number> = {
   sunglasses: 15,
   jewelry: 12,
   watch: 10,
+  'tie / bow tie': 35,
   'hair accessories': 10,
   'gloves & socks': 22,
 };
@@ -109,6 +110,11 @@ function heightFromBody(
   const height =
     (bodyWidthCm * bounds.height * bounds.sourceHeight) / (bodyWidth * bounds.sourceWidth);
   return Math.min(usualHeight * (1 + leeway), Math.max(usualHeight * (1 - leeway), height));
+}
+
+function isWide(bounds?: VisibleImageBounds): boolean {
+  if (!bounds?.sourceWidth || !bounds.sourceHeight) return false;
+  return bounds.width * bounds.sourceWidth > bounds.height * bounds.sourceHeight;
 }
 
 function heightFromLongestSide(bounds: VisibleImageBounds | undefined, longestCm: number): number {
@@ -179,6 +185,7 @@ function getGarmentHeight(item: SizedItem, bounds?: VisibleImageBounds): number 
         BAG_WIDTH_CM[item.bag_size ?? ''] ?? (type === 'clutch' ? 24 : 28),
       );
     default:
+      if (type === 'tie / bow tie' && isWide(bounds)) return heightFromLongestSide(bounds, 12); // A bow tie
       return heightFromLongestSide(bounds, ACCESSORY_CM[type] ?? 20);
   }
 }

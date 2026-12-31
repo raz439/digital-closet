@@ -38,7 +38,8 @@ def short_prompt_for(item):
             "knitwear":"knit garment","jackets-coats":"outerwear","shoes":"footwear",
             "bags":"bag","accessories":"accessory"}
     visual_aliases={"Strapless":"top","Bodysuit":"top","Handbag / Shoulder Bag":"bag",
-                    "Gloves & Socks":"","Hair Accessories":"hair accessory"}
+                    "Gloves & Socks":"","Hair Accessories":"hair accessory",
+                    "Tie / Bow Tie":"tie"}
     label_options=taxonomy.get(category,[])
     noun=(visual_aliases.get(label,label.lower()) if label in label_options and label!="Other" else "")
     canonical=lambda text: " ".join(re.findall(r"[a-z0-9]+",text.casefold()))

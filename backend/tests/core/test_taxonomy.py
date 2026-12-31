@@ -41,7 +41,7 @@ def test_shared_file_matches_approved_taxonomy() -> None:
         "bags",
         "accessories",
     ]
-    assert sum(len(c.types) for c in taxonomy.categories.values()) == 48
+    assert sum(len(c.types) for c in taxonomy.categories.values()) == 49
     assert len(taxonomy.colors) == 15
     assert len(taxonomy.styles) == 15
     assert taxonomy.seasons == ("spring", "summer", "fall", "winter", "all year")

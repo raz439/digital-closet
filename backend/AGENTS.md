@@ -14,6 +14,8 @@ the backend, a worker and Caddy. Startup migrates before creating the first
 superuser; it does not reset existing credentials. `user.wears` (`womens`, `mens` or
 `both`, migration `f7a2b4c6d8e1`) says which clothes the user wears, for the Semester B
 recommendation system; `null` means an older user has not chosen yet.
+The site hides and renames some types by it (`frontend/src/lib/wears.ts`); the taxonomy
+and the AI stay the same for everyone.
 
 BE-2 adds the wardrobe data model: the `upload_photo`, `processing_job`,
 `draft_garment` and `clothing_item` SQLModel tables in `app/models.py`, and the

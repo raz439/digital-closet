@@ -35,22 +35,36 @@ assert.deepEqual(accessoryRules.ACCESSORY_TYPES, [
   'Sunglasses',
   'Jewelry',
   'Watch',
+  'Tie / Bow Tie',
   'Hair Accessories',
   'Gloves & Socks',
   'Other',
 ]);
+const TIE_PATTERNS = [
+  'solid',
+  'stripes',
+  'plaid',
+  'polka dots',
+  'floral',
+  'graphic / printed',
+  'other',
+];
 for (const type of accessoryRules.ACCESSORY_TYPES) {
   assert.deepEqual(
     accessoryRules.ACCESSORY_RULES[type.toLowerCase()].patterns,
     ['Jewelry', 'Watch'].includes(type)
       ? []
-      : ['solid', 'animal print', 'sequins / glitter', 'other'],
+      : type === 'Tie / Bow Tie'
+        ? TIE_PATTERNS
+        : ['solid', 'animal print', 'sequins / glitter', 'other'],
   );
   assert.deepEqual(
     t.getPatternOptions('accessories', type),
     ['Jewelry', 'Watch'].includes(type)
       ? []
-      : ['solid', 'animal print', 'sequins / glitter', 'other'],
+      : type === 'Tie / Bow Tie'
+        ? TIE_PATTERNS
+        : ['solid', 'animal print', 'sequins / glitter', 'other'],
   );
 }
 
@@ -243,6 +257,7 @@ const noop = () => null;
 const deps = {
   react: hooks,
   '../lib/wardrobe': t,
+  '../lib/auth': { useWears: () => null },
   '../lib/topsTaxonomy': rules,
   'lucide-react': new Proxy({}, { get: () => noop }),
   './BrandAutocomplete': { BrandAutocomplete: noop },

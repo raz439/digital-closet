@@ -36,6 +36,11 @@ const TYPE_ALIASES: Record<string, string> = {
   watches: 'Watch',
   'wrist watch': 'Watch',
   wristwatch: 'Watch',
+  tie: 'Tie / Bow Tie',
+  ties: 'Tie / Bow Tie',
+  necktie: 'Tie / Bow Tie',
+  'bow tie': 'Tie / Bow Tie',
+  bowtie: 'Tie / Bow Tie',
   'hair accessory': 'Hair Accessories',
   'hair clip': 'Hair Accessories',
   'hair clips': 'Hair Accessories',
@@ -47,6 +52,14 @@ const TYPE_ALIASES: Record<string, string> = {
   sock: 'Gloves & Socks',
   socks: 'Gloves & Socks',
   'gloves and socks': 'Gloves & Socks',
+};
+
+const PATTERN_ALIASES: Record<string, string> = {
+  striped: 'stripes',
+  dots: 'polka dots',
+  graphic: 'graphic / printed',
+  printed: 'graphic / printed',
+  geometric: 'graphic / printed',
 };
 
 export interface AccessoryAttributes {
@@ -68,8 +81,9 @@ export function normalizeAccessoriesItem<T extends AccessoryAttributes>(item: T)
   next.sub_category =
     ACCESSORY_TYPES.find((value) => value.toLowerCase() === type) ??
     (type ? (TYPE_ALIASES[type] ?? 'Other') : undefined);
+  const pattern = item.pattern?.trim().toLowerCase() ?? '';
   next.pattern = getAccessoryPatternOptions(next.sub_category ?? '').find(
-    (value) => value === item.pattern?.trim().toLowerCase(),
+    (value) => value === (PATTERN_ALIASES[pattern] ?? pattern),
   );
   return next;
 }

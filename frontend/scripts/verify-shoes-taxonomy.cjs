@@ -257,6 +257,7 @@ const noop = () => null;
 const deps = {
   react: hooks,
   '../lib/wardrobe': t,
+  '../lib/auth': { useWears: () => null },
   'lucide-react': new Proxy({}, { get: () => noop }),
   './BrandAutocomplete': { BrandAutocomplete: noop },
   './SelectDropdown': { SelectDropdown: noop },

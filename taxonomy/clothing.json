@@ -757,6 +757,20 @@
           "attributes": {}
         },
         {
+          "name": "Tie / Bow Tie",
+          "attributes": {
+            "pattern": [
+              "solid",
+              "stripes",
+              "plaid",
+              "polka dots",
+              "floral",
+              "graphic / printed",
+              "other"
+            ]
+          }
+        },
+        {
           "name": "Hair Accessories",
           "attributes": {
             "pattern": ["solid", "animal print", "sequins / glitter", "other"]

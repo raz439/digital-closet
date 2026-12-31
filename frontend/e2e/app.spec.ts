@@ -114,6 +114,49 @@ test('sign-up asks which clothes the user wears and sends the answer', async ({ 
   await expect.poll(() => sent).toMatchObject({ wears: 'both' });
 });
 
+test("a user who wears men's clothes sees the men's categories and types", async ({ page }) => {
+  await page.route(
+    (url) => url.hostname !== '127.0.0.1',
+    (route) => route.abort(),
+  );
+  await page.route('**/api/v1/users/me', (route) =>
+    route.fulfill({
+      json: {
+        id: 'test-user',
+        email: 'test@example.com',
+        full_name: null,
+        wears: 'mens',
+        is_superuser: false,
+      },
+    }),
+  );
+  for (const path of ['items', 'outfits', 'calendar', 'drafts']) {
+    await page.route(`**/api/v1/${path}/**`, (route) =>
+      route.fulfill({ json: { data: [], count: 0 } }),
+    );
+  }
+  await page.addInitScript(() => localStorage.setItem('armoire_access_token', 'test-token'));
+  await page.goto('/');
+
+  const types = async (category: string) => {
+    await page.getByRole('button', { name: category, exact: true }).click();
+    await page.getByRole('button', { name: 'Filter by type' }).click();
+    const names = await page.getByRole('option').allInnerTexts();
+    await page.keyboard.press('Escape');
+    return names;
+  };
+  expect(await types('Overalls')).toEqual(['Any Type', 'Overall', 'Other']);
+  expect(await types('Bags')).toEqual([
+    'Any Type',
+    'Shoulder / Crossbody Bag',
+    'Backpack',
+    'Other',
+  ]);
+  const accessories = await types('Accessories');
+  expect(accessories).toContain('Tie / Bow Tie');
+  expect(accessories).not.toContain('Hair Accessories');
+});
+
 test('a photo becomes pieces to review, which are added or rejected', async ({ page }) => {
   await page.route(
     (url) => url.hostname !== '127.0.0.1',
