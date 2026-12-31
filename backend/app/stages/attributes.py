@@ -18,7 +18,9 @@ from app.core.config import settings
 from app.stages.contract import Attributes, check_category
 from app.taxonomy import Category, get_taxonomy
 
-MAX_SIDE = 1024
+# The server spends most of its time reading the picture: 37 seconds at 1024, 22 at 768.
+# On 18 catalog images, the details were as good at 768.
+MAX_SIDE = 768
 
 
 class ModelAnswer(BaseModel):
