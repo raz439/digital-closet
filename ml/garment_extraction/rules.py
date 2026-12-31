@@ -184,6 +184,7 @@ LABEL_WORDS = [  # Checked in order, on the object name only.
     (r"boots?","shoes","Boots"),(r"sandals?","shoes","Sandals"),(r"heels?|pumps?","shoes","Heels"),
     (r"sneakers?|trainers?","shoes","Sneakers"),(r"shoes?","shoes","Other"),
     (r"belt","accessories","Belt"),(r"scarf","accessories","Scarf"),(r"hat|cap|beanie","accessories","Hat"),(r"watch","accessories","Watch"),
+    (r"necktie|bow ?tie|(?<!hair )tie","accessories","Tie / Bow Tie"),
 ]
 
 def label_from_words(text):

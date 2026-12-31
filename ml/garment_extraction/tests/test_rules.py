@@ -1,8 +1,12 @@
 """The rule checks of the final version notebook."""
 
+import json
+from pathlib import Path
+
 import numpy as np
 from PIL import Image, ImageDraw
 
+from garment_extraction.qwen import taxonomy
 from garment_extraction.rules import (
     complete_garment,
     fill_worn_holes,
@@ -63,6 +67,13 @@ def test_rules():
     assert second_shoe(dict(mask=left | right),pair,everyone,[]) is None and second_shoe(dict(mask=left),pair,left,[]) is None
     assert label_from_words("brown coat with white fur trim")==("jackets-coats","Coat")
     assert label_from_words("black strapless dress")==("dresses","Dress")
+    assert label_from_words("navy striped tie")==label_from_words("black bow tie")==("accessories","Tie / Bow Tie")
+    assert label_from_words("tie-dye t-shirt")==("tops","T-Shirt") and label_from_words("pink hair tie") is None
     worn=[dict(id=i,taxonomy=dict(category=k)) for i,k in ((1,"tops"),(2,"bottoms"),(3,"shoes"))]
     assert type_correction(worn,{1,3},"dress")==1 and type_correction(worn,{1,2,3},"dress") is None
     assert type_correction(worn,{1,3},"top") is None and type_correction(worn,{1,3},"unclear") is None and type_correction(worn,{3},"dress") is None
+
+
+def test_types_match_the_shared_taxonomy():
+    shared=json.loads((Path(__file__).resolve().parents[3]/"taxonomy"/"clothing.json").read_text(encoding="utf-8"))
+    assert taxonomy=={c["id"]:[t["name"] for t in c["types"]] for c in shared["categories"]}

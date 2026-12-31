@@ -68,6 +68,14 @@ Preserve exact construction, component count, proportions, and small identifying
 - Retain patterns, fringes, tassels, and edges.
 - Do not hide important design details simply to create a rectangular fold.
 
+### Ties and Bow Ties
+
+- Lay a necktie flat and straight, full length, with the wide end at the bottom.
+- If the necktie is already knotted, keep the knot. Do not tie or untie it.
+- Show a bow tie from the front, centered and horizontal, with its bow shape.
+- Preserve width, tip shape, stripe direction, pattern scale, and fabric sheen.
+- Do not add a shirt, collar, or tie clip.
+
 ### Sunglasses and Eyeglasses
 
 - Use a predominantly frontal product view.

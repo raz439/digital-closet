@@ -117,7 +117,14 @@ const average = (values: number[], fallback = 0.5) =>
 const unique = <T>(values: T[]) => [...new Set(values)];
 const subtype = (item?: ClothingItem) => item?.sub_category?.trim().toLowerCase() || '';
 const category = (item?: ClothingItem) => (item ? normalizeCategory(item.category) : '');
-const SINGLE_USE_ACCESSORY_SUBTYPES = new Set(['belt', 'scarf', 'hat', 'sunglasses', 'watch']);
+const SINGLE_USE_ACCESSORY_SUBTYPES = new Set([
+  'belt',
+  'scarf',
+  'hat',
+  'sunglasses',
+  'watch',
+  'tie / bow tie',
+]);
 
 /** Accessories may coexist, but physically single-use types cannot be repeated. */
 export const canAddAccessory = (existing: ClothingItem[], candidate: ClothingItem): boolean => {
