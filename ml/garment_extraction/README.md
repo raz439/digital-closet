@@ -134,7 +134,9 @@ has no room for more, and others wait. The `hosted` mode takes several photos at
   and in the hosted mode a model that failed answers 502.
 - `left_out` lists the jewelry and watches of an outfit photo. They are too small in it to
   come out well, so SAM never searches for them. They stay when nothing else is listed, and
-  in a photo of a single item.
+  in a photo of a single item. It also lists clothes that hardly show in an outfit photo, such
+  as a shirt hem under a sweater: SAM finds them, but less than `min_visible_share` of the
+  person's area shows (`settings.py`), so the catalog image would be mostly invented.
 - `calls` lists every call to a hosted model, in order, for the backend's admin panel
   (`report.py`). `area` is the part of the photo that was sent (`null` for all of it),
   after `turns` quarter turns to the left. `pictures` show that part with what SAM found in

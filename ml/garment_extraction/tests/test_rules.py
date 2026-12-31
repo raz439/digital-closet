@@ -15,6 +15,7 @@ from garment_extraction.rules import (
     label_from_words,
     remove_repeated_garments,
     second_shoe,
+    split_barely_visible,
     type_correction,
 )
 
@@ -97,3 +98,19 @@ def test_types_match_the_shared_taxonomy():
 ])
 def test_jewelry_and_watches(name, label, tiny):
     assert is_tiny_in_outfit(dict(prompt=name, taxonomy=dict(sub_category=label))) is tiny
+
+
+def seen(category, pixels):
+    mask=np.zeros((100,100),bool)
+    mask.flat[:pixels]=True
+    return dict(item=dict(prompt=category,taxonomy=dict(category=category)),mask=mask)
+
+
+def test_clothes_that_hardly_show_are_left_out_of_an_outfit():
+    sweater,hem,shirt,shoes=seen("knitwear",900),seen("tops",40),seen("tops",80),seen("shoes",40)
+    found=[sweater,hem,shirt,shoes]
+    kept,hidden=split_barely_visible(found,"outfit",2000,.03)
+    assert kept==[sweater,shirt,shoes] and hidden==[(hem,.02)]
+    assert split_barely_visible(found,"single",2000,.03)==(found,[])
+    assert split_barely_visible([hem],"outfit",2000,.03)==([hem],[])  # Never an empty answer because of this rule.
+    assert split_barely_visible([],"outfit",2000,.03)==([],[])
