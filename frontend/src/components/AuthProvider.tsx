@@ -35,7 +35,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const value: AuthContextValue = {
     state,
-    setUser: (user) => setState({ status: 'signed-in', user }),
+    setUser: (user, newAccount) => setState({ status: 'signed-in', user, newAccount }),
     logOut: () => {
       storeToken(null);
       setState({ status: 'signed-out' });

@@ -733,3 +733,102 @@ test('an admin follows a photo through its steps', async ({ page }) => {
   await page.getByRole('button', { name: 'Pieces', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'My Pieces' })).toBeVisible();
 });
+
+test('the taste quiz opens after sign-up, sends the answers and shows them again in Settings', async ({
+  page,
+}) => {
+  await page.route(
+    (url) => url.hostname !== '127.0.0.1',
+    (route) => route.abort(),
+  );
+  const user = {
+    id: 'test-user',
+    email: 'test@example.com',
+    full_name: null,
+    wears: 'both',
+    is_superuser: false,
+  };
+  await page.route('**/api/v1/users/signup', (route) => route.fulfill({ json: user }));
+  await page.route('**/api/v1/login/access-token', (route) =>
+    route.fulfill({ json: { access_token: 'test-token', token_type: 'bearer' } }),
+  );
+  await page.route('**/api/v1/users/me', (route) => route.fulfill({ json: user }));
+  for (const path of ['items', 'outfits', 'calendar', 'drafts']) {
+    await page.route(`**/api/v1/${path}/**`, (route) =>
+      route.fulfill({ json: { data: [], count: 0 } }),
+    );
+  }
+  let answers: { color_preference: string | null; liked_looks: string[] } = {
+    color_preference: null,
+    liked_looks: [],
+  };
+  let serverDown = true;
+  await page.route('**/api/v1/taste-quiz/', (route) => {
+    if (route.request().method() === 'PUT') {
+      if (serverDown) return route.fulfill({ status: 502, body: '' });
+      answers = route.request().postDataJSON() as typeof answers;
+    }
+    return route.fulfill({ json: answers });
+  });
+
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Sign up' }).click();
+  await page.getByLabel('Email').fill('test@example.com');
+  await page.getByLabel('Password').fill('test-password');
+  await page.getByText('Both', { exact: true }).click();
+  await page.locator('button[type="submit"]').click();
+
+  const quiz = page.getByRole('dialog', { name: 'Taste quiz' });
+  const next = quiz.getByRole('button', { name: 'Next' });
+  await expect(next).toBeDisabled();
+  await quiz.getByLabel('Mostly neutral').check({ force: true });
+  await next.click();
+
+  // Women's and men's pages take turns, one page per season.
+  const seen = new Set<string | null>();
+  for (const count of [12, 10, 12, 10, 12, 10]) {
+    const looks = quiz.getByRole('button', { name: /^Look \d+$/ });
+    await expect(looks).toHaveCount(count);
+    const pictures = quiz.locator('img');
+    for (const picture of await pictures.all()) {
+      await expect(picture).toHaveJSProperty('naturalWidth', 540);
+      seen.add(await picture.getAttribute('src'));
+    }
+    await expect(quiz.getByText('Pick at least one')).toBeVisible();
+    await looks.first().click();
+    await expect(quiz.getByText('1 selected')).toBeVisible();
+    if (seen.size < 66) await next.click();
+  }
+  expect(seen.size).toBe(66);
+
+  // A failed save keeps the answers, so the user can try again.
+  const finish = quiz.getByRole('button', { name: 'Finish' });
+  await finish.click();
+  await expect(quiz.getByText('The server is not available right now.')).toBeVisible();
+  serverDown = false;
+  await finish.click();
+  await expect(quiz.getByRole('heading', { name: 'Thank you' })).toBeVisible();
+  expect(answers).toEqual({
+    color_preference: 'mostly_neutral',
+    liked_looks: [
+      'womens-goth-summer',
+      'mens-streetwear-summer',
+      'womens-vintage-midseason',
+      'mens-hipster-midseason',
+      'womens-minimalist-winter',
+      'mens-athleisure-winter',
+    ],
+  });
+  await quiz.getByRole('button', { name: 'Go to my closet' }).click();
+
+  // It does not open by itself again, but Settings has it, with the earlier answers.
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'My Pieces' })).toBeVisible();
+  await expect(quiz).toBeHidden();
+  await page.getByRole('button', { name: 'Account', exact: true }).click();
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  await page.getByRole('button', { name: 'Open the taste quiz' }).click();
+  await expect(quiz.getByLabel('Mostly neutral')).toBeChecked();
+  await next.click();
+  await expect(quiz.getByText('1 selected')).toBeVisible();
+});

@@ -19,6 +19,7 @@ import { PhotoReviewModal } from './components/PhotoReviewModal';
 import { PhotoStatus } from './components/PhotoStatus';
 import { EditItemModal } from './components/EditItemModal';
 import { ItemDetailsModal } from './components/ItemDetailsModal';
+import { TasteQuizModal } from './components/TasteQuizModal';
 import { StyleWithAIModal } from './components/StyleWithAIModal';
 import { SettingsPage } from './components/SettingsPage';
 import { WeatherCard } from './components/WeatherCard';
@@ -125,6 +126,9 @@ export default function App() {
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
   const [sortOrder, setSortOrder] = useState<SortOrder>('newest');
   const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const [showTasteQuiz, setShowTasteQuiz] = useState(
+    auth.status === 'signed-in' && Boolean(auth.newAccount),
+  );
   const [showUpload, setShowUpload] = useState(false);
   const [showPhotoReview, setShowPhotoReview] = useState(false);
   const photoDrafts = usePhotoDrafts((item) =>
@@ -143,6 +147,7 @@ export default function App() {
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const pageContentRef = useRef<HTMLDivElement>(null);
   const foregroundModalOpen =
+    showTasteQuiz ||
     showUpload ||
     showPhotoReview ||
     Boolean(editingItem) ||
@@ -646,7 +651,11 @@ export default function App() {
           )}
 
           {view === 'settings' && (
-            <SettingsPage onExport={handleExportWardrobe} onImport={handleImportWardrobe} />
+            <SettingsPage
+              onOpenTasteQuiz={() => setShowTasteQuiz(true)}
+              onExport={handleExportWardrobe}
+              onImport={handleImportWardrobe}
+            />
           )}
 
           {/* Outfits view */}
@@ -690,6 +699,8 @@ export default function App() {
       </div>
 
       {/* Modals */}
+      {showTasteQuiz && <TasteQuizModal onClose={() => setShowTasteQuiz(false)} />}
+
       {showUpload && <UploadModal onClose={() => setShowUpload(false)} onSave={handleAddItem} />}
 
       {showPhotoReview && (
