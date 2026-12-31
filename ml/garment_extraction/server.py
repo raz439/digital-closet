@@ -20,6 +20,7 @@ from .errors import ModelError
 from .extract import extract_items
 from .qwen import read_photo
 from .report import Report, current
+from .rules import split_tiny
 from .sam import find_person
 
 TAXONOMY_PATH = Path(__file__).resolve().parents[2] / "taxonomy" / "clothing.json"
@@ -72,11 +73,13 @@ def cutout(photo: Image.Image, mask) -> tuple[str, list[int]]:
     return base64.b64encode(output.getvalue()).decode(), list(box)
 
 
-def extract_photo(photo: Image.Image, models) -> list[dict]:
+def extract_photo(photo: Image.Image, models) -> tuple[list[dict], list[dict]]:
+    """The garments, and what was left out on purpose."""
     segmenter = models.segmenter(photo)
     worn, person = find_person(segmenter, photo)
     del segmenter  # Lets a small GPU free SAM before Qwen is loaded.
     image_type, inventory, accessories, type_answer = read_photo(photo, worn, models.reader())
+    inventory["items"], tiny = split_tiny(inventory["items"], image_type)
     segmenter = models.segmenter(photo)
     found = extract_items(photo, image_type, inventory, accessories, type_answer, segmenter)
     logger.info("photo type %s, person %s, %s garments", image_type, person, len(found))
@@ -96,7 +99,8 @@ def extract_photo(photo: Image.Image, models) -> list[dict]:
                 "box": box,
             }
         )
-    return items
+    reason = "jewelry and watches are left out of a full look"
+    return items, [{"name": entry["prompt"], "reason": reason} for entry in tiny]
 
 
 @app.get("/api/health")
@@ -112,14 +116,14 @@ def garment_extraction(file: UploadFile = File()) -> dict | JSONResponse:
     models = app.state.models
     with models.turn:
         try:
-            items = extract_photo(photo, models)
+            items, left_out = extract_photo(photo, models)
         except ModelError as error:
             # Never an empty list: that means there is no garment in the photo.
             logger.error("the photo failed: %s", error)
             return JSONResponse({"detail": str(error), "calls": report.calls}, 502)
         finally:
             models.finish(photo)
-    return {"model_version": models.version, "items": items, "calls": report.calls}
+    return {"model_version": models.version, "items": items, "left_out": left_out, "calls": report.calls}
 
 
 if __name__ == "__main__":

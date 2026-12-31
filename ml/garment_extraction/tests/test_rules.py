@@ -4,12 +4,14 @@ import json
 from pathlib import Path
 
 import numpy as np
+import pytest
 from PIL import Image, ImageDraw
 
 from garment_extraction.qwen import taxonomy
 from garment_extraction.rules import (
     complete_garment,
     fill_worn_holes,
+    is_tiny_in_outfit,
     label_from_words,
     remove_repeated_garments,
     second_shoe,
@@ -77,3 +79,21 @@ def test_rules():
 def test_types_match_the_shared_taxonomy():
     shared=json.loads((Path(__file__).resolve().parents[3]/"taxonomy"/"clothing.json").read_text(encoding="utf-8"))
     assert taxonomy=={c["id"]:[t["name"] for t in c["types"]] for c in shared["categories"]}
+
+
+@pytest.mark.parametrize("name, label, tiny", [
+    ("crystal choker necklace", "Jewelry", True),  # These three are from real photos.
+    ("silver dangling earring", "Jewelry", True),
+    ("gold necklace", "Jewelry", True),
+    ("silver earrings", "Other", True),
+    ("leather watch", "Jewelry", True),
+    ("smartwatch", "Watch", True),
+    ("silver brooch", "Jewelry", True),
+    ("gold chain belt", "Jewelry", False),
+    ("black sunglasses", "Sunglasses", False),
+    ("hair clip", "Hair Accessories", False),
+    ("choker neck top", "Strapless", False),
+    ("shirt with a gold necklace", "Button-Up Shirt", False),
+])
+def test_jewelry_and_watches(name, label, tiny):
+    assert is_tiny_in_outfit(dict(prompt=name, taxonomy=dict(sub_category=label))) is tiny

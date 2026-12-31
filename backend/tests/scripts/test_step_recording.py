@@ -224,6 +224,22 @@ def test_a_garment_that_is_too_small_gets_no_draft(
 
 
 @pytest.mark.usefixtures("stages")
+def test_the_step_says_what_the_service_left_out(
+    client: TestClient, db: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _, job_id = upload_photo(client, db)
+    left_out = [{"name": "gold necklace", "reason": "jewelry in a full look"}]
+    body = garments_answer().json() | {"left_out": left_out}
+    answer(monkeypatch, httpx.Response(200, json=body))
+    assert worker.run_next_job() is True
+
+    job = read_job(db, job_id)
+    find = saved_steps(db, job)[0]
+    assert '"left_out": "jewelry in a full look"' in (find.answer or "")
+    assert len(find.output_images) == 2
+
+
+@pytest.mark.usefixtures("stages")
 def test_a_failed_catalog_image_keeps_its_error(
     client: TestClient, db: Session, monkeypatch: pytest.MonkeyPatch
 ) -> None:

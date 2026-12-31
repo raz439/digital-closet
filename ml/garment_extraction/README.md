@@ -117,6 +117,7 @@ has no room for more, and others wait. The `hosted` mode takes several photos at
     {"category": "Tops", "colors": ["white"], "confidence": 0.9, "cutout": "<base64 PNG>",
      "box": [120, 80, 560, 640]}
   ],
+  "left_out": [{"name": "silver earrings", "reason": "jewelry and watches are left out of a full look"}],
   "calls": [
     {"name": "find_garment", "model": "sam-3", "prompt": "white t-shirt",
      "area": [60, 40, 620, 700], "turns": 0, "answer": "{\"found\": 1, \"scores\": [0.9]}",
@@ -131,6 +132,9 @@ has no room for more, and others wait. The `hosted` mode takes several photos at
   upright photo (after its EXIF rotation). The cutout has exactly that size.
 - `items` is empty when no garment was found. An unreadable file answers 400,
   and in the hosted mode a model that failed answers 502.
+- `left_out` lists the jewelry and watches of an outfit photo. They are too small in it to
+  come out well, so SAM never searches for them. They stay when nothing else is listed, and
+  in a photo of a single item.
 - `calls` lists every call to a hosted model, in order, for the backend's admin panel
   (`report.py`). `area` is the part of the photo that was sent (`null` for all of it),
   after `turns` quarter turns to the left. `pictures` show that part with what SAM found in

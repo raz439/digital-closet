@@ -364,6 +364,26 @@ def test_all_garments_of_an_outfit_are_asked_for_in_one_call(service):
     assert shirt.any() and trousers.any() and not (shirt & trousers).any()
 
 
+EARRING = dict(SHIRT, category="accessories", sub_category="Jewelry", colors=["silver"], sam_prompt="silver earring", boxes=[[450, 80, 470, 110]])
+
+
+def test_jewelry_and_watches_are_left_out_of_an_outfit(service):
+    asked = []
+    areas = {"person": (0.2, 0.05, 0.8, 0.95), "white t-shirt": (0.3, 0.1, 0.7, 0.45), "silver earring": (0.45, 0.08, 0.47, 0.11)}
+    watch = dict(EARRING, sub_category="Watch", sam_prompt="leather watch")
+    body = service(outfit_sam(asked, areas), good_ollama([SHIRT, EARRING, watch])).json()
+    assert [i["category"] for i in body["items"]] == ["Tops"]
+    assert [x["name"] for x in body["left_out"]] == ["silver earring", "leather watch"]
+    assert not any({"silver earring", "leather watch"} & set(names) for names, _ in asked)  # No call is spent on them.
+
+
+@pytest.mark.parametrize("worn", [True, False])
+def test_jewelry_that_the_photo_is_about_stays(service, worn):
+    areas = {"silver earring": (0.4, 0.4, 0.6, 0.6)} | ({"person": (0.2, 0.05, 0.8, 0.95)} if worn else {})
+    body = service(outfit_sam([], areas), good_ollama([dict(EARRING, boxes=[[200, 200, 800, 800]])])).json()
+    assert [i["category"] for i in body["items"]] == ["Accessories"] and body["left_out"] == []
+
+
 def test_more_names_than_one_call_takes():
     asked = []
     names = [f"garment {i}" for i in range(20)]

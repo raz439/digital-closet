@@ -90,7 +90,7 @@ def test_outfit(client, monkeypatch):
     response = send(client)
     assert response.status_code == 200
     body = response.json()
-    assert set(body) == {"model_version", "items", "calls"} and body["model_version"] == "garment-extraction-1"
+    assert set(body) == {"model_version", "items", "left_out", "calls"} and body["model_version"] == "garment-extraction-1"
     assert [(i["category"], i["colors"]) for i in body["items"]] == [("Tops", ["white"]), ("Bottoms", ["blue"]), ("Bags", [])]
     assert all(set(i) == {"category", "colors", "confidence", "cutout", "box"} for i in body["items"])
     assert prompts == ["outfit"]
@@ -139,7 +139,7 @@ def test_rotated_photo_is_turned_upright(client, monkeypatch):
 
 def test_nothing_found(client, monkeypatch):
     answer(monkeypatch, "outfit", [])
-    assert send(client).json() == {"model_version": "garment-extraction-1", "items": [], "calls": []}
+    assert send(client).json() == {"model_version": "garment-extraction-1", "items": [], "left_out": [], "calls": []}
 
 
 def test_unreadable_file(client):
