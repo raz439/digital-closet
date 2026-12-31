@@ -6,12 +6,10 @@ import {
   Category,
   Style,
   Season,
-  getCategoryLabel,
   cleanupWardrobeItem,
   normalizeCategory,
   normalizeFit,
   normalizeHeelHeight,
-  getTypeOptions,
   getValidSubCategory,
   STYLE_OPTIONS,
   getFitOptions,
@@ -40,6 +38,8 @@ import { BrandAutocomplete } from './BrandAutocomplete';
 import { useResolvedImageUrl } from '../lib/imageStorage';
 import { prepareUploadedImage } from '../lib/imageProcessing';
 import { SelectDropdown } from './SelectDropdown';
+import { useWears } from '../lib/auth';
+import { categoryLabelFor, typeLabelFor, typesFor } from '../lib/wears';
 
 interface EditItemModalProps {
   item: ClothingItem;
@@ -67,6 +67,7 @@ export function EditItemModal({
   onClose,
   onSave,
 }: EditItemModalProps) {
+  const wears = useWears();
   const item = cleanupWardrobeItem(storedItem);
   const [form, setForm] = useState({
     name: item.name,
@@ -385,7 +386,7 @@ export function EditItemModal({
                 }}
                 options={CATEGORY_OPTIONS.map((category) => ({
                   value: category,
-                  label: getCategoryLabel(category),
+                  label: categoryLabelFor(wears, category),
                 }))}
                 ariaLabel="Category"
                 className="w-full text-[11px]"
@@ -424,7 +425,10 @@ export function EditItemModal({
                 }}
                 options={[
                   { value: '', label: 'Select type' },
-                  ...getTypeOptions(form.category).map((type) => ({ value: type, label: type })),
+                  ...typesFor(wears, form.category, [form.sub_category]).map((type) => ({
+                    value: type,
+                    label: typeLabelFor(wears, type),
+                  })),
                 ]}
                 ariaLabel="Type"
                 className="w-full text-[11px]"

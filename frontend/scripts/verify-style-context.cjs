@@ -69,6 +69,7 @@ const hooks = {
 };
 const icon = () => null;
 const modal = load('src/components/StyleWithAIModal.tsx', {
+  '../lib/auth': { useWears: () => null },
   react: hooks,
   'lucide-react': Object.fromEntries(
     ['ArrowRight', 'Check', 'Loader2', 'Pencil', 'RefreshCw', 'Save', 'X'].map((key) => [

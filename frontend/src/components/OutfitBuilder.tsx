@@ -23,6 +23,8 @@ import {
 } from '../lib/outfitLayout';
 import type { OutfitCanvasLayout } from '../lib/outfitLayout';
 import { SelectDropdown } from './SelectDropdown';
+import { useWears } from '../lib/auth';
+import { categoryLabelFor } from '../lib/wears';
 
 interface OutfitBuilderProps {
   allItems: ClothingItem[];
@@ -111,6 +113,7 @@ export function OutfitBuilder({
   initialItemIds = [],
   initialLayouts = {},
 }: OutfitBuilderProps) {
+  const wears = useWears();
   const initialOutfitItems = [...(existingOutfit?.outfit_items ?? [])].sort(
     (a, b) => a.position - b.position,
   );
@@ -567,7 +570,9 @@ export function OutfitBuilder({
                   <section key={category.value} className="min-w-0">
                     <div className="mb-3 flex items-center justify-between gap-3">
                       <h3 className="text-[9px] font-medium uppercase tracking-[0.18em] text-stone-500">
-                        {category.label}
+                        {category.value === 'dresses'
+                          ? categoryLabelFor(wears, category.value)
+                          : category.label}
                       </h3>
                       <span className="text-[8px] tabular-nums text-stone-300">
                         {categoryItems.length}

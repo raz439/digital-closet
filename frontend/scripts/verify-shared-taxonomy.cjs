@@ -88,7 +88,7 @@ for (const category of taxonomy.categories) {
     }
   }
 }
-assert.equal(typeCount, 48);
+assert.equal(typeCount, 49);
 assert.deepEqual([...usedAttributes].sort(), [...attributeKeys].sort());
 
 // Display swatches must cover exactly the shared colors.

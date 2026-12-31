@@ -9,7 +9,6 @@ import {
   normalizeCategory,
   normalizeItemTaxonomy,
   cleanupWardrobeItems,
-  getCategoryLabel,
 } from './lib/wardrobe';
 import { Navigation, type View } from './components/Navigation';
 import { FilterBar, Filters, SortOrder } from './components/FilterBar';
@@ -43,7 +42,8 @@ import {
   updateOutfit,
 } from './lib/outfitsApi';
 import { ApiError } from './lib/api';
-import { useAuth } from './lib/auth';
+import { useAuth, useWears } from './lib/auth';
+import { categoryLabelFor } from './lib/wears';
 import { clearHash, useHash } from './lib/useHash';
 import { usePhotoDrafts } from './lib/usePhotoDrafts';
 import { createWardrobeBackup } from './lib/wardrobeBackup';
@@ -110,6 +110,7 @@ function errorMessage(error: unknown): string {
 
 export default function App() {
   const { state: auth } = useAuth();
+  const wears = useWears();
   const isAdmin = auth.status === 'signed-in' && auth.user.is_superuser;
   const [mainView, setView] = useState<View>('closet');
   // The admin panel keeps its place in the address; the other views do not.
@@ -262,7 +263,7 @@ export default function App() {
       if (
         !item.name.toLowerCase().includes(q) &&
         !item.brand.toLowerCase().includes(q) &&
-        !getCategoryLabel(itemCategory).toLowerCase().includes(q)
+        !categoryLabelFor(wears, itemCategory).toLowerCase().includes(q)
       )
         return false;
     }
@@ -624,6 +625,7 @@ export default function App() {
             <>
               <div className="mb-8 border-b border-stone-100 pb-6">
                 <FilterBar
+                  ownedTypes={closetItems.map((item) => item.sub_category)}
                   filters={filters}
                   onChange={setFilters}
                   sort={sortOrder}

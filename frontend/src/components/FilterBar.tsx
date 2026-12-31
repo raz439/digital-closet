@@ -1,13 +1,7 @@
-import {
-  Category,
-  Style,
-  Season,
-  COLOR_OPTIONS,
-  STYLE_OPTIONS,
-  getCategoryLabel,
-  getTypeOptions,
-} from '../lib/wardrobe';
+import { Category, Style, Season, COLOR_OPTIONS, STYLE_OPTIONS } from '../lib/wardrobe';
 import { SelectDropdown } from './SelectDropdown';
+import { useWears } from '../lib/auth';
+import { categoryLabelFor, typeLabelFor, typesFor } from '../lib/wears';
 
 export interface Filters {
   category: Category | 'all';
@@ -21,6 +15,8 @@ export interface Filters {
 export type SortOrder = 'newest' | 'oldest' | 'name';
 
 interface FilterBarProps {
+  /** The types of the user's pieces, always offered in the filter. */
+  ownedTypes: (string | undefined)[];
   filters: Filters;
   onChange: (filters: Filters) => void;
   sort: SortOrder;
@@ -64,11 +60,13 @@ const sortOrders: { value: SortOrder; label: string }[] = [
   { value: 'name', label: 'Name A–Z' },
 ];
 
-export function FilterBar({ filters, onChange, sort, onSortChange }: FilterBarProps) {
-  const typeOptions = filters.category === 'all' ? [] : getTypeOptions(filters.category);
+export function FilterBar({ ownedTypes, filters, onChange, sort, onSortChange }: FilterBarProps) {
+  const wears = useWears();
+  const typeOptions =
+    filters.category === 'all' ? [] : typesFor(wears, filters.category, ownedTypes);
 
   const handleCategoryChange = (category: Category | 'all') => {
-    const nextTypeOptions = category === 'all' ? [] : getTypeOptions(category);
+    const nextTypeOptions = category === 'all' ? [] : typesFor(wears, category, ownedTypes);
     const type = nextTypeOptions.includes(filters.type) ? filters.type : '';
     onChange({ ...filters, category, type });
   };
@@ -87,7 +85,7 @@ export function FilterBar({ filters, onChange, sort, onSortChange }: FilterBarPr
                 : 'text-stone-400 hover:bg-stone-50 hover:text-stone-700'
             }`}
           >
-            {cat.value === 'all' ? cat.label : getCategoryLabel(cat.value)}
+            {cat.value === 'all' ? cat.label : categoryLabelFor(wears, cat.value)}
           </button>
         ))}
       </div>
@@ -101,7 +99,7 @@ export function FilterBar({ filters, onChange, sort, onSortChange }: FilterBarPr
             onChange={(type) => onChange({ ...filters, type })}
             options={[
               { value: '', label: 'Any Type' },
-              ...typeOptions.map((type) => ({ value: type, label: type })),
+              ...typeOptions.map((type) => ({ value: type, label: typeLabelFor(wears, type) })),
             ]}
             ariaLabel="Filter by type"
             className="text-[10px] uppercase tracking-[0.12em]"

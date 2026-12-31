@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react';
-import type { CurrentUser } from './api';
+import type { CurrentUser, Wears } from './api';
 
 export type AuthState =
   | { status: 'checking' }
@@ -19,4 +19,10 @@ export function useAuth(): AuthContextValue {
   const value = useContext(AuthContext);
   if (!value) throw new Error('useAuth must be used inside AuthProvider');
   return value;
+}
+
+/** Which clothes the logged-in user wears; null until they choose. */
+export function useWears(): Wears | null {
+  const { state } = useAuth();
+  return state.status === 'signed-in' ? (state.user.wears ?? null) : null;
 }

@@ -4,6 +4,8 @@ import { ClothingItem } from '../lib/wardrobe';
 import { getCardTransform } from '../lib/garmentScale';
 import { measureGarment, useResolvedImageUrl } from '../lib/imageStorage';
 import type { VisibleImageBounds } from '../lib/imageStorage';
+import { useWears } from '../lib/auth';
+import { typeLabelFor } from '../lib/wears';
 
 interface ClothingCardProps {
   item: ClothingItem;
@@ -26,6 +28,7 @@ export function ClothingCard({
   selected,
   onSelect,
 }: ClothingCardProps) {
+  const wears = useWears();
   const handleClick = () => {
     if (selectable && onSelect) {
       onSelect(item);
@@ -134,7 +137,7 @@ export function ClothingCard({
         <p className="truncate text-[11px] tracking-wide text-stone-700">{item.name}</p>
         {(item.brand || item.sub_category) && (
           <p className="mt-1 truncate text-[10px] capitalize tracking-wide text-stone-400">
-            {[item.brand, item.sub_category].filter(Boolean).join(' · ')}
+            {[item.brand, typeLabelFor(wears, item.sub_category ?? '')].filter(Boolean).join(' · ')}
           </p>
         )}
       </div>

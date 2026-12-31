@@ -1,7 +1,7 @@
 import type { FormEvent } from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Check, Loader2, Pencil, RefreshCw, Save, X } from 'lucide-react';
-import { ClothingItem, getCategoryLabel, normalizeCategory } from '../lib/wardrobe';
+import { ClothingItem, normalizeCategory } from '../lib/wardrobe';
 import type { OutfitCanvasLayout } from '../lib/outfitLayout';
 import {
   anchoredOutfitCombinationKey,
@@ -25,6 +25,8 @@ import {
   getRecommendationPieces,
   layoutsFromPieces,
 } from '../lib/recommendationDisplay';
+import { useWears } from '../lib/auth';
+import { categoryLabelFor, typeLabelFor } from '../lib/wears';
 
 interface StyleWithAIModalProps {
   anchorItem: ClothingItem;
@@ -169,6 +171,7 @@ export function StyleWithAIModal({
   onEditLook,
   onSaveLook,
 }: StyleWithAIModalProps) {
+  const wears = useWears();
   const [weather, setWeather] = useState<WeatherData | null>(null);
   const weatherContext = useMemo(
     () => (weather ? getWeatherOutfitContext(weather) : undefined),
@@ -307,8 +310,8 @@ export function StyleWithAIModal({
                   {anchorItem.name}
                 </h3>
                 <p className="mt-1 text-[10px] capitalize text-stone-400">
-                  {anchorItem.sub_category ||
-                    getCategoryLabel(normalizeCategory(anchorItem.category))}
+                  {typeLabelFor(wears, anchorItem.sub_category ?? '') ||
+                    categoryLabelFor(wears, normalizeCategory(anchorItem.category))}
                 </p>
                 {weather && (
                   <p className="mt-4 text-[9px] tracking-[0.08em] text-stone-400">

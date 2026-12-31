@@ -11,10 +11,11 @@ import {
   getHeelHeightOptions,
   getBootLengthOptions,
   getBagSizeOptions,
-  getCategoryLabel,
   normalizeCategory,
 } from '../lib/wardrobe';
 import { useResolvedImageUrl } from '../lib/imageStorage';
+import { useWears } from '../lib/auth';
+import { categoryLabelFor, typeLabelFor } from '../lib/wears';
 
 interface ItemDetailsModalProps {
   item: ClothingItem;
@@ -51,6 +52,7 @@ export function ItemDetailsModal({
   onStyleWithAI,
   onStyle,
 }: ItemDetailsModalProps) {
+  const wears = useWears();
   const item = cleanupWardrobeItem(storedItem);
   const colors = item.colors?.length ? item.colors : item.color ? [item.color] : [];
   const resolvedHighQualityCutoutUrl = useResolvedImageUrl(item.high_quality_cutout_url || '');
@@ -108,13 +110,13 @@ export function ItemDetailsModal({
         <div className="flex flex-col px-6 py-8 md:px-10 md:py-14">
           <div className="mb-6 border-b border-stone-100 pb-6 pr-8">
             <p className="mb-2 text-[9px] uppercase tracking-[0.18em] text-stone-400">
-              {getCategoryLabel(normalizeCategory(item.category))}
+              {categoryLabelFor(wears, normalizeCategory(item.category))}
             </p>
             <h2 className="text-2xl font-light tracking-wide text-stone-800">{item.name}</h2>
           </div>
 
           <dl className="grid grid-cols-2 gap-x-8 gap-y-6">
-            <Detail label="Type" value={item.sub_category} />
+            <Detail label="Type" value={typeLabelFor(wears, item.sub_category ?? '')} />
             <Detail label="Colors" value={colors} />
             {getFitOptions(normalizeCategory(item.category), item.sub_category || '').length >
               0 && (

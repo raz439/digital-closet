@@ -2,8 +2,10 @@ import { useRef, useState } from 'react';
 import { AlertCircle, Check, ImagePlus, Loader2, Pencil, X } from 'lucide-react';
 import type { Draft } from '../lib/draftsApi';
 import type { PhotoDrafts } from '../lib/usePhotoDrafts';
-import { COLOR_OPTIONS, getCategoryLabel } from '../lib/wardrobe';
+import { COLOR_OPTIONS } from '../lib/wardrobe';
 import { EditItemModal } from './EditItemModal';
+import { useWears } from '../lib/auth';
+import { categoryLabelFor, typeLabelFor } from '../lib/wears';
 
 // The backend reads only these; iPhones convert their own format when asked for them.
 const PHOTO_TYPES = 'image/jpeg,image/png,image/webp';
@@ -206,6 +208,7 @@ interface DraftCardProps {
 }
 
 function DraftCard({ draft: { item, warnings }, disabled, ...actions }: DraftCardProps) {
+  const wears = useWears();
   const [busy, setBusy] = useState(false);
   const [confirmingReject, setConfirmingReject] = useState(false);
   const blocked = busy || disabled;
@@ -228,8 +231,8 @@ function DraftCard({ draft: { item, warnings }, disabled, ...actions }: DraftCar
           <div className="min-w-0">
             <p className="text-[12px] text-stone-700">{item.name}</p>
             <p className="text-[10px] text-stone-400">
-              {getCategoryLabel(item.category)}
-              {item.sub_category && ` · ${item.sub_category}`}
+              {categoryLabelFor(wears, item.category)}
+              {item.sub_category && ` · ${typeLabelFor(wears, item.sub_category)}`}
             </p>
           </div>
           <button

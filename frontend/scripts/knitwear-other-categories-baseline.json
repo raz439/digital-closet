@@ -645,6 +645,23 @@
       "heels": [],
       "hasSleeves": false
     },
+    "Tie / Bow Tie": {
+      "patterns": [
+        "solid",
+        "stripes",
+        "plaid",
+        "polka dots",
+        "floral",
+        "graphic / printed",
+        "other"
+      ],
+      "lengths": [],
+      "fits": [],
+      "sleeves": [],
+      "rises": [],
+      "heels": [],
+      "hasSleeves": false
+    },
     "Hair Accessories": {
       "patterns": ["solid", "animal print", "sequins / glitter", "other"],
       "lengths": [],
