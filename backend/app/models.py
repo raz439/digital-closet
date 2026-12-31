@@ -871,6 +871,14 @@ class AdminPhotos(SQLModel):
     count: int
 
 
+class AdminUser(SQLModel):
+    """A user in the admin panel's user filter."""
+
+    id: uuid.UUID
+    name: str
+    email: str
+
+
 class AdminStep(SQLModel):
     attempt: int
     garment: int | None

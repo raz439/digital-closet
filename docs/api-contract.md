@@ -235,9 +235,10 @@ all users.
 
 | Route | What it does |
 | --- | --- |
-| `GET /admin/photos` | The newest 200 photos: `{"data": [photo, ...], "count": n}`, where `count` is all photos |
+| `GET /admin/users` | The users who have uploaded a photo, by name: `[{"id", "name", "email"}, ...]` |
+| `GET /admin/photos` | The newest 200 photos: `{"data": [photo, ...], "count": n}`, where `count` is all photos. `?owner_id=` keeps only one user's photos in both |
 | `GET /admin/photos/{id}` | One photo with every recorded step of the pipeline, in order, in `steps` |
-| `GET /admin/totals` | `{"photos", "average_seconds", "steps": [...], "days": [...]}`: calls, failures, time and cost for each step and model, and the cost of each day in Israel time |
+| `GET /admin/totals` | `{"photos", "average_seconds", "steps": [...], "days": [...]}`: calls, failures, time and cost for each step and model, and the cost of each day in Israel time. `?owner_id=` counts only one user's photos |
 
 A photo has `id`, `owner` (name or email), `created_at`, `status`, `attempts`, `error`,
 `photo_url`, `garments` (what the user got, before their own edits, each with
