@@ -4,10 +4,14 @@
 const API_BASE = '/api/v1';
 const TOKEN_KEY = 'armoire_access_token';
 
+/** Which clothes the user wears. */
+export type Wears = 'womens' | 'mens' | 'both';
+
 export interface CurrentUser {
   id: string;
   email: string;
   full_name: string | null;
+  wears: Wears | null;
   is_superuser: boolean;
 }
 
@@ -108,9 +112,10 @@ export async function signUp(
   email: string,
   password: string,
   fullName: string,
+  wears: Wears | null,
 ): Promise<CurrentUser> {
   await apiRequest('/users/signup', {
-    json: { email, password, full_name: fullName || null },
+    json: { email, password, full_name: fullName || null, wears },
   });
   return logIn(email, password);
 }
@@ -119,10 +124,15 @@ export function getCurrentUser(): Promise<CurrentUser> {
   return apiRequest<CurrentUser>('/users/me');
 }
 
-export function updateProfile(email: string, fullName: string): Promise<CurrentUser> {
+export function updateProfile(
+  email: string,
+  fullName: string,
+  wears: Wears | null,
+): Promise<CurrentUser> {
   return apiRequest<CurrentUser>('/users/me', {
     method: 'PATCH',
-    json: { email, full_name: fullName || null },
+    // The server refuses an empty choice, so a user who has not chosen yet sends none.
+    json: { email, full_name: fullName || null, ...(wears && { wears }) },
   });
 }
 

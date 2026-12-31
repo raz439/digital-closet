@@ -11,7 +11,9 @@ Update this section in every pull request that finishes a backend phase.
 BE-1 uses FastAPI for registration, email/password JWT login and user management,
 with Alembic migrations. Compose runs PostgreSQL 18 (`pgvector/pgvector:0.8.7-pg18`),
 the backend, a worker and Caddy. Startup migrates before creating the first
-superuser; it does not reset existing credentials.
+superuser; it does not reset existing credentials. `user.wears` (`womens`, `mens` or
+`both`, migration `f7a2b4c6d8e1`) says which clothes the user wears, for the Semester B
+recommendation system; `null` means an older user has not chosen yet.
 
 BE-2 adds the wardrobe data model: the `upload_photo`, `processing_job`,
 `draft_garment` and `clothing_item` SQLModel tables in `app/models.py`, and the

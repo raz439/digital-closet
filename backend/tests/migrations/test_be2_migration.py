@@ -11,7 +11,7 @@ from sqlalchemy.schema import CreateSchema
 from sqlmodel import Session, SQLModel
 
 from app.core.security import get_password_hash
-from app.models import ClothingItem, DraftGarment, ProcessingJob, UploadPhoto, User
+from app.models import ClothingItem, DraftGarment, ProcessingJob, UploadPhoto
 from tests.utils.migrations import (
     ALL_TABLES,
     BE1,
@@ -44,8 +44,13 @@ def inventory(connection: Connection) -> tuple[set[str], set[str]]:
 
 
 def users_fingerprint(connection: Connection) -> bytes:
-    # Compare every persisted field without letting pytest print password hashes.
-    rows = connection.execute(text('SELECT * FROM public."user" ORDER BY id')).all()
+    # Compare every BE-1 field without letting pytest print password hashes.
+    rows = connection.execute(
+        text(
+            "SELECT id, email, is_active, is_superuser, full_name, hashed_password, "
+            'created_at FROM public."user" ORDER BY id'
+        )
+    ).all()
     return hashlib.sha256(repr(rows).encode()).digest()
 
 
@@ -124,20 +129,21 @@ def test_be1_users_survive_upgrade_downgrade_and_reupgrade(
         command.upgrade(config, BE1)
     with Session(empty_database) as session:
         users = [
-            User(
-                id=uuid.uuid4(),
-                email=f"{uuid.uuid4()}@example.com",
-                is_active=admin,
-                is_superuser=admin,
-                full_name="Existing admin" if admin else "Existing regular user",
-                hashed_password=get_password_hash(secrets.token_urlsafe(24)),
-                created_at=datetime(2025, 1, 1, tzinfo=UTC),
-            )
+            {
+                "id": uuid.uuid4(),
+                "email": f"{uuid.uuid4()}@example.com",
+                "is_active": admin,
+                "is_superuser": admin,
+                "full_name": "Existing admin" if admin else "Existing regular user",
+                "hashed_password": get_password_hash(secrets.token_urlsafe(24)),
+                "created_at": datetime(2025, 1, 1, tzinfo=UTC),
+            }
             for admin in (False, True)
         ]
-        session.add_all(users)
+        # Only the BE-1 columns exist here, and the User model already has later ones.
+        session.execute(SQLModel.metadata.tables["user"].insert(), users)
         session.commit()
-        owner_id = users[0].id
+        owner_id = users[0]["id"]
     with empty_database.connect() as connection:
         original = users_fingerprint(connection)
         user_oid = connection.execute(

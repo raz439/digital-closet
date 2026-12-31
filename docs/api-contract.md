@@ -11,14 +11,17 @@ Update this file in the same pull request that changes a route below.
 
 | Route | What it does |
 | --- | --- |
-| `POST /users/signup` | Register with JSON `email`, `password` (8-128 characters), optional `full_name` |
+| `POST /users/signup` | Register with JSON `email`, `password` (8-128 characters), optional `full_name` and `wears` |
 | `POST /login/access-token` | Log in with form fields `username` (the email) and `password`; answers `{"access_token": "...", "token_type": "bearer"}` |
 | `GET /users/me` | The logged-in user |
-| `PATCH /users/me` | Change the user's own `email` or `full_name`; answers the user |
+| `PATCH /users/me` | Change the user's own `email`, `full_name` or `wears`; answers the user |
 | `PATCH /users/me/password` | Change the password with `current_password` and `new_password` (8-128 characters); a wrong current password answers `400` |
 | `DELETE /users/me` | Delete the user's own account with all their pieces, images, looks and calendar; an admin gets `403` |
 
 Every other route needs the header `Authorization: Bearer <access_token>`.
+
+`wears` says which clothes the user wears: `womens`, `mens` or `both`. The site requires it at
+sign-up. It is `null` for older users until they choose in Settings, and cannot be cleared.
 
 Sign-up always creates a regular user. The site doesn't use these routes: administrators
 manage accounts with `GET` and `POST /users/`, and `PATCH` and `DELETE /users/{id}`;

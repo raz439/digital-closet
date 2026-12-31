@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { Loader2, Shirt } from 'lucide-react';
-import { ApiError, logIn, signUp } from '../lib/api';
+import { ApiError, logIn, signUp, type Wears } from '../lib/api';
 import { useAuth } from '../lib/auth';
+import { WearsField } from './WearsField';
 
 type Mode = 'login' | 'signup';
 
@@ -29,6 +30,7 @@ export function AuthScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
+  const [wears, setWears] = useState<Wears | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<{ message: string; fields: Record<string, string> }>();
 
@@ -46,7 +48,9 @@ export function AuthScreen() {
     setError(undefined);
     try {
       setUser(
-        mode === 'login' ? await logIn(email, password) : await signUp(email, password, fullName),
+        mode === 'login'
+          ? await logIn(email, password)
+          : await signUp(email, password, fullName, wears),
       );
     } catch (caught) {
       setError(errorText(caught, mode));
@@ -142,11 +146,15 @@ export function AuthScreen() {
           )}
         </div>
 
+        {mode === 'signup' && (
+          <WearsField value={wears} onChange={setWears} error={error?.fields.wears} />
+        )}
+
         {error && <p className="text-[11px] text-red-700">{error.message}</p>}
 
         <button
           type="submit"
-          disabled={busy || !email || !password}
+          disabled={busy || !email || !password || (mode === 'signup' && !wears)}
           className="flex w-full items-center justify-center gap-2 bg-stone-800 py-2.5 text-[10px] uppercase tracking-[0.18em] text-white transition-colors hover:bg-stone-700 disabled:opacity-40"
         >
           {busy && <Loader2 className="h-3 w-3 animate-spin" strokeWidth={2} />}

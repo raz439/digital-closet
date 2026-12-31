@@ -7,7 +7,7 @@ from app import crud
 from app.core.config import settings
 from app.core.security import verify_password
 from app.models import User, UserCreate
-from tests.utils.user import create_random_user
+from tests.utils.user import create_random_user, user_authentication_headers
 from tests.utils.utils import random_email, random_lower_string
 
 
@@ -526,3 +526,35 @@ def test_delete_user_without_privileges(
     )
     assert r.status_code == 403
     assert r.json()["error"]["message"] == "The user doesn't have enough privileges"
+
+
+def test_wears_is_saved_at_signup_and_changed_in_settings(client: TestClient) -> None:
+    url = f"{settings.API_V1_STR}/users"
+    email, password = random_email(), random_lower_string()
+    signup = {"email": email, "password": password}
+
+    r = client.post(f"{url}/signup", json={**signup, "wears": "other"})
+    assert r.status_code == 422
+    assert "wears" in r.json()["error"]["fields"]
+
+    r = client.post(f"{url}/signup", json={**signup, "wears": "womens"})
+    assert r.status_code == 200
+    assert r.json()["wears"] == "womens"
+
+    headers = user_authentication_headers(client=client, email=email, password=password)
+    r = client.patch(f"{url}/me", headers=headers, json={"wears": "both"})
+    assert r.json()["wears"] == "both"
+    # Changing only the name keeps the choice, and it cannot be cleared.
+    client.patch(f"{url}/me", headers=headers, json={"full_name": "New"})
+    assert client.get(f"{url}/me", headers=headers).json()["wears"] == "both"
+    r = client.patch(f"{url}/me", headers=headers, json={"wears": None})
+    assert r.status_code == 422
+
+
+def test_wears_is_empty_until_chosen(client: TestClient) -> None:
+    r = client.post(
+        f"{settings.API_V1_STR}/users/signup",
+        json={"email": random_email(), "password": random_lower_string()},
+    )
+    assert r.status_code == 200
+    assert r.json()["wears"] is None

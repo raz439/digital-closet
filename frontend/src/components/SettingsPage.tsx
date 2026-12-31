@@ -6,8 +6,10 @@ import {
   deleteAccount,
   updateProfile,
   type CurrentUser,
+  type Wears,
 } from '../lib/api';
 import { useAuth } from '../lib/auth';
+import { WearsField } from './WearsField';
 import {
   loadWeatherLocation,
   saveWeatherLocation,
@@ -158,18 +160,23 @@ function ProfileSection({
 }) {
   const [fullName, setFullName] = useState(user.full_name ?? '');
   const [email, setEmail] = useState(user.email);
+  const [wears, setWears] = useState<Wears | null>(user.wears);
   const save = useSave();
   const newName = fullName.trim();
   const newEmail = email.trim();
-  const unchanged = newName === (user.full_name ?? '') && newEmail === user.email;
+  const unchanged =
+    newName === (user.full_name ?? '') && newEmail === user.email && wears === user.wears;
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
-    void save.run(async () => onSaved(await updateProfile(newEmail, newName)));
+    void save.run(async () => onSaved(await updateProfile(newEmail, newName, wears)));
   };
 
   return (
-    <Section title="Profile" description="Your name, and the email you log in with.">
+    <Section
+      title="Profile"
+      description="Your name, the email you log in with, and the clothes you wear."
+    >
       <form onSubmit={handleSubmit} className="space-y-5" noValidate>
         <Field
           id="settings-name"
@@ -194,6 +201,14 @@ function ProfileSection({
             save.clear();
           }}
           error={save.error?.fields.email}
+        />
+        <WearsField
+          value={wears}
+          onChange={(value) => {
+            setWears(value);
+            save.clear();
+          }}
+          error={save.error?.fields.wears}
         />
         <SaveRow label="Save" savedText="Saved" disabled={unchanged || !newEmail} save={save} />
       </form>
