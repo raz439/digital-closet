@@ -53,7 +53,10 @@ transaction, then saves the drafts and sets the job to `ready_for_review` in one
 commit. A failure requeues the job until its third attempt, then marks it
 `failed` with a user-safe message. On startup it requeues jobs stuck in
 processing for over 10 minutes, and repeats that every minute, so a worker that
-crashes and restarts quickly does not leave its job stuck. `PIPELINE_ADAPTER`
+crashes and restarts quickly does not leave its job stuck. A worker that is told to stop
+(SIGTERM) finishes its current photo first, and `scripts/deploy.sh` waits for that,
+because a retry starts the photo from the beginning and pays for its images again.
+`PIPELINE_ADAPTER`
 picks the adapter: `fake` (one made-up draft after `FAKE_PIPELINE_SECONDS`, the
 default) or `stages`, which runs the photo through three stages in `app/stages/`, one
 file and one owner each: `segmentation.py` (find and cut out every garment, with its

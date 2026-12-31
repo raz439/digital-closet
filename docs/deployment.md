@@ -21,6 +21,8 @@ so the VM's address and user name are not written here; ask Itay or Raz for them
   a new commit, it runs `scripts/deploy.sh`, which rebuilds the images and restarts what
   changed; the database and photos stay in their volumes. A failed deploy is tried again
   after 15 minutes, or as soon as there is a newer commit.
+- A deploy waits until the worker has finished the photo it is on, for up to 10 minutes.
+  The old site stays up meanwhile, and new photos wait in the queue.
 - https://armoire.cis.bgu.ac.il/version.txt shows the commit that is live. If it isn't
   your merge after a few minutes, the reason is in `~/armoire/deploy.log` on the VM.
   GitHub Actions can't check this: its computers can't reach the site.

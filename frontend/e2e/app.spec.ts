@@ -579,7 +579,7 @@ test('an admin follows a photo through its steps', async ({ page }) => {
     owner: 'Dana',
     created_at: '2026-12-28T10:00:00Z',
     status: 'ready_for_review',
-    attempts: 1,
+    attempts: 2,
     error: null,
     photo_url: picture('photo'),
     garments: [
@@ -593,12 +593,13 @@ test('an admin follows a photo through its steps', async ({ page }) => {
       },
     ],
     failed_steps: ['read_details'],
+    interrupted: [1],
     ai_calls: 4,
     seconds: 84,
     cost_usd: 0.036,
   };
   const step = (name: string, start: number, values: object) => ({
-    attempt: 1,
+    attempt: 2,
     garment: 0,
     name,
     model: name,
@@ -613,6 +614,8 @@ test('an admin follows a photo through its steps', async ({ page }) => {
     ...values,
   });
   const steps = [
+    // The first try was cut off after this step.
+    step('find_person', -9, { attempt: 1, garment: null, input_urls: [picture('photo')] }),
     step('find_person', 0, { garment: null, input_urls: [picture('photo')], seconds: 2 }),
     step('find_garment', 2, {
       garment: null,
@@ -639,7 +642,14 @@ test('an admin follows a photo through its steps', async ({ page }) => {
     }),
     step('read_details', 64, { input_urls: [picture('catalog')], error: 'TimeoutError: busy' }),
   ];
-  const fine = { ...photo, id: 'photo-2', owner: 'Noa', failed_steps: [] };
+  const fine = {
+    ...photo,
+    id: 'photo-2',
+    owner: 'Noa',
+    failed_steps: [],
+    attempts: 1,
+    interrupted: [],
+  };
   await page.route('**/api/v1/admin/photos', (route) =>
     route.fulfill({ json: { data: [photo, fine], count: 2 } }),
   );
@@ -686,17 +696,19 @@ test('an admin follows a photo through its steps', async ({ page }) => {
   await page.getByRole('row', { name: 'Dana' }).getByRole('link').click();
 
   await expect(page.getByRole('heading', { name: 'Red tee', exact: true })).toBeVisible();
-  await expect(page.getByText('Step 5 failed: Read the details')).toBeVisible();
+  await expect(page.getByText('Step 6 failed: Read the details')).toBeVisible();
+  await expect(page.getByText('Try 1 was interrupted after step 1')).toBeVisible();
+  await expect(page.getByText('Try 1 was interrupted here')).toBeVisible();
   await page.getByRole('button', { name: /Find "red tee"/ }).click();
   await expect(page.getByText('The part of the photo that was sent')).toBeVisible();
   await expect(page.getByText('What it found, in blue')).toBeVisible();
   await page.getByRole('button', { name: /Make the catalog image/ }).click();
   await expect(page.getByText('Draw this shirt')).toBeVisible();
-  await expect(page.getByText('The cut-out, from step 3')).toBeVisible();
+  await expect(page.getByText('The cut-out, from step 4')).toBeVisible();
 
   // The address keeps the chosen step, and Back returns to the filtered list.
   await page.reload();
-  await expect(page.getByText('Step 4 of 5')).toBeVisible();
+  await expect(page.getByText('Step 5 of 6')).toBeVisible();
   await page.getByRole('button', { name: 'Next' }).click();
   await expect(page.getByText('TimeoutError: busy')).toBeVisible();
   await page.setViewportSize({ width: 320, height: 568 });

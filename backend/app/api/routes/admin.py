@@ -53,6 +53,17 @@ def garment_images(steps: Sequence[PipelineStep]) -> list[str]:
     return images
 
 
+def interrupted_tries(job: ProcessingJob, steps: Sequence[PipelineStep]) -> list[int]:
+    """The tries that ended early although no step failed. A step is saved when it
+    ends, so the one that was cut off is missing."""
+    if not steps:
+        return []  # Such as a photo older than the recording.
+    # The step that ends a failed try is its last one; errors before it are survived.
+    last_error = {step.attempt: step.error for step in steps}
+    ended = job.attempts + (job.status in ("queued", "failed"))
+    return [number for number in range(1, ended) if last_error.get(number) is None]
+
+
 def read_photos(
     session: Session, uploads: Sequence[UploadPhoto]
 ) -> list[tuple[AdminPhoto, list[PipelineStep]]]:
@@ -138,6 +149,7 @@ def photo_summary(
             for draft, image in zip(drafts, images, strict=True)
         ],
         failed_steps=[step.name for step in last if step.error],
+        interrupted=interrupted_tries(job, steps),
         ai_calls=sum(s.model is not None for s in steps) if steps else None,
         seconds=seconds,
         cost_usd=sum(s.cost_usd or 0 for s in steps) if steps else None,

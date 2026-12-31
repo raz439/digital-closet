@@ -9,8 +9,15 @@ export ARMOIRE_STATUS_DIR="${ARMOIRE_DIR:-$HOME/armoire}/status"
 cd "$(dirname "$0")/.."
 mkdir -p "$ARMOIRE_STATUS_DIR"
 
-docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file "$ENV_FILE" \
-  up --build --detach --wait --remove-orphans
+compose() {
+  docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file "$ENV_FILE" "$@"
+}
+
+compose build
+# The worker first finishes the photo it is on, for up to 10 minutes, while the old site
+# stays up. New photos wait in the queue for the new worker.
+compose stop --timeout 600 worker
+compose up --detach --wait --remove-orphans
 git rev-parse HEAD >"$ARMOIRE_STATUS_DIR/version.txt"
 docker image prune --force
 echo "Deployed"

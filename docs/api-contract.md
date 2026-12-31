@@ -228,8 +228,9 @@ all users.
 
 A photo has `id`, `owner` (name or email), `created_at`, `status`, `attempts`, `error`,
 `photo_url`, `garments` (what the user got, before their own edits), `failed_steps` (in
-the last attempt), `ai_calls`, `seconds` and `cost_usd`. The last three are `null` when
-no step was recorded. A step has `attempt`, `garment` (from 0, `null` for the whole
+the last attempt), `interrupted` (the attempts that ended early although no step failed,
+such as `[1]`, because the worker stopped), `ai_calls`, `seconds` and `cost_usd`. The last
+three are `null` when no step was recorded. A step has `attempt`, `garment` (from 0, `null` for the whole
 photo), `name`, `model` (`null` for our own code), `prompt`, `answer`, `input_urls`,
 `output_urls`, `error`, `started_at`, `seconds` and `cost_usd`. After 30 days a step
 keeps only its times, cost and error. Deleting an account removes its photos from the

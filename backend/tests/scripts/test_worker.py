@@ -1,4 +1,6 @@
 import io
+import os
+import signal
 import uuid
 from datetime import timedelta
 from unittest.mock import patch
@@ -148,6 +150,27 @@ def test_main_requeues_then_polls_every_two_seconds() -> None:
     requeue.assert_called_once()
     cleanup.assert_called_once()
     sleep.assert_called_once_with(2)
+
+
+def test_a_worker_told_to_stop_finishes_its_photo_and_takes_no_new_one() -> None:
+    finished = []
+
+    def job() -> bool:
+        os.kill(os.getpid(), signal.SIGTERM)
+        finished.append(True)
+        return True
+
+    before = signal.getsignal(signal.SIGTERM)
+    try:
+        with (
+            patch("app.worker.requeue_stuck_jobs", return_value=0),
+            patch("app.worker.run_nightly_cleanup"),
+            patch("app.worker.run_next_job", side_effect=job),
+        ):
+            worker.main()
+    finally:
+        signal.signal(signal.SIGTERM, before)
+    assert finished == [True]
 
 
 def run_main_with_clock(job_seconds: float, jobs: int) -> tuple[int, int]:
