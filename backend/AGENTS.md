@@ -72,7 +72,7 @@ All three have a real version, but the default adapter and each stage's default 
 - A real stage adds a setting that picks it, with the fake as the default, so the
   other two can still run everything on a laptop.
 - A stage raises when it cannot answer, and uses a timeout on every model call, so a
-  photo always ends. `scripts/deploy.sh` waits 10 minutes for the photos in progress, so
+  photo always ends. `scripts/deploy.sh` waits 15 minutes for the photos in progress, so
   all garments together should take less.
 - `run.py` handles failures: segmentation fails the attempt; a failed catalog image
   falls back to the cut-out, and failed attributes leave only the category, each
@@ -153,6 +153,12 @@ own closet, checked in the route while those item rows are locked until the
 commit. Deleting a garment deletes its `outfit_item` rows (`ON DELETE CASCADE`), so
 it leaves every look but the looks stay. A calendar entry belongs to its look's
 owner, and `uq_calendar_entry_outfit_id_day` keeps a look to once per day.
+
+The taste quiz (`app/api/routes/taste_quiz.py`, table `taste_quiz`, migration
+`a8c3d5e7f9b1`) keeps one set of answers per user for the Semester B recommendation
+system: how colorful they dress and the look pictures they picked. A picture's name says
+its style, such as `womens-old-money-winter`. These styles are not the ones in
+`taxonomy/clothing.json`, so the recommendation system will need to match the two.
 
 The frontend uses the backend for login, sign-up and closet items (FE-1), saves
 each item's photo with `POST /items/{id}/image?kind=cutout` (FE-2), and saves looks

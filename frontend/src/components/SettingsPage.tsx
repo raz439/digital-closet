@@ -21,17 +21,26 @@ const buttonClass =
   'flex items-center justify-center gap-2 border border-stone-200 px-5 py-2 text-[10px] uppercase tracking-[0.14em] text-stone-600 transition-colors hover:border-stone-400 hover:text-stone-800 disabled:opacity-40';
 
 interface SettingsPageProps {
+  onOpenTasteQuiz: () => void;
   onExport: () => Promise<void>;
   onImport: (file: File) => Promise<void>;
 }
 
-export function SettingsPage({ onExport, onImport }: SettingsPageProps) {
+export function SettingsPage({ onOpenTasteQuiz, onExport, onImport }: SettingsPageProps) {
   const { state, setUser, logOut } = useAuth();
   if (state.status !== 'signed-in') return null;
 
   return (
     <div className="max-w-2xl divide-y divide-stone-100 border-t border-stone-100">
       <ProfileSection user={state.user} onSaved={setUser} />
+      <Section
+        title="Your taste"
+        description="A short quiz about the looks you like. Take it, or change your answers."
+      >
+        <button type="button" onClick={onOpenTasteQuiz} className={buttonClass}>
+          Open the taste quiz
+        </button>
+      </Section>
       <PasswordSection email={state.user.email} />
       <WeatherSection />
       <DataSection onExport={onExport} onImport={onImport} />
@@ -374,7 +383,7 @@ function WeatherSection() {
   );
 }
 
-function DataSection({ onExport, onImport }: SettingsPageProps) {
+function DataSection({ onExport, onImport }: Omit<SettingsPageProps, 'onOpenTasteQuiz'>) {
   const importInputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState<'export' | 'import' | null>(null);
 
