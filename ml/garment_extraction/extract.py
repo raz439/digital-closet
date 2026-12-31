@@ -108,7 +108,10 @@ def extract_items(photo, image_type, qwen_inventory, accessories, type_answer, s
 
     def segment(prompts, roi, stage, first_id=1):
         candidates,timings=[],{}
-        for prompt in dict.fromkeys(prompts):
+        prompts=list(dict.fromkeys(prompts))
+        if hasattr(segmenter,"ask_together"):  # Hosted: one paid call for all the names, not one each.
+            segmenter.ask_together(prompts,roi)
+        for prompt in prompts:
             started=perf_counter()
             for score,mask in segmenter(prompt,roi):
                 candidates.append(dict(id=first_id+len(candidates),stage=stage,prompt=prompt,score=score,mask=mask))

@@ -149,8 +149,8 @@ def test_the_calls_inside_the_garment_service_are_steps_too(
     calls = [
         call("find_person", 0.0001, area=[0, 0, 8, 8], answer='{"found": 0}'),
         call("list_garments", 0.0002, model="muse"),
-        call("find_garment", 0.0003, area=[0, 0, 4, 8], picture=marked),
-        call("find_garment", 0.0004, area=[0, 0, 4, 8], turns=1, picture="broken"),
+        call("find_garment", 0.0003, area=[0, 0, 4, 8], pictures=[marked, marked]),
+        call("find_garment", 0.0004, area=[0, 0, 4, 8], turns=1, pictures=["broken"]),
     ]
     _, job_id = upload_photo(client, db)
     answer(monkeypatch, garments_answer(*calls))
@@ -177,7 +177,7 @@ def test_the_calls_inside_the_garment_service_are_steps_too(
             sizes.append(image.size)
     assert sizes == [(8, 8), (4, 8), (8, 4)]
     # A picture that cannot be read never fails the photo.
-    assert len(find.output_images) == 1 and turned.output_images == []
+    assert len(find.output_images) == 2 and turned.output_images == []
     assert blur.input_images == cut.output_images[:1]
     # Cutting out starts when the last call ends, so no second is counted twice.
     waited = (cut.started_at - person.started_at).total_seconds()

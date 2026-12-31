@@ -188,7 +188,9 @@ def good_ollama(items, asked=None):
         body = json.loads(request.content)
         if asked is not None:
             asked.append(body)
-        return httpx.Response(200, json={"response": json.dumps(dict(image_type="single", items=items, subject_box=None))})
+        answers = dict(image_type="single", items=items, subject_box=None, bag={"present": False}, sunglasses={"present": False},
+                       lower_edge="waist", type="top")
+        return httpx.Response(200, json={"response": json.dumps({name: answers[name] for name in body["format"]["required"]})})
 
     return handler
 
@@ -206,8 +208,8 @@ def test_service(service, caplog):
     assert "from 0 to 1000" in request["prompt"] and "pixel" not in request["prompt"]
 
 
-def picture(call):
-    return np.asarray(Image.open(io.BytesIO(base64.b64decode(call["picture"]))).convert("RGB")).astype(int)
+def pictures(call):
+    return [np.asarray(Image.open(io.BytesIO(base64.b64decode(p))).convert("RGB")).astype(int) for p in call["pictures"]]
 
 
 def test_every_model_call_is_reported(service):
@@ -216,12 +218,12 @@ def test_every_model_call_is_reported(service):
     assert [(c["name"], c["prompt"]) for c in calls[:3]] == [
         ("find_person", "person"), ("list_garments", asked[0]["prompt"]), ("find_garment", "white t-shirt")]
     person, listed, shirt = calls[:3]
-    assert person["area"] == [0, 0, *SIZE] and json.loads(person["answer"]) == {"found": 0, "scores": []} and person["picture"] is None
+    assert person["area"] == [0, 0, *SIZE] and json.loads(person["answer"]) == {"found": 0, "scores": []} and person["pictures"] == []
     assert listed["model"] == "muse-glimmer-1.5:latest" and listed["area"] is None
     assert json.loads(listed["answer"])["items"][0]["sam_prompt"] == "white t-shirt"
     assert shirt["model"] == "sam-3" and json.loads(shirt["answer"]) == {"found": 1, "scores": [0.9]}
     left, top, right, bottom = shirt["area"]
-    pixels = picture(shirt)
+    [pixels] = pictures(shirt)
     assert pixels.shape[:2] == (bottom - top, right - left)
     middle, corner = pixels[pixels.shape[0] // 2, pixels.shape[1] // 2], pixels[3, 3]
     assert middle[2] - middle[0] > 80 and abs(corner[2] - corner[0]) < 40  # What SAM found is blue.
@@ -270,8 +272,8 @@ def test_photo_without_a_garment(service):
     assert response.status_code == 200 and response.json()["items"] == []
     assert asked == [["person"], list(RESCUE_PROMPTS)]
     last = response.json()["calls"][-1]
-    assert last["name"] == "find_any_garment" and last["prompt"] == ", ".join(RESCUE_PROMPTS)
-    assert json.loads(last["answer"]) == {"found": 0, "scores": {}} and last["picture"] is None
+    assert last["name"] == "find_any_garment" and last["prompt"] == "\n".join(RESCUE_PROMPTS)
+    assert json.loads(last["answer"]) == {"found": 0, "scores": {name: [] for name in RESCUE_PROMPTS}} and last["pictures"] == []
 
 
 def test_listed_garment_that_sam_cannot_find(service):
@@ -289,8 +291,54 @@ def test_general_name_finds_the_garment(service, listed, found):
     body = service(general_sam(asked, found), good_ollama(listed)).json()
     assert [i["category"] for i in body["items"]] == [{"dress": "Dresses & Jumpsuits", "bag": "Bags"}[found[0]]]
     assert sum(len(names) > 1 for names in asked) == found[1]
-    [call] = [c for c in body["calls"] if c["name"] == "find_any_garment" and c["picture"]]
-    assert json.loads(call["answer"]) == {"found": 1, "scores": {found[0]: [0.9]}}
+    [call] = [c for c in body["calls"] if c["name"] == "find_any_garment" and c["pictures"]]
+    assert json.loads(call["answer"]) == {"found": 1, "scores": {name: [0.9] * (name == found[0]) for name in RESCUE_PROMPTS}}
+
+
+def outfit_sam(asked, areas):
+    """Marks each name at its own place in the photo, given as shares of its width and height."""
+    def handler(request):
+        names = [prompt["text"] for prompt in json.loads(request.content)["prompts"]]
+        image = sent_image(request)
+        asked.append((names, image.size))
+        results = []
+        for i, name in enumerate(names):
+            mask = np.zeros(image.size[::-1], bool)
+            # Only the first look has the scale of the whole photo, so a closer one finds nothing.
+            if name in areas and image.width > 0.5 * SIZE[0]:
+                left, top, right, bottom = (int(share * side) for share, side in zip(areas[name], image.size * 2))
+                mask[top:bottom, left:right] = True
+            results.append(dict(prompt_index=i, predictions=[dict(confidence=0.9, masks=rle(mask))] if mask.any() else []))
+        return httpx.Response(200, json={"prompt_results": results})
+
+    return handler
+
+
+def test_all_garments_of_an_outfit_are_asked_for_in_one_call(service):
+    asked = []
+    areas = {"person": (0.2, 0.05, 0.8, 0.95), "white t-shirt": (0.3, 0.1, 0.7, 0.45), "blue jeans": (0.3, 0.5, 0.7, 0.9)}
+    jeans = dict(SHIRT, category="bottoms", sub_category="Jeans", colors=["blue"], sam_prompt="blue jeans", boxes=[[300, 500, 700, 900]])
+    belt = dict(SHIRT, category="accessories", sub_category="Belt", colors=[], sam_prompt="thin belt", boxes=[[300, 440, 700, 500]])
+    body = service(outfit_sam(asked, areas), good_ollama([SHIRT, jeans, belt])).json()
+    assert [i["category"] for i in body["items"]] == ["Tops", "Bottoms"]
+    names = ["white t-shirt", "blue jeans", "thin belt"]
+    assert [n for n, _ in asked[:2]] == [["person"], names]
+    assert not any(set(n) & {"white t-shirt", "blue jeans"} and size == asked[1][1] for n, size in asked[2:])
+    [call] = [c for c in body["calls"] if c["name"] == "find_listed_garments"]
+    assert call["prompt"].split("\n") == names
+    assert json.loads(call["answer"]) == {"found": 2, "scores": {"white t-shirt": [0.9], "blue jeans": [0.9], "thin belt": []}}
+    # Each picture marks only its own garment.
+    shirt, trousers = (picture[:, :, 2] - picture[:, :, 0] > 60 for picture in pictures(call))
+    assert shirt.any() and trousers.any() and not (shirt & trousers).any()
+
+
+def test_more_names_than_one_call_takes():
+    asked = []
+    names = [f"garment {i}" for i in range(20)]
+    segment = segmenter(Image.new("RGB", SIZE), general_sam(asked))
+    segment.ask_together(names, (0, 0, *SIZE))
+    assert asked == [names[:16], names[16:]]
+    assert [segment(name, (0, 0, *SIZE)) for name in names] == [[]] * 20 and segment.calls == 2
 
 
 def test_missing_answer_for_one_of_the_names():
