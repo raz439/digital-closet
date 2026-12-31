@@ -9,6 +9,7 @@ import {
   formatSeconds,
   modelLabel,
   photoResult,
+  REVIEW_LABEL,
   stepKind,
   TONE_CLASS,
   type AdminGarment,
@@ -20,8 +21,8 @@ import { AdminPhotoSteps } from './AdminPhotoSteps';
 
 /**
  * The admin panel. Its address says what it shows, so a page can be shared and
- * the Back button works: #admin, #admin/problems, #admin/totals and
- * #admin/photo/<id>/<step number>.
+ * the Back button works: #admin, #admin/problems, #admin/rejected, #admin/totals
+ * and #admin/photo/<id>/<step number>.
  */
 export function AdminPage({ path }: { path: string }) {
   const [, page, photoId, step] = path.split('/');
@@ -39,7 +40,7 @@ export function AdminPage({ path }: { path: string }) {
           Totals
         </Tab>
       </nav>
-      {page === 'totals' ? <TotalsPage /> : <PhotosPage onlyProblems={page === 'problems'} />}
+      {page === 'totals' ? <TotalsPage /> : <PhotosPage filter={page} />}
     </>
   );
 }
@@ -123,26 +124,35 @@ function PhotoPage({ id, step }: { id: string; step: number }) {
   );
 }
 
-function PhotosPage({ onlyProblems }: { onlyProblems: boolean }) {
+function PhotosPage({ filter }: { filter?: string }) {
   return (
     <Loaded load={fetchAdminPhotos}>
       {({ data, count }) => {
         const problems = data.filter((photo) => photoResult(photo).tone !== 'good');
-        const shown = onlyProblems ? problems : data;
+        const rejected = data.filter((photo) =>
+          photo.garments.some((garment) => garment.review_state === 'rejected'),
+        );
+        const [shown, empty] =
+          filter === 'problems'
+            ? [problems, 'No photo had a problem.']
+            : filter === 'rejected'
+              ? [rejected, 'Nobody has rejected a garment.']
+              : [data, 'Nobody has uploaded a photo yet.'];
         return (
           <>
             <div className="mb-7 flex gap-1.5">
-              <Filter href="#admin" active={!onlyProblems}>
+              <Filter href="#admin" active={shown === data}>
                 All {data.length}
               </Filter>
-              <Filter href="#admin/problems" active={onlyProblems}>
+              <Filter href="#admin/problems" active={shown === problems}>
                 Had a problem {problems.length}
+              </Filter>
+              <Filter href="#admin/rejected" active={shown === rejected}>
+                Rejected {rejected.length}
               </Filter>
             </div>
             {shown.length === 0 ? (
-              <p className="text-sm text-stone-500">
-                {onlyProblems ? 'No photo had a problem.' : 'Nobody has uploaded a photo yet.'}
-              </p>
+              <p className="text-sm text-stone-500">{empty}</p>
             ) : (
               <PhotosTable photos={shown} />
             )}
@@ -187,15 +197,16 @@ const numberClass = 'whitespace-nowrap text-right tabular-nums last:pr-0';
 function PhotosTable({ photos }: { photos: AdminPhoto[] }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[820px] text-left text-sm text-stone-700">
+      <table className="w-full min-w-[920px] text-left text-sm text-stone-700">
         <thead>
           <tr>
-            <th className={`w-[27%] ${headClass}`}>Photo</th>
-            <th className={`w-[22%] ${headClass}`}>What the user got</th>
-            <th className={`w-[23%] ${headClass}`}>Result</th>
-            <th className={`w-[9%] ${headClass} ${numberClass}`}>AI calls</th>
-            <th className={`w-[11%] ${headClass} ${numberClass}`}>Time</th>
-            <th className={`w-[8%] ${headClass} ${numberClass}`}>Cost</th>
+            <th className={`w-[22%] ${headClass}`}>Photo</th>
+            <th className={`w-[20%] ${headClass}`}>What the user got</th>
+            <th className={`w-[15%] ${headClass}`}>User's decision</th>
+            <th className={`w-[19%] ${headClass}`}>Result</th>
+            <th className={`w-[7%] ${headClass} ${numberClass}`}>AI calls</th>
+            <th className={`w-[10%] ${headClass} ${numberClass}`}>Time</th>
+            <th className={`w-[7%] ${headClass} ${numberClass}`}>Cost</th>
           </tr>
         </thead>
         <tbody>
@@ -230,6 +241,9 @@ function PhotosTable({ photos }: { photos: AdminPhoto[] }) {
                     ))}
                   </div>
                 </td>
+                <td className={cellClass}>
+                  <Decisions photo={photo} />
+                </td>
                 <td className={`${cellClass} ${TONE_CLASS[tone]}`}>{label}</td>
                 {photo.seconds === null ? (
                   <td colSpan={3} className={`${cellClass} ${numberClass} text-stone-500`}>
@@ -255,6 +269,24 @@ function PhotosTable({ photos }: { photos: AdminPhoto[] }) {
       </table>
     </div>
   );
+}
+
+/** What the user decided; with several garments, how many of them for each decision. */
+function Decisions({ photo: { garments, status } }: { photo: AdminPhoto }) {
+  if (garments.length === 0) {
+    const done = status === 'failed' || status === 'ready_for_review';
+    return done && <p className="text-stone-500">Nothing to review</p>;
+  }
+  return (['approved', 'rejected', 'pending'] as const).map((state) => {
+    const count = garments.filter((garment) => garment.review_state === state).length;
+    if (count === 0) return null;
+    const label = REVIEW_LABEL[state];
+    return (
+      <p key={state} className={state === 'rejected' ? 'text-red-700' : ''}>
+        {garments.length === 1 ? label : `${count} ${label.toLowerCase()}`}
+      </p>
+    );
+  });
 }
 
 function GarmentPicture({ garment }: { garment: AdminGarment }) {
