@@ -14,9 +14,9 @@ compose() {
 }
 
 compose build
-# The workers first finish the photos they are on, for up to 10 minutes, while the old
+# The workers first finish the photos they are on, for up to 15 minutes, while the old
 # site stays up. New photos wait in the queue for the new workers.
-compose stop --timeout 600 worker
+compose stop --timeout 900 worker
 compose up --detach --wait --remove-orphans
 git rev-parse HEAD >"$ARMOIRE_STATUS_DIR/version.txt"
 docker image prune --force
