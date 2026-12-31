@@ -694,6 +694,81 @@ class TasteQuizPublic(SQLModel):
     answered_at: datetime | None = None
 
 
+# "worn" is the outfit of one day; "loved" is a look the user likes, from anywhere.
+StylePhotoKind = Literal["worn", "loved"]
+
+
+class StylePhoto(SQLModel, table=True):
+    """A photo in the My Style tab, for the recommendation system."""
+
+    __tablename__ = "style_photo"
+    __table_args__ = (
+        PrimaryKeyConstraint("id", name="pk_style_photo"),
+        ForeignKeyConstraint(
+            ["owner_id"],
+            ["user.id"],
+            name="fk_style_photo_owner_id_user",
+            ondelete="CASCADE",
+        ),
+        # One outfit a day; loved looks have no day, so they are not limited.
+        UniqueConstraint("owner_id", "day", name="uq_style_photo_owner_id_day"),
+        CheckConstraint(
+            "(kind = 'worn' AND day IS NOT NULL) OR (kind = 'loved' AND day IS NULL)",
+            name="ck_style_photo_kind_day",
+        ),
+    )
+
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    owner_id: uuid.UUID = Field(nullable=False)
+    kind: str = Field(sa_column=Column(Text(), nullable=False))
+    day: date | None = Field(default=None, sa_column=Column(Date()))
+    note: str | None = Field(default=None, sa_column=Column(Text()))
+    # The user asked the photo pipeline to add this outfit's pieces to the closet.
+    sent_to_closet: bool = Field(
+        default=False,
+        sa_column=Column(Boolean(), nullable=False, server_default=false()),
+    )
+    image_path: str = Field(sa_column=Column(Text(), nullable=False))
+    preview_path: str | None = Field(default=None, sa_column=Column(Text()))
+    created_at: datetime = Field(
+        default_factory=get_datetime_utc,
+        sa_column=Column(
+            DateTime(timezone=True), nullable=False, server_default=func.now()
+        ),
+    )
+
+
+class StylePhotoUpdate(SQLModel):
+    note: str | None = Field(default=None, max_length=500)
+    sent_to_closet: Annotated[bool | None, BeforeValidator(reject_null)] = None
+
+
+class StylePhotoPublic(SQLModel):
+    id: uuid.UUID
+    kind: StylePhotoKind
+    day: date | None
+    note: str | None
+    sent_to_closet: bool
+    created_at: datetime
+    image_path: str = Field(exclude=True)
+    preview_path: str | None = Field(exclude=True)
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def image_url(self) -> str:
+        return signed_url(self.image_path)
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def preview_url(self) -> str:
+        return signed_url(self.preview_path or self.image_path)
+
+
+class StylePhotosPublic(SQLModel):
+    data: list[StylePhotoPublic]
+    count: int
+
+
 # Saved looks API schemas. The season must come from taxonomy/clothing.json.
 Occasion = Literal["casual", "work", "party", "date", "travel"]
 
