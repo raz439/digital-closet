@@ -3,6 +3,7 @@
 import base64
 import io
 import json
+from contextlib import nullcontext
 
 import numpy as np
 import pytest
@@ -37,6 +38,7 @@ class FakeSegmenter:
 
 class FakeModels:
     version = "garment-extraction-1"
+    turn = nullcontext()
 
     def segmenter(self, photo):
         return FakeSegmenter(photo)
@@ -44,7 +46,7 @@ class FakeModels:
     def reader(self):
         return self
 
-    def finish(self):
+    def finish(self, photo):
         pass
 
 

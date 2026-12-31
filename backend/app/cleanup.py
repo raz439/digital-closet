@@ -119,7 +119,10 @@ def run_cleanup(session: Session, *, dry_run: bool = False) -> CleanupReport:
     for path in root.rglob("*"):
         if not path.is_file() or path.relative_to(root).as_posix() in keep:
             continue
-        stat = path.stat()
+        try:
+            stat = path.stat()
+        except FileNotFoundError:
+            continue  # Another worker's cleanup was faster.
         if stat.st_mtime > too_new:
             continue
         report.files_deleted += 1

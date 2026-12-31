@@ -21,8 +21,8 @@ so the VM's address and user name are not written here; ask Itay or Raz for them
   a new commit, it runs `scripts/deploy.sh`, which rebuilds the images and restarts what
   changed; the database and photos stay in their volumes. A failed deploy is tried again
   after 15 minutes, or as soon as there is a newer commit.
-- A deploy waits until the worker has finished the photo it is on, for up to 10 minutes.
-  The old site stays up meanwhile, and new photos wait in the queue.
+- A deploy waits until the workers have finished the photos they are on, for up to 10
+  minutes. The old site stays up meanwhile, and new photos wait in the queue.
 - https://armoire.cis.bgu.ac.il/version.txt shows the commit that is live. If it isn't
   your merge after a few minutes, the reason is in `~/armoire/deploy.log` on the VM.
   GitHub Actions can't check this: its computers can't reach the site.
@@ -78,8 +78,11 @@ OLLAMA_VERIFY_TLS=false
   the cut-outs instead, for free.
 - A missing key stops the deploy with an unhealthy container. To turn everything off
   again, set `COMPOSE_PROFILES=` and `PIPELINE_ADAPTER=fake`, and run `auto-deploy.sh now`.
-- To see what happened to a photo, run `docker logs --tail 50 digital-closet-worker-1` or
-  `docker logs --tail 50 digital-closet-garments-1` on the VM.
+- Three workers process photos at the same time, one photo each. `WORKER_COUNT` in
+  `~/armoire/.env` changes that. More workers wait longer for each other at the shared
+  Ollama server, which by default answers one question at a time.
+- To see what happened to a photo, run `docker logs --tail 50 digital-closet-worker-1` (or
+  `-2`, `-3`) or `docker logs --tail 50 digital-closet-garments-1` on the VM.
 
 ## Backups
 

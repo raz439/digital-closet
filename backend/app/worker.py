@@ -5,10 +5,13 @@ import logging
 import signal
 import time
 import uuid
+from collections.abc import Generator
+from contextlib import contextmanager
 from datetime import timedelta
 
 from PIL import Image
-from sqlmodel import Session, col, select
+from sqlalchemy.orm import aliased
+from sqlmodel import Session, col, func, select
 
 from app import trace
 from app.cleanup import run_cleanup
@@ -34,8 +37,27 @@ CLEANUP_SECONDS = 24 * 3600
 FAILED_MESSAGE = "We could not process this photo. Try uploading it again."
 
 
+def lock_key(job_id: uuid.UUID) -> int:
+    return job_id.int % 2**63  # PostgreSQL's lock numbers have 64 bits.
+
+
+@contextmanager
+def held(job_id: uuid.UUID) -> Generator[None]:
+    """Hold a database lock on the job while its photo is processed, so the other
+    workers can tell a slow photo from a crashed worker: PostgreSQL drops the lock
+    when this process ends."""
+    key = lock_key(job_id)
+    with engine.connect().execution_options(isolation_level="AUTOCOMMIT") as lock:
+        lock.execute(select(func.pg_advisory_lock(key)))
+        try:
+            yield
+        finally:
+            lock.execute(select(func.pg_advisory_unlock(key)))
+
+
 def requeue_stuck_jobs(session: Session) -> int:
-    """Put back jobs left in processing for over 10 minutes, such as after a crash."""
+    """Put back jobs left in processing for over 10 minutes by a worker that crashed.
+    A photo that is only slow stays: starting it again would pay for it twice."""
     cutoff = get_datetime_utc() - STUCK_AFTER
     jobs = session.exec(
         select(ProcessingJob)
@@ -45,11 +67,16 @@ def requeue_stuck_jobs(session: Session) -> int:
         )
         .with_for_update(skip_locked=True)
     ).all()
-    for job in jobs:
+    stuck = [
+        job
+        for job in jobs
+        if session.scalar(select(func.pg_try_advisory_xact_lock(lock_key(job.id))))
+    ]
+    for job in stuck:
         retry_or_fail(job)
         session.add(job)
     session.commit()
-    return len(jobs)
+    return len(stuck)
 
 
 def retry_or_fail(job: ProcessingJob) -> None:
@@ -65,12 +92,24 @@ def retry_or_fail(job: ProcessingJob) -> None:
 
 
 def claim_next_job(session: Session) -> ProcessingJob | None:
-    """Take the oldest queued job and mark it processing."""
+    """Take the next queued job and mark it processing. Users take turns: first the one
+    whose last photo started longest ago, so many photos of one user never hold up
+    another's. Each user's own photos go from oldest to newest."""
+    same_owner = aliased(ProcessingJob)
+    last_turn = (
+        select(func.max(same_owner.started_at))
+        .where(same_owner.owner_id == ProcessingJob.owner_id)
+        .scalar_subquery()
+    )
     job = session.exec(
         select(ProcessingJob)
         .join(UploadPhoto, col(UploadPhoto.id) == col(ProcessingJob.upload_id))
         .where(ProcessingJob.status == "queued")
-        .order_by(col(UploadPhoto.created_at), col(ProcessingJob.id))
+        .order_by(
+            last_turn.asc().nulls_first(),
+            col(UploadPhoto.created_at),
+            col(ProcessingJob.id),
+        )
         .limit(1)
         .with_for_update(skip_locked=True, of=ProcessingJob)
     ).first()
@@ -174,7 +213,8 @@ def run_next_job() -> bool:
         job = claim_next_job(session)
         if job is None:
             return False
-        run_job(session, job)
+        with held(job.id):
+            run_job(session, job)
         return True
 
 

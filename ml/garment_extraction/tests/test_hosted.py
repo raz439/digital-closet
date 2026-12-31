@@ -6,6 +6,8 @@ import json
 import os
 import subprocess
 import sys
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import httpx
@@ -169,7 +171,7 @@ def service(monkeypatch):
             data = io.BytesIO()
             Image.new("RGB", SIZE, (120, 130, 140)).save(data, format="JPEG")
             answer = client.post("/api/garment-extraction", files={"file": ("photo.jpg", data.getvalue(), "image/jpeg")})
-            assert models.current is None
+            assert models.segmenters == {}
             return answer
 
     return send
@@ -206,6 +208,36 @@ def test_service(service, caplog):
     [request] = asked
     assert request["think"] is False and request["options"]["temperature"] == 0 and request["model"] == "muse-glimmer-1.5:latest"
     assert "from 0 to 1000" in request["prompt"] and "pixel" not in request["prompt"]
+
+
+def test_two_photos_at_once_do_not_wait_or_mix(monkeypatch):
+    """Both reach SAM before either gets an answer, and only the light photo has a shirt."""
+    monkeypatch.setenv("GARMENT_MODELS", "hosted")
+    monkeypatch.setattr(hosted, "read_settings", lambda: SETTINGS)
+    both_here = threading.Barrier(2, timeout=10)
+
+    def sam(request):
+        prompts = json.loads(request.content)["prompts"]
+        if prompts[0]["text"] == "person":
+            both_here.wait()
+        if dark(sent_image(request)).all():
+            return httpx.Response(200, json={"prompt_results": [{"predictions": []} for _ in prompts]})
+        return good_sam(request)
+
+    def send(color):
+        data = io.BytesIO()
+        Image.new("RGB", SIZE, color).save(data, format="JPEG")
+        return client.post("/api/garment-extraction", files={"file": ("photo.jpg", data.getvalue(), "image/jpeg")}).json()
+
+    with TestClient(server.app) as client, ThreadPoolExecutor() as pool:
+        models = server.app.state.models
+        models.sam_client = httpx.Client(transport=httpx.MockTransport(sam))
+        models.ollama.client = httpx.Client(transport=httpx.MockTransport(good_ollama([SHIRT])))
+        light, black = pool.map(send, ["white", "black"])
+        assert models.segmenters == {}
+    assert [len(light["items"]), len(black["items"])] == [1, 0]
+    # Each answer reports only its own calls.
+    assert [sum(c["name"] == "find_person" for c in answer["calls"]) for answer in (light, black)] == [1, 1]
 
 
 def pictures(call):

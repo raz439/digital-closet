@@ -77,6 +77,9 @@ services:
         taxonomy: ./taxonomy
     environment: *backend-environment
     command: ["python", "-m", "app.worker"]
+    deploy:
+      # Each worker processes one photo at a time.
+      replicas: ${WORKER_COUNT:-3}
     extra_hosts:
       # Reach the garment extraction service when it runs on the computer itself.
       - "host.docker.internal:host-gateway"

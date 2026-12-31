@@ -6,6 +6,7 @@ import json
 import logging
 import os
 import re
+from contextlib import nullcontext
 from pathlib import Path
 from time import perf_counter
 
@@ -278,6 +279,7 @@ class OllamaReader:
 
 class HostedModels:
     version = "garment-extraction-1-hosted"
+    turn = nullcontext()  # The models run elsewhere, so photos don't wait for each other.
 
     def __init__(self, settings: dict) -> None:
         missing = [name for name in ("ROBOFLOW_API_KEY", "OLLAMA_URL") if not settings.get(name)]
@@ -294,19 +296,19 @@ class HostedModels:
             settings["OLLAMA_URL"],
             settings.get("OLLAMA_MODEL", "muse-glimmer-1.5:latest"),
         )
-        self.current = None
+        self.segmenters = {}  # One for each photo in progress, by id().
 
     def reader(self) -> OllamaReader:
         return self.ollama
 
     def segmenter(self, photo) -> RoboflowSegmenter:
         """The same one for the whole photo, with its answers."""
-        if self.current is None or self.current.photo is not photo:
-            self.current = RoboflowSegmenter(self.sam_client, self.key, photo)
-        return self.current
+        if id(photo) not in self.segmenters:
+            self.segmenters[id(photo)] = RoboflowSegmenter(self.sam_client, self.key, photo)
+        return self.segmenters[id(photo)]
 
-    def finish(self) -> None:
+    def finish(self, photo) -> None:
         """The photo is done or failed: note its cost and forget it."""
-        if self.current is not None:
-            logger.info("SAM calls for this photo: %s", self.current.calls)
-        self.current = None
+        segmenter = self.segmenters.pop(id(photo), None)
+        if segmenter is not None:
+            logger.info("SAM calls for this photo: %s", segmenter.calls)

@@ -47,14 +47,18 @@ with Pillow, turns it upright, strips metadata and saves it under a random name 
 `settings.MEDIA_ROOT` (`app/storage.py`); Compose mounts the `media_data` volume
 there for the backend and the worker. Each upload creates one queued
 `ProcessingJob`. `GET /photo-uploads/{id}` and `GET /jobs/{id}` read them.
-The worker (`app/worker.py`) claims the oldest queued job with
-`FOR UPDATE SKIP LOCKED`, runs `process_photo` from `app/pipeline.py` outside any
-transaction, then saves the drafts and sets the job to `ready_for_review` in one
-commit. A failure requeues the job until its third attempt, then marks it
+Compose runs `WORKER_COUNT` workers (3 by default), each with one photo at a time. A
+worker (`app/worker.py`) claims a queued job with `FOR UPDATE SKIP LOCKED`. Users take
+turns: the next photo is the oldest one of the user whose last photo started longest
+ago, so a big batch of one user never holds up another's. It then runs
+`process_photo` from `app/pipeline.py` outside any transaction, saves the drafts and
+sets the job to `ready_for_review` in one commit. A failure requeues the job until its third attempt, then marks it
 `failed` with a user-safe message. On startup it requeues jobs stuck in
 processing for over 10 minutes, and repeats that every minute, so a worker that
-crashes and restarts quickly does not leave its job stuck. A worker that is told to stop
-(SIGTERM) finishes its current photo first, and `scripts/deploy.sh` waits for that,
+crashes and restarts quickly does not leave its job stuck. A worker holds a PostgreSQL
+advisory lock on its job, and a job whose lock is held is never requeued: its photo is
+only slow, and starting it again would pay for its images twice. A worker that is told
+to stop (SIGTERM) finishes its current photo first, and `scripts/deploy.sh` waits for that,
 because a retry starts the photo from the beginning and pays for its images again.
 `PIPELINE_ADAPTER`
 picks the adapter: `fake` (one made-up draft after `FAKE_PIPELINE_SECONDS`, the
@@ -67,8 +71,9 @@ All three have a real version, but the default adapter and each stage's default 
 - Change `contract.py` only in its own pull request that all three owners agree to.
 - A real stage adds a setting that picks it, with the fake as the default, so the
   other two can still run everything on a laptop.
-- A stage raises when it cannot answer, and uses a timeout on every model call. The
-  worker requeues a job after 10 minutes, so all garments together must take less.
+- A stage raises when it cannot answer, and uses a timeout on every model call, so a
+  photo always ends. `scripts/deploy.sh` waits 10 minutes for the photos in progress, so
+  all garments together should take less.
 - `run.py` handles failures: segmentation fails the attempt; a failed catalog image
   falls back to the cut-out, and failed attributes leave only the category, each
   with a warning. Values outside the taxonomy are dropped with a warning.
@@ -172,8 +177,8 @@ short-lived signed links (implemented in BE-5).
 
 Workers claim jobs from a PostgreSQL jobs table using `FOR UPDATE SKIP LOCKED`.
 Jobs allow up to 3 attempts. On startup and then every minute, each worker
-requeues jobs stuck in processing for over 10 minutes. Do not add Redis or
-Celery. (Implemented in BE-5.)
+requeues jobs that a crashed worker left in processing for over 10 minutes. Do not add
+Redis or Celery. (Implemented in BE-5.)
 
 `processing_job.upload_id` is unique, so each photo has at most one job. Agreed in
 BE-5 (Itay's BE-2 review question): one processing job per upload; a photo with
