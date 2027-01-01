@@ -16,7 +16,7 @@ from dotenv import dotenv_values
 from PIL import Image
 
 from .errors import ModelError
-from .qwen import accessory_question, colors, instruction, outfit_instruction, taxonomy, type_question
+from .qwen import accessory_question, colors, instruction, outfit_instruction, taxonomy, type_question, visible_values
 from .report import marked, model_call
 from .settings import confidence
 
@@ -194,22 +194,26 @@ def answer_object(**properties) -> dict:
 
 
 BOX = {"type": "array", "items": {"type": "integer"}, "minItems": 4, "maxItems": 4}
-INVENTORY_FORMAT = answer_object(
-    image_type=one_of(("single", "hanger", "outfit")),
-    items={
-        "type": "array",
-        "maxItems": 20,
-        "items": answer_object(
-            category=one_of(taxonomy),
-            sub_category=one_of(dict.fromkeys(name for names in taxonomy.values() for name in names)),
-            colors={"type": "array", "items": one_of(colors), "maxItems": 3},
-            description_en={"type": "string"},
-            sam_prompt={"type": "string"},
-            boxes={"type": "array", "items": BOX, "maxItems": 6},
-        ),
-    },
-    subject_box={"anyOf": [BOX, {"type": "null"}]},
+ITEM = dict(
+    category=one_of(taxonomy),
+    sub_category=one_of(dict.fromkeys(name for names in taxonomy.values() for name in names)),
+    colors={"type": "array", "items": one_of(colors), "maxItems": 3},
+    description_en={"type": "string"},
+    sam_prompt={"type": "string"},
+    boxes={"type": "array", "items": BOX, "maxItems": 6},
 )
+
+
+def inventory_format(**item) -> dict:
+    return answer_object(
+        image_type=one_of(("single", "hanger", "outfit")),
+        items={"type": "array", "maxItems": 20, "items": answer_object(**item)},
+        subject_box={"anyOf": [BOX, {"type": "null"}]},
+    )
+
+
+INVENTORY_FORMAT = inventory_format(**ITEM)
+OUTFIT_FORMAT = inventory_format(**ITEM, visible=one_of(visible_values))
 PRESENT = answer_object(present={"type": "boolean"}, location={"type": "string"})
 ACCESSORY_FORMAT = answer_object(bag=PRESENT, sunglasses=PRESENT)
 TYPE_FORMAT = answer_object(lower_edge={"type": "string"}, type=one_of(("top", "dress", "jumpsuit")))
@@ -266,8 +270,8 @@ class OllamaReader:
         return text
 
     def infer(self, photo, capture_type):
-        extra = "" if capture_type in ("single", "hanger") else outfit_instruction
-        text = self.ask("list_garments", photo, HOSTED_INSTRUCTION + extra, INVENTORY_FORMAT)
+        extra, answer_format = ("", INVENTORY_FORMAT) if capture_type in ("single", "hanger") else (outfit_instruction, OUTFIT_FORMAT)
+        text = self.ask("list_garments", photo, HOSTED_INSTRUCTION + extra, answer_format)
         return drop_objects(text), dict(processed_size=(BOX_SCALE, BOX_SCALE))
 
     def accessories(self, photo):

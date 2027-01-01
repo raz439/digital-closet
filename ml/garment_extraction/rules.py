@@ -224,19 +224,31 @@ def is_accessory(item):
     category=item["taxonomy"].get("category") or (label_from_words(item["prompt"]) or (None,))[0]
     return category in ("bags","accessories") or is_tiny_in_outfit(item)
 
+def split_details(items, image_type):
+    """The items to search for, and those of a full look of which the model says that only a small piece shows: the
+    strap of a bag, or shoes at the edge of the photo. Their catalog image would be made up."""
+    out=[x for x in items if x.get("visible")=="only_a_detail"] if image_type=="outfit" else []
+    return (items,[]) if len(out)==len(items) else ([x for x in items if x not in out],out)
+
+def stays_in_outfit(item):
+    """Whether an accessory stays next to clothes or shoes. A bag must be clearly visible, because the image model
+    invents whatever clothes or an arm cover."""
+    category=item["taxonomy"].get("category") or (label_from_words(item["prompt"]) or (None,))[0]
+    return item_type(item) in KEPT_IN_OUTFIT or category=="bags" and item.get("visible")=="clear"
+
 def split_accessories(items, image_type):
     """The items to search for, and the accessories of a full look that are left out.
 
-    Next to clothes or shoes only those in KEPT_IN_OUTFIT stay. The others are small or partly hidden, so their
-    catalog image is mostly invented. Without clothes or shoes the accessories are what the photo is about, so they
-    stay, and only jewelry and watches next to a larger one go.
+    Next to clothes or shoes only those in KEPT_IN_OUTFIT and clearly visible bags stay. The others are small or partly
+    hidden, so their catalog image is mostly invented. Without clothes or shoes the accessories are what the photo is
+    about, so they stay, and only jewelry and watches next to a larger one go.
     """
     if image_type!="outfit":
         return items,[]
     if all(map(is_accessory,items)):
         out=[x for x in items if is_tiny_in_outfit(x)]
     else:
-        out=[x for x in items if is_accessory(x) and item_type(x) not in KEPT_IN_OUTFIT]
+        out=[x for x in items if is_accessory(x) and not stays_in_outfit(x)]
     return (items,[]) if len(out)==len(items) else ([x for x in items if x not in out],out)
 
 def split_barely_visible(found, image_type, person_pixels, min_share):

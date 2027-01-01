@@ -111,7 +111,14 @@ def test_a_bag_is_left_out_of_an_outfit(client, monkeypatch):
     answer(monkeypatch, "outfit", [BAG, BOOTS], bag=True)
     body = send(client).json()
     assert [i["category"] for i in body["items"]] == ["Shoes"]
-    assert body["left_out"] == [{"name": "handbag", "reason": "bags, belts, jewelry and other small accessories are left out of a full look"}]
+    assert body["left_out"] == [{"name": "handbag", "reason": "belts, jewelry, other small accessories and partly hidden bags are left out of a full look"}]
+
+
+def test_what_the_photo_shows_of_a_garment_decides(client, monkeypatch):
+    answer(monkeypatch, "outfit", [SHIRT, dict(BAG, visible="clear"), dict(BOOTS, visible="only_a_detail")])
+    body = send(client).json()
+    assert [i["category"] for i in body["items"]] == ["Tops", "Bags"]
+    assert body["left_out"] == [{"name": "black boots", "reason": "only a small piece of it shows in the photo"}]
 
 
 @pytest.mark.parametrize("listed", [[BAG], []])

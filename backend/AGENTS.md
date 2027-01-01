@@ -85,10 +85,11 @@ about 30-70 seconds a photo. To be reached from Docker the service needs
 `GARMENT_HOST=0.0.0.0`; keep that port closed to the internet. A failed call raises, so
 the worker tries the photo again. A cut-out that is too small to use (`MIN_SHORT_SIDE`
 and `MIN_LONG_SIDE` in `segmentation.py`) gets no draft, and its step says why. The service
-itself leaves out bags and accessories, except hats, scarves, sunglasses and ties, in a
-photo of a full look (`left_out` in its answer), before SAM searches for them (jewelry and
-watches decided Dec 31, 2026, the rest Jan 1, 2027), and clothes that hardly show, such as
-a shirt hem under a sweater.
+itself leaves out of a photo of a full look (`left_out` in its answer), before SAM
+searches: accessories except hats, scarves, sunglasses and ties; any garment of which only
+a small piece shows, such as a bag's strap; and bags that are partly hidden (decided Dec 31,
+2026 and Jan 1, 2027). After SAM it leaves out clothes that hardly show, such as a shirt hem
+under a sweater.
 The catalog image stage is real with `CATALOG_STAGE=openrouter` (default `fake`): it
 sends the cut-out to `OPENROUTER_MODEL` (Seedream 5.5) through OpenRouter, about 20
 seconds and $0.04 a garment, with no retry. When the garment's `original` and `box` are

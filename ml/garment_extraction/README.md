@@ -117,7 +117,7 @@ has no room for more, and others wait. The `hosted` mode takes several photos at
     {"category": "Tops", "type": null, "colors": ["white"], "confidence": 0.9, "cutout": "<base64 PNG>",
      "box": [120, 80, 560, 640]}
   ],
-  "left_out": [{"name": "black belt", "reason": "bags, belts, jewelry and other small accessories are left out of a full look"}],
+  "left_out": [{"name": "black belt", "reason": "belts, jewelry, other small accessories and partly hidden bags are left out of a full look"}],
   "calls": [
     {"name": "find_garment", "model": "sam-3", "prompt": "white t-shirt",
      "area": [60, 40, 620, 700], "turns": 0, "answer": "{\"found\": 1, \"scores\": [0.9]}",
@@ -135,14 +135,17 @@ has no room for more, and others wait. The `hosted` mode takes several photos at
   upright photo (after its EXIF rotation). The cutout has exactly that size.
 - `items` is empty when no garment was found. An unreadable file answers 400,
   and in the hosted mode a model that failed answers 502.
-- `left_out` lists the bags and accessories of an outfit photo, such as belts, jewelry and
-  watches. They are small or partly hidden in it, so their catalog image would be mostly
-  invented, and SAM never searches for them. Hats, scarves, sunglasses and ties are kept
-  (`KEPT_IN_OUTFIT` in `rules.py`). All accessories stay in a photo of a single item, and
-  when no clothes or shoes are listed; only then is a missed bag searched for. Jewelry and
-  watches are left out next to a bag or another larger accessory too. `left_out` also lists
-  clothes that hardly show in an outfit photo, such as a shirt hem under a sweater: SAM finds them, but less than `min_visible_share` of the
-  person's area shows (`settings.py`), so the catalog image would be mostly invented.
+- `left_out` lists what an outfit photo doesn't show well enough, because its catalog image
+  would be mostly invented. The vision model says how much of each garment is `visible`.
+  Anything that is `only_a_detail`, such as a bag's strap or shoes at the edge of the photo,
+  is left out, and so is a bag that is not `clear`. Belts, jewelry, watches and other small
+  accessories are always left out. SAM never searches for any of these. Hats, scarves,
+  sunglasses and ties are kept (`KEPT_IN_OUTFIT` in `rules.py`). All accessories stay in a
+  photo of a single item, and when no clothes or shoes are listed; only then is a missed bag
+  searched for. Jewelry and watches are left out next to a bag or another larger accessory
+  too. `left_out` also lists clothes that hardly show, such as a shirt hem under a sweater:
+  SAM finds them, but less than `min_visible_share` of the person's area shows
+  (`settings.py`).
 - `calls` lists every call to a hosted model, in order, for the backend's admin panel
   (`report.py`). `area` is the part of the photo that was sent (`null` for all of it),
   after `turns` quarter turns to the left. `pictures` show that part with what SAM found in

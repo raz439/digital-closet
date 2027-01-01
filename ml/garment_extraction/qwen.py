@@ -31,8 +31,13 @@ outfit_instruction = (
     "Do not infer invisible components. List upper and lower pieces of a coordinated set separately "
     "if visible seams, hems or a gap support two garments. Distinguish separate layers only when visible. "
     "List each physical garment once, even if different words describe it. "
-    "Use brief natural object names for SAM prompts."
+    "Use brief natural object names for SAM prompts. "
+    "Give each item a field visible, for how much of the object itself the photo shows. "
+    "clear: most of it is in view. "
+    "partly_hidden: clothes, an arm, hair, another object or the edge of the photo covers much of it. "
+    "only_a_detail: only a small piece is in view, such as the strap of a bag whose body is not in the photo."
 )
+visible_values = ("clear","partly_hidden","only_a_detail")
 
 def validate_qwen(photo,qwen_text,qwen_geometry):
     COORDINATES = "xyxy absolute pixels on processed Qwen image; converted to original pixels"
@@ -91,7 +96,7 @@ def validate_qwen(photo,qwen_text,qwen_geometry):
                 corrected, note = model_box(raw)
                 checked.append(dict(original=raw, corrected=corrected, correction=note))
             items.append(dict(id=item_id, original=original, taxonomy=taxonomy_labels(original),
-                              description_en=description, prompt=prompt, box_checks=checked,
+                              description_en=description, prompt=prompt, visible=original.get("visible"), box_checks=checked,
                               boxes=[c["corrected"] for c in checked if c["corrected"] is not None]))
         return dict(image_type=kind if kind in ("single","hanger","outfit") else "unknown",
                     original_image_type=kind, coordinate_format=COORDINATES, items=items,
@@ -124,7 +129,8 @@ def parse_accessories(text):
     return result
 
 def missing_accessories(inventory, image_type):
-    """Accessories that Qwen did not list for an outfit. Next to clothes or shoes a bag is left out anyway."""
+    """Accessories that Qwen did not list for an outfit. Next to clothes or shoes only a clearly visible bag stays, and
+    a bag that Qwen missed is not."""
     if image_type!="outfit":
         return []
     items=inventory["items"]

@@ -16,6 +16,7 @@ from garment_extraction.rules import (
     remove_repeated_garments,
     second_shoe,
     split_accessories,
+    split_details,
     split_barely_visible,
     type_correction,
 )
@@ -101,8 +102,8 @@ def test_jewelry_and_watches(name, label, tiny):
     assert is_tiny_in_outfit(dict(prompt=name, taxonomy=dict(sub_category=label))) is tiny
 
 
-def listed(name, category):
-    return dict(prompt=name,taxonomy=dict(category=category))
+def listed(name, category, visible=None):
+    return dict(prompt=name,taxonomy=dict(category=category),visible=visible)
 
 
 def test_accessories_are_left_out_of_an_outfit():
@@ -115,6 +116,21 @@ def test_accessories_are_left_out_of_an_outfit():
     assert split_accessories([bag,earring],"outfit")==([bag],[earring])  # The bag is what the photo is about.
     assert split_accessories([earring],"outfit")==([earring],[]) and split_accessories([],"outfit")==([],[])
     assert split_accessories([belt,vest],"single")==([belt,vest],[])
+
+
+def test_only_a_clearly_visible_bag_stays_in_an_outfit():
+    vest,belt=listed("knit vest","knitwear","clear"),listed("black belt","accessories","clear")
+    clear,behind=listed("brown handbag","bags","clear"),listed("black tote","bags","partly_hidden")
+    unlabelled=listed("leather backpack",None,"clear")  # Its name says that it is a bag.
+    assert split_accessories([vest,belt,clear,behind,unlabelled],"outfit")==([vest,clear,unlabelled],[belt,behind])
+
+
+def test_details_are_left_out_of_an_outfit():
+    vest,under=listed("knit vest","knitwear","clear"),listed("white shirt","tops","partly_hidden")
+    toes,strap=listed("tan shoes","shoes","only_a_detail"),listed("black bag strap","bags","only_a_detail")
+    assert split_details([vest,under,toes,strap],"outfit")==([vest,under],[toes,strap])
+    assert split_details([toes,strap],"outfit")==([toes,strap],[])  # Nothing else is listed, so they stay.
+    assert split_details([vest,strap],"single")==([vest,strap],[])
 
 
 def test_a_missed_bag_matters_only_without_clothes():
