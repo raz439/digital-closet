@@ -87,7 +87,7 @@ def test_the_models_image_becomes_the_drafts_image(
     assert draft.image is not None and draft.image.size == (30, 40)
     # Only the shirt is solid, so it does not cover other clothes in a look.
     assert draft.image.getchannel("A").getbbox() == (10, 10, 20, 30)
-    assert draft.cutout is garment.image
+    assert draft.garment is garment
     assert f"catalog={settings.OPENROUTER_MODEL}/prompt-" in draft.model_version
     assert len(requests) == 1
 

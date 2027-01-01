@@ -83,11 +83,11 @@ class DraftResult:
     """One garment for the user to review. predicted uses the clothing item
     fields: name, category, type, colors, styles, seasons and details. image is the
     one to show, and the worker saves it, when there is one, as the draft's cutout.
-    cutout is the garment as cut from the photo, to go back to when the catalog
-    image is wrong; the worker does not save it yet (it needs a new column)."""
+    garment is what the image was made from. The worker saves it with the draft, so that
+    another image can be made when this one is wrong."""
 
     predicted: dict[str, Any]
     model_version: str
     warnings: list[str] = field(default_factory=list)
     image: Image.Image | None = None
-    cutout: Image.Image | None = None
+    garment: Garment | None = None

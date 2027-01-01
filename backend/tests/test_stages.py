@@ -45,7 +45,7 @@ def test_the_fake_stages_run_end_to_end(
     assert draft.warnings == []
     assert draft.model_version == "segmentation=fake-1 catalog=fake-1 attributes=fake-1"
     assert draft.image is not None and draft.image.size == (1024, 512)
-    assert draft.cutout is not None and draft.cutout.size == (1024, 512)
+    assert draft.garment is not None and draft.garment.image.size == (1024, 512)
     assert_can_be_approved(draft)
 
 
@@ -83,7 +83,7 @@ def test_each_garment_goes_through_the_stages_in_order(
     assert [d.predicted["name"] for d in drafts] == ["My tops", "My shoes"]
     assert [d.image for d in drafts] == [catalog["tops"], catalog["shoes"]]
     # The draft keeps the cut-out next to the catalog image.
-    assert [d.cutout for d in drafts] == [g.image for g in garments]
+    assert [d.garment for d in drafts] == garments
 
 
 def test_a_photo_without_garments_gives_no_drafts(
@@ -104,7 +104,7 @@ def test_only_a_segmentation_failure_fails_the_photo(
     cutout = garment("shoes")
     draft = run.garment_draft(cutout)
     assert draft.image is cutout.image
-    assert draft.cutout is cutout.image
+    assert draft.garment is cutout
     assert draft.predicted["category"] == "shoes"
     assert draft.predicted["name"] == "Shoes"
     assert draft.predicted["type"] is None
