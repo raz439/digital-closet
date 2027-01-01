@@ -17,6 +17,11 @@ export interface Draft {
   id: string;
   item: ClothingItem;
   warnings: string[];
+  /** Every image made for the piece, oldest first. Empty for older drafts. */
+  images: string[];
+  /** Which of them goes into the closet, from 0. */
+  imageNumber: number;
+  canMakeImage: boolean;
 }
 
 interface ServerDraft {
@@ -24,6 +29,9 @@ interface ServerDraft {
   values: Partial<Omit<ServerItem, 'id' | 'image_urls' | 'created_at'>>;
   warnings: string[];
   image_url: string | null;
+  image_urls: string[];
+  image_number: number;
+  can_make_image: boolean;
   created_at: string;
 }
 
@@ -32,6 +40,9 @@ function toDraft(draft: ServerDraft): Draft {
   return {
     id: draft.id,
     warnings: draft.warnings,
+    images: draft.image_urls,
+    imageNumber: draft.image_number,
+    canMakeImage: draft.can_make_image,
     item: fromServer({
       id: draft.id,
       name: values.name ?? '',
@@ -81,6 +92,17 @@ export async function fetchPendingDrafts(): Promise<Draft[]> {
 export async function updateDraft(item: ClothingItem): Promise<Draft> {
   return toDraft(
     await apiRequest<ServerDraft>(`/drafts/${item.id}`, { method: 'PATCH', json: toServer(item) }),
+  );
+}
+
+/** Make another image of the piece and choose it. Takes about half a minute. */
+export async function makeDraftImage(id: string): Promise<Draft> {
+  return toDraft(await apiRequest<ServerDraft>(`/drafts/${id}/images`, { method: 'POST' }));
+}
+
+export async function chooseDraftImage(id: string, number: number): Promise<Draft> {
+  return toDraft(
+    await apiRequest<ServerDraft>(`/drafts/${id}/image`, { method: 'PUT', json: { number } }),
   );
 }
 

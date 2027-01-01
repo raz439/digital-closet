@@ -179,6 +179,9 @@ test('a photo becomes pieces to review, which are added or rejected', async ({ p
     values: { ...values, name: names[id] },
     warnings: [],
     image_url: null,
+    image_urls: [],
+    image_number: 0,
+    can_make_image: false,
     created_at: '2026-12-24T10:00:00Z',
   });
 
@@ -288,6 +291,95 @@ test('a photo becomes pieces to review, which are added or rejected', async ({ p
   await page.getByRole('button', { name: 'Add Piece' }).click();
   await page.getByRole('button', { name: 'Add one piece by hand' }).click();
   await expect(page.getByText('Upload your piece')).toBeVisible();
+});
+
+test('another image can be made of a piece, and the user chooses one', async ({ page }) => {
+  await page.route(
+    (url) => url.hostname !== '127.0.0.1',
+    (route) => route.abort(),
+  );
+  await page.route('**/api/v1/users/me', (route) =>
+    route.fulfill({
+      json: {
+        id: 'test-user',
+        email: 'test@example.com',
+        full_name: null,
+        wears: null,
+        is_superuser: false,
+      },
+    }),
+  );
+  for (const path of ['items', 'outfits', 'calendar', 'style-photos']) {
+    await page.route(`**/api/v1/${path}/**`, (route) =>
+      route.fulfill({ json: { data: [], count: 0 } }),
+    );
+  }
+  const images = ['first', 'second'].map(
+    (name) => `data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" id="${name}"/>`,
+  );
+  const draft = {
+    id: 'draft-1',
+    values: { name: 'Striped cardigan', category: 'knitwear', type: 'Cardigan' },
+    warnings: [],
+    image_url: images[0],
+    image_urls: images.slice(0, 1),
+    image_number: 0,
+    can_make_image: true,
+    created_at: '2026-12-24T10:00:00Z',
+  };
+  const choose = (number: number) =>
+    Object.assign(draft, { image_number: number, image_url: images[number] });
+  let asked = 0;
+  let finishImage = () => {};
+  const imageFinished = new Promise<void>((resolve) => (finishImage = resolve));
+  await page.route('**/api/v1/drafts/**', async (route) => {
+    const request = route.request();
+    if (request.url().endsWith('/images')) {
+      asked += 1;
+      if (asked === 1) {
+        const message = 'The image could not be made. Try again';
+        return route.fulfill({
+          status: 503,
+          json: { error: { code: 'error', message, fields: {} } },
+        });
+      }
+      await imageFinished;
+      Object.assign(draft, { image_urls: images, can_make_image: false });
+      choose(1);
+    } else if (request.method() === 'PUT') {
+      choose((request.postDataJSON() as { number: number }).number);
+    } else {
+      return route.fulfill({ json: { data: [draft], count: 1 } });
+    }
+    return route.fulfill({ json: draft });
+  });
+  await page.addInitScript(() => localStorage.setItem('armoire_access_token', 'test-token'));
+  await page.goto('/');
+
+  const review = page.getByRole('button', { name: 'A new piece is ready' });
+  await review.click();
+  const card = page.getByRole('article', { name: 'Striped cardigan' });
+  const make = card.getByRole('button', { name: 'Make another image' });
+  await make.click();
+  await expect(card.getByText('The image could not be made. Try again')).toBeVisible();
+
+  // Closing the window does not stop it, and the piece waits until the image is there.
+  await make.click();
+  await expect(card.getByText('Making another image')).toBeVisible();
+  await expect(card.getByText('The image could not be made')).toBeHidden();
+  await page.getByRole('button', { name: 'Close' }).click();
+  await review.click();
+  await expect(card.getByText('Making another image')).toBeVisible();
+  await expect(card.getByRole('button', { name: 'Add', exact: true })).toBeDisabled();
+  finishImage();
+  await expect(card.getByAltText('Striped cardigan')).toHaveAttribute('src', images[1]);
+  await expect(card.getByText('No more images for this piece')).toBeVisible();
+
+  const first = card.getByRole('button', { name: 'Image 1' });
+  await first.click();
+  await expect(first).toHaveAttribute('aria-pressed', 'true');
+  await expect(card.getByAltText('Striped cardigan')).toHaveAttribute('src', images[0]);
+  await expect(card.getByRole('button', { name: 'Add', exact: true })).toBeEnabled();
 });
 
 test('undo takes back changes in the look builder', async ({ page }) => {
@@ -619,6 +711,7 @@ test('an admin follows a photo through its steps', async ({ page }) => {
     started_at: new Date(Date.parse(photo.created_at) + start * 1000).toISOString(),
     seconds: 20,
     cost_usd: null,
+    another_image: false,
     ...values,
   });
   const steps = [
@@ -650,6 +743,10 @@ test('an admin follows a photo through its steps', async ({ page }) => {
       cost_usd: 0.036,
     }),
     step('read_details', 64, { input_urls: [picture('catalog')], error: 'TimeoutError: busy' }),
+    // The user asked for two more images the next day.
+    ...[86400, 86500].map((start) =>
+      step('make_catalog_image', start, { another_image: true, cost_usd: 0.036 }),
+    ),
   ];
   const fine = {
     ...photo,
@@ -748,7 +845,11 @@ test('an admin follows a photo through its steps', async ({ page }) => {
   await expect(page.getByText('The part of the photo that was sent')).toBeVisible();
   await expect(page.getByText('"red tee", in blue')).toBeVisible();
   await expect(page.getByText('"blue jeans", in blue')).toBeVisible();
-  await page.getByRole('button', { name: /Make the catalog image/ }).click();
+  await expect(page.getByText('Another image of garment 1: Red tee')).toHaveCount(2);
+  await page
+    .getByRole('button', { name: /Make the catalog image/ })
+    .first()
+    .click();
   await expect(page.getByText('Draw this shirt')).toBeVisible();
   await expect(page.getByText('The cut-out, from step 4')).toBeVisible();
 
@@ -763,7 +864,7 @@ test('an admin follows a photo through its steps', async ({ page }) => {
 
   // The address keeps the chosen step, and Back returns to the filtered list.
   await page.reload();
-  await expect(page.getByText('Step 5 of 6')).toBeVisible();
+  await expect(page.getByText('Step 5 of 8')).toBeVisible();
   await page.getByRole('button', { name: 'Next' }).click();
   await expect(page.getByText('TimeoutError: busy')).toBeVisible();
   await page.setViewportSize({ width: 320, height: 568 });

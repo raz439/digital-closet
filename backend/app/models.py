@@ -250,6 +250,7 @@ class DraftGarment(SQLModel, table=True):
             "cutout_path IS NULL OR cutout_path ~ '[^[:space:]]'",
             name="ck_draft_garment_cutout_path_nonblank",
         ),
+        CheckConstraint("image_number >= 0", name="ck_draft_garment_image_number"),
         Index("ix_draft_garment_upload_owner", "upload_id", "owner_id"),
         Index(
             "ix_draft_garment_owner_review_created_id",
@@ -273,7 +274,30 @@ class DraftGarment(SQLModel, table=True):
             JSONB(none_as_null=True), nullable=False, server_default=text("'{}'::jsonb")
         ),
     )
+    # The image the user sees, and the one an approved item gets.
     cutout_path: str | None = Field(
+        default=None, sa_column=Column(Text(), nullable=True)
+    )
+    # Every image made for this garment, oldest first. Empty for older drafts.
+    image_paths: list[str] = Field(
+        default_factory=list,
+        sa_column=Column(
+            ARRAY(Text()), nullable=False, server_default=text("'{}'::text[]")
+        ),
+    )
+    # Which of them cutout_path is, from 0. It stays when the cleanup forgets the files.
+    image_number: int = Field(
+        default=0, sa_column=Column(Integer(), nullable=False, server_default="0")
+    )
+    # What the images are made from: the garment as cut from the photo, its place there
+    # (left, top, right, bottom), and its type when other clothes mostly cover it.
+    garment_path: str | None = Field(
+        default=None, sa_column=Column(Text(), nullable=True)
+    )
+    garment_box: list[int] | None = Field(
+        default=None, sa_column=Column(ARRAY(Integer()), nullable=True)
+    )
+    garment_type: str | None = Field(
         default=None, sa_column=Column(Text(), nullable=True)
     )
     review_state: str = Field(
@@ -839,7 +863,15 @@ class DraftPublic(SQLModel):
     item_id: uuid.UUID | None
     # The draft's cutout, or the uploaded photo while there is none.
     image_url: str | None
+    # Every image made for the garment, oldest first, and which one is chosen.
+    image_urls: list[str]
+    image_number: int
+    can_make_image: bool
     created_at: datetime
+
+
+class DraftImageChoice(SQLModel):
+    number: int = Field(ge=0)
 
 
 class DraftsPublic(SQLModel):
@@ -955,6 +987,8 @@ class AdminUser(SQLModel):
 
 
 class AdminStep(SQLModel):
+    # The user asked for another image, after the photo was done.
+    another_image: bool
     attempt: int
     garment: int | None
     name: str

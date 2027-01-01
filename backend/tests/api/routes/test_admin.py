@@ -39,7 +39,7 @@ def photo(client: TestClient, db: Session) -> uuid.UUID:
     _, job_id = upload_photo(client, db)
     job = read_job(db, job_id)
     job.status, job.attempts = "ready_for_review", 2
-    job.started_at = job.finished_at = START
+    job.started_at, job.finished_at = START, START + timedelta(seconds=3605)
     catalog = "make_catalog_image"
     db.add_all(
         [

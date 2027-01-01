@@ -32,6 +32,8 @@ export interface AdminPhoto {
 }
 
 export interface AdminStep {
+  /** The user asked for another image, after the photo was done. */
+  another_image: boolean;
   attempt: number;
   garment: number | null;
   name: string;
