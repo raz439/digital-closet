@@ -21,6 +21,7 @@ import { EditItemModal } from './components/EditItemModal';
 import { ItemDetailsModal } from './components/ItemDetailsModal';
 import { OutfitReminder } from './components/OutfitReminder';
 import { TasteQuizModal } from './components/TasteQuizModal';
+import { StylistPage } from './components/StylistPage';
 import { StyleWithAIModal } from './components/StyleWithAIModal';
 import { SettingsPage } from './components/SettingsPage';
 import { WeatherCard } from './components/WeatherCard';
@@ -46,6 +47,7 @@ import {
 import { ApiError } from './lib/api';
 import { useAuth, useWears } from './lib/auth';
 import { categoryLabelFor } from './lib/wears';
+import type { Exchange } from './lib/stylist';
 import { clearHash, useHash } from './lib/useHash';
 import { usePhotoDrafts } from './lib/usePhotoDrafts';
 import { createWardrobeBackup } from './lib/wardrobeBackup';
@@ -132,6 +134,7 @@ export default function App() {
   );
   // Opens Looks on the My Style tab; null opens it on the saved looks.
   const [styleStart, setStyleStart] = useState<'style' | 'loved' | null>(null);
+  const [conversation, setConversation] = useState<Exchange[]>([]);
   const [todaySaved, setTodaySaved] = useState(false);
   const [showUpload, setShowUpload] = useState(false);
   const [showPhotoReview, setShowPhotoReview] = useState(false);
@@ -362,6 +365,31 @@ export default function App() {
     setOutfits((prev) => [newOutfit, ...prev]);
   };
 
+  /** Save a suggested look; its season comes from its pieces. */
+  const saveSuggestedLook = async (
+    outfitItems: ClothingItem[],
+    name: string,
+    layouts: Record<string, OutfitCanvasLayout>,
+  ) => {
+    const seasons = outfitItems.map(
+      (item) => (Array.isArray(item.season) ? item.season[0] : item.season) || 'all year',
+    );
+    const season = seasons.includes('all year') ? 'all year' : (seasons[0] as Season);
+    const itemIds = outfitItems.map((item) => item.id);
+    await handleSaveOutfit(name, 'casual', season, itemIds, layouts);
+  };
+
+  const editSuggestedLook = (
+    outfitItems: ClothingItem[],
+    layouts: Record<string, OutfitCanvasLayout>,
+  ) => {
+    setEditingOutfit(null);
+    setBuilderInitialItemId(null);
+    setBuilderInitialItemIds(outfitItems.map((item) => item.id));
+    setBuilderInitialLayouts(layouts);
+    setShowBuilder(true);
+  };
+
   const handleUpdateOutfit = async (
     outfitId: string,
     name: string,
@@ -575,7 +603,7 @@ export default function App() {
           {view === 'admin' && <AdminPage path={hash} />}
 
           {/* Page header */}
-          {view !== 'admin' && (
+          {view !== 'admin' && view !== 'stylist' && (
             <div className="mb-8">
               {view === 'closet' || showArchive ? (
                 <div className="flex items-end justify-between">
@@ -668,6 +696,19 @@ export default function App() {
             />
           )}
 
+          {view === 'stylist' && (
+            <StylistPage
+              items={activeItems}
+              loading={loadingItems}
+              outfits={outfits}
+              conversation={conversation}
+              onConversationChange={setConversation}
+              onSaveLook={saveSuggestedLook}
+              onDeleteLook={handleDeleteOutfit}
+              onEditLook={editSuggestedLook}
+            />
+          )}
+
           {/* Outfits view */}
           {view === 'outfits' && (
             <OutfitsPage
@@ -678,7 +719,6 @@ export default function App() {
               onTodaySaved={() => setTodaySaved(true)}
               outfits={outfits}
               allItems={items}
-              activeItems={activeItems}
               loading={loadingOutfits}
               onBuildOutfit={() => {
                 setEditingOutfit(null);
@@ -694,25 +734,19 @@ export default function App() {
                 setBuilderInitialLayouts({});
                 setShowBuilder(true);
               }}
-              onEditRecommendation={(outfitItems, layouts) => {
-                setEditingOutfit(null);
-                setBuilderInitialItemId(null);
-                setBuilderInitialItemIds(outfitItems.map((item) => item.id));
-                setBuilderInitialLayouts(layouts);
-                setShowBuilder(true);
-              }}
               onDeleteOutfit={handleDeleteOutfit}
-              onSaveOutfitFromItems={async (outfitItems, name, occasion, season, layouts) => {
-                const itemIds = outfitItems.map((i) => i.id);
-                await handleSaveOutfit(name, occasion as Occasion, season, itemIds, layouts);
-              }}
             />
           )}
         </main>
 
-        <PhotoStatus photoDrafts={photoDrafts} onOpen={openPhotoReview} />
+        <PhotoStatus
+          photoDrafts={photoDrafts}
+          onOpen={openPhotoReview}
+          raised={view === 'stylist' && conversation.length > 0}
+        />
         {/* In the same corner as the photos' status, so only one shows. */}
         {auth.status === 'signed-in' &&
+          view !== 'stylist' &&
           !auth.newAccount &&
           !todaySaved &&
           photoDrafts.photos.length + photoDrafts.drafts.length === 0 && (
@@ -787,29 +821,10 @@ export default function App() {
           onClose={() => setStyleWithAIItem(null)}
           onEditLook={(outfitItems, layouts) => {
             setStyleWithAIItem(null);
-            setEditingOutfit(null);
-            setBuilderInitialItemId(null);
-            setBuilderInitialItemIds(outfitItems.map((item) => item.id));
-            setBuilderInitialLayouts(layouts);
             setView('outfits');
-            setShowBuilder(true);
+            editSuggestedLook(outfitItems, layouts);
           }}
-          onSaveLook={async (outfitItems, name, layouts) => {
-            const seasons = outfitItems.map((item) => {
-              if (Array.isArray(item.season)) return item.season[0] || 'all year';
-              return item.season || 'all year';
-            });
-            const season: Season = seasons.includes('all year')
-              ? 'all year'
-              : (seasons[0] as Season) || 'all year';
-            await handleSaveOutfit(
-              name,
-              'casual',
-              season,
-              outfitItems.map((item) => item.id),
-              layouts,
-            );
-          }}
+          onSaveLook={saveSuggestedLook}
         />
       )}
 

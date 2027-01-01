@@ -4,10 +4,12 @@ import type { PhotoDrafts } from '../lib/usePhotoDrafts';
 interface PhotoStatusProps {
   photoDrafts: PhotoDrafts;
   onOpen: () => void;
+  /** Sit higher, above a message box at the bottom of the page. */
+  raised: boolean;
 }
 
 /** Says on every screen how the uploaded photos are doing, and opens the review window. */
-export function PhotoStatus({ photoDrafts: { photos, drafts }, onOpen }: PhotoStatusProps) {
+export function PhotoStatus({ photoDrafts: { photos, drafts }, onOpen, raised }: PhotoStatusProps) {
   const working = photos.filter((photo) => !photo.problem).length;
   const uploading = photos.filter((photo) => !photo.jobId && !photo.problem).length;
   const failed = photos.length - working;
@@ -35,7 +37,9 @@ export function PhotoStatus({ photoDrafts: { photos, drafts }, onOpen }: PhotoSt
     // Always on the page, so screen readers announce each change of the text.
     <div
       role="status"
-      className="fixed bottom-4 right-4 z-40 max-w-[calc(100vw-2rem)] sm:bottom-5 sm:right-5"
+      className={`fixed right-4 z-40 max-w-[calc(100vw-2rem)] sm:right-5 ${
+        raised ? 'bottom-24 sm:bottom-28' : 'bottom-4 sm:bottom-5'
+      }`}
     >
       {text && (
         <button

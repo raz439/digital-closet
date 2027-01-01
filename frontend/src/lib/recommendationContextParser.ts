@@ -1,7 +1,14 @@
 import { RecommendationContext } from './outfitRecommendations';
 import { STYLE_OPTIONS } from './wardrobe';
 
-const includesAny = (text: string, terms: string[]) => terms.some((term) => text.includes(term));
+/**
+ * Whether the lower-case text has one of the terms as a whole word, so "classic" is not a
+ * "class". A Hebrew word may start with letters such as "ל" and "ה" ("לעבודה").
+ */
+export const matchesAny = (text: string, terms: string[]): boolean =>
+  terms.some((term) =>
+    new RegExp(`(?:^|[^\\p{L}])[ולבהמשכ]{0,2}${term}s?(?!\\p{L})`, 'u').test(text),
+  );
 
 const OCCASION_RULES: Array<{ value: string; terms: string[] }> = [
   { value: 'date', terms: ['date', 'דייט'] },
@@ -43,24 +50,24 @@ export function parseRecommendationContext(input: string): RecommendationContext
   const text = input.trim().toLocaleLowerCase();
   if (!text) return {};
 
-  const occasion = OCCASION_RULES.find((rule) => includesAny(text, rule.terms))?.value;
+  const occasion = OCCASION_RULES.find((rule) => matchesAny(text, rule.terms))?.value;
   const temperatureMatch = text.match(
     /(-?\d{1,2}(?:[.,]\d+)?)\s*(?:°\s*c?|degrees?|celsius|מעלות)/i,
   );
   const temperatureC = temperatureMatch ? Number(temperatureMatch[1].replace(',', '.')) : undefined;
-  const season = SEASON_RULES.find((rule) => includesAny(text, rule.terms))?.value;
-  const desiredStyles = STYLE_RULES.filter((rule) => includesAny(text, rule.terms)).flatMap(
+  const season = SEASON_RULES.find((rule) => matchesAny(text, rule.terms))?.value;
+  const desiredStyles = STYLE_RULES.filter((rule) => matchesAny(text, rule.terms)).flatMap(
     (rule) => rule.styles,
   );
   if (occasion === 'beach') desiredStyles.push('beachy', 'casual');
 
-  const weatherIntent = includesAny(text, ['rain', 'rainy', 'גשם', 'גשום', 'גשומה'])
+  const weatherIntent = matchesAny(text, ['rain', 'rainy', 'גשם', 'גשום', 'גשומה'])
     ? 'rainy'
-    : includesAny(text, ['cold', 'קר', 'קרה'])
+    : matchesAny(text, ['cold', 'קר', 'קרה'])
       ? 'cold'
-      : includesAny(text, ['very hot', 'hot', 'חם', 'חמה'])
+      : matchesAny(text, ['very hot', 'hot', 'חם', 'חמה'])
         ? 'hot'
-        : includesAny(text, ['warm', 'חמים', 'חמימה'])
+        : matchesAny(text, ['warm', 'חמים', 'חמימה'])
           ? 'warm'
           : undefined;
 

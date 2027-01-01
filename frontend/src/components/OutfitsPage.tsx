@@ -8,19 +8,9 @@ import {
   Plus,
   Trash2,
   Layers,
-  Sparkles,
   X,
 } from 'lucide-react';
-import {
-  Outfit,
-  ClothingItem,
-  OutfitItem,
-  Season,
-  normalizeCategory,
-  Category,
-} from '../lib/wardrobe';
-import type { OutfitCanvasLayout } from '../lib/outfitLayout';
-import { OutfitRecommendations } from './OutfitRecommendations';
+import { Outfit, ClothingItem, OutfitItem, normalizeCategory, Category } from '../lib/wardrobe';
 import { MyStyleTab } from './MyStyleTab';
 import { LookbookComposition } from './LookbookComposition';
 import { hasWhiteColor } from '../lib/lookImageRendering';
@@ -39,26 +29,13 @@ interface OutfitsPageProps {
   onTodaySaved: () => void;
   outfits: Outfit[];
   allItems: ClothingItem[];
-  /** The items that are not archived; only these are suggested. */
-  activeItems: ClothingItem[];
   loading: boolean;
   onBuildOutfit: () => void;
   onDeleteOutfit: (id: string) => void;
   onEditOutfit: (outfit: Outfit) => void;
-  onEditRecommendation?: (
-    items: ClothingItem[],
-    layouts: Record<string, OutfitCanvasLayout>,
-  ) => void;
-  onSaveOutfitFromItems?: (
-    items: ClothingItem[],
-    name: string,
-    occasion: string,
-    season: Season,
-    layouts: Record<string, OutfitCanvasLayout>,
-  ) => Promise<void>;
 }
 
-type OutfitView = 'saved' | 'recommendations' | 'calendar' | 'style';
+type OutfitView = 'saved' | 'calendar' | 'style';
 type ResolvedLookPiece = {
   outfitItem: OutfitItem;
   imageUrl: string;
@@ -101,13 +78,10 @@ export function OutfitsPage({
   onTodaySaved,
   outfits,
   allItems,
-  activeItems,
   loading,
   onBuildOutfit,
   onDeleteOutfit,
   onEditOutfit,
-  onEditRecommendation,
-  onSaveOutfitFromItems,
 }: OutfitsPageProps) {
   const [view, setView] = useState<OutfitView>(startAt ? 'style' : 'saved');
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
@@ -247,23 +221,6 @@ export function OutfitsPage({
         .filter((outfit): outfit is Outfit => Boolean(outfit))
     : [];
 
-  const handleSaveFromRecommendations = async (
-    items: ClothingItem[],
-    name: string,
-    layouts: Record<string, OutfitCanvasLayout>,
-  ) => {
-    if (!onSaveOutfitFromItems) return;
-    // Determine season from items
-    const seasons = items.map((i) => {
-      if (Array.isArray(i.season)) return i.season[0] || 'all year';
-      return i.season || 'all year';
-    });
-    const season: Season = seasons.includes('all year')
-      ? 'all year'
-      : (seasons[0] as Season) || 'all year';
-    await onSaveOutfitFromItems(items, name, 'casual', season, layouts);
-  };
-
   if (loading) {
     return (
       <div className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 3xl:grid-cols-5">
@@ -293,17 +250,6 @@ export function OutfitsPage({
           <Layers className="h-3 w-3 max-sm:hidden" strokeWidth={1.5} />
           My Looks
           <span className="ml-1 text-stone-300">{outfits.length}</span>
-        </button>
-        <button
-          onClick={() => setView('recommendations')}
-          className={`flex items-center gap-1.5 whitespace-nowrap px-2.5 py-3 text-[10px] uppercase tracking-[0.1em] transition-colors sm:gap-2 sm:px-4 sm:tracking-[0.16em] ${
-            view === 'recommendations'
-              ? 'border-b-2 border-stone-700 text-stone-700'
-              : 'text-stone-400 hover:text-stone-600'
-          }`}
-        >
-          <Sparkles className="h-3 w-3 max-sm:hidden" strokeWidth={1.5} />
-          AI Ideas
         </button>
         <button
           onClick={() => setView('calendar')}
@@ -445,15 +391,6 @@ export function OutfitsPage({
             </>
           )}
         </>
-      )}
-
-      {/* AI recommendations view */}
-      {view === 'recommendations' && (
-        <OutfitRecommendations
-          items={activeItems}
-          onSaveOutfit={handleSaveFromRecommendations}
-          onEditOutfit={onEditRecommendation}
-        />
       )}
 
       {view === 'style' && (

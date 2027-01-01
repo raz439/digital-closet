@@ -579,7 +579,9 @@ const pairScores = (
   const scores: number[] = [];
   for (let left = 0; left < items.length; left += 1) {
     for (let right = left + 1; right < items.length; right += 1) {
-      const key = [items[left].id, items[right].id].sort().join('|');
+      const a = items[left].id;
+      const b = items[right].id;
+      const key = a < b ? `${a}|${b}` : `${b}|${a}`;
       if (!cache.has(key)) cache.set(key, compare(items[left], items[right]));
       const score = cache.get(key);
       if (score === undefined) continue;
@@ -965,8 +967,6 @@ const rankOptional = (
     .sort((a, b) => b.affinity - a.affinity || a.item.id.localeCompare(b.item.id));
 
 const diversitySelect = (ranked: RecommendedOutfit[], limit: number) => {
-  const selected: RecommendedOutfit[] = [];
-  const remaining = [...ranked];
   const weights = (outfit: RecommendedOutfit) =>
     new Map<string, number>([
       ...(outfit.top ? [[outfit.top.id, 3] as [string, number]] : []),
@@ -978,33 +978,40 @@ const diversitySelect = (ranked: RecommendedOutfit[], limit: number) => {
       ...(outfit.knitwearLayer ? [[outfit.knitwearLayer.id, 1] as [string, number]] : []),
       ...outfit.accessories.map((item) => [item.id, 0.25] as [string, number]),
     ]);
-  const similarity = (left: RecommendedOutfit, right: RecommendedOutfit) => {
-    const a = weights(left);
-    const b = weights(right);
-    const shared = [...a].reduce(
-      (sum, [id, weight]) => sum + (b.has(id) ? Math.min(weight, b.get(id)!) : 0),
-      0,
-    );
-    const smaller = Math.min(
-      [...a.values()].reduce((sum, value) => sum + value, 0),
-      [...b.values()].reduce((sum, value) => sum + value, 0),
-    );
+  const total = (weight: Map<string, number>) =>
+    [...weight.values()].reduce((sum, value) => sum + value, 0);
+  // A big closet has tens of thousands of candidates, so each one is weighed once and
+  // remembers its closest match among the selected looks.
+  const remaining = ranked.map((outfit) => {
+    const weight = weights(outfit);
+    return { outfit, weight, total: total(weight), overlap: 0 };
+  });
+  type Candidate = (typeof remaining)[number];
+  const similarity = (a: Candidate, b: Candidate) => {
+    let shared = 0;
+    for (const [id, weight] of a.weight) {
+      const other = b.weight.get(id);
+      if (other !== undefined) shared += Math.min(weight, other);
+    }
+    const smaller = Math.min(a.total, b.total);
     return smaller ? shared / smaller : 0;
   };
+  const selected: RecommendedOutfit[] = [];
   while (selected.length < limit && remaining.length) {
     let bestIndex = 0;
     let bestScore = Number.NEGATIVE_INFINITY;
     remaining.forEach((candidate, index) => {
-      const overlap = selected.length
-        ? Math.max(...selected.map((chosen) => similarity(candidate, chosen)))
-        : 0;
-      const adjusted = candidate.score - overlap * 22;
+      const adjusted = candidate.outfit.score - candidate.overlap * 22;
       if (adjusted > bestScore) {
         bestScore = adjusted;
         bestIndex = index;
       }
     });
-    selected.push(remaining.splice(bestIndex, 1)[0]);
+    const [chosen] = remaining.splice(bestIndex, 1);
+    selected.push(chosen.outfit);
+    for (const candidate of remaining) {
+      candidate.overlap = Math.max(candidate.overlap, similarity(candidate, chosen));
+    }
   }
   return selected;
 };
