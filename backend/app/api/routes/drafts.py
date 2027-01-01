@@ -1,16 +1,25 @@
-"""Draft garments found in uploaded photos. The user edits a draft, then
-approves it into the closet or rejects it. Each user sees only their own."""
+"""Draft garments found in uploaded photos. The user edits a draft or asks for another
+image of it, then approves it into the closet or rejects it. Each user sees only their
+own."""
 
+import logging
 import uuid
+from collections.abc import Generator
+from contextlib import contextmanager
 from typing import Any, Literal
 
 from fastapi import APIRouter, HTTPException
 from fastapi.exceptions import RequestValidationError
+from PIL import Image
 from pydantic import ValidationError
 from sqlmodel import col, func, select
 
+from app import trace
 from app.api.deps import CurrentUser, SessionDep
 from app.api.routes.items import check_taxonomy
+from app.api.routes.uploads import may_upload
+from app.core.db import engine
+from app.core.errors import FieldValidationError
 from app.core.media_links import signed_url
 from app.models import (
     ClothingItem,
@@ -18,15 +27,32 @@ from app.models import (
     ClothingItemPublic,
     ClothingItemUpdate,
     DraftGarment,
+    DraftImageChoice,
     DraftPublic,
     DraftsPublic,
+    ProcessingJob,
     UploadPhoto,
 )
-from app.storage import delete_file, media_path, save_file, save_preview
+from app.stages.catalog_image import make_catalog_image
+from app.stages.contract import Garment
+from app.stages.run import CATALOG_WARNING
+from app.storage import (
+    delete_file,
+    media_path,
+    save_cutout,
+    save_file,
+    save_preview,
+)
+from app.taxonomy import get_taxonomy
+from app.worker import StepRecorder, lock_key
 
 router = APIRouter(prefix="/drafts", tags=["drafts"])
 
+logger = logging.getLogger(__name__)
+
 ITEM_FIELDS = tuple(ClothingItemCreate.model_fields)
+# For one garment, with the first one: each image costs money.
+MAX_IMAGES = 5
 
 
 def draft_values(draft: DraftGarment) -> dict[str, Any]:
@@ -76,7 +102,18 @@ def build_public(
         model_version=draft.model_version,
         item_id=item_id,
         image_url=signed_url(image_path) if image_path else None,
+        image_urls=[signed_url(path) for path in draft.image_paths],
+        image_number=draft.image_number,
+        can_make_image=can_make_image(draft),
         created_at=draft.created_at,
+    )
+
+
+def can_make_image(draft: DraftGarment) -> bool:
+    return (
+        draft.review_state == "pending"
+        and draft.garment_path is not None
+        and len(draft.image_paths) < MAX_IMAGES
     )
 
 
@@ -253,4 +290,143 @@ def reject_draft(
         session.add(draft)
         session.commit()
         session.refresh(draft)
+    return to_public(session, draft)
+
+
+@contextmanager
+def one_image_at_a_time(draft_id: uuid.UUID) -> Generator[None]:
+    """Refuse a second image of the same draft while one is being made, so that a double
+    press or a second tab never pays twice. PostgreSQL drops the lock if we crash."""
+    key = lock_key(draft_id)
+    with engine.connect().execution_options(isolation_level="AUTOCOMMIT") as lock:
+        if not lock.scalar(select(func.pg_try_advisory_lock(key))):
+            raise HTTPException(
+                status_code=409, detail="Another image of this piece is being made"
+            )
+        try:
+            yield
+        finally:
+            lock.execute(select(func.pg_advisory_unlock(key)))
+
+
+def saved_garment(session: SessionDep, draft: DraftGarment) -> Garment:
+    """The garment as the pipeline found it, with the user's correction of its category
+    and type. The draft must have a garment_path."""
+    upload = session.exec(
+        select(UploadPhoto).where(
+            UploadPhoto.id == draft.upload_id, UploadPhoto.owner_id == draft.owner_id
+        )
+    ).one()
+    with Image.open(media_path(draft.garment_path or "")) as image:
+        image.load()
+    with Image.open(media_path(upload.original_file_path)) as original:
+        original.load()
+    # Edits are checked only on approve, so these may not fit the taxonomy.
+    categories = get_taxonomy().categories
+    category = str(draft_values(draft).get("category"))
+    if category not in categories:
+        category = draft.predicted["category"]
+    box = None
+    if draft.garment_box is not None:
+        left, top, right, bottom = draft.garment_box
+        box = (left, top, right, bottom)
+    garment_type = None
+    if draft.garment_type is not None:
+        types = categories[category].types
+        wanted = (draft.edited_values.get("type"), draft.garment_type)
+        garment_type = next((t for t in wanted if t in types), None)
+    return Garment(
+        image=image,
+        category=category,
+        model_version=draft.model_version,
+        original=original,
+        box=box,
+        type=garment_type,
+    )
+
+
+def step_recorder(session: SessionDep, draft: DraftGarment) -> tuple[StepRecorder, int]:
+    """Saves the steps for the admin panel, next to the photo's other steps, and the
+    garment's number in the photo: the worker makes the drafts in the garments' order."""
+    attempts = session.exec(
+        select(ProcessingJob.attempts).where(ProcessingJob.upload_id == draft.upload_id)
+    ).one()
+    ids = session.exec(
+        select(DraftGarment.id)
+        .where(DraftGarment.upload_id == draft.upload_id)
+        .order_by(col(DraftGarment.created_at), col(DraftGarment.id))
+    ).all()
+    return StepRecorder(draft.upload_id, attempts), ids.index(draft.id)
+
+
+@router.post("/{draft_id}/images", response_model=DraftPublic)
+def make_another_image(
+    session: SessionDep, current_user: CurrentUser, draft_id: uuid.UUID
+) -> Any:
+    """Make another catalog image of the garment and choose it. The model draws a
+    different one each time. The earlier images stay, because the new one can be worse,
+    and so do the details. The user waits about half a minute for the answer."""
+    if not may_upload(current_user.email):
+        raise HTTPException(
+            status_code=403, detail="Making images is not open to all accounts yet"
+        )
+    get_draft_or_404(session, current_user, draft_id)
+    with one_image_at_a_time(draft_id):
+        # Read inside the lock: another request may have just added an image.
+        session.expire_all()
+        draft = get_draft_or_404(session, current_user, draft_id)
+        require_pending(draft)
+        if not can_make_image(draft):
+            raise HTTPException(
+                status_code=409, detail="No more images can be made of this piece"
+            )
+        garment = saved_garment(session, draft)
+        recorder, number = step_recorder(session, draft)
+        session.commit()  # No open transaction while the model works.
+        try:
+            with trace.recording(recorder), trace.garment(number):
+                catalog = make_catalog_image(garment)
+        except Exception:
+            logger.exception("another image of draft %s could not be made", draft_id)
+            raise HTTPException(
+                status_code=503, detail="The image could not be made. Try again"
+            )
+        path = save_cutout(catalog.image)
+        try:
+            draft = get_draft_or_404(session, current_user, draft_id, lock=True)
+            require_pending(draft)  # Approved meanwhile, such as in another tab.
+            draft.image_paths = [*draft.image_paths, path]
+            draft.image_number = len(draft.image_paths) - 1
+            draft.cutout_path = path
+            warnings = draft.predicted.get("warnings") or []
+            draft.predicted = draft.predicted | {
+                "warnings": [w for w in warnings if w != CATALOG_WARNING]
+            }
+            session.add(draft)
+            session.commit()
+        except Exception:
+            session.rollback()
+            delete_file(path)
+            raise
+    session.refresh(draft)
+    return to_public(session, draft)
+
+
+@router.put("/{draft_id}/image", response_model=DraftPublic)
+def choose_image(
+    session: SessionDep,
+    current_user: CurrentUser,
+    draft_id: uuid.UUID,
+    choice: DraftImageChoice,
+) -> Any:
+    """Choose which of the images made for the garment goes into the closet."""
+    draft = get_draft_or_404(session, current_user, draft_id, lock=True)
+    require_pending(draft)
+    if choice.number >= len(draft.image_paths):
+        raise FieldValidationError({"number": "There is no image with this number"})
+    draft.image_number = choice.number
+    draft.cutout_path = draft.image_paths[choice.number]
+    session.add(draft)
+    session.commit()
+    session.refresh(draft)
     return to_public(session, draft)

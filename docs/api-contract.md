@@ -116,6 +116,8 @@ is empty when the pipeline found no garment in the photo, or only ones too small
 | `GET /drafts/?upload_id=&review_state=` | `{"data": [draft, ...], "count": n}`, oldest first; both filters are optional |
 | `GET /drafts/{id}` | One draft |
 | `PATCH /drafts/{id}` | Save edits; the body has the fields of `PATCH /items/{id}` |
+| `POST /drafts/{id}/images` | Make another image of the garment and choose it; answers the draft after about 20 seconds. It costs money, so `403` for a user who may not upload photos |
+| `PUT /drafts/{id}/image` | Choose one of the images, with `{"number": 0}`; answers the draft |
 | `POST /drafts/{id}/approve` | Adds the draft to the closet and answers the new item |
 | `POST /drafts/{id}/reject` | Marks the draft rejected; it never becomes an item |
 
@@ -130,7 +132,10 @@ is empty when the pipeline found no garment in the photo, or only ones too small
   "warnings": ["..."],
   "model_version": "fake-1",
   "item_id": null,
-  "image_url": "/api/v1/media/originals/...?expires=...&sig=...",
+  "image_url": "/api/v1/media/cutouts/...?expires=...&sig=...",
+  "image_urls": ["/api/v1/media/cutouts/...?expires=...&sig=..."],
+  "image_number": 0,
+  "can_make_image": true,
   "created_at": "2026-12-17T10:00:00Z"
 }
 ```
@@ -142,6 +147,12 @@ answers `422` with `fields` when something is wrong. `review_state` is `pending`
 answers the same item again, and `item_id` points to it. Editing, approving or
 rejecting a draft that is no longer pending answers `409` (`conflict`), except
 rejecting a rejected draft, which answers it again.
+
+`image_urls` has every image made for the garment, oldest first, and `image_number` is the
+chosen one, which approving puts in the closet. `can_make_image` is `false` after 5 images,
+after the review, and for a draft without a saved cut-out, such as one from before January
+2027. `POST /drafts/{id}/images` then answers `409`, and also while another image of the
+draft is being made. When the image model fails it answers `503` and nothing changes.
 
 ## Saved looks
 
@@ -261,7 +272,9 @@ the last attempt), `interrupted` (the attempts that ended early although no step
 such as `[1]`, because the worker stopped), `ai_calls`, `seconds` and `cost_usd`. The last
 three are `null` when no step was recorded. A step has `attempt`, `garment` (from 0, `null` for the whole
 photo), `name`, `model` (`null` for our own code), `prompt`, `answer`, `input_urls`,
-`output_urls`, `error`, `started_at`, `seconds` and `cost_usd`. After 30 days a step
+`output_urls`, `error`, `started_at`, `seconds`, `cost_usd` and `another_image`, which is
+`true` when the user asked for one more image after the photo was done. Such steps count in
+`ai_calls` and `cost_usd`, but not in `seconds` and `failed_steps`. After 30 days a step
 keeps only its times, cost and error. Deleting an account removes its photos from the
 totals too.
 
@@ -290,9 +303,9 @@ JSON is reported as `body`.
 | 401 | `unauthorized` | No login token |
 | 403 | `forbidden` | Invalid token, or not allowed |
 | 404 | `not_found` | Not found, or belongs to another user |
-| 409 | `conflict` | Changing your email to one already in use, reviewing a draft that is no longer pending, or planning a look twice on one day |
+| 409 | `conflict` | Changing your email to one already in use, reviewing a draft that is no longer pending, asking for another image of a draft that cannot have one, or planning a look twice on one day |
 | 413 | `too_large` | An uploaded photo over 15 MB |
 | 422 | `validation_error` | Invalid fields; see `fields` |
-| 503 | `error` | `POST /item-suggestions/` when the model is turned off or does not answer |
+| 503 | `error` | `POST /item-suggestions/` when the model is turned off or does not answer, and `POST /drafts/{id}/images` when the image model fails |
 
 Show `message` to the user when there is no better text for the `code`.

@@ -6,7 +6,7 @@ from collections.abc import Sequence
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException
-from sqlmodel import Session, col, func, select, true
+from sqlmodel import Session, col, func, or_, select, true
 
 from app.api.deps import SessionDep, get_current_active_superuser
 from app.core.media_links import signed_url
@@ -45,17 +45,27 @@ def user_name(user: User) -> str:
     return user.full_name or user.email
 
 
-def garment_images(steps: Sequence[PipelineStep]) -> list[str]:
-    """The picture of each garment in the last attempt: its catalog image, or else
-    its cut-out, which is what the user gets then."""
-    images: list[str] = []
+def garment_images(steps: Sequence[PipelineStep]) -> list[list[str]]:
+    """The pictures of each garment in the last attempt, oldest first, like the draft's
+    own images: its catalog image, or else its cut-out, which is what the user gets then,
+    and the other images that the user asked for."""
+    cutouts: list[str] = []
+    made: dict[int, list[PipelineStep]] = defaultdict(list)
     for step in steps:
         if step.name in CUT_OUT_STEPS:
-            images = list(step.output_images)
-        elif step.name == "make_catalog_image" and step.output_images:
-            if step.garment is not None and step.garment < len(images):
-                images[step.garment] = step.output_images[0]
-    return images
+            cutouts = step.output_images
+        elif step.name == "make_catalog_image" and step.garment is not None:
+            made[step.garment].append(step)
+    return [
+        ([] if made[number] and made[number][0].output_images else [cutout])
+        + [path for step in made[number] for path in step.output_images]
+        for number, cutout in enumerate(cutouts)
+    ]
+
+
+def asked_later(step: PipelineStep, job: ProcessingJob) -> bool:
+    """Whether the step made another image for the user, after the photo was done."""
+    return job.finished_at is not None and step.started_at > job.finished_at
 
 
 def interrupted_tries(job: ProcessingJob, steps: Sequence[PipelineStep]) -> list[int]:
@@ -124,15 +134,22 @@ def photo_summary(
     drafts: Sequence[DraftGarment],
 ) -> AdminPhoto:
     last = [step for step in steps if step.attempt == job.attempts]
-    images: list[str | None] = [*garment_images(last)]
-    if len(images) != len(drafts):
+    choices = garment_images(last)
+    if len(choices) == len(drafts):
+        images: list[str | None] = [
+            paths[min(draft.image_number, len(paths) - 1)]
+            for paths, draft in zip(choices, drafts, strict=True)
+        ]
+    else:
         images = [draft.cutout_path for draft in drafts]
     # The first step always gets the whole photo, and keeps a small copy of it.
     first = steps[0].input_images if steps else []
     photo = first[0] if first else upload.original_file_path
     seconds = None
-    if steps:
-        end = max(s.started_at.timestamp() + s.seconds for s in steps)
+    # Another image does not change how long the photo took or how it ended.
+    processing = [step for step in steps if not asked_later(step, job)]
+    if processing:
+        end = max(s.started_at.timestamp() + s.seconds for s in processing)
         seconds = end - steps[0].started_at.timestamp()
     return AdminPhoto(
         id=upload.id,
@@ -154,7 +171,9 @@ def photo_summary(
             )
             for draft, image in zip(drafts, images, strict=True)
         ],
-        failed_steps=[step.name for step in last if step.error],
+        failed_steps=[
+            step.name for step in last if step.error and not asked_later(step, job)
+        ],
         interrupted=interrupted_tries(job, steps),
         ai_calls=sum(s.model is not None for s in steps) if steps else None,
         seconds=seconds,
@@ -199,12 +218,16 @@ def read_photo(session: SessionDep, upload_id: uuid.UUID) -> Any:
     if upload is None:
         raise HTTPException(status_code=404, detail="Photo not found")
     [(photo, steps)] = read_photos(session, [upload])
+    job = session.exec(
+        select(ProcessingJob).where(ProcessingJob.upload_id == upload_id)
+    ).one()
     return AdminPhotoDetail(
         **photo.model_dump(),
         steps=[
             AdminStep.model_validate(
                 step,
                 update={
+                    "another_image": asked_later(step, job),
                     "input_urls": [signed_url(path) for path in step.input_images],
                     "output_urls": [signed_url(path) for path in step.output_images],
                 },
@@ -238,7 +261,17 @@ def read_totals(session: SessionDep, owner_id: uuid.UUID | None = None) -> Any:
     start = func.extract("epoch", col(PipelineStep.started_at))
     photo_seconds = session.exec(
         select(func.max(start + seconds) - func.min(start))
-        .where(chosen)
+        .join(
+            ProcessingJob, col(ProcessingJob.upload_id) == col(PipelineStep.upload_id)
+        )
+        .where(
+            chosen,
+            # Without the images that users asked for later.
+            or_(
+                col(ProcessingJob.finished_at).is_(None),
+                col(PipelineStep.started_at) <= col(ProcessingJob.finished_at),
+            ),
+        )
         .group_by(col(PipelineStep.upload_id))
     ).all()
     day = func.date(func.timezone(TIMEZONE, PipelineStep.started_at))

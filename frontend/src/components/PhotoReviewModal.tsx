@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { AlertCircle, Check, ImagePlus, Loader2, Pencil, X } from 'lucide-react';
 import type { Draft } from '../lib/draftsApi';
-import type { PhotoDrafts } from '../lib/usePhotoDrafts';
+import type { ImageInProgress, PhotoDrafts } from '../lib/usePhotoDrafts';
 import { COLOR_OPTIONS } from '../lib/wardrobe';
 import { EditItemModal } from './EditItemModal';
 import { useWears } from '../lib/auth';
@@ -19,11 +19,13 @@ interface PhotoReviewModalProps {
 
 /** Upload photos to the pipeline, then review the pieces it found in them. */
 export function PhotoReviewModal({ photoDrafts, onClose, onAddByHand }: PhotoReviewModalProps) {
-  const { photos, drafts, error, upload, dismissPhoto, approve, reject, saveEdits } = photoDrafts;
+  const { photos, drafts, newImages, error, upload, dismissPhoto, approve, reject, saveEdits } =
+    photoDrafts;
   const [editing, setEditing] = useState<Draft | null>(null);
   const [addingAll, setAddingAll] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const complete = drafts.filter((draft) => draft.item.sub_category);
+  const isMakingImage = ({ id }: Draft) => newImages[id] && !newImages[id].problem;
+  const complete = drafts.filter((draft) => draft.item.sub_category && !isMakingImage(draft));
 
   // Closes the window, because the photos are processed in the background and
   // PhotoStatus shows how they are doing.
@@ -174,8 +176,11 @@ export function PhotoReviewModal({ photoDrafts, onClose, onAddByHand }: PhotoRev
                     <DraftCard
                       key={draft.id}
                       draft={draft}
+                      newImage={newImages[draft.id]}
                       disabled={addingAll}
                       onEdit={() => setEditing(draft)}
+                      onMakeImage={() => void photoDrafts.makeImage(draft.id)}
+                      onChooseImage={(number) => photoDrafts.chooseImage(draft.id, number)}
                       onApprove={() => approve([draft.id])}
                       onReject={() => reject(draft.id)}
                     />
@@ -201,17 +206,23 @@ export function PhotoReviewModal({ photoDrafts, onClose, onAddByHand }: PhotoRev
 
 interface DraftCardProps {
   draft: Draft;
+  /** Another image that is being made, or that could not be. */
+  newImage?: ImageInProgress;
   disabled: boolean;
   onEdit: () => void;
+  onMakeImage: () => void;
+  onChooseImage: (number: number) => Promise<void>;
   onApprove: () => Promise<void>;
   onReject: () => Promise<void>;
 }
 
-function DraftCard({ draft: { item, warnings }, disabled, ...actions }: DraftCardProps) {
+function DraftCard({ draft, newImage, disabled, ...actions }: DraftCardProps) {
+  const { item, warnings, images, imageNumber, canMakeImage } = draft;
   const wears = useWears();
   const [busy, setBusy] = useState(false);
   const [confirmingReject, setConfirmingReject] = useState(false);
-  const blocked = busy || disabled;
+  const makingImage = newImage !== undefined && !newImage.problem;
+  const blocked = busy || disabled || makingImage;
 
   const run = async (action: () => Promise<void>) => {
     setBusy(true);
@@ -221,11 +232,63 @@ function DraftCard({ draft: { item, warnings }, disabled, ...actions }: DraftCar
 
   return (
     <article className="flex flex-col border border-stone-100" aria-label={item.name}>
-      <div className="aspect-[3/4] bg-stone-50/50">
+      <div className="relative aspect-[3/4] bg-stone-50/50">
         {item.image_url && (
           <img src={item.image_url} alt={item.name} className="h-full w-full object-contain" />
         )}
+        <div role="status">
+          {makingImage && (
+            <p className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-white/80 px-6 text-center text-[12px] text-stone-600">
+              <Loader2 className="h-4 w-4 animate-spin" strokeWidth={1.5} />
+              Making another image. This takes about half a minute
+            </p>
+          )}
+        </div>
       </div>
+      {(canMakeImage || images.length > 1) && (
+        <div className="flex flex-col items-start gap-2 px-3 pt-3">
+          {images.length > 1 && (
+            <div role="group" aria-label="Choose an image" className="flex flex-wrap gap-1.5">
+              {images.map((url, number) => (
+                <button
+                  key={url}
+                  type="button"
+                  aria-label={`Image ${number + 1}`}
+                  aria-pressed={number === imageNumber}
+                  onClick={() =>
+                    number !== imageNumber && void run(() => actions.onChooseImage(number))
+                  }
+                  disabled={blocked}
+                  className={`h-11 w-[33px] border bg-stone-50/50 transition-colors ${
+                    number === imageNumber
+                      ? 'border-stone-700'
+                      : 'border-stone-200 hover:border-stone-400'
+                  }`}
+                >
+                  <img src={url} alt="" className="h-full w-full object-contain" />
+                </button>
+              ))}
+            </div>
+          )}
+          {canMakeImage ? (
+            <button
+              type="button"
+              onClick={actions.onMakeImage}
+              disabled={blocked}
+              className="text-[12px] text-stone-500 underline underline-offset-2 transition-colors hover:text-stone-800 disabled:opacity-50"
+            >
+              Make another image
+            </button>
+          ) : (
+            <p className="text-[12px] text-stone-500">No more images for this piece</p>
+          )}
+          {newImage?.problem && (
+            <p role="alert" className="text-[12px] leading-snug text-rose-600">
+              {newImage.problem}
+            </p>
+          )}
+        </div>
+      )}
       <div className="flex flex-1 flex-col gap-2 p-3">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
@@ -238,7 +301,7 @@ function DraftCard({ draft: { item, warnings }, disabled, ...actions }: DraftCar
           <button
             type="button"
             onClick={actions.onEdit}
-            disabled={blocked}
+            disabled={busy || disabled}
             aria-label={`Edit ${item.name}`}
             className="p-1 text-stone-400 transition-colors hover:text-stone-700 disabled:opacity-50"
           >

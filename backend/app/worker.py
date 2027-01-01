@@ -24,6 +24,7 @@ from app.models import (
     get_datetime_utc,
 )
 from app.pipeline import process_photo
+from app.stages.contract import DraftResult
 from app.storage import media_path, save_cutout, save_step_image
 
 logger = logging.getLogger(__name__)
@@ -164,6 +165,17 @@ class StepRecorder:
         return path
 
 
+def save_images(result: DraftResult) -> tuple[str | None, str | None]:
+    """Save the draft's image and the cut-out it was made from. They are one file when
+    the catalog image failed."""
+    image_path = save_cutout(result.image) if result.image else None
+    if result.garment is None:
+        return image_path, None
+    if result.garment.image is result.image:
+        return image_path, image_path
+    return image_path, save_cutout(result.garment.image)
+
+
 def run_job(session: Session, job: ProcessingJob) -> None:
     """Run the pipeline outside any transaction, then save all drafts and the
     job's new status together."""
@@ -180,7 +192,7 @@ def run_job(session: Session, job: ProcessingJob) -> None:
         with trace.recording(recorder):
             results = process_photo(photo)
         # If the job fails after this, the nightly cleanup deletes the files.
-        cutouts = [save_cutout(r.image) if r.image else None for r in results]
+        files = [save_images(result) for result in results]
     except Exception:
         logger.exception("job %s failed on attempt %s", job_id, job.attempts)
         session.rollback()
@@ -189,14 +201,19 @@ def run_job(session: Session, job: ProcessingJob) -> None:
         session.add(job)
         session.commit()
         return
-    for result, cutout_path in zip(results, cutouts, strict=True):
+    for result, (image_path, garment_path) in zip(results, files, strict=True):
+        garment = result.garment
         session.add(
             DraftGarment(
                 upload_id=job.upload_id,
                 owner_id=job.owner_id,
                 predicted=result.predicted | {"warnings": result.warnings},
                 model_version=result.model_version,
-                cutout_path=cutout_path,
+                cutout_path=image_path,
+                image_paths=[image_path] if image_path else [],
+                garment_path=garment_path,
+                garment_box=list(garment.box) if garment and garment.box else None,
+                garment_type=garment.type if garment else None,
             )
         )
     job.status = "ready_for_review"
