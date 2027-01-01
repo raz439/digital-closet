@@ -350,15 +350,15 @@ def test_all_garments_of_an_outfit_are_asked_for_in_one_call(service):
     asked = []
     areas = {"person": (0.2, 0.05, 0.8, 0.95), "white t-shirt": (0.3, 0.1, 0.7, 0.45), "blue jeans": (0.3, 0.5, 0.7, 0.9)}
     jeans = dict(SHIRT, category="bottoms", sub_category="Jeans", colors=["blue"], sam_prompt="blue jeans", boxes=[[300, 500, 700, 900]])
-    belt = dict(SHIRT, category="accessories", sub_category="Belt", colors=[], sam_prompt="thin belt", boxes=[[300, 440, 700, 500]])
-    body = service(outfit_sam(asked, areas), good_ollama([SHIRT, jeans, belt])).json()
+    shoes = dict(SHIRT, category="shoes", sub_category="Flip Flops", colors=[], sam_prompt="flip flops", boxes=[[300, 900, 700, 950]])
+    body = service(outfit_sam(asked, areas), good_ollama([SHIRT, jeans, shoes])).json()
     assert [i["category"] for i in body["items"]] == ["Tops", "Bottoms"]
-    names = ["white t-shirt", "blue jeans", "thin belt"]
+    names = ["white t-shirt", "blue jeans", "flip flops"]
     assert [n for n, _ in asked[:2]] == [["person"], names]
     assert not any(set(n) & {"white t-shirt", "blue jeans"} and size == asked[1][1] for n, size in asked[2:])
     [call] = [c for c in body["calls"] if c["name"] == "find_listed_garments"]
     assert call["prompt"].split("\n") == names
-    assert json.loads(call["answer"]) == {"found": 2, "scores": {"white t-shirt": [0.9], "blue jeans": [0.9], "thin belt": []}}
+    assert json.loads(call["answer"]) == {"found": 2, "scores": {"white t-shirt": [0.9], "blue jeans": [0.9], "flip flops": []}}
     # Each picture marks only its own garment.
     shirt, trousers = (picture[:, :, 2] - picture[:, :, 0] > 60 for picture in pictures(call))
     assert shirt.any() and trousers.any() and not (shirt & trousers).any()
@@ -367,14 +367,16 @@ def test_all_garments_of_an_outfit_are_asked_for_in_one_call(service):
 EARRING = dict(SHIRT, category="accessories", sub_category="Jewelry", colors=["silver"], sam_prompt="silver earring", boxes=[[450, 80, 470, 110]])
 
 
-def test_jewelry_and_watches_are_left_out_of_an_outfit(service):
+def test_accessories_are_left_out_of_an_outfit(service):
     asked = []
     areas = {"person": (0.2, 0.05, 0.8, 0.95), "white t-shirt": (0.3, 0.1, 0.7, 0.45), "silver earring": (0.45, 0.08, 0.47, 0.11)}
-    watch = dict(EARRING, sub_category="Watch", sam_prompt="leather watch")
-    body = service(outfit_sam(asked, areas), good_ollama([SHIRT, EARRING, watch])).json()
+    belt = dict(EARRING, sub_category="Belt", sam_prompt="black belt")
+    bag = dict(EARRING, category="bags", sub_category="Handbag / Shoulder Bag", sam_prompt="black crossbody bag strap")
+    body = service(outfit_sam(asked, areas), good_ollama([SHIRT, EARRING, belt, bag])).json()
     assert [i["category"] for i in body["items"]] == ["Tops"]
-    assert [x["name"] for x in body["left_out"]] == ["silver earring", "leather watch"]
-    assert not any({"silver earring", "leather watch"} & set(names) for names, _ in asked)  # No call is spent on them.
+    left_out = [x["name"] for x in body["left_out"]]
+    assert left_out == ["silver earring", "black belt", "black crossbody bag strap"]
+    assert not any(set(left_out) & set(names) for names, _ in asked)  # No call is spent on them.
 
 
 @pytest.mark.parametrize("worn", [True, False])

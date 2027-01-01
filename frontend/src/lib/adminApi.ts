@@ -135,7 +135,7 @@ const STEP_KINDS: Record<string, StepKind> = {
   check_accessories: {
     ...UNIVERSITY,
     label: 'Bag or sunglasses?',
-    note: 'A second question, asked when the list has no bag or no sunglasses. SAM searches for one only after a clear yes.',
+    note: 'A second question, asked when the list has no sunglasses, or no bag in a photo of accessories only. SAM searches for one only after a clear yes.',
   },
   check_type: {
     ...UNIVERSITY,

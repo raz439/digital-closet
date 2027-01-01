@@ -6,6 +6,8 @@ from collections import Counter
 
 import numpy as np
 
+from .rules import is_accessory
+
 taxonomy = {"accessories":["Belt","Scarf","Hat","Sunglasses","Jewelry","Watch","Tie / Bow Tie","Hair Accessories","Gloves & Socks","Other"],"bags":["Handbag / Shoulder Bag","Clutch","Backpack","Other"],"bottoms":["Jeans","Pants","Sweatpants","Leggings","Skirt","Other"],"dresses":["Dress","Jumpsuit","Other"],"jackets-coats":["Blazer","Coat","Jacket","Other"],"knitwear":["Sweater","Sweatshirt","Hoodie","Cardigan","Knit Vest","Other"],"shoes":["Sneakers","Sandals","Heels","Ballet Flats","Boots","Loafers","Flip Flops","Mules","Other"],"tops":["T-Shirt","Tank Top","Button-Up Shirt","Long Sleeve Top","Bodysuit","Strapless","Other"]}
 colors = ["white","beige","brown","black","gray","blue","green","yellow","orange","red","pink","purple","burgundy","gold","silver"]
 
@@ -122,12 +124,12 @@ def parse_accessories(text):
     return result
 
 def missing_accessories(inventory, image_type):
-    """Accessories that Qwen did not list for an outfit."""
+    """Accessories that Qwen did not list for an outfit. Next to clothes or shoes a bag is left out anyway."""
     if image_type!="outfit":
         return []
     items=inventory["items"]
     text=" ".join(f'{x["prompt"]} {x["taxonomy"].get("sub_category") or ""}'.casefold() for x in items)
-    has_bag=any(x["taxonomy"].get("category")=="bags" for x in items) or re.search(r"\b(bag|handbag|purse|clutch|backpack|tote)\b",text)
+    has_bag=not all(map(is_accessory,items)) or any(x["taxonomy"].get("category")=="bags" for x in items) or re.search(r"\b(bag|handbag|purse|clutch|backpack|tote)\b",text)
     has_glasses=re.search(r"\b(sunglasses|glasses|eyewear)\b",text)
     return [name for name,found in (("bag",has_bag),("sunglasses",has_glasses)) if not found]
 

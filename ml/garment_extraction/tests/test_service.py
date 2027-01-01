@@ -18,6 +18,7 @@ MASKS = {
     "white t-shirt": (slice(60, 180), slice(90, 210)),
     "blue jeans": (slice(185, 350), slice(95, 205)),
     "handbag": (slice(200, 260), slice(200, 250)),
+    "black boots": (slice(360, 385), slice(100, 200)),
 }
 
 
@@ -56,6 +57,8 @@ def garment(category, sub_category, color, name, box):
 
 SHIRT = garment("tops", "T-Shirt", "white", "white t-shirt", [90, 60, 210, 180])
 JEANS = garment("bottoms", "Jeans", "blue", "blue jeans", [95, 185, 205, 350])
+BOOTS = garment("shoes", "Boots", "black", "black boots", [100, 360, 200, 385])
+BAG = garment("bags", "Handbag / Shoulder Bag", "black", "handbag", [200, 200, 250, 260])
 
 
 @pytest.fixture
@@ -91,20 +94,35 @@ def test_outfit(client, monkeypatch):
     assert response.status_code == 200
     body = response.json()
     assert set(body) == {"model_version", "items", "left_out", "calls"} and body["model_version"] == "garment-extraction-1"
-    assert [(i["category"], i["colors"]) for i in body["items"]] == [("Tops", ["white"]), ("Bottoms", ["blue"]), ("Bags", [])]
+    assert [(i["category"], i["colors"]) for i in body["items"]] == [("Tops", ["white"]), ("Bottoms", ["blue"])]
     assert all(set(i) == {"category", "type", "colors", "confidence", "cutout", "box"} for i in body["items"])
-    assert [i["type"] for i in body["items"]] == [None, None, None]  # Nothing is covered.
+    assert [i["type"] for i in body["items"]] == [None, None]  # Nothing is covered.
     assert prompts == ["outfit"]
     image = Image.open(io.BytesIO(base64.b64decode(body["items"][0]["cutout"])))
     assert image.format == "PNG" and image.mode == "RGBA" and image.size == (120, 120)
+
+
+def test_a_bag_is_left_out_of_an_outfit(client, monkeypatch):
+    answer(monkeypatch, "outfit", [BAG, BOOTS], bag=True)
+    body = send(client).json()
+    assert [i["category"] for i in body["items"]] == ["Shoes"]
+    assert body["left_out"] == [{"name": "handbag", "reason": "bags, belts, jewelry and other small accessories are left out of a full look"}]
+
+
+@pytest.mark.parametrize("listed", [[BAG], []])
+def test_a_bag_that_the_photo_is_about_stays(client, monkeypatch, listed):
+    """Also when the model did not list it, and only the second question finds it."""
+    answer(monkeypatch, "outfit", listed, bag=True)
+    body = send(client).json()
+    assert [i["category"] for i in body["items"]] == ["Bags"] and body["left_out"] == []
 
 
 def test_only_clothes_that_are_mostly_covered_have_a_type(client, monkeypatch):
     strip = (slice(60, 180), slice(130, 150))  # 5% of the person: under an open jacket, for example.
     monkeypatch.setitem(MASKS, "white t-shirt", strip)
     shirt = dict(SHIRT, boxes=[[130, 60, 150, 180]])
-    answer(monkeypatch, "outfit", [shirt, JEANS], bag=True)
-    # The bag is small too, but bags are small even when all of them shows.
+    answer(monkeypatch, "outfit", [shirt, JEANS, BOOTS])
+    # The boots are small too, but shoes are small even when all of them shows.
     assert [i["type"] for i in send(client).json()["items"]] == ["T-Shirt", None, None]
     answer(monkeypatch, "outfit", [dict(shirt, sub_category="Other"), JEANS])
     assert [i["type"] for i in send(client).json()["items"]] == [None, None]
