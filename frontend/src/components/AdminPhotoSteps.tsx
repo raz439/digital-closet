@@ -18,6 +18,7 @@ import {
 } from '../lib/adminApi';
 import { replaceHash } from '../lib/useHash';
 import { getCategoryLabel, normalizeCategory } from '../lib/wardrobe';
+import { EnlargeablePicture } from './EnlargeablePicture';
 
 const actionClass =
   'min-h-8 text-sm text-stone-600 underline decoration-stone-300 underline-offset-4 transition-colors hover:text-stone-800 disabled:text-stone-400 disabled:no-underline';
@@ -316,10 +317,10 @@ function Garment({ garment }: { garment: AdminGarment }) {
   return (
     <div className="flex items-center gap-3.5">
       {garment.image_url ? (
-        <img
-          src={garment.image_url}
-          alt={garment.name}
-          className="h-[108px] w-[81px] shrink-0 bg-stone-50 object-contain"
+        <EnlargeablePicture
+          url={garment.image_url}
+          name={garment.name}
+          className="h-[108px] w-[81px] shrink-0"
         />
       ) : (
         <span className="flex h-[108px] w-[81px] shrink-0 items-center justify-center border border-dashed border-stone-300 p-1 text-center text-xs text-stone-500">
@@ -479,10 +480,10 @@ function readableAnswer(answer: string): string {
 function Picture({ url, caption, tall }: { url: string; caption: string; tall: boolean }) {
   return (
     <figure>
-      <img
-        src={url}
-        alt={caption}
-        className={`w-full bg-stone-50 object-contain ${tall ? 'h-[280px]' : 'h-[190px]'}`}
+      <EnlargeablePicture
+        url={url}
+        name={caption}
+        className={`w-full ${tall ? 'h-[280px]' : 'h-[190px]'}`}
       />
       <figcaption className="mt-1.5 text-xs text-stone-500">{caption}</figcaption>
     </figure>
