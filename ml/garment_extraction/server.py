@@ -20,7 +20,7 @@ from .errors import ModelError
 from .extract import extract_items
 from .qwen import read_photo
 from .report import Report, current
-from .rules import CLOTHING, split_barely_visible, split_tiny
+from .rules import CLOTHING, split_accessories, split_barely_visible
 from .sam import find_person
 from .settings import min_visible_share, mostly_hidden_share
 
@@ -88,7 +88,7 @@ def extract_photo(photo: Image.Image, models) -> tuple[list[dict], list[dict]]:
     worn, person = find_person(segmenter, photo)
     del segmenter  # Lets a small GPU free SAM before Qwen is loaded.
     image_type, inventory, accessories, type_answer = read_photo(photo, worn, models.reader())
-    inventory["items"], tiny = split_tiny(inventory["items"], image_type)
+    inventory["items"], accessories_out = split_accessories(inventory["items"], image_type)
     segmenter = models.segmenter(photo)
     found = extract_items(photo, image_type, inventory, accessories, type_answer, segmenter)
     logger.info("photo type %s, person %s, %s garments", image_type, person, len(found))
@@ -113,8 +113,8 @@ def extract_photo(photo: Image.Image, models) -> tuple[list[dict], list[dict]]:
                 "box": box,
             }
         )
-    reason = "jewelry and watches are left out of a full look"
-    left_out = [{"name": entry["prompt"], "reason": reason} for entry in tiny]
+    reason = "bags, belts, jewelry and other small accessories are left out of a full look"
+    left_out = [{"name": entry["prompt"], "reason": reason} for entry in accessories_out]
     for entry, share in hidden:
         reason = f"barely visible: what shows is only {share:.1%} of the person's size"
         left_out.append({"name": entry["item"]["prompt"], "reason": reason})

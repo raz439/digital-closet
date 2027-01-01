@@ -8,7 +8,7 @@ The rules come from the team's `final version` notebook.
 2. Qwen2.5-VL-3B lists the garments: category, colors, a short name and a rough box.
    For a photo without a person it also says whether the garment is on a hanger.
 3. SAM 3 draws a mask for each name.
-4. Code rules choose one mask per garment, add a missed bag, sunglasses or second shoe,
+4. Code rules choose one mask per garment, add missed sunglasses or a second shoe,
    remove duplicates, correct labels and refine the edges.
 
 ## Two modes
@@ -117,7 +117,7 @@ has no room for more, and others wait. The `hosted` mode takes several photos at
     {"category": "Tops", "type": null, "colors": ["white"], "confidence": 0.9, "cutout": "<base64 PNG>",
      "box": [120, 80, 560, 640]}
   ],
-  "left_out": [{"name": "silver earrings", "reason": "jewelry and watches are left out of a full look"}],
+  "left_out": [{"name": "black belt", "reason": "bags, belts, jewelry and other small accessories are left out of a full look"}],
   "calls": [
     {"name": "find_garment", "model": "sam-3", "prompt": "white t-shirt",
      "area": [60, 40, 620, 700], "turns": 0, "answer": "{\"found\": 1, \"scores\": [0.9]}",
@@ -135,10 +135,13 @@ has no room for more, and others wait. The `hosted` mode takes several photos at
   upright photo (after its EXIF rotation). The cutout has exactly that size.
 - `items` is empty when no garment was found. An unreadable file answers 400,
   and in the hosted mode a model that failed answers 502.
-- `left_out` lists the jewelry and watches of an outfit photo. They are too small in it to
-  come out well, so SAM never searches for them. They stay when nothing else is listed, and
-  in a photo of a single item. It also lists clothes that hardly show in an outfit photo, such
-  as a shirt hem under a sweater: SAM finds them, but less than `min_visible_share` of the
+- `left_out` lists the bags and accessories of an outfit photo, such as belts, jewelry and
+  watches. They are small or partly hidden in it, so their catalog image would be mostly
+  invented, and SAM never searches for them. Hats, scarves, sunglasses and ties are kept
+  (`KEPT_IN_OUTFIT` in `rules.py`). All accessories stay in a photo of a single item, and
+  when no clothes or shoes are listed; only then is a missed bag searched for. Jewelry and
+  watches are left out next to a bag or another larger accessory too. `left_out` also lists
+  clothes that hardly show in an outfit photo, such as a shirt hem under a sweater: SAM finds them, but less than `min_visible_share` of the
   person's area shows (`settings.py`), so the catalog image would be mostly invented.
 - `calls` lists every call to a hosted model, in order, for the backend's admin panel
   (`report.py`). `area` is the part of the photo that was sent (`null` for all of it),

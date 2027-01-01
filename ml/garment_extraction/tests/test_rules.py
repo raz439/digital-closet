@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 from PIL import Image, ImageDraw
 
-from garment_extraction.qwen import taxonomy
+from garment_extraction.qwen import missing_accessories, taxonomy
 from garment_extraction.rules import (
     complete_garment,
     fill_worn_holes,
@@ -15,6 +15,7 @@ from garment_extraction.rules import (
     label_from_words,
     remove_repeated_garments,
     second_shoe,
+    split_accessories,
     split_barely_visible,
     type_correction,
 )
@@ -98,6 +99,29 @@ def test_types_match_the_shared_taxonomy():
 ])
 def test_jewelry_and_watches(name, label, tiny):
     assert is_tiny_in_outfit(dict(prompt=name, taxonomy=dict(sub_category=label))) is tiny
+
+
+def listed(name, category):
+    return dict(prompt=name,taxonomy=dict(category=category))
+
+
+def test_accessories_are_left_out_of_an_outfit():
+    vest,shoes=listed("tie-dye knit vest","knitwear"),listed("black boots","shoes")
+    belt,bag,hat=listed("black belt","accessories"),listed("crossbody bag strap","bags"),listed("straw hat",None)
+    glasses,tie=listed("black sunglasses","accessories"),listed("navy tie","accessories")
+    scarf,earring=listed("wool scarf","accessories"),listed("silver earring","accessories")
+    assert split_accessories([belt,vest,bag,shoes,hat,scarf,glasses,tie,earring],"outfit")==([vest,shoes,hat,scarf,glasses,tie],[belt,bag,earring])
+    assert split_accessories([hat,bag,earring],"outfit")==([hat,bag],[earring])  # No clothes: the bag stays too.
+    assert split_accessories([bag,earring],"outfit")==([bag],[earring])  # The bag is what the photo is about.
+    assert split_accessories([earring],"outfit")==([earring],[]) and split_accessories([],"outfit")==([],[])
+    assert split_accessories([belt,vest],"single")==([belt,vest],[])
+
+
+def test_a_missed_bag_matters_only_without_clothes():
+    vest,hat,glasses=listed("knit vest","knitwear"),listed("straw hat","accessories"),listed("black sunglasses","accessories")
+    assert missing_accessories(dict(items=[vest]),"outfit")==["sunglasses"]
+    assert missing_accessories(dict(items=[vest,glasses]),"outfit")==[]
+    assert missing_accessories(dict(items=[hat]),"outfit")==["bag","sunglasses"]
 
 
 def seen(category, pixels):
