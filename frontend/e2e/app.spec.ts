@@ -34,7 +34,7 @@ test('the app draws the login, Pieces, Looks and Settings screens without errors
       },
     }),
   );
-  for (const path of ['items', 'outfits', 'calendar', 'drafts', 'style-photos']) {
+  for (const path of ['items', 'outfits', 'calendar', 'drafts', 'style-photos', 'rejected-looks']) {
     await page.route(`**/api/v1/${path}/**`, (route) =>
       route.fulfill({ json: { data: [], count: 0 } }),
     );
@@ -46,6 +46,9 @@ test('the app draws the login, Pieces, Looks and Settings screens without errors
   await page.reload();
   await expect(page.getByRole('heading', { name: 'My Pieces' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Add a Piece' }).first()).toBeVisible();
+
+  await page.getByRole('button', { name: 'Stylist', exact: true }).click();
+  await expect(page.getByText('Add a pair of shoes')).toBeVisible();
 
   await page.getByRole('button', { name: 'Looks', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'My Looks' })).toBeVisible();
@@ -130,7 +133,7 @@ test("a user who wears men's clothes sees the men's categories and types", async
       },
     }),
   );
-  for (const path of ['items', 'outfits', 'calendar', 'drafts', 'style-photos']) {
+  for (const path of ['items', 'outfits', 'calendar', 'drafts', 'style-photos', 'rejected-looks']) {
     await page.route(`**/api/v1/${path}/**`, (route) =>
       route.fulfill({ json: { data: [], count: 0 } }),
     );
@@ -398,7 +401,7 @@ test('undo takes back changes in the look builder', async ({ page }) => {
       },
     }),
   );
-  for (const path of ['outfits', 'calendar', 'drafts', 'style-photos']) {
+  for (const path of ['outfits', 'calendar', 'drafts', 'style-photos', 'rejected-looks']) {
     await page.route(`**/api/v1/${path}/**`, (route) =>
       route.fulfill({ json: { data: [], count: 0 } }),
     );
@@ -479,7 +482,7 @@ test('the screens fit a small phone without sideways scrolling', async ({ page }
       },
     }),
   );
-  for (const path of ['items', 'outfits', 'calendar', 'drafts', 'style-photos']) {
+  for (const path of ['items', 'outfits', 'calendar', 'drafts', 'style-photos', 'rejected-looks']) {
     await page.route(`**/api/v1/${path}/**`, (route) =>
       route.fulfill({ json: { data: [], count: 0 } }),
     );
@@ -489,7 +492,7 @@ test('the screens fit a small phone without sideways scrolling', async ({ page }
   await page.reload();
 
   const account = page.getByRole('button', { name: 'Account', exact: true });
-  for (const screen of ['Pieces', 'Looks', 'Settings']) {
+  for (const screen of ['Pieces', 'Stylist', 'Looks', 'Settings']) {
     if (screen === 'Settings') await account.click();
     await page.getByRole('button', { name: screen, exact: true }).click();
     await expect(account).toBeInViewport({ ratio: 1 });
@@ -522,7 +525,7 @@ test('the closet can be sorted', async ({ page }) => {
       },
     }),
   );
-  for (const path of ['outfits', 'calendar', 'drafts', 'style-photos']) {
+  for (const path of ['outfits', 'calendar', 'drafts', 'style-photos', 'rejected-looks']) {
     await page.route(`**/api/v1/${path}/**`, (route) =>
       route.fulfill({ json: { data: [], count: 0 } }),
     );
@@ -666,7 +669,7 @@ test('an admin follows a photo through its steps', async ({ page }) => {
       },
     }),
   );
-  for (const path of ['items', 'outfits', 'calendar', 'drafts', 'style-photos']) {
+  for (const path of ['items', 'outfits', 'calendar', 'drafts', 'style-photos', 'rejected-looks']) {
     await page.route(`**/api/v1/${path}/**`, (route) =>
       route.fulfill({ json: { data: [], count: 0 } }),
     );
@@ -898,7 +901,7 @@ test('the taste quiz opens after sign-up, sends the answers and shows them again
     route.fulfill({ json: { access_token: 'test-token', token_type: 'bearer' } }),
   );
   await page.route('**/api/v1/users/me', (route) => route.fulfill({ json: user }));
-  for (const path of ['items', 'outfits', 'calendar', 'drafts', 'style-photos']) {
+  for (const path of ['items', 'outfits', 'calendar', 'drafts', 'style-photos', 'rejected-looks']) {
     await page.route(`**/api/v1/${path}/**`, (route) =>
       route.fulfill({ json: { data: [], count: 0 } }),
     );
@@ -1102,4 +1105,115 @@ test('the My Style tab keeps daily outfits and loved looks, and a reminder leads
   await page.getByRole('button', { name: 'My Style' }).click();
   await expect(page.getByLabel('Note for look 1')).toHaveValue('The long coat');
   await expect(page.getByText('Saved for today')).toBeVisible();
+});
+
+test('the Stylist page suggests looks, answers messages, and keeps what the user likes and rejects', async ({
+  page,
+}) => {
+  await page.route(
+    (url) => url.hostname !== '127.0.0.1',
+    (route) => route.abort(),
+  );
+  await page.route('**/api/v1/users/me', (route) =>
+    route.fulfill({
+      json: {
+        id: 'test-user',
+        email: 'test@example.com',
+        full_name: null,
+        wears: null,
+        is_superuser: false,
+      },
+    }),
+  );
+  for (const path of ['calendar', 'drafts', 'style-photos']) {
+    await page.route(`**/api/v1/${path}/**`, (route) =>
+      route.fulfill({ json: { data: [], count: 0 } }),
+    );
+  }
+  const piece = (id: string, category: string, type: string, color: string) => ({
+    id,
+    name: `${color} ${type}`,
+    category,
+    type,
+    colors: [color],
+    styles: ['casual', 'classic'],
+    seasons: ['all year'],
+    details: {},
+    favorite: false,
+    brand: null,
+    notes: null,
+    created_at: '2026-12-24T10:00:00Z',
+    image_urls: {},
+  });
+  const items = [
+    ...['white', 'black', 'blue', 'beige'].map((c) => piece(`top-${c}`, 'tops', 'T-Shirt', c)),
+    ...['blue', 'black', 'beige'].map((c) => piece(`jeans-${c}`, 'bottoms', 'Jeans', c)),
+    ...['white', 'black'].map((c) => piece(`shoe-${c}`, 'shoes', 'Sneakers', c)),
+  ];
+  await page.route('**/api/v1/items/**', (route) =>
+    route.fulfill({ json: { data: items, count: items.length } }),
+  );
+  const outfits: object[] = [];
+  await page.route('**/api/v1/outfits/**', (route) => {
+    if (route.request().method() === 'POST') {
+      const look = route.request().postDataJSON();
+      outfits.push({
+        ...look,
+        id: `look-${outfits.length}`,
+        created_at: '2026-12-24T10:00:00Z',
+        items: look.items.map((item: object, position: number) => ({ ...item, position })),
+      });
+      return route.fulfill({ status: 201, json: outfits[outfits.length - 1] });
+    }
+    return route.fulfill({ json: { data: outfits, count: outfits.length } });
+  });
+  const rejected: { item_ids: string[]; reason: string | null; request: string | null }[] = [];
+  await page.route('**/api/v1/rejected-looks/**', (route) => {
+    if (route.request().method() === 'PUT') {
+      rejected.push(route.request().postDataJSON());
+      return route.fulfill({ json: rejected[rejected.length - 1] });
+    }
+    return route.fulfill({ json: { data: rejected, count: rejected.length } });
+  });
+  await page.addInitScript(() => localStorage.setItem('armoire_access_token', 'test-token'));
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Stylist', exact: true }).click();
+
+  const looks = page.getByRole('article');
+  const like = looks.getByRole('button', { name: 'Save to My Looks' });
+  await expect(looks).toHaveCount(8);
+  await like.first().click();
+  await expect(page.getByText('Saved to My Looks')).toBeVisible();
+  await expect(like.first()).toHaveAttribute('aria-pressed', 'true');
+
+  // A rejected look gives its place to another one.
+  await looks.nth(1).getByRole('button', { name: 'Not for me' }).click();
+  await looks.nth(1).getByRole('button', { name: 'The colors' }).click();
+  await expect.poll(() => rejected[0]).toMatchObject({ reason: 'colors', request: null });
+  await expect(looks).toHaveCount(8);
+
+  // The first message turns the page into a conversation, which builds on earlier messages.
+  const message = page.getByLabel('Message to the stylist');
+  await message.fill('Dinner outside');
+  await message.press('Enter');
+  await expect(page.getByText('Here are looks for: dinner.')).toBeVisible();
+  await expect(looks).toHaveCount(4);
+  await message.fill('warmer');
+  await message.press('Enter');
+  await expect(page.getByText('Here are looks for: dinner, cold weather.')).toBeVisible();
+  await message.fill('blah');
+  await message.press('Enter');
+  await expect(page.getByText('I do not understand that yet.')).toBeVisible();
+
+  await looks.first().getByRole('button', { name: 'Not for me' }).click();
+  await looks.first().getByRole('button', { name: 'Skip' }).click();
+  await expect.poll(() => rejected[1]).toMatchObject({ reason: null, request: 'Dinner outside' });
+
+  // The conversation is still there after a visit to another page.
+  await page.getByRole('button', { name: 'Looks', exact: true }).click();
+  await expect(page.getByText('1 look saved')).toBeVisible();
+  await page.getByRole('button', { name: 'Stylist', exact: true }).click();
+  await expect(page.getByText('Here are looks for: dinner.')).toBeVisible();
+  await page.getByRole('button', { name: 'Back to ideas' }).click();
+  await expect(page.getByRole('heading', { name: 'Ideas for today' })).toBeVisible();
 });

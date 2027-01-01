@@ -1,7 +1,7 @@
-import { Shirt, Layers, Plus } from 'lucide-react';
+import { Shirt, Layers, Plus, Sparkles } from 'lucide-react';
 import { UserMenu } from './UserMenu';
 
-export type View = 'closet' | 'outfits' | 'archive' | 'settings' | 'admin';
+export type View = 'closet' | 'stylist' | 'outfits' | 'archive' | 'settings' | 'admin';
 
 interface NavigationProps {
   activeView: View;
@@ -29,18 +29,27 @@ export function Navigation({ activeView, onViewChange, onUploadClick }: Navigati
         </button>
 
         {/* Nav links */}
-        <nav className="flex items-center gap-4 sm:gap-6">
+        <nav className="flex items-center gap-3 sm:gap-6">
           <button
             onClick={() => onViewChange('closet')}
-            className={`text-[11px] uppercase tracking-[0.18em] transition-colors duration-200 touch:h-10 max-sm:h-10 ${
+            className={`text-[11px] uppercase tracking-[0.08em] transition-colors duration-200 touch:h-10 max-sm:h-10 sm:tracking-[0.18em] ${
               activeView === 'closet' ? 'text-stone-800' : 'text-stone-400 hover:text-stone-600'
             }`}
           >
             Pieces
           </button>
           <button
+            onClick={() => onViewChange('stylist')}
+            className={`flex items-center gap-1.5 text-[11px] uppercase tracking-[0.08em] transition-colors duration-200 touch:h-10 max-sm:h-10 sm:tracking-[0.18em] ${
+              activeView === 'stylist' ? 'text-stone-800' : 'text-stone-400 hover:text-stone-600'
+            }`}
+          >
+            <Sparkles className="hidden h-3 w-3 sm:block" strokeWidth={1.5} />
+            Stylist
+          </button>
+          <button
             onClick={() => onViewChange('outfits')}
-            className={`flex items-center gap-1.5 text-[11px] uppercase tracking-[0.18em] transition-colors duration-200 touch:h-10 max-sm:h-10 ${
+            className={`flex items-center gap-1.5 text-[11px] uppercase tracking-[0.08em] transition-colors duration-200 touch:h-10 max-sm:h-10 sm:tracking-[0.18em] ${
               activeView === 'outfits' ? 'text-stone-800' : 'text-stone-400 hover:text-stone-600'
             }`}
           >
