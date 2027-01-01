@@ -332,6 +332,14 @@ def extract_items(photo, image_type, qwen_inventory, accessories, type_answer, s
                 record.update(status=details[0]["status"],selected=details[0]["selected"],reason=details[0]["reason"],stage="fallback")
                 reserved.update(record["selected"])
                 final.extend(recovered)
+    def already_extracted(mask, region):
+        """Whether SAM, looking only at this region, marked a garment that is already in final.
+
+        A close crop can cut a garment to a slice, so only the part of it inside the region is compared.
+        """
+        l,t,r,b=region
+        return any(mask_iou(mask[t:b,l:r],entry["mask"][t:b,l:r])>=duplicate_iou for entry in final)
+
     # Retry only missing boxed items. One local crop per missing item.
     targeted_timings={}
     reserved={idx for entry in final for idx in entry["member_ids"]}
@@ -349,9 +357,7 @@ def extract_items(photo, image_type, qwen_inventory, accessories, type_answer, s
         options,inspections=[],[]
         for candidate in recovered_raw:
             allowed,reason,evidence=fallback_gate(candidate,item)
-            if allowed and any(np.count_nonzero(candidate["mask"] & entry["mask"]) /
-                               np.count_nonzero(candidate["mask"] | entry["mask"]) >= duplicate_iou
-                               for entry in final):
+            if allowed and already_extracted(candidate["mask"],region):
                 allowed,reason=False,"overlaps_already_extracted_item"
             inspections.append(dict(mask_id=candidate["id"],confidence=candidate["score"],
                                     allowed=allowed,reason=reason,**evidence))
@@ -383,9 +389,7 @@ def extract_items(photo, image_type, qwen_inventory, accessories, type_answer, s
         allowed_candidates,inspections=[],[]
         for c in candidates:
             allowed,reason,evidence=fallback_gate(c,item)
-            if (allowed and deduplicate and
-                    any(np.count_nonzero(c["mask"] & entry["mask"]) /
-                        np.count_nonzero(c["mask"] | entry["mask"]) >= duplicate_iou for entry in final)):
+            if allowed and deduplicate and already_extracted(c["mask"],region):
                 allowed,reason=False,"overlaps_already_extracted_item"
             inspections.append(dict(mask_id=c["id"],confidence=c["score"],allowed=allowed,reason=reason,**evidence))
             if allowed:
