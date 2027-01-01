@@ -371,11 +371,13 @@ def test_accessories_are_left_out_of_an_outfit(service):
     asked = []
     areas = {"person": (0.2, 0.05, 0.8, 0.95), "white t-shirt": (0.3, 0.1, 0.7, 0.45), "silver earring": (0.45, 0.08, 0.47, 0.11)}
     belt = dict(EARRING, sub_category="Belt", sam_prompt="black belt")
-    bag = dict(EARRING, category="bags", sub_category="Handbag / Shoulder Bag", sam_prompt="black crossbody bag strap")
-    body = service(outfit_sam(asked, areas), good_ollama([SHIRT, EARRING, belt, bag])).json()
+    bag = dict(EARRING, category="bags", sub_category="Handbag / Shoulder Bag", sam_prompt="black crossbody bag strap", visible="only_a_detail")
+    questions = []
+    body = service(outfit_sam(asked, areas), good_ollama([SHIRT, EARRING, belt, bag], questions)).json()
+    assert "visible" in questions[0]["format"]["properties"]["items"]["items"]["required"]
     assert [i["category"] for i in body["items"]] == ["Tops"]
     left_out = [x["name"] for x in body["left_out"]]
-    assert left_out == ["silver earring", "black belt", "black crossbody bag strap"]
+    assert left_out == ["black crossbody bag strap", "silver earring", "black belt"]
     assert not any(set(left_out) & set(names) for names, _ in asked)  # No call is spent on them.
 
 
