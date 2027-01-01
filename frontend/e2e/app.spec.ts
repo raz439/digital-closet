@@ -752,6 +752,15 @@ test('an admin follows a photo through its steps', async ({ page }) => {
   await expect(page.getByText('Draw this shirt')).toBeVisible();
   await expect(page.getByText('The cut-out, from step 4')).toBeVisible();
 
+  // Pressing a picture shows it on the whole screen, and pressing it again zooms in.
+  await page.getByRole('button', { name: 'Enlarge: The catalog image' }).click();
+  const large = page.getByRole('dialog', { name: 'The catalog image' });
+  await large.getByRole('button', { name: 'Zoom in' }).click();
+  await large.getByRole('button', { name: 'Show the whole picture' }).click();
+  await expect(large.getByRole('button', { name: 'Zoom in' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(large).toBeHidden();
+
   // The address keeps the chosen step, and Back returns to the filtered list.
   await page.reload();
   await expect(page.getByText('Step 5 of 6')).toBeVisible();
