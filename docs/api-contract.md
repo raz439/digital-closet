@@ -220,6 +220,19 @@ hold several looks, but the same look only once: planning it again answers `409`
 shows: whose clothes (`womens` or `mens`), the style, and `summer`, `midseason` or `winter`.
 Otherwise the answer is `422` with `fields`.
 
+## Rejected looks
+
+| Route | What it does |
+| --- | --- |
+| `GET /rejected-looks/` | `{"data": [look, ...], "count": n}`: every suggested look the user said no to, newest first |
+| `PUT /rejected-looks/` | Save one; the same pieces again replace the earlier reason. Answers the look |
+
+`PUT` sends `{"item_ids": [...], "reason": "colors", "request": "Dinner outside"}`.
+`item_ids` holds the 1 to 30 pieces of the look, all from the user's closet. `reason` is
+`colors`, `combination`, `piece`, `style` or `null`, and `request` is what the user asked for,
+up to 1000 characters, or `null`. The answer adds `rejected_at` and lists the pieces sorted.
+Otherwise the answer is `422` with `fields`.
+
 ## My Style photos
 
 | Route | What it does |

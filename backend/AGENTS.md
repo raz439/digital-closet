@@ -181,6 +181,11 @@ note). Pieces enter the closet only when the user asks: the site then sends the 
 photo to `POST /photo-uploads/` and sets `sent_to_closet`. A new table with files must be added to
 `referenced_paths` in `app/cleanup.py`, or the nightly cleanup deletes them.
 
+When the user says no to a look on the Stylist page (`app/api/routes/rejected_looks.py`,
+table `rejected_look`, migration `c2e4a6b8d0f1`), its pieces, the reason and what the user
+asked for are kept for the same system, and the site does not suggest those pieces together again. There is no table
+for looks the user likes: liking a suggested look saves it, so it is an `outfit`.
+
 The frontend uses the backend for login, sign-up and closet items (FE-1), saves
 each item's photo with `POST /items/{id}/image?kind=cutout` (FE-2), and saves looks
 and calendar days with the BE-9 routes. Add Piece uploads photos to the pipeline,
