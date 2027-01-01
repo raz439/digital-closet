@@ -3,7 +3,8 @@ delete without deleting anything:
 
     docker compose exec backend python -m app.cleanup --dry-run
 
-1. A draft keeps its cutout until it is approved or rejected, or for 30 days.
+1. A draft keeps its images and its cut-out until it is approved or rejected, or for
+   30 days.
 2. The pipeline's steps keep their pictures, prompts and answers for 30 days; the
    times, costs and errors stay.
 3. Files under MEDIA_ROOT that no record points to are deleted, once they are
@@ -21,6 +22,7 @@ from sqlmodel import Session, col, func, or_, select
 
 from app.core.config import settings
 from app.core.db import engine
+from app.crud import draft_files
 from app.models import (
     ClothingItem,
     DraftGarment,
@@ -45,22 +47,26 @@ class CleanupReport:
 
 
 def release_draft_cutouts(session: Session, *, dry_run: bool) -> list[str]:
-    """Forget cutouts of reviewed drafts and of drafts pending over 30 days;
+    """Forget the images of reviewed drafts and of drafts pending over 30 days;
     their files are then deleted with the other unused files."""
     cutoff = get_datetime_utc() - timedelta(days=DRAFT_CUTOUT_DAYS)
     drafts = session.exec(
         select(DraftGarment).where(
-            col(DraftGarment.cutout_path).is_not(None),
+            or_(
+                col(DraftGarment.cutout_path).is_not(None),
+                col(DraftGarment.garment_path).is_not(None),
+            ),
             or_(
                 DraftGarment.review_state != "pending",
                 col(DraftGarment.created_at) < cutoff,
             ),
         )
     ).all()
-    released = [d.cutout_path for d in drafts if d.cutout_path is not None]
+    released = [path for draft in drafts for path in draft_files(draft)]
     if not dry_run:
         for draft in drafts:
-            draft.cutout_path = None
+            draft.cutout_path = draft.garment_path = None
+            draft.image_paths = []
             session.add(draft)
         session.commit()
     return released
@@ -97,11 +103,8 @@ def referenced_paths(session: Session) -> set[str]:
         select(PipelineStep.input_images, PipelineStep.output_images)
     ).all():
         paths.update(*images)
-    paths.update(
-        path
-        for path in session.exec(select(DraftGarment.cutout_path)).all()
-        if path is not None
-    )
+    for draft in session.exec(select(DraftGarment)).all():
+        paths.update(draft_files(draft))
     for image_paths in session.exec(select(ClothingItem.image_paths)).all():
         paths.update(p for p in image_paths.values() if isinstance(p, str))
     for files in session.exec(

@@ -3,8 +3,8 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import pytest
-from sqlalchemy import DateTime, Text, Uuid, inspect, text
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy import DateTime, Integer, Text, Uuid, inspect, text
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, select
 
@@ -381,13 +381,20 @@ def test_database_schema_contract(draft_db: Session) -> None:
         "model_version": Text,
         "edited_values": JSONB,
         "cutout_path": Text,
+        "image_paths": ARRAY,
+        "image_number": Integer,
+        "garment_path": Text,
+        "garment_box": ARRAY,
+        "garment_type": Text,
         "review_state": Text,
         "created_at": DateTime,
     }
     assert set(columns) == set(expected_types)
     for name, column_type in expected_types.items():
         assert isinstance(columns[name]["type"], column_type)
-        assert columns[name]["nullable"] == (name == "cutout_path")
+        assert columns[name]["nullable"] == (
+            name in ("cutout_path", "garment_path", "garment_box", "garment_type")
+        )
     assert columns["created_at"]["type"].timezone
     primary_key = inspector.get_pk_constraint("draft_garment", schema=schema)
     assert primary_key["name"] == "pk_draft_garment"
@@ -427,6 +434,7 @@ def test_database_schema_contract(draft_db: Session) -> None:
         "ck_draft_garment_edited_values_object",
         "ck_draft_garment_model_version_nonblank",
         "ck_draft_garment_cutout_path_nonblank",
+        "ck_draft_garment_image_number",
     }
     indexes = {
         i["name"]: i

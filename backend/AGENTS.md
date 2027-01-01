@@ -116,9 +116,14 @@ category yet.
 hand" form its AI suggestions without a job or a draft: it asks the same vision model
 for the category, then for the attributes, with the photo at most 512 px so the user
 waits less. It answers 503 unless `ATTRIBUTES_STAGE=ollama`, so made-up values are never shown.
-The worker saves each garment's catalog image as the draft's `cutout_path`. The stages
-also return the original cut-out, so the user can go back to it when the catalog image
-is wrong; saving it needs a new `draft_garment` column, in its own pull request.
+The worker saves each garment's catalog image as the draft's `cutout_path`, and what it was
+made from: the cut-out (`garment_path`), its box and its type (migration `a1c3e5d7b9f2`).
+`POST /drafts/{id}/images` makes another image from them, because the model draws a
+different one each time. It runs in the request, not as a job, so the user waits about 20
+seconds and never behind other photos; if the backend restarts meanwhile, the user presses again. A
+PostgreSQL advisory lock refuses a second press while one is being made. Every image stays
+in `image_paths`, up to `MAX_IMAGES` (5), and `PUT /drafts/{id}/image` chooses one. The
+details are not read again, so the user's edits stay.
 Each step of the stages is saved in the `pipeline_step` table (migration
 `e6f1a3b5c7d9`) for the admin panel: the model, prompt, answer, pictures in and out,
 time, cost and error. A stage wraps its work in `trace.step()`
@@ -146,7 +151,7 @@ deleted); deleting an item, or a user, deletes their files. Each item also gets 
 `preview`, a WebP at most 400 px wide of the cutout (or else the photo), made
 whenever that image changes; `python -m app.backfill_previews` adds missing ones.
 The worker runs the file cleanup (`app/cleanup.py`) when it starts and then once a
-day: drafts drop their cutout once approved or rejected, or after 30 days, old steps
+day: drafts drop their images once approved or rejected, or after 30 days, old steps
 drop their pictures, prompts and answers, and
 files under `MEDIA_ROOT` that no record points to are deleted once they are over
 an hour old (a route saves a new file before the database points to it).
@@ -186,8 +191,7 @@ nightly backup of the database and photos that keeps the newest 2 nights. See
 
 The VM can run the full photo flow: a `garments` container runs the garment extraction
 service without a GPU, and `PHOTO_UPLOAD_EMAILS` limits who may upload photos. See
-[Turning on the photo pipeline](../docs/deployment.md#turning-on-the-photo-pipeline). Not done
-yet: saving the original cut-out.
+[Turning on the photo pipeline](../docs/deployment.md#turning-on-the-photo-pipeline).
 Semester B adds the recommendation system and the AI chat. Not implemented yet, and not
 yet assigned to a semester: the vector extension and vector columns.
 

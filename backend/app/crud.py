@@ -123,16 +123,19 @@ def outfits_public(
     ]
 
 
+def draft_files(draft: DraftGarment) -> set[str]:
+    """Paths of every image file the draft uses."""
+    paths = {draft.cutout_path, draft.garment_path, *draft.image_paths}
+    return {path for path in paths if path is not None}
+
+
 def owned_file_paths(*, session: Session, owner_id: uuid.UUID) -> list[str]:
     """Paths under MEDIA_ROOT of every image file the user owns."""
     originals = session.exec(
         select(UploadPhoto.original_file_path).where(UploadPhoto.owner_id == owner_id)
     ).all()
-    cutouts = session.exec(
-        select(DraftGarment.cutout_path).where(
-            DraftGarment.owner_id == owner_id,
-            col(DraftGarment.cutout_path).is_not(None),
-        )
+    drafts = session.exec(
+        select(DraftGarment).where(DraftGarment.owner_id == owner_id)
     ).all()
     steps = session.exec(
         select(PipelineStep)
@@ -149,7 +152,7 @@ def owned_file_paths(*, session: Session, owner_id: uuid.UUID) -> list[str]:
         *originals,
         *(photo.image_path for photo in style_photos),
         *(photo.preview_path for photo in style_photos if photo.preview_path),
-        *(path for path in cutouts if path is not None),
+        *(path for draft in drafts for path in draft_files(draft)),
         *{p for step in steps for p in step.input_images + step.output_images},
         *(p for paths in item_images for p in paths.values() if isinstance(p, str)),
     ]

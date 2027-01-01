@@ -122,7 +122,8 @@ function startOf(step: AdminStep, steps: AdminStep[]): number {
   return (Date.parse(step.started_at) - Date.parse(steps[0].started_at)) / 1000;
 }
 
-/** Steps next to each other for the same try and the same garment. */
+/** Steps next to each other for the same try and the same garment, or for one more image
+ * that the user asked for later. */
 function groupSteps(photo: AdminPhotoDetail) {
   const lastTry = Math.max(0, ...photo.steps.map((step) => step.attempt));
   const groups: {
@@ -133,7 +134,14 @@ function groupSteps(photo: AdminPhotoDetail) {
   }[] = [];
   photo.steps.forEach((step, index) => {
     const before = photo.steps[index - 1];
-    if (!before || before.attempt !== step.attempt || before.garment !== step.garment) {
+    if (
+      !before ||
+      before.attempt !== step.attempt ||
+      before.garment !== step.garment ||
+      before.another_image !== step.another_image ||
+      // The user asked for several: each one does the same steps again.
+      (step.another_image && groups[groups.length - 1].steps.some((s) => s.step.name === step.name))
+    ) {
       // The names belong to the garments of the last try.
       const name =
         step.garment !== null && step.attempt === lastTry && photo.garments[step.garment]?.name;
@@ -141,8 +149,11 @@ function groupSteps(photo: AdminPhotoDetail) {
         step.garment === null
           ? 'The whole photo'
           : `Garment ${step.garment + 1}${name ? `: ${name}` : ''}`;
-      const title =
-        lastTry > 1 ? `Try ${step.attempt}, ${about[0].toLowerCase()}${about.slice(1)}` : about;
+      const title = step.another_image
+        ? `Another image of ${about[0].toLowerCase()}${about.slice(1)}`
+        : lastTry > 1
+          ? `Try ${step.attempt}, ${about[0].toLowerCase()}${about.slice(1)}`
+          : about;
       groups.push({ title, steps: [] });
     }
     const group = groups[groups.length - 1];
@@ -229,15 +240,20 @@ function StepList({
                   <span className="truncate">{modelLabel(step)}</span>
                 </span>
               </span>
-              <span className="relative hidden h-1.5 overflow-hidden bg-stone-100 sm:block">
-                <span
-                  className="absolute inset-y-0 min-w-[3px]"
-                  style={{
-                    left: `${Math.min(97, (startOf(step, photo.steps) / total) * 100)}%`,
-                    width: `${(step.seconds / total) * 100}%`,
-                    backgroundColor: step.error ? '#b91c1c' : stepKind(step.name).color,
-                  }}
-                />
+              {/* The bars show the photo's own time, and another image came later. */}
+              <span
+                className={`relative hidden h-1.5 overflow-hidden sm:block ${step.another_image ? '' : 'bg-stone-100'}`}
+              >
+                {!step.another_image && (
+                  <span
+                    className="absolute inset-y-0 min-w-[3px]"
+                    style={{
+                      left: `${Math.min(97, (startOf(step, photo.steps) / total) * 100)}%`,
+                      width: `${(step.seconds / total) * 100}%`,
+                      backgroundColor: step.error ? '#b91c1c' : stepKind(step.name).color,
+                    }}
+                  />
+                )}
               </span>
               <span className={numberClass}>{formatSeconds(step.seconds)}</span>
               <span className={`${numberClass} ${step.error ? 'text-red-700' : ''}`}>
@@ -364,6 +380,11 @@ function StepDetails({ photo, number }: { photo: AdminPhotoDetail; number: numbe
   const step = steps[number - 1];
   const kind = stepKind(step.name);
   const start = startOf(step, steps);
+  const startedText = step.another_image
+    ? formatMoment(step.started_at)
+    : start < 0.1
+      ? 'At once'
+      : `After ${formatSeconds(start)}`;
   const manyInputs = step.input_urls.length > 1;
   // Nothing at all is left of a step whose content the cleanup deleted.
   const deleted =
@@ -373,6 +394,7 @@ function StepDetails({ photo, number }: { photo: AdminPhotoDetail; number: numbe
   const inputCaption = (url: string) => {
     const from = steps.findIndex((other) => other.output_urls.includes(url));
     if (from === -1) {
+      if (step.another_image) return 'The cut-out';
       // The first step of every try gets the whole photo.
       const [whole] = steps.find((other) => other.attempt === step.attempt)!.input_urls;
       return url === whole ? 'The uploaded photo' : 'The part of the photo that was sent';
@@ -400,7 +422,7 @@ function StepDetails({ photo, number }: { photo: AdminPhotoDetail; number: numbe
           ['Runs on', kind.runsOn],
           ['Time', formatSeconds(step.seconds)],
           ['Cost', stepCost(step)],
-          ['Started', start < 0.1 ? 'At once' : `After ${formatSeconds(start)}`],
+          ['Started', startedText],
         ].map(([name, value]) => (
           <div key={name}>
             <dt className="text-xs text-stone-500">{name}</dt>
@@ -410,7 +432,9 @@ function StepDetails({ photo, number }: { photo: AdminPhotoDetail; number: numbe
       </dl>
       {step.error && (
         <Problem text={step.error}>
-          <p className="mt-0.5 text-stone-600">{kind.afterFailure}</p>
+          <p className="mt-0.5 text-stone-600">
+            {step.another_image ? 'The user kept the image from before.' : kind.afterFailure}
+          </p>
         </Problem>
       )}
       {deleted ? (

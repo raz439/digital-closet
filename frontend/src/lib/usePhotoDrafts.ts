@@ -5,9 +5,11 @@ import { useCallback, useEffect, useState } from 'react';
 import { ApiError } from './api';
 import {
   approveDraft,
+  chooseDraftImage,
   type Draft,
   fetchJob,
   fetchPendingDrafts,
+  makeDraftImage,
   rejectDraft,
   updateDraft,
   uploadPhoto,
@@ -27,6 +29,11 @@ export interface PhotoInProgress {
   problem?: string;
 }
 
+/** Another image of a draft: being made, or the reason why it could not be. */
+export interface ImageInProgress {
+  problem?: string;
+}
+
 function loadPhotos(): PhotoInProgress[] {
   try {
     const saved: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]');
@@ -43,6 +50,7 @@ function message(error: unknown): string {
 export function usePhotoDrafts(onApproved: (item: ClothingItem) => void) {
   const [photos, setPhotos] = useState<PhotoInProgress[]>(loadPhotos);
   const [drafts, setDrafts] = useState<Draft[]>([]);
+  const [newImages, setNewImages] = useState<Record<string, ImageInProgress | undefined>>({});
   const [error, setError] = useState('');
 
   const refresh = useCallback(async () => {
@@ -128,6 +136,9 @@ export function usePhotoDrafts(onApproved: (item: ClothingItem) => void) {
   const removeDraft = (id: string) =>
     setDrafts((current) => current.filter((draft) => draft.id !== id));
 
+  const replaceDraft = (changed: Draft) =>
+    setDrafts((current) => current.map((draft) => (draft.id === changed.id ? changed : draft)));
+
   const review = async (action: () => Promise<void>) => {
     setError('');
     try {
@@ -142,6 +153,8 @@ export function usePhotoDrafts(onApproved: (item: ClothingItem) => void) {
   return {
     photos,
     drafts,
+    /** By the draft's id. It lives here, so closing the window does not stop it. */
+    newImages,
     error,
     refresh,
     upload,
@@ -160,10 +173,21 @@ export function usePhotoDrafts(onApproved: (item: ClothingItem) => void) {
         await rejectDraft(id);
         removeDraft(id);
       }),
-    saveEdits: async (item: ClothingItem) => {
-      const saved = await updateDraft(item);
-      setDrafts((current) => current.map((draft) => (draft.id === saved.id ? saved : draft)));
+    saveEdits: async (item: ClothingItem) => replaceDraft(await updateDraft(item)),
+    makeImage: async (id: string) => {
+      setNewImages((current) => ({ ...current, [id]: {} }));
+      let result: ImageInProgress | undefined;
+      try {
+        replaceDraft(await makeDraftImage(id));
+      } catch (makeError) {
+        result = { problem: message(makeError) };
+        // The image may still have been made, such as when only the connection was lost.
+        await refresh();
+      }
+      setNewImages((current) => ({ ...current, [id]: result }));
     },
+    chooseImage: (id: string, number: number) =>
+      review(async () => replaceDraft(await chooseDraftImage(id, number))),
   };
 }
 
