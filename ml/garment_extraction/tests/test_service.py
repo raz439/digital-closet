@@ -29,12 +29,17 @@ class FakeSegmenter:
     def __call__(self, prompt, roi, turns=0):
         if prompt not in MASKS or turns:
             return []
-        mask = np.zeros((self.photo.height, self.photo.width), bool)
-        mask[MASKS[prompt]] = True
+        areas = MASKS[prompt] if isinstance(MASKS[prompt], list) else [MASKS[prompt]]
         left, top, right, bottom = roi
-        inside = np.zeros_like(mask)
-        inside[top:bottom, left:right] = mask[top:bottom, left:right]
-        return [(0.9, inside)] if inside.any() else []
+        found = []
+        for score, area in zip((0.9, 0.5), areas):
+            mask = np.zeros((self.photo.height, self.photo.width), bool)
+            mask[area] = True
+            inside = np.zeros_like(mask)
+            inside[top:bottom, left:right] = mask[top:bottom, left:right]
+            if inside.any():
+                found.append((score, inside))
+        return found
 
 
 class FakeModels:
@@ -129,6 +134,24 @@ def test_only_clothes_that_are_mostly_covered_have_a_type(client, monkeypatch):
     monkeypatch.delitem(MASKS, "person")
     answer(monkeypatch, "single", [shirt])
     assert [i["type"] for i in send(client).json()["items"]] == [None]
+
+
+CARDIGAN = garment("knitwear", "Cardigan", "red", "striped cardigan", [85, 60, 215, 200])
+TOP_UNDER_IT = garment("tops", "Other", "black", "black top under cardigan", [110, 60, 165, 200])
+OPEN_CARDIGAN = (slice(60, 200), np.r_[85:150, 165:215])
+TOP_IN_THE_GAP = (slice(70, 190), slice(150, 165))
+
+
+@pytest.mark.parametrize("marked_as_top, boxes", [
+    ([OPEN_CARDIGAN], [[85, 60, 215, 200]]),
+    ([OPEN_CARDIGAN, TOP_IN_THE_GAP], [[85, 60, 215, 200], [150, 70, 165, 190]]),
+])
+def test_a_slice_of_a_garment_is_not_a_second_garment(client, monkeypatch, marked_as_top, boxes):
+    # Asked for a "top" in a close crop around the gap, SAM first marks the slice of the cardigan that the crop shows.
+    monkeypatch.setitem(MASKS, "striped cardigan", OPEN_CARDIGAN)
+    monkeypatch.setitem(MASKS, "top", marked_as_top)
+    answer(monkeypatch, "outfit", [CARDIGAN, TOP_UNDER_IT])
+    assert [i["box"] for i in send(client).json()["items"]] == boxes
 
 
 def test_a_shirt_that_hardly_shows_is_left_out(client, monkeypatch):
