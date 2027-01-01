@@ -23,6 +23,7 @@ from sqlalchemy import (
     PrimaryKeyConstraint,
     Text,
     UniqueConstraint,
+    Uuid,
     false,
     func,
     text,
@@ -795,6 +796,64 @@ class StylePhotosPublic(SQLModel):
 
 # Saved looks API schemas. The season must come from taxonomy/clothing.json.
 Occasion = Literal["casual", "work", "party", "date", "travel"]
+
+
+RejectionReason = Literal["colors", "combination", "piece", "style"]
+
+
+class RejectedLook(SQLModel, table=True):
+    """A suggested look the user said no to, for the recommendation system."""
+
+    __tablename__ = "rejected_look"
+    __table_args__ = (
+        PrimaryKeyConstraint("id", name="pk_rejected_look"),
+        UniqueConstraint(
+            "owner_id", "item_ids", name="uq_rejected_look_owner_id_item_ids"
+        ),
+        ForeignKeyConstraint(
+            ["owner_id"],
+            ["user.id"],
+            name="fk_rejected_look_owner_id_user",
+            ondelete="CASCADE",
+        ),
+        CheckConstraint(
+            "reason IN ('colors', 'combination', 'piece', 'style')",
+            name="ck_rejected_look_reason",
+        ),
+    )
+
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    owner_id: uuid.UUID = Field(nullable=False)
+    # The look's pieces, sorted. A piece deleted later stays listed here.
+    item_ids: list[uuid.UUID] = Field(sa_column=Column(ARRAY(Uuid()), nullable=False))
+    # None when the user skipped the question.
+    reason: str | None = Field(default=None, sa_column=Column(Text()))
+    # What the user asked for; None for the ideas shown without a request.
+    request: str | None = Field(default=None, sa_column=Column(Text()))
+    rejected_at: datetime = Field(
+        default_factory=get_datetime_utc,
+        sa_column=Column(
+            DateTime(timezone=True), nullable=False, server_default=func.now()
+        ),
+    )
+
+
+class RejectedLookIn(SQLModel):
+    item_ids: list[uuid.UUID] = Field(min_length=1, max_length=30)
+    reason: RejectionReason | None = None
+    request: ItemText | None = None
+
+
+class RejectedLookPublic(SQLModel):
+    item_ids: list[uuid.UUID]
+    reason: RejectionReason | None
+    request: str | None
+    rejected_at: datetime
+
+
+class RejectedLooksPublic(SQLModel):
+    data: list[RejectedLookPublic]
+    count: int
 
 
 class OutfitItemIn(SQLModel):
