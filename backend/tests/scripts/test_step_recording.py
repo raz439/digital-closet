@@ -89,11 +89,16 @@ def call(name: str, after: float, **values: Any) -> dict[str, Any]:
 
 
 def saved_steps(db: Session, job: ProcessingJob) -> list[PipelineStep]:
+    """Garment by garment, because their catalog images are made at the same time."""
     return list(
         db.exec(
             select(PipelineStep)
             .where(PipelineStep.upload_id == job.upload_id)
-            .order_by(col(PipelineStep.started_at))
+            .order_by(
+                col(PipelineStep.attempt),
+                col(PipelineStep.garment).nulls_first(),
+                col(PipelineStep.started_at),
+            )
         ).all()
     )
 

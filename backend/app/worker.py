@@ -128,7 +128,8 @@ def claim_next_job(session: Session) -> ProcessingJob | None:
 
 class StepRecorder:
     """Saves the pipeline's steps for the admin panel. Each one gets its own
-    transaction, so the steps of a failed attempt are kept."""
+    transaction, so the steps of a failed attempt are kept, and so the threads that make
+    the catalog images can save theirs at the same time."""
 
     def __init__(self, upload_id: uuid.UUID, attempt: int) -> None:
         self.upload_id = upload_id

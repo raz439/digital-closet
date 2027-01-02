@@ -12,6 +12,7 @@ from app.core.config import Settings, settings
 from app.stages import catalog_image, run
 from app.stages.contract import Garment
 from app.taxonomy import get_taxonomy
+from tests.utils.stages import draft_of
 
 KEY = "sk-test"
 
@@ -81,7 +82,7 @@ def test_the_models_image_becomes_the_drafts_image(
     requests: list[dict[str, Any]],
 ) -> None:
     garment = worn()
-    draft = run.garment_draft(garment)
+    draft = draft_of(garment)
 
     assert draft.warnings == []
     assert draft.image is not None and draft.image.size == (30, 40)
@@ -211,7 +212,7 @@ def test_a_failure_shows_the_cut_out_and_is_not_paid_twice(
 ) -> None:
     sent = answer_with(monkeypatch, answer, status)
     garment = worn()
-    draft = run.garment_draft(garment)
+    draft = draft_of(garment)
 
     assert draft.warnings == [run.CATALOG_WARNING]
     assert draft.image is garment.image

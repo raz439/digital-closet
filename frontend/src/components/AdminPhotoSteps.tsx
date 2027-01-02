@@ -122,6 +122,17 @@ function startOf(step: AdminStep, steps: AdminStep[]): number {
   return (Date.parse(step.started_at) - Date.parse(steps[0].started_at)) / 1000;
 }
 
+/** The index of the try's step that ended last; -1 without steps. The garments of a photo
+ * overlap in time, so it is not always the last one in the list. */
+function lastToEnd(steps: AdminStep[], attempt: number): number {
+  const end = (step: AdminStep) => startOf(step, steps) + step.seconds;
+  return steps.reduce(
+    (last, step, index) =>
+      step.attempt === attempt && (last === -1 || end(step) >= end(steps[last])) ? index : last,
+    -1,
+  );
+}
+
 /** Steps next to each other for the same try and the same garment, or for one more image
  * that the user asked for later. */
 function groupSteps(photo: AdminPhotoDetail) {
@@ -292,7 +303,7 @@ function WholePhoto({
         </Problem>
       )}
       {photo.interrupted.map((number) => {
-        const last = photo.steps.map((step) => step.attempt).lastIndexOf(number);
+        const last = lastToEnd(photo.steps, number);
         const where =
           last === -1
             ? 'in its first step'

@@ -92,7 +92,9 @@ a small piece shows, such as a bag's strap; and bags that are partly hidden (dec
 under a sweater.
 The catalog image stage is real with `CATALOG_STAGE=openrouter` (default `fake`): it
 sends the cut-out to `OPENROUTER_MODEL` (Seedream 5.5) through OpenRouter, about 20
-seconds and $0.04 a garment, with no retry. When the garment's `original` and `box` are
+seconds and $0.04 a garment, with no retry. `run.py` makes up to 5 images of a photo at the
+same time (`IMAGES_AT_ONCE`) and reads the details one after the other, because the
+Ollama server is no faster with several questions. When the garment's `original` and `box` are
 known, it also sends the user's photo with everything except the garment blurred, so
 the face is not sent; accessories never send it. For clothes that others mostly cover,
 such as a top under an open jacket, the prompt also names the type ("Tank Top"), because

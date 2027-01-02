@@ -1,3 +1,4 @@
+import threading
 from pathlib import Path
 
 import pytest
@@ -8,6 +9,7 @@ from app.core.config import settings
 from app.stages import run
 from app.stages.contract import Attributes, CatalogImage, DraftResult, Garment
 from app.taxonomy import get_taxonomy, validate_clothing_values
+from tests.utils.stages import draft_of
 
 
 @pytest.fixture
@@ -25,7 +27,7 @@ def draft_with(
     monkeypatch: pytest.MonkeyPatch, attributes: Attributes, category: str = "tops"
 ) -> DraftResult:
     monkeypatch.setattr(run, "read_attributes", lambda _image, _category: attributes)
-    return run.garment_draft(garment(category))
+    return draft_of(garment(category))
 
 
 def assert_can_be_approved(draft: DraftResult) -> None:
@@ -51,7 +53,7 @@ def test_the_fake_stages_run_end_to_end(
 
 @pytest.mark.parametrize("category", get_taxonomy().categories)
 def test_the_fake_attributes_fit_every_category(category: str) -> None:
-    draft = run.garment_draft(garment(category))
+    draft = draft_of(garment(category))
     assert draft.predicted["category"] == category
     assert draft.warnings == []
     assert_can_be_approved(draft)
@@ -86,6 +88,27 @@ def test_each_garment_goes_through_the_stages_in_order(
     assert [d.garment for d in drafts] == garments
 
 
+def test_the_catalog_images_are_made_at_the_same_time(
+    monkeypatch: pytest.MonkeyPatch, photo: Path
+) -> None:
+    together = threading.Barrier(3, timeout=10)  # Opens when three are in progress.
+
+    def catalog(garment: Garment) -> CatalogImage:
+        together.wait()
+        if garment.category == "shoes":
+            raise TimeoutError("busy")
+        return CatalogImage(garment.image, "cat-1")
+
+    garments = [garment("tops"), garment("shoes"), garment("bottoms")]
+    monkeypatch.setattr(run, "find_garments", lambda _path: garments)
+    monkeypatch.setattr(run, "make_catalog_image", catalog)
+    drafts = run.staged_process_photo(photo)
+
+    assert [d.garment for d in drafts] == garments
+    # One failed image does not touch the other garments.
+    assert [d.warnings for d in drafts] == [[], [run.CATALOG_WARNING], []]
+
+
 def test_a_photo_without_garments_gives_no_drafts(
     monkeypatch: pytest.MonkeyPatch, photo: Path
 ) -> None:
@@ -102,7 +125,7 @@ def test_only_a_segmentation_failure_fails_the_photo(
     monkeypatch.setattr(run, "make_catalog_image", fail)
     monkeypatch.setattr(run, "read_attributes", fail)
     cutout = garment("shoes")
-    draft = run.garment_draft(cutout)
+    draft = draft_of(cutout)
     assert draft.image is cutout.image
     assert draft.garment is cutout
     assert draft.predicted["category"] == "shoes"
