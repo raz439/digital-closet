@@ -109,7 +109,7 @@ stain rule (`stains.md`), which stays last because the model often ignored it hi
 After changing it or the pictures sent, raise `PROMPT_VERSION` and compare the images again. While
 segmentation is fake the "cut-out" is the whole photo, face included.
 The attributes stage is real with `ATTRIBUTES_STAGE=ollama` (default `fake`): it asks
-the vision model `OLLAMA_MODEL` on the Ollama server `OLLAMA_URL`, about 10 seconds a
+the vision model `OLLAMA_MODEL` on the Ollama server `OLLAMA_URL`, about 13 seconds a
 garment. The server's address goes only in `.env`. The faculty server is shared, so an
 answer can be slow or missing. The prompt and JSON format come from the ML-1
 comparison and are built from `taxonomy/clothing.json`; changing them needs a new
