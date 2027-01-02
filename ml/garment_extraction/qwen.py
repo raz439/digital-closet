@@ -139,14 +139,31 @@ def missing_accessories(inventory, image_type):
     has_glasses=re.search(r"\b(sunglasses|glasses|eyewear)\b",text)
     return [name for name,found in (("bag",has_bag),("sunglasses",has_glasses)) if not found]
 
-type_question = """
-Look only at the main person in this photo and at the garment that covers their upper body, under any open jacket or cardigan.
-First check where the lower edge of this garment is and whether a waistband or a gap separates it from anything below. Then choose the type.
+garment_types = ("top","dress","jumpsuit")
+type_choices = """
 top: it ends at the waist or hips. Shirts, sweaters, tank tops and bodysuits are tops, also when they are worn with separate pants or a separate skirt.
 dress: one single garment that continues below the hips as a skirt.
 jumpsuit: one single garment that continues below the hips into shorts or pants legs.
-Return only this JSON object: {"lower_edge": "short description of where the garment ends", "type": "top" or "dress" or "jumpsuit"}
-""".strip()
+"""
+
+type_question = (
+    "Look only at the main person in this photo and at the garment that covers their upper body, under any open jacket or cardigan.\n"
+    "First check where the lower edge of this garment is and whether a waistband or a gap separates it from anything below. Then choose the type."
+    + type_choices +
+    'Return only this JSON object: {"lower_edge": "short description of where the garment ends", "type": "top" or "dress" or "jumpsuit"}'
+)
+
+# Both questions as part of the list of a full look: reading the photo again for each one is slow.
+list_questions = """
+Also answer two questions about the main person.
+sunglasses: true only when that person wears, carries or holds sunglasses. Sunglasses that lie on furniture or belong to another person do not count.
+upper_garment_type: look at the garment that covers their upper body, under any open jacket or cardigan. In upper_garment_lower_edge, say where its lower edge is and whether a waistband or a gap separates it from anything below. Then choose the type.""" + type_choices
+
+def answered_with_list(text):
+    """The accessories and the type from list_questions; ({}, None) when the list came without them."""
+    answer,_=json.JSONDecoder().raw_decode(text[text.index("{"):])
+    accessories={"sunglasses":answer["sunglasses"] is True} if "sunglasses" in answer else {}
+    return accessories,answer.get("upper_garment_type")
 
 def parse_type(text):
     """Anything that is not one clear answer changes nothing."""
@@ -169,12 +186,13 @@ def read_photo(photo, worn, reader):
     raw,geometry=reader.infer(photo,"outfit" if worn else "single")
     inventory=validate_qwen(photo,raw,geometry)
     image_type="outfit" if worn else "hanger" if inventory["image_type"]=="hanger" else "single"
-    accessories,type_answer={},None
-    if missing_accessories(inventory,image_type):
+    accessories,listed_type=answered_with_list(raw)
+    type_answer=None
+    if set(missing_accessories(inventory,image_type))-set(accessories):
         try:
             accessories=parse_accessories(reader.accessories(photo))
         except ValueError:
             pass  # Without a clear yes, no accessory is added.
     if needs_type_question(inventory,image_type):
-        type_answer=parse_type(reader.type(photo))
+        type_answer=listed_type or parse_type(reader.type(photo))
     return image_type,inventory,accessories,type_answer

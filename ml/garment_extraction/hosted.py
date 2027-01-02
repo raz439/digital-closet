@@ -16,7 +16,9 @@ from dotenv import dotenv_values
 from PIL import Image
 
 from .errors import ModelError
-from .qwen import accessory_question, colors, instruction, outfit_instruction, taxonomy, type_question, visible_values
+from .qwen import (
+    accessory_question, colors, garment_types, instruction, list_questions, outfit_instruction, taxonomy, type_question, visible_values,
+)
 from .report import marked, model_call
 from .settings import confidence
 
@@ -204,19 +206,25 @@ ITEM = dict(
 )
 
 
-def inventory_format(**item) -> dict:
+def inventory_format(item, **more) -> dict:
     return answer_object(
         image_type=one_of(("single", "hanger", "outfit")),
         items={"type": "array", "maxItems": 20, "items": answer_object(**item)},
         subject_box={"anyOf": [BOX, {"type": "null"}]},
+        **more,
     )
 
 
-INVENTORY_FORMAT = inventory_format(**ITEM)
-OUTFIT_FORMAT = inventory_format(**ITEM, visible=one_of(visible_values))
+INVENTORY_FORMAT = inventory_format(ITEM)
+OUTFIT_FORMAT = inventory_format(
+    dict(ITEM, visible=one_of(visible_values)),
+    sunglasses={"type": "boolean"},
+    upper_garment_lower_edge={"type": "string"},
+    upper_garment_type=one_of(garment_types),
+)
 PRESENT = answer_object(present={"type": "boolean"}, location={"type": "string"})
 ACCESSORY_FORMAT = answer_object(bag=PRESENT, sunglasses=PRESENT)
-TYPE_FORMAT = answer_object(lower_edge={"type": "string"}, type=one_of(("top", "dress", "jumpsuit")))
+TYPE_FORMAT = answer_object(lower_edge={"type": "string"}, type=one_of(garment_types))
 
 SCALE_TEXT = f"on a scale from 0 to {BOX_SCALE}: x from the left edge to the right edge of the image, y from the top edge to the bottom edge"
 HOSTED_INSTRUCTION = instruction.replace(
@@ -270,7 +278,7 @@ class OllamaReader:
         return text
 
     def infer(self, photo, capture_type):
-        extra, answer_format = ("", INVENTORY_FORMAT) if capture_type in ("single", "hanger") else (outfit_instruction, OUTFIT_FORMAT)
+        extra, answer_format = ("", INVENTORY_FORMAT) if capture_type in ("single", "hanger") else (outfit_instruction + list_questions, OUTFIT_FORMAT)
         text = self.ask("list_garments", photo, HOSTED_INSTRUCTION + extra, answer_format)
         return drop_objects(text), dict(processed_size=(BOX_SCALE, BOX_SCALE))
 
