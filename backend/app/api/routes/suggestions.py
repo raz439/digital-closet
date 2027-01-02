@@ -19,9 +19,6 @@ from app.storage import UploadTooLargeError, clean_photo
 router = APIRouter(tags=["suggestions"])
 logger = logging.getLogger(__name__)
 
-# The user waits for this answer; a smaller image is read about three times faster.
-SUGGESTION_MAX_SIDE = 512
-
 
 @router.post("/item-suggestions/", response_model=ItemSuggestions)
 def suggest_item(_current_user: CurrentUser, file: UploadFile) -> Any:
@@ -43,7 +40,6 @@ def suggest_item(_current_user: CurrentUser, file: UploadFile) -> Any:
         )
     try:
         with Image.open(io.BytesIO(cleaned)) as image:
-            image.thumbnail((SUGGESTION_MAX_SIDE, SUGGESTION_MAX_SIDE))
             category = ollama_category(image)
             attributes = ollama_attributes(image, category)
     except httpx.HTTPError, ValueError, KeyError:
