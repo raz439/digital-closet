@@ -6,7 +6,7 @@ httpx
 python-dotenv
 numpy
 scipy
-pillow
+pillow>=12,<13  # As in the backend. 13.1 refuses the numpy numbers that we crop with.
 pillow-heif
 
 # Tests
