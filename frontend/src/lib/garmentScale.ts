@@ -21,6 +21,7 @@ const CANVAS_ENLARGE: Record<string, number> = { shoes: 1.3, bags: 1.15, accesso
 
 /** The most of a closet card's height and width that a garment fills. */
 const CARD_ASPECT = 3 / 4;
+export const PHONE_CARD_ASPECT = 6 / 7;
 const CARD_FILL = { height: 0.82, width: 0.76 };
 const CARD_SMALL_ITEM_FILL = { height: 0.62, width: 0.62 };
 // Tops are short and wide or long and narrow, so they fill the same part of the card's area.
@@ -281,8 +282,9 @@ export function getCanvasGarment(item: SizedItem, bounds?: VisibleImageBounds): 
 export function getCardTransform(
   item: Pick<ClothingItem, 'category'>,
   bounds: VisibleImageBounds,
+  cardAspect = CARD_ASPECT,
 ): string {
-  const garment = fitInBox(bounds, CARD_ASPECT);
+  const garment = fitInBox(bounds, cardAspect);
   const category = normalizeCategory(item.category);
   const isTop = ['tops', 'knitwear', 'jackets-coats', 'outerwear'].includes(category);
   const isSmall = ['shoes', 'bags', 'accessories'].includes(category);

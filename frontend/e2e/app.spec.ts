@@ -1217,3 +1217,69 @@ test('the Stylist page suggests looks, answers messages, and keeps what the user
   await page.getByRole('button', { name: 'Back to ideas' }).click();
   await expect(page.getByRole('heading', { name: 'Ideas for today' })).toBeVisible();
 });
+
+test('on a phone the closet is filtered from a window below, and a piece is archived from its details', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.route(
+    (url) => url.hostname !== '127.0.0.1',
+    (route) => route.abort(),
+  );
+  await page.route('**/api/v1/users/me', (route) =>
+    route.fulfill({
+      json: {
+        id: 'test-user',
+        email: 'test@example.com',
+        full_name: null,
+        wears: null,
+        is_superuser: false,
+      },
+    }),
+  );
+  for (const path of ['outfits', 'calendar', 'drafts', 'style-photos', 'rejected-looks']) {
+    await page.route(`**/api/v1/${path}/**`, (route) =>
+      route.fulfill({ json: { data: [], count: 0 } }),
+    );
+  }
+  const items = ['White tee', 'Red tee'].map((name, index) => ({
+    id: `item-${index}`,
+    name,
+    category: 'tops',
+    type: 'T-Shirt',
+    colors: [name.split(' ')[0].toLowerCase()],
+    styles: ['casual'],
+    seasons: ['summer'],
+    details: {},
+    favorite: false,
+    archived: false,
+    brand: null,
+    notes: null,
+    created_at: '2026-12-24T10:00:00Z',
+    image_urls: {},
+  }));
+  await page.route('**/api/v1/items/**', (route) => {
+    if (route.request().method() !== 'PATCH') {
+      return route.fulfill({ json: { data: items, count: items.length } });
+    }
+    return route.fulfill({
+      json: Object.assign(items[1], route.request().postDataJSON() as object),
+    });
+  });
+  await page.addInitScript(() => localStorage.setItem('armoire_access_token', 'test-token'));
+  await page.goto('/');
+
+  await expect(page.getByText('2 pieces')).toBeVisible();
+  await page.getByRole('button', { name: 'Filter and sort' }).click();
+  await page.getByRole('button', { name: 'Red', exact: true }).click();
+  await page.getByRole('button', { name: 'Show 1 piece' }).click();
+  await expect(page.getByText('1 of 2')).toBeVisible();
+  await expect(page.getByText('White tee')).toBeHidden();
+
+  await page.getByText('Red tee').click();
+  await page.getByRole('button', { name: 'Archive or delete' }).click();
+  await page.getByRole('button', { name: 'Move to archive' }).click();
+  await expect(page.getByText('0 of 1')).toBeVisible();
+  await page.getByRole('button', { name: 'Clear', exact: true }).click();
+  await expect(page.getByText('White tee')).toBeVisible();
+});
