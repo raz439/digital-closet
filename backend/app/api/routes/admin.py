@@ -68,13 +68,26 @@ def asked_later(step: PipelineStep, job: ProcessingJob) -> bool:
     return job.finished_at is not None and step.started_at > job.finished_at
 
 
+def in_order(steps: Sequence[PipelineStep], job: ProcessingJob) -> list[PipelineStep]:
+    """Each garment's steps together, because the garments of a photo overlap in time.
+    The images that the user asked for later come last, in the order they were made."""
+
+    def place(step: PipelineStep) -> tuple[bool, int, int]:
+        if asked_later(step, job):
+            return True, 0, 0
+        return False, step.attempt, -1 if step.garment is None else step.garment
+
+    return sorted(steps, key=place)
+
+
 def interrupted_tries(job: ProcessingJob, steps: Sequence[PipelineStep]) -> list[int]:
     """The tries that ended early although no step failed. A step is saved when it
     ends, so the one that was cut off is missing."""
     if not steps:
         return []  # Such as a photo older than the recording.
-    # The step that ends a failed try is its last one; errors before it are survived.
-    last_error = {step.attempt: step.error for step in steps}
+    # Only finding the garments can fail a try, and its last step then has the error.
+    # Errors before it, and those of a single garment, are survived.
+    last_error = {step.attempt: step.error for step in steps if step.garment is None}
     ended = job.attempts + (job.status in ("queued", "failed"))
     return [number for number in range(1, ended) if last_error.get(number) is None]
 
@@ -213,7 +226,7 @@ def read_all_photos(session: SessionDep, owner_id: uuid.UUID | None = None) -> A
 
 @router.get("/photos/{upload_id}", response_model=AdminPhotoDetail)
 def read_photo(session: SessionDep, upload_id: uuid.UUID) -> Any:
-    """One photo with every step, in order."""
+    """One photo with every step, garment by garment."""
     upload = session.get(UploadPhoto, upload_id)
     if upload is None:
         raise HTTPException(status_code=404, detail="Photo not found")
@@ -232,7 +245,7 @@ def read_photo(session: SessionDep, upload_id: uuid.UUID) -> Any:
                     "output_urls": [signed_url(path) for path in step.output_images],
                 },
             )
-            for step in steps
+            for step in in_order(steps, job)
         ],
     )
 

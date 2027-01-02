@@ -2,6 +2,8 @@
 
 import logging
 from collections.abc import Iterable, Sequence
+from concurrent.futures import ThreadPoolExecutor
+from contextvars import copy_context
 from pathlib import Path
 from typing import Any
 
@@ -14,6 +16,8 @@ from app.taxonomy import get_taxonomy
 
 logger = logging.getLogger(__name__)
 
+# How many catalog images of one photo are made at the same time. They cost the same.
+IMAGES_AT_ONCE = 5
 MAX_NAME = 255  # The longest name a clothing item accepts.
 CATALOG_WARNING = "The catalog image could not be made"
 ATTRIBUTES_WARNING = "The details could not be detected"
@@ -24,20 +28,38 @@ DROPPED_WARNING = "Some details were not recognized and were left empty"
 def staged_process_photo(photo_path: Path) -> list[DraftResult]:
     """One draft for each garment. A segmentation failure fails the attempt (the
     worker retries); a failure in a later stage only adds a warning, so one
-    garment or a busy model server never loses the whole photo."""
+    garment or a busy model server never loses the whole photo.
+
+    The catalog images are made at the same time. The details are read one after the
+    other, because the vision model's server is no faster with several questions."""
+    garments = find_garments(photo_path)
     drafts = []
-    for number, garment in enumerate(find_garments(photo_path)):
-        with trace.garment(number):
-            drafts.append(garment_draft(garment))
+    with ThreadPoolExecutor(IMAGES_AT_ONCE) as pool:
+        # A thread starts without our context, and its steps would not be recorded.
+        catalogs = [
+            pool.submit(copy_context().run, catalog_image, number, garment)
+            for number, garment in enumerate(garments)
+        ]
+        for number, garment in enumerate(garments):
+            catalog = catalogs[number].result()
+            with trace.garment(number):
+                drafts.append(garment_draft(garment, catalog))
     return drafts
 
 
-def garment_draft(garment: Garment) -> DraftResult:
+def catalog_image(number: int, garment: Garment) -> CatalogImage | None:
+    """None when it could not be made."""
+    with trace.garment(number):
+        try:
+            return make_catalog_image(garment)
+        except Exception:
+            logger.exception("the catalog image stage failed")
+            return None
+
+
+def garment_draft(garment: Garment, catalog: CatalogImage | None) -> DraftResult:
     warnings: list[str] = []
-    try:
-        catalog = make_catalog_image(garment)
-    except Exception:
-        logger.exception("the catalog image stage failed")
+    if catalog is None:
         catalog = CatalogImage(image=garment.image, model_version="failed")
         warnings.append(CATALOG_WARNING)
     try:

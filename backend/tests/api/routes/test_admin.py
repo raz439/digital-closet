@@ -55,6 +55,8 @@ def photo(client: TestClient, db: Session) -> uuid.UUID:
                 output_images=["steps/cut0.webp", "steps/cut1.webp"],
             ),
             step(job, "blur_photo", 30, garment=0, model=None),
+            # The garments overlap in time, and the panel keeps each one's steps together.
+            step(job, "blur_photo", 31, garment=1, model=None),
             step(
                 job,
                 catalog,
@@ -105,6 +107,7 @@ def test_a_photo_shows_its_steps_and_what_the_user_got(
         ("cut_out_garments", 2, None),
         ("blur_photo", 2, 0),
         ("make_catalog_image", 2, 0),
+        ("blur_photo", 2, 1),
         ("make_catalog_image", 2, 1),
     ]
     assert detail["steps"][4]["prompt"] == "Make it"
@@ -143,6 +146,8 @@ def test_a_try_that_ended_without_a_failed_step_was_interrupted(
             step(job, "find_garments", 0, attempt=1),
             step(job, "read_details", 10, attempt=1, error="TimeoutError: busy"),
             step(job, "blur_photo", 20, attempt=1),
+            # A garment that failed does not end the try.
+            step(job, "make_catalog_image", 30, attempt=1, garment=0, error="busy"),
         ]
     )
 

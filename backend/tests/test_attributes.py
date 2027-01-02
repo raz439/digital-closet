@@ -12,6 +12,7 @@ from app.core.config import Settings, settings
 from app.stages import attributes, run
 from app.stages.contract import Garment
 from app.taxonomy import get_taxonomy, validate_clothing_values
+from tests.utils.stages import draft_of
 
 CATEGORIES = get_taxonomy().categories
 JEANS = {
@@ -56,7 +57,7 @@ def bottoms() -> Garment:
 
 
 def test_the_models_answer_becomes_a_draft(requests: list[dict[str, Any]]) -> None:
-    draft = run.garment_draft(bottoms())
+    draft = draft_of(bottoms())
 
     assert draft.warnings == []
     assert draft.predicted == {
@@ -122,7 +123,7 @@ def test_fields_of_other_types_are_ignored(monkeypatch: pytest.MonkeyPatch) -> N
     # Sweatpants have no rise; "mom" is a fit for jeans only.
     answer = JEANS | {"sub_category": "Sweatpants", "rise": "low rise", "fit": "mom"}
     answer_with(monkeypatch, json.dumps(answer))
-    draft = run.garment_draft(bottoms())
+    draft = draft_of(bottoms())
 
     assert draft.predicted["details"] == {
         "item_length": "full length",
@@ -145,7 +146,7 @@ def test_a_failing_server_leaves_only_the_category(
     monkeypatch: pytest.MonkeyPatch, answer: str | Exception, status: int
 ) -> None:
     answer_with(monkeypatch, answer, status)
-    draft = run.garment_draft(bottoms())
+    draft = draft_of(bottoms())
 
     assert draft.warnings == [run.ATTRIBUTES_WARNING]
     assert draft.predicted["name"] == "Bottoms"
