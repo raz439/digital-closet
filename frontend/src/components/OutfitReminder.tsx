@@ -6,7 +6,16 @@ import { dayKey, fetchWornPhotos } from '../lib/stylePhotosApi';
 const STORAGE_KEY = 'armoire_outfit_reminder';
 
 /** Asks once a day for a photo of today's outfit, until there is one. */
-export function OutfitReminder({ userId, onOpen }: { userId: string; onOpen: () => void }) {
+export function OutfitReminder({
+  userId,
+  onOpen,
+  inline,
+}: {
+  userId: string;
+  onOpen: () => void;
+  /** A line in the page, instead of a box over its bottom corner. */
+  inline: boolean;
+}) {
   const [show, setShow] = useState(false);
 
   useEffect(() => {
@@ -31,17 +40,23 @@ export function OutfitReminder({ userId, onOpen }: { userId: string; onOpen: () 
     <div
       role="region"
       aria-label="Reminder"
-      className="fixed bottom-4 right-4 z-40 flex max-w-[calc(100vw-2rem)] items-center gap-3 border border-stone-200 bg-white py-1 pl-4 pr-1 text-[11px] tracking-wide text-stone-600 shadow-lg sm:bottom-5 sm:right-5"
+      className={`flex items-center gap-3 pl-4 text-stone-600 ${
+        inline
+          ? '-mx-4 bg-stone-100 text-[13px]'
+          : 'fixed bottom-[4.5rem] right-4 z-40 max-w-[calc(100vw-2rem)] border border-stone-200 bg-white py-1 pr-1 text-[11px] tracking-wide shadow-lg sm:bottom-5 sm:right-5'
+      }`}
     >
       <Camera className="h-4 w-4 shrink-0 text-stone-500" strokeWidth={1.5} />
-      <span>What are you wearing today?</span>
+      <span className={inline ? 'flex-1' : ''}>What are you wearing today?</span>
       <button
         type="button"
         onClick={() => {
           done();
           onOpen();
         }}
-        className="min-h-[40px] whitespace-nowrap text-[10px] uppercase tracking-[0.14em] text-stone-800 underline underline-offset-4"
+        className={`min-h-[40px] whitespace-nowrap text-stone-800 underline underline-offset-4 ${
+          inline ? '' : 'text-[10px] uppercase tracking-[0.14em]'
+        }`}
       >
         Add a photo
       </button>

@@ -510,7 +510,7 @@ export function StylistPage({
               </section>
             )}
           </div>
-          <div className="sticky bottom-0 z-30 -mx-4 border-t border-stone-100 bg-white px-4 py-3 sm:mx-0 sm:px-0 sm:pb-5">
+          <div className="sticky bottom-14 z-30 -mx-4 border-t border-stone-100 bg-white px-4 py-3 sm:bottom-0 sm:mx-0 sm:px-0 sm:pb-5">
             <RequestForm placeholder="Write a message" onSend={setPending} />
           </div>
         </div>

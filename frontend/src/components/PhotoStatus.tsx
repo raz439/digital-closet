@@ -6,10 +6,17 @@ interface PhotoStatusProps {
   onOpen: () => void;
   /** Sit higher, above a message box at the bottom of the page. */
   raised: boolean;
+  /** A line in the page, instead of a box over its bottom corner. */
+  inline: boolean;
 }
 
 /** Says on every screen how the uploaded photos are doing, and opens the review window. */
-export function PhotoStatus({ photoDrafts: { photos, drafts }, onOpen, raised }: PhotoStatusProps) {
+export function PhotoStatus({
+  photoDrafts: { photos, drafts },
+  onOpen,
+  raised,
+  inline,
+}: PhotoStatusProps) {
   const working = photos.filter((photo) => !photo.problem).length;
   const uploading = photos.filter((photo) => !photo.jobId && !photo.problem).length;
   const failed = photos.length - working;
@@ -37,15 +44,23 @@ export function PhotoStatus({ photoDrafts: { photos, drafts }, onOpen, raised }:
     // Always on the page, so screen readers announce each change of the text.
     <div
       role="status"
-      className={`fixed right-4 z-40 max-w-[calc(100vw-2rem)] sm:right-5 ${
-        raised ? 'bottom-24 sm:bottom-28' : 'bottom-4 sm:bottom-5'
-      }`}
+      className={
+        inline
+          ? '-mx-4'
+          : `fixed right-4 z-40 max-w-[calc(100vw-2rem)] sm:right-5 ${
+              raised ? 'bottom-40 sm:bottom-28' : 'bottom-[4.5rem] sm:bottom-5'
+            }`
+      }
     >
       {text && (
         <button
           type="button"
           onClick={onOpen}
-          className="flex items-center gap-3 border border-stone-200 bg-white px-4 py-3 text-[11px] tracking-wide text-stone-600 shadow-lg transition-colors hover:border-stone-400"
+          className={`flex items-center gap-3 px-4 text-stone-600 ${
+            inline
+              ? 'min-h-10 w-full bg-stone-100 py-2 text-[13px]'
+              : 'border border-stone-200 bg-white py-3 text-[11px] tracking-wide shadow-lg transition-colors hover:border-stone-400'
+          }`}
         >
           <Icon
             aria-hidden="true"
@@ -54,7 +69,7 @@ export function PhotoStatus({ photoDrafts: { photos, drafts }, onOpen, raised }:
             }`}
             strokeWidth={1.5}
           />
-          <span className="text-left">
+          <span className={`text-left ${inline ? 'flex-1' : ''}`}>
             {text}
             {Icon !== Loader2 && working > 0 && (
               <span className="block text-[10px] text-stone-400">
@@ -62,7 +77,11 @@ export function PhotoStatus({ photoDrafts: { photos, drafts }, onOpen, raised }:
               </span>
             )}
           </span>
-          <span className="text-[10px] uppercase tracking-[0.14em] text-stone-800 underline underline-offset-4">
+          <span
+            className={`text-stone-800 underline underline-offset-4 ${
+              inline ? '' : 'text-[10px] uppercase tracking-[0.14em]'
+            }`}
+          >
             {action}
           </span>
         </button>

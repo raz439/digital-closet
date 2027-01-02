@@ -11,7 +11,8 @@ import {
   cleanupWardrobeItems,
 } from './lib/wardrobe';
 import { Navigation, type View } from './components/Navigation';
-import { FilterBar, Filters, SortOrder } from './components/FilterBar';
+import { FilterBar } from './components/FilterBar';
+import { PhoneClosetBar } from './components/PhoneClosetBar';
 import { AdminPage } from './components/AdminPage';
 import { ClosetGrid } from './components/ClosetGrid';
 import { UploadModal } from './components/UploadModal';
@@ -45,6 +46,8 @@ import {
   updateOutfit,
 } from './lib/outfitsApi';
 import { ApiError } from './lib/api';
+import { DEFAULT_FILTERS, type Filters, type SortOrder } from './lib/closetFilters';
+import { useIsPhone } from './lib/useIsPhone';
 import { useAuth, useWears } from './lib/auth';
 import { categoryLabelFor } from './lib/wears';
 import type { Exchange } from './lib/stylist';
@@ -53,15 +56,6 @@ import { usePhotoDrafts } from './lib/usePhotoDrafts';
 import { createWardrobeBackup } from './lib/wardrobeBackup';
 
 const LINK_REFRESH_MS = 30 * 60 * 1000;
-
-const DEFAULT_FILTERS: Filters = {
-  category: 'all',
-  type: '',
-  color: '',
-  style: 'all',
-  season: 'all',
-  search: '',
-};
 
 /**
  * Delete browser-stored images that nothing uses any more. The closet and looks
@@ -152,6 +146,7 @@ export default function App() {
   const [detailsItem, setDetailsItem] = useState<ClothingItem | null>(null);
   const [styleWithAIItem, setStyleWithAIItem] = useState<ClothingItem | null>(null);
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
+  const phone = useIsPhone();
   const pageContentRef = useRef<HTMLDivElement>(null);
   const foregroundModalOpen =
     showTasteQuiz ||
@@ -594,16 +589,49 @@ export default function App() {
     !!filters.search,
   ].filter(Boolean).length;
 
+  const phoneCloset = phone && (view === 'closet' || showArchive);
+  const filterProps = {
+    ownedTypes: closetItems.map((item) => item.sub_category),
+    filters,
+    onChange: setFilters,
+    sort: sortOrder,
+    onSortChange: setSortOrder,
+  };
+  const notices = (
+    <>
+      <PhotoStatus
+        photoDrafts={photoDrafts}
+        onOpen={openPhotoReview}
+        inline={phoneCloset}
+        raised={view === 'stylist' && conversation.length > 0}
+      />
+      {/* In the same place as the photos' status, so only one shows. */}
+      {auth.status === 'signed-in' &&
+        view !== 'stylist' &&
+        !auth.newAccount &&
+        !todaySaved &&
+        photoDrafts.photos.length + photoDrafts.drafts.length === 0 && (
+          <OutfitReminder
+            userId={auth.user.id}
+            onOpen={() => openMyStyle('style')}
+            inline={phoneCloset}
+          />
+        )}
+    </>
+  );
+
   return (
     <div className="min-h-screen bg-white">
       <div ref={pageContentRef}>
         <Navigation activeView={view} onViewChange={changeView} onUploadClick={openPhotoReview} />
 
-        <main className="mx-auto max-w-6xl px-4 pb-24 pt-24 sm:px-6 2xl:max-w-[86vw]">
+        <main
+          className={`mx-auto max-w-6xl px-4 pb-24 sm:px-6 sm:pt-24 2xl:max-w-[86vw] ${phoneCloset ? '' : 'pt-[4.5rem]'}`}
+        >
           {view === 'admin' && <AdminPage path={hash} />}
 
           {/* Page header */}
-          {view !== 'admin' && view !== 'stylist' && (
+          {view !== 'admin' && view !== 'stylist' && !phoneCloset && (
             <div className="mb-8">
               {view === 'closet' || showArchive ? (
                 <div className="flex items-end justify-between">
@@ -666,15 +694,26 @@ export default function App() {
           {/* Closet view */}
           {(view === 'closet' || showArchive) && (
             <>
-              <div className="mb-8 border-b border-stone-100 pb-6">
-                <FilterBar
-                  ownedTypes={closetItems.map((item) => item.sub_category)}
-                  filters={filters}
-                  onChange={setFilters}
-                  sort={sortOrder}
-                  onSortChange={setSortOrder}
-                />
-              </div>
+              {phoneCloset ? (
+                <>
+                  <PhoneClosetBar
+                    {...filterProps}
+                    title={showArchive ? 'Archive' : 'My Pieces'}
+                    error={itemsError}
+                    loading={loadingItems}
+                    total={closetItems.length}
+                    shown={filteredItems.length}
+                    favoritesOnly={favoritesOnly}
+                    onFavoritesOnlyChange={setFavoritesOnly}
+                  />
+                  {notices}
+                  <div className="h-3" />
+                </>
+              ) : (
+                <div className="mb-8 border-b border-stone-100 pb-6">
+                  <FilterBar {...filterProps} />
+                </div>
+              )}
               <ClosetGrid
                 items={filteredItems}
                 loading={loadingItems}
@@ -683,7 +722,7 @@ export default function App() {
                 onViewDetails={setDetailsItem}
                 onAddItem={openPhotoReview}
                 onRestore={showArchive ? (id) => handleSetArchived(id, false) : undefined}
-                hasActiveFilters={activeCount > 0}
+                hasActiveFilters={activeCount > 0 || favoritesOnly}
               />
             </>
           )}
@@ -739,19 +778,7 @@ export default function App() {
           )}
         </main>
 
-        <PhotoStatus
-          photoDrafts={photoDrafts}
-          onOpen={openPhotoReview}
-          raised={view === 'stylist' && conversation.length > 0}
-        />
-        {/* In the same corner as the photos' status, so only one shows. */}
-        {auth.status === 'signed-in' &&
-          view !== 'stylist' &&
-          !auth.newAccount &&
-          !todaySaved &&
-          photoDrafts.photos.length + photoDrafts.drafts.length === 0 && (
-            <OutfitReminder userId={auth.user.id} onOpen={() => openMyStyle('style')} />
-          )}
+        {!phoneCloset && notices}
       </div>
 
       {/* Modals */}
@@ -793,6 +820,10 @@ export default function App() {
           onEdit={(item) => {
             setDetailsItem(null);
             handleEditItem(item);
+          }}
+          onDelete={(item) => {
+            setDetailsItem(null);
+            setPendingDeleteId(item.id);
           }}
           onRestore={(item) => {
             setDetailsItem(null);

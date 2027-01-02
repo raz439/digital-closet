@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ImagePlus, X } from 'lucide-react';
+import { ImagePlus, Trash2, X } from 'lucide-react';
 import {
   ClothingItem,
   cleanupWardrobeItem,
@@ -25,6 +25,8 @@ interface ItemDetailsModalProps {
   onRestore: (item: ClothingItem) => void;
   onStyleWithAI: (item: ClothingItem) => void;
   onStyle: (item: ClothingItem) => void;
+  /** Offered on phones, where the closet's cards have no delete button. */
+  onDelete: (item: ClothingItem) => void;
 }
 
 interface DetailProps {
@@ -51,6 +53,7 @@ export function ItemDetailsModal({
   onRestore,
   onStyleWithAI,
   onStyle,
+  onDelete,
 }: ItemDetailsModalProps) {
   const wears = useWears();
   const item = cleanupWardrobeItem(storedItem);
@@ -187,6 +190,14 @@ export function ItemDetailsModal({
                 </button>
               </>
             )}
+            <button
+              type="button"
+              onClick={() => onDelete(item)}
+              className="flex items-center justify-center gap-2 px-2 py-3 text-[12px] text-stone-500 sm:hidden"
+            >
+              <Trash2 className="h-4 w-4" strokeWidth={1.5} />
+              {item.archived ? 'Delete' : 'Archive or delete'}
+            </button>
           </div>
         </div>
       </div>
