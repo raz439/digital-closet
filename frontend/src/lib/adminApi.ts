@@ -132,17 +132,17 @@ const STEP_KINDS: Record<string, StepKind> = {
   list_garments: {
     ...UNIVERSITY,
     label: 'List the garments',
-    note: 'The model lists every garment it can see, with a short name and a box around each. SAM then searches for these names.',
+    note: 'The model lists every garment it can see, with a short name and a box around each. SAM then searches for these names. In a full look, the same answer says if there are sunglasses, and if the top is really a dress.',
   },
   check_accessories: {
     ...UNIVERSITY,
     label: 'Bag or sunglasses?',
-    note: 'A second question, asked when the list has no sunglasses, or no bag in a photo of accessories only. SAM searches for one only after a clear yes.',
+    note: 'A separate question, asked when a photo of accessories only has no bag on the list. Older photos were also asked about sunglasses here. SAM searches for one only after a clear yes.',
   },
   check_type: {
     ...UNIVERSITY,
     label: 'Is the top a dress?',
-    note: 'Checks that the top is not really the upper half of a dress or a jumpsuit.',
+    note: 'Checks that the top is not really the upper half of a dress or a jumpsuit. Since January 2027 the list of garments answers this, so only older photos have this step.',
   },
   find_listed_garments: {
     ...SAM,

@@ -185,13 +185,15 @@ def good_sam(request):
     return sam_answer((0.9, rle(mask))) if mask.any() else sam_answer()
 
 
-def good_ollama(items, asked=None):
+def good_ollama(items, asked=None, sunglasses=False, top_is="top"):
     def handler(request):
         body = json.loads(request.content)
         if asked is not None:
             asked.append(body)
         answers = dict(image_type="single", items=items, subject_box=None, bag={"present": False}, sunglasses={"present": False},
-                       lower_edge="waist", type="top")
+                       lower_edge="waist", type="top", upper_garment_lower_edge="waist", upper_garment_type=top_is)
+        if "items" in body["format"]["required"]:
+            answers["sunglasses"] = sunglasses  # Here it is one of the questions that come with the list.
         return httpx.Response(200, json={"response": json.dumps({name: answers[name] for name in body["format"]["required"]})})
 
     return handler
@@ -344,6 +346,23 @@ def outfit_sam(asked, areas):
         return httpx.Response(200, json={"prompt_results": results})
 
     return handler
+
+
+@pytest.mark.parametrize("sunglasses, top_is, category", [(False, "top", "Tops"), (False, "dress", "Dresses & Jumpsuits"), (True, "top", "Tops")])
+def test_the_list_of_an_outfit_answers_the_other_questions_too(service, sunglasses, top_is, category):
+    asked, questions = [], []
+    areas = {"person": (0.2, 0.05, 0.8, 0.95), "white t-shirt": (0.3, 0.2, 0.7, 0.8)}
+    body = service(outfit_sam(asked, areas), good_ollama([SHIRT], questions, sunglasses, top_is)).json()
+    assert len(questions) == 1
+    assert [i["category"] for i in body["items"]] == [category]
+    assert (["sunglasses"] in [names for names, _ in asked]) == sunglasses
+
+
+def test_a_bag_missing_from_a_photo_of_accessories_is_asked_for(service):
+    hat = dict(SHIRT, category="accessories", sub_category="Hat", sam_prompt="straw hat")
+    areas = {"person": (0.2, 0.05, 0.8, 0.95), "straw hat": (0.3, 0.1, 0.7, 0.3)}
+    body = service(outfit_sam([], areas), good_ollama([hat])).json()
+    assert [c["name"] for c in body["calls"] if c["model"] != "sam-3"] == ["list_garments", "check_accessories"]
 
 
 def test_all_garments_of_an_outfit_are_asked_for_in_one_call(service):
